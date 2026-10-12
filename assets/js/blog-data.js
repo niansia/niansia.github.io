@@ -6,7 +6,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-09-kornia-homography",
     "type": "post",
     "title": "A NaN homography fix for kornia",
-    "description": "Reported to the computer vision library kornia that find_homography_dlt returns an all-NaN matrix on exact correspondences, and sent a fix PR.",
+    "description": "Reported to the computer vision library kornia that find_homography_dlt returns an all-NaN matrix on exact correspondences, and sent a fix PR, now merged.",
     "date": "2026-10-09",
     "minutes": 1,
     "tags": [
@@ -51,7 +51,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-06-astrbot-background-log-export",
     "type": "post",
     "title": "A background task warning and log export for AstrBot",
-    "description": "Sent PRs for two AstrBot issues: a warning when a background task's result never reaches the user, and log export from the WebUI.",
+    "description": "Sent PRs for two AstrBot issues: a warning when a background task's result never reaches the user (merged), and log export from the WebUI.",
     "date": "2026-10-06",
     "minutes": 1,
     "tags": [
@@ -299,7 +299,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-09-kornia-homography",
     "type": "post",
     "title": "替 kornia 回報 homography 估計回傳 NaN 的問題並送修正",
-    "description": "向電腦視覺函式庫 kornia 回報 find_homography_dlt 在完全正確的對應點上回傳全 NaN 的問題，並送出修正 PR。",
+    "description": "向電腦視覺函式庫 kornia 回報 find_homography_dlt 在完全正確的對應點上回傳全 NaN 的問題，並送出修正 PR，已合併。",
     "date": "2026-10-09",
     "minutes": 1,
     "tags": [
@@ -344,7 +344,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-06-astrbot-background-log-export",
     "type": "post",
     "title": "替 AstrBot 補上背景任務警告和日誌匯出",
-    "description": "針對 AstrBot 的兩個 issue 送出 PR：背景任務的結果沒送到使用者時補上警告日誌，以及在 WebUI 加上日誌匯出。",
+    "description": "針對 AstrBot 的兩個 issue 送出 PR：背景任務的結果沒送到使用者時補上警告日誌（已合併），以及在 WebUI 加上日誌匯出。",
     "date": "2026-10-06",
     "minutes": 1,
     "tags": [
@@ -592,7 +592,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-09-kornia-homography",
     "type": "post",
     "title": "替 kornia 回报 homography 估计回传 NaN 的问题并送修正",
-    "description": "向电脑视觉函数库 kornia 回报 find_homography_dlt 在完全正确的对应点上回传全 NaN 的问题，并送出修正 PR。",
+    "description": "向电脑视觉函数库 kornia 回报 find_homography_dlt 在完全正确的对应点上回传全 NaN 的问题，并送出修正 PR，已合并。",
     "date": "2026-10-09",
     "minutes": 1,
     "tags": [
@@ -637,7 +637,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-06-astrbot-background-log-export",
     "type": "post",
     "title": "替 AstrBot 补上背景任务警告和日志导出",
-    "description": "针对 AstrBot 的两个 issue 送出 PR：背景任务的结果没送到用户时补上警告日志，以及在 WebUI 加上日志导出。",
+    "description": "针对 AstrBot 的两个 issue 送出 PR：背景任务的结果没送到用户时补上警告日志（已合并），以及在 WebUI 加上日志导出。",
     "date": "2026-10-06",
     "minutes": 1,
     "tags": [
