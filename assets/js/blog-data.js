@@ -3,6 +3,39 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-10-16-now",
+    "type": "now",
+    "title": "October 2026: open-source fixes, Zerostel, and a game in the works",
+    "description": "This month six of my fixes were merged into AstrBot and kornia, Zerostel went public, and I started a first-person web game. Next up is a paper submission in mid-November.",
+    "date": "2026-10-16",
+    "minutes": 1,
+    "tags": [],
+    "lang": "en",
+    "groups": [
+     {
+      "title": "Done this month",
+      "items": [
+       "Five PRs merged into AstrBot",
+       "A kornia fix merged",
+       "Other fixes sent",
+       "Zerostel is public",
+       "A mock-exam mode for the exam gallery",
+       "Yuki on the site",
+       "Two papers read"
+      ]
+     },
+     {
+      "title": "Next",
+      "items": [
+       "A paper submission in mid-November",
+       "Later submissions",
+       "Open source"
+      ]
+     }
+    ],
+    "url": "/blog/en/2026-10-16-now/"
+   },
+   {
     "slug": "2026-10-09-kornia-homography",
     "type": "post",
     "title": "A NaN homography fix for kornia",
@@ -296,6 +329,39 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-10-16-now",
+    "type": "now",
+    "title": "2026 年 10 月：開源貢獻、Zerostel，還有一款製作中的遊戲",
+    "description": "這個月在 AstrBot 和 kornia 合併了六個修正，Zerostel 正式公開，也開始做一款第一人稱的網頁遊戲；接下來的重心是 11 月中的論文投稿。",
+    "date": "2026-10-16",
+    "minutes": 1,
+    "tags": [],
+    "lang": "zh-TW",
+    "groups": [
+     {
+      "title": "這個月做完的",
+      "items": [
+       "AstrBot 合併 5 個 PR",
+       "kornia 的修正合併",
+       "其他送出的修正",
+       "Zerostel 正式公開",
+       "考卷分享區多了模擬考模式",
+       "網站上的 Yuki",
+       "讀了兩篇論文"
+      ]
+     },
+     {
+      "title": "接下來",
+      "items": [
+       "11 月中的論文投稿",
+       "之後的投稿",
+       "開源"
+      ]
+     }
+    ],
+    "url": "/blog/zh-tw/2026-10-16-now/"
+   },
+   {
     "slug": "2026-10-09-kornia-homography",
     "type": "post",
     "title": "替 kornia 回報 homography 估計回傳 NaN 的問題並送修正",
@@ -588,6 +654,39 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-10-16-now",
+    "type": "now",
+    "title": "2026 年 10 月：开源贡献、Zerostel，还有一款制作中的游戏",
+    "description": "这个月在 AstrBot 和 kornia 合并了六个修正，Zerostel 正式公开，也开始做一款第一人称的网页游戏；接下来的重心是 11 月中的论文投稿。",
+    "date": "2026-10-16",
+    "minutes": 1,
+    "tags": [],
+    "lang": "zh-CN",
+    "groups": [
+     {
+      "title": "这个月做完的",
+      "items": [
+       "AstrBot 合并 5 个 PR",
+       "kornia 的修正合并",
+       "其他送出的修正",
+       "Zerostel 正式公开",
+       "考卷分享区多了仿真考模式",
+       "网站上的 Yuki",
+       "读了两篇论文"
+      ]
+     },
+     {
+      "title": "接下来",
+      "items": [
+       "11 月中的论文投稿",
+       "之后的投稿",
+       "开源"
+      ]
+     }
+    ],
+    "url": "/blog/zh-cn/2026-10-16-now/"
+   },
    {
     "slug": "2026-10-09-kornia-homography",
     "type": "post",
