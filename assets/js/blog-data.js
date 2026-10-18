@@ -3,12 +3,26 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-10-18-astrbot-background-tools",
+    "type": "post",
+    "title": "Fixing AstrBot plugin background tools that ran in the foreground",
+    "description": "Reported to AstrBot that plugin tools declared as background tasks always run synchronously, and sent a fix PR.",
+    "date": "2026-10-18",
+    "minutes": 1,
+    "tags": [
+     "open source",
+     "AstrBot"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-10-18-astrbot-background-tools/"
+   },
+   {
     "slug": "2026-10-16-now",
     "type": "now",
     "title": "October 2026: open-source fixes, Zerostel, and a game in the works",
     "description": "This month six of my fixes were merged into AstrBot and kornia, Zerostel went public, and I started a first-person web game. Next up is a paper submission in mid-November.",
     "date": "2026-10-16",
-    "minutes": 1,
+    "minutes": 2,
     "tags": [],
     "lang": "en",
     "groups": [
@@ -328,6 +342,20 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-TW": [
+   {
+    "slug": "2026-10-18-astrbot-background-tools",
+    "type": "post",
+    "title": "替 AstrBot 修正插件後台工具被同步執行的問題",
+    "description": "向 AstrBot 回報插件宣告為後台任務的工具總是被同步執行，並送出修正 PR。",
+    "date": "2026-10-18",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-10-18-astrbot-background-tools/"
+   },
    {
     "slug": "2026-10-16-now",
     "type": "now",
@@ -654,6 +682,20 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-10-18-astrbot-background-tools",
+    "type": "post",
+    "title": "替 AstrBot 修正插件后台工具被同步运行的问题",
+    "description": "向 AstrBot 回报插件声明为后台任务的工具总是被同步运行，并送出修正 PR。",
+    "date": "2026-10-18",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-10-18-astrbot-background-tools/"
+   },
    {
     "slug": "2026-10-16-now",
     "type": "now",
