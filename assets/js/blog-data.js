@@ -34,7 +34,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-16-now",
     "type": "now",
     "title": "October 2026: open-source fixes, Zerostel, and a game in the works",
-    "description": "This month six of my fixes were merged into AstrBot and kornia, Zerostel went public, and I started a first-person web game. Next up is a paper submission in mid-November.",
+    "description": "This month seven of my fixes were merged into AstrBot, kornia and vLLM, Zerostel went public, and I started a first-person web game. Next up is a paper submission in mid-November.",
     "date": "2026-10-16",
     "minutes": 2,
     "tags": [],
@@ -45,6 +45,7 @@ window.NIANSIA_BLOG = {
       "items": [
        "Five PRs merged into AstrBot",
        "A kornia fix merged",
+       "A vLLM fix merged",
        "Other fixes sent",
        "Zerostel is public",
        "A mock-exam mode for the exam gallery",
@@ -97,7 +98,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-07-vllm-astrbot-prs",
     "type": "post",
     "title": "Fix PRs for vLLM and AstrBot",
-    "description": "Sent vLLM a fix for parsing DeepSeek-V3/V3.1 tool calls. Both fixes sent to AstrBot, for tool calls without arguments dropped in Anthropic streaming and for replies stuck when the summary model is out of quota, are merged.",
+    "description": "My vLLM fix for parsing DeepSeek-V3/V3.1 tool calls is merged. Both fixes sent to AstrBot, for tool calls without arguments dropped in Anthropic streaming and for replies stuck when the summary model is out of quota, are merged.",
     "date": "2026-10-07",
     "minutes": 2,
     "tags": [
@@ -388,7 +389,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-16-now",
     "type": "now",
     "title": "2026 年 10 月：開源貢獻、Zerostel，還有一款製作中的遊戲",
-    "description": "這個月在 AstrBot 和 kornia 合併了六個修正，Zerostel 正式公開，也開始做一款第一人稱的網頁遊戲；接下來的重心是 11 月中的論文投稿。",
+    "description": "這個月在 AstrBot、kornia 和 vLLM 合併了七個修正，Zerostel 正式公開，也開始做一款第一人稱的網頁遊戲；接下來的重心是 11 月中的論文投稿。",
     "date": "2026-10-16",
     "minutes": 1,
     "tags": [],
@@ -399,6 +400,7 @@ window.NIANSIA_BLOG = {
       "items": [
        "AstrBot 合併 5 個 PR",
        "kornia 的修正合併",
+       "vLLM 的修正合併",
        "其他送出的修正",
        "Zerostel 正式公開",
        "考卷分享區多了模擬考模式",
@@ -451,7 +453,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-07-vllm-astrbot-prs",
     "type": "post",
     "title": "替 vLLM 和 AstrBot 送修正 PR",
-    "description": "向 vLLM 送出 DeepSeek-V3/V3.1 工具呼叫解析的修正；向 AstrBot 送出的兩個修正（Anthropic 串流模式下無參數的工具呼叫被丟掉、摘要模型額度用完時回覆卡住）都已合併。",
+    "description": "向 vLLM 送出的 DeepSeek-V3/V3.1 工具呼叫解析修正已合併；向 AstrBot 送出的兩個修正（Anthropic 串流模式下無參數的工具呼叫被丟掉、摘要模型額度用完時回覆卡住）都已合併。",
     "date": "2026-10-07",
     "minutes": 1,
     "tags": [
@@ -742,7 +744,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-16-now",
     "type": "now",
     "title": "2026 年 10 月：开源贡献、Zerostel，还有一款制作中的游戏",
-    "description": "这个月在 AstrBot 和 kornia 合并了六个修正，Zerostel 正式公开，也开始做一款第一人称的网页游戏；接下来的重心是 11 月中的论文投稿。",
+    "description": "这个月在 AstrBot、kornia 和 vLLM 合并了七个修正，Zerostel 正式公开，也开始做一款第一人称的网页游戏；接下来的重心是 11 月中的论文投稿。",
     "date": "2026-10-16",
     "minutes": 1,
     "tags": [],
@@ -753,6 +755,7 @@ window.NIANSIA_BLOG = {
       "items": [
        "AstrBot 合并 5 个 PR",
        "kornia 的修正合并",
+       "vLLM 的修正合并",
        "其他送出的修正",
        "Zerostel 正式公开",
        "考卷分享区多了仿真考模式",
@@ -805,7 +808,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-07-vllm-astrbot-prs",
     "type": "post",
     "title": "替 vLLM 和 AstrBot 送修正 PR",
-    "description": "向 vLLM 送出 DeepSeek-V3/V3.1 工具调用解析的修正；向 AstrBot 送出的两个修正（Anthropic 串流模式下无参数的工具调用被丢掉、摘要模型额度用完时回复卡住）都已合并。",
+    "description": "向 vLLM 送出的 DeepSeek-V3/V3.1 工具调用解析修正已合并；向 AstrBot 送出的两个修正（Anthropic 串流模式下无参数的工具调用被丢掉、摘要模型额度用完时回复卡住）都已合并。",
     "date": "2026-10-07",
     "minutes": 1,
     "tags": [
