@@ -3,6 +3,20 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-10-19-astrbot-gemini-enum",
+    "type": "post",
+    "title": "Fixing AstrBot's Gemini provider failing on integer enums",
+    "description": "Reported to AstrBot that its native Gemini provider fails every request locally when a tool parameter has an integer enum, and sent a fix PR.",
+    "date": "2026-10-19",
+    "minutes": 1,
+    "tags": [
+     "open source",
+     "AstrBot"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-10-19-astrbot-gemini-enum/"
+   },
+   {
     "slug": "2026-10-18-astrbot-background-tools",
     "type": "post",
     "title": "Fixing AstrBot plugin background tools that ran in the foreground",
@@ -343,6 +357,20 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-10-19-astrbot-gemini-enum",
+    "type": "post",
+    "title": "替 AstrBot 修正 Gemini 遇到整數 enum 就全部失敗的問題",
+    "description": "向 AstrBot 回報 Gemini 原生提供商在工具參數含整數 enum 時，每個請求都在本地失敗，並送出修正 PR。",
+    "date": "2026-10-19",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-10-19-astrbot-gemini-enum/"
+   },
+   {
     "slug": "2026-10-18-astrbot-background-tools",
     "type": "post",
     "title": "替 AstrBot 修正插件後台工具被同步執行的問題",
@@ -682,6 +710,20 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-10-19-astrbot-gemini-enum",
+    "type": "post",
+    "title": "替 AstrBot 修正 Gemini 遇到整数 enum 就全部失败的问题",
+    "description": "向 AstrBot 回报 Gemini 原生提供商在工具参数含整数 enum 时，每个请求都在本地失败，并送出修正 PR。",
+    "date": "2026-10-19",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-10-19-astrbot-gemini-enum/"
+   },
    {
     "slug": "2026-10-18-astrbot-background-tools",
     "type": "post",
