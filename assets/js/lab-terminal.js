@@ -206,6 +206,7 @@
   function tabLink(path) {
     return `<a href="${route(path)}" data-view="${path}">${icon(NAV_ICONS[path])}<span>${shortLabel(path)}</span></a>`;
   }
+  const windowLabel=()=>locale==='en'?'Outside the window':'窗外的四季';
   function mobileMenu(c) {
     return `<nav class="phone-tabs" aria-label="${c.files}">${primaryTabs.map(tabLink).join('')}
       <button type="button" data-action="more" aria-haspopup="dialog" aria-controls="phone-menu">${icon('more')}<span>${c.desk.more}</span></button>
@@ -215,6 +216,7 @@
       <nav>${paths.filter(p=>!primaryTabs.includes(p)).map(tabLink).join('')}
         <a href="/brief/${pubSeg()}">${icon('file')}${c.desk.brief}</a>
         <button type="button" data-tour="">${icon('compass')}${c.desk.tour}</button>
+        <button type="button" data-action="seasons" aria-haspopup="dialog">${icon('horizon')}${windowLabel()}</button>
         <button type="button" data-action="motion-panel">${icon('play')}${c.motion}</button>
         <button type="button" data-action="companion">${icon('paw')}${c.companion}</button>
       </nav>
@@ -244,7 +246,7 @@
           <span class="control-divider"></span>
           <div class="style-menu"><button class="icon-button" data-action="styles" title="${c.style}" aria-label="${c.style}" aria-expanded="false" aria-controls="style-popover">${icon('palette')}</button><div class="style-popover" id="style-popover" role="group" aria-label="${c.style}" hidden><div class="style-head"><p>${c.style}</p><span>${sc.hint}</span></div>${swatches}<button type="button" class="style-option fest-toggle" data-fest-skin aria-pressed="false" hidden></button></div></div>
           <button class="icon-button" data-action="theme" title="${c.theme}" aria-label="${c.theme}"></button><div class="motion-menu"><button class="icon-button" data-action="motion" title="${esc(mc.title)}" aria-label="${esc(mc.title)}" aria-expanded="false" aria-controls="motion-popover"></button><div class="motion-popover" id="motion-popover" role="group" aria-label="${esc(mc.title)}" hidden><div class="style-head"><p>${esc(mc.title)}</p><button type="button" class="motion-all" data-motion-all></button></div><p class="motion-reduced" hidden>${esc(mc.reduced)}</p>${MOTION_PARTS.map(k=>`<button type="button" class="motion-row" role="switch" data-motion-part="${k}" aria-checked="true"><span class="motion-ico">${icon(MOTION_ICONS[k])}</span><span class="motion-text"><b>${esc(mc.parts[k][0])}</b><small>${esc(mc.parts[k][1])}</small></span><i class="motion-switch" aria-hidden="true"></i></button>`).join('')}</div></div></div>
-          <span class="window-clock" translate="no"></span>
+          <button type="button" class="window-clock" translate="no" data-action="seasons" aria-haspopup="dialog" title="${windowLabel()}"></button>
       </header>
       <div class="window-body">
         <div class="workspace">
@@ -310,7 +312,7 @@
     if (part !== 'night' && part !== 'evening') return;
     meteorTimer = setTimeout(() => {
       const sky = document.querySelector('.day-sky');
-      if (sky && motion('ui') && !document.hidden) {
+      if (sky && motion('ui') && !document.hidden && !['rain','snow'].includes(document.documentElement.dataset.weather)) {
         const m = document.createElement('i');
         m.className = 'sky-meteor';
         m.style.left = `${Math.round(20 + Math.random() * 70)}%`; m.style.top = `${Math.round(6 + Math.random() * 36)}px`;
@@ -893,13 +895,14 @@
   let projectFilter=(()=>{try{return sessionStorage.getItem('niansia-project-filter')||'all';}catch{return 'all';}})();
   if(!PROJECT_FILTERS.some(([k])=>k===projectFilter))projectFilter='all';
   const filterIds=key=>PROJECT_FILTERS.find(([k])=>k===key)?.[1];
-  let projectQuery='';
+  let projectQuery='', diveMode=false;
+  const diveFor=id=>window.NIANSIA_DIVES?.[locale]?.[id];
   function visibleProjects() {
     const ids=filterIds(projectFilter);
     const words=projectQuery.toLowerCase().trim().split(/\s+/);
     return projects().map((p,i)=>({p,i})).filter(({p})=>{
       if (ids && !ids.includes(p.id)) return false;
-      const text=[p.name,p.category,p.status,p.description,p.evidence,p.id].join(' ').toLowerCase();
+      const text=[p.name,p.category,p.status,p.description,p.evidence,p.id,diveFor(p.id)?.question].join(' ').toLowerCase();
       return words.every(word=>text.includes(word));
     });
   }
@@ -908,9 +911,10 @@
     if(!vis.some(v=>v.i===selectedProject))selectedProject=vis[0]?.i??0;
     const categories=PROJECT_FILTERS.map(([key])=>`<option value="${key}" ${key===projectFilter?'selected':''}>${esc(F[key])}</option>`).join('');
     const chips=PROJECT_FILTERS.map(([k,ids])=>`<button type="button" class="pf-chip${k==='demo'?' is-demo':''}" data-filter="${k}" aria-pressed="${k===projectFilter}">${k==='demo'?icon('play'):''}<span>${esc(F[k])}</span><em>${ids?ids.filter(id=>all.some(p=>p.id===id)).length:all.length}</em></button>`).join('');
-    const rows=vis.map(({p,i},n)=>`<a class="project-row ${i===selectedProject?'is-selected':''}" href="/p/${p.id}/${pubSeg()}" data-project="${p.id}" data-project-index="${i}" style="--i:${n}"><span class="row-index">${String(n+1).padStart(2,'0')}</span><span class="project-row-title"><strong translate="no">${p.name}</strong><small>${p.category}</small></span><span class="project-status">${p.status}</span><span class="row-arrow">↗</span></a>`).join('');
+    const rows=vis.map(({p,i},n)=>`<a class="project-row ${i===selectedProject?'is-selected':''}" href="/p/${p.id}/${pubSeg()}" data-project="${p.id}" data-project-index="${i}" style="--i:${n}"><span class="row-index">${String(n+1).padStart(2,'0')}</span><span class="project-row-title"><strong translate="no">${p.name}</strong><small>${diveMode&&diveFor(p.id)?diveFor(p.id).question:esc(p.category)}</small></span><span class="project-status">${p.status}</span><span class="row-arrow">↗</span></a>`).join('');
     const count=projectFilter==='all'&&!projectQuery?`${String(all.length).padStart(2,'0')} ${c.directory}`:F.of(vis.length,all.length);
     return `<div class="directory-heading"><h1>${c.all}</h1><span class="dir-count" role="status">${esc(count)}</span></div><p class="screen-intro">${c.projectIntro}</p>
+      <button type="button" class="dive-idx" aria-pressed="${diveMode}" data-action="dive-index">${icon('research')}${locale==='en'?'Project deep dives':locale==='zh-TW'?'作品技術解析':'作品技术解析'} ${icon('chevDown')}</button>
       <label class="project-query">${icon('search')}<input type="search" autocomplete="off" maxlength="100" enterkeyhint="search" data-project-search aria-label="${c.desk.find}" placeholder="${c.desk.find}" value="${esc(projectQuery)}"></label>
       <label class="project-category">${icon('folder')}<select aria-label="${esc(F.label)}" data-project-category>${categories}</select>${icon('chevDown')}</label>
       <div class="project-filters" role="group" aria-label="${esc(F.label)}">${chips}</div><div class="project-directory" aria-label="${c.all}">${rows||`<div class="query-empty">${c.desk.empty} <button type="button" data-action="reset-filters">${c.desk.clear}</button></div>`}</div>`;
@@ -956,7 +960,7 @@
     if (view==='blog') html=blogScreen();
     if (view==='help') html=`${commandTitle('help')}<h1>${c.guideTitle}</h1><p>${c.guideIntro}</p><dl class="keyboard-guide">${c.keys.map(([key,description])=>`<div><dt><kbd>${key}</kbd></dt><dd>${description}</dd></div>`).join('')}</dl><h2>${c.commands}</h2>${commandCatalogue()}<p class="comment-line">${c.simulation}</p>`;
     if (view==='projects' && !item) html=`${commandTitle('ls ./projects/')}${directoryHTML(c)}`;
-    if (view==='projects' && item) html=`${commandTitle('cat projects/'+esc(item.id)+'/README.md')}<button class="back-link" data-view="projects">← ${c.all}</button><div class="project-detail"><p class="detail-meta">${esc(item.category)}<span>${esc(item.status)}</span></p><h1 translate="no">${esc(item.name)}</h1><p class="project-description">${esc(item.description)}</p>${item.id==='taiwan-exam'?'<img class="project-art" src="/assets/work/taiwan-exam-social-preview.png" width="1280" height="640" alt="Taiwan Exam" loading="lazy">'+teFilmCard()+examsCard():''}${item.id==='zerostel'?'<img class="project-art" src="/assets/work/zerostel-demo.png" width="1560" height="860" alt="zerostel log and zerostel undo in a terminal" loading="lazy">':''}${showcaseHTML(item.id)}${item.id==='adversarial-lab'?'<img class="project-art" src="/assets/og/adversarial-demo.jpg" width="1200" height="630" alt="Adversarial Lab" loading="lazy">'+advCard():''}<h2>${c.evidence}</h2><p>${esc(item.evidence)}</p><div class="output-actions"><a class="action-button primary" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"><span>${c.source}</span>${icon('link')}</a><a class="action-button" href="${esc(item.reference)}" target="_blank" rel="noopener noreferrer"><span>${esc(item.referenceLabel)}</span>${icon('link')}</a><button class="action-button" data-ask="${esc(item.name)}">${icon('chat')}<span>${c.askTitle}</span></button><button class="action-button" data-action="share" data-share="/p/${esc(item.id)}/${locale==='en'?'':locale.toLowerCase()+'/'}">${icon('link')}<span>${esc(noteCopy().share)}</span></button></div><div class="project-pagination"><button data-project-step="-1">← ${c.prev}</button><span>${items.indexOf(item)+1} / ${items.length}</span><button data-project-step="1">${c.next} →</button></div></div>`;
+    if (view==='projects' && item) html=`${commandTitle('cat projects/'+esc(item.id)+'/README.md')}<button class="back-link" data-view="projects">← ${c.all}</button><div class="project-detail"><p class="detail-meta">${esc(item.category)}<span>${esc(item.status)}</span></p><h1 translate="no">${esc(item.name)}</h1>${diveFor(item.id)?.html||`<p class="project-description">${esc(item.description)}</p>`}${item.id==='taiwan-exam'?'<img class="project-art" src="/assets/work/taiwan-exam-social-preview.png" width="1280" height="640" alt="Taiwan Exam" loading="lazy">'+teFilmCard()+examsCard():''}${item.id==='zerostel'?'<img class="project-art" src="/assets/work/zerostel-demo.png" width="1560" height="860" alt="zerostel log and zerostel undo in a terminal" loading="lazy">':''}${showcaseHTML(item.id)}${item.id==='adversarial-lab'?'<img class="project-art" src="/assets/og/adversarial-demo.jpg" width="1200" height="630" alt="Adversarial Lab" loading="lazy">'+advCard():''}<h2>${c.evidence}</h2><p>${esc(item.evidence)}</p><div class="output-actions"><a class="action-button primary" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"><span>${c.source}</span>${icon('link')}</a><a class="action-button" href="${esc(item.reference)}" target="_blank" rel="noopener noreferrer"><span>${esc(item.referenceLabel)}</span>${icon('link')}</a><button class="action-button" data-ask="${esc(item.name)}">${icon('chat')}<span>${c.askTitle}</span></button><button class="action-button" data-action="share" data-share="/p/${esc(item.id)}/${locale==='en'?'':locale.toLowerCase()+'/'}">${icon('link')}<span>${esc(noteCopy().share)}</span></button></div><div class="project-pagination"><button data-project-step="-1">← ${c.prev}</button><span>${items.indexOf(item)+1} / ${items.length}</span><button data-project-step="1">${c.next} →</button></div></div>`;
     const output=$('.terminal-output'); output.dataset.view=view; output.innerHTML=html; output.scrollTop=0; renderJournal(); updateCountdown();
     if (view==='atlas'||view==='activity') {
       const panel=output.querySelector('.insights');
@@ -967,6 +971,7 @@
         panel.querySelector('button').onclick=()=>location.reload();
       }
     }
+    window.NiansiaSeasons?.attach(output);
     if (view==='home') window.NiansiaDeveloper?.preview(output.querySelector('[data-activity-preview]'),locale);
     if (view==='research') initCapstone();
     if (view==='guestbook') window.NIANSIA_GUESTBOOK?.mount(output,locale);
@@ -1082,7 +1087,7 @@
   function complete(value) {
     const split=value.indexOf(' '),head=split<0?value:value.slice(0,split),tail=split<0?'':value.slice(split+1).toLowerCase();
     if(split<0)return catalogue.map(c=>c.name).filter(name=>name.startsWith(head.toLowerCase()));
-    const values={festival:['list','auto','off',...(window.NIANSIA_FESTIVAL?.list||[]).map(f=>f.id)],accessory:['list','auto','none',...Object.keys(window.YukiWardrobe?.accessories||{})],outfit:['list','auto',...(window.YukiWardrobe?.outfits()||[]).map(o=>o.id)],theme:themes,style:themes,lang:['en','zh-tw','zh-cn'],tour:['research','builder','fun'],trick:['spin','guitar','dance','piano','violin','encore'],play:['yarn','wand','chase','jump','run','butterfly','roll'],yuki:['on','off','menu','levels','settings'],feed:['fish','taiyaki','cake'],projects:PROJECT_FILTERS.map(([k])=>k),motion:['on','off'],follow:['on','off'],trail:['hearts','paws','stars','petals','off'],cursor:['s','m','l'],help:catalogue.map(c=>c.name)};
+    const values={season:['auto','spring','summer','autumn','winter'],weather:['auto','clear','breeze','rain','snow','off'],dive:projects().map(p=>p.id),festival:['list','auto','off',...(window.NIANSIA_FESTIVAL?.list||[]).map(f=>f.id)],accessory:['list','auto','none',...Object.keys(window.YukiWardrobe?.accessories||{})],outfit:['list','auto',...(window.YukiWardrobe?.outfits()||[]).map(o=>o.id)],theme:themes,style:themes,lang:['en','zh-tw','zh-cn'],tour:['research','builder','fun'],trick:['spin','guitar','dance','piano','violin','encore'],play:['yarn','wand','chase','jump','run','butterfly','roll'],yuki:['on','off','menu','levels','settings'],feed:['fish','taiyaki','cake'],projects:PROJECT_FILTERS.map(([k])=>k),motion:['on','off'],follow:['on','off'],trail:['hearts','paws','stars','petals','off'],cursor:['s','m','l'],help:catalogue.map(c=>c.name)};
     const destinations=['home','about.md','research.md','papers.bib','atlas.svg','activity.log','contact.txt','hobbies.md','guestbook.md','projects/',...projects().map(p=>p.id),...projects().map(p=>'projects/'+p.id+'/README.md')];
     return (values[head]||(['cd','cat','open','github'].includes(head)?destinations:[])).filter(item=>item.startsWith(tail)).map(item=>head+' '+item);
   }
@@ -1133,9 +1138,10 @@
   function runCommand(raw) {
     const value=raw.trim().slice(0,500);if(!value)return;
     commandHistory.push(value);if(commandHistory.length>50)commandHistory.shift();historyIndex=commandHistory.length;
+    if(window.NiansiaEggs?.run(value)) return;
     const parsed=window.NIANSIA_TERMINAL.parse(value);
     if(parsed.error){record(value,t().quoteError);return;}
-    const aliases={'?':'help',graph:'atlas',dashboard:'activity','星圖':'atlas','星图':'atlas','開發動態':'activity','开发动态':'activity',pat:'pet','摸摸':'pet','摸頭':'pet','摸头':'pet','趴下':'lie','趴著':'lie','趴着':'lie','起身':'wake',gb:'guestbook','考卷':'exams','模擬考':'exams','模拟考':'exams',gallery:'exams','留言板':'guestbook','留言':'guestbook',resume:'cv',linkedin:'cv','cv.pdf':'cv','履歷':'cv','简历':'cv',work:'projects',portfolio:'projects',profile:'about','./start.sh':'home','start.sh':'home',meow:'pet',search:'find','作品':'projects','研究':'research','聯絡':'contact','联系':'contact',ddl:'deadlines',countdown:'deadlines',publications:'papers',pubs:'papers',bib:'papers','部落格':'blog','博客':'blog',now:'blog',posts:'blog','論文':'papers','论文':'papers',paper:'papers',quick:'brief','快速瀏覽':'brief','快速浏览':'brief','簡介':'brief','简介':'brief',guide:'tour','導覽':'tour','导览':'tour',cmdk:'palette','ctrl+k':'palette',adversarial:'attack',adv:'attack',fgsm:'attack',pgd:'attack','對抗':'attack','对抗':'attack','專題':'capstone','专题':'capstone','投稿':'deadlines','截止':'deadlines',hobby:'hobbies',cosplay:'hobbies',cos:'hobbies',fun:'hobbies','興趣':'hobbies','兴趣':'hobbies','日常':'hobbies','關於':'about','关于':'about'};
+    const aliases={'?':'help','四季':'season','天氣':'weather','天气':'weather','解析':'dive',graph:'atlas',dashboard:'activity','星圖':'atlas','星图':'atlas','開發動態':'activity','开发动态':'activity',pat:'pet','摸摸':'pet','摸頭':'pet','摸头':'pet','趴下':'lie','趴著':'lie','趴着':'lie','起身':'wake',gb:'guestbook','考卷':'exams','模擬考':'exams','模拟考':'exams',gallery:'exams','留言板':'guestbook','留言':'guestbook',resume:'cv',linkedin:'cv','cv.pdf':'cv','履歷':'cv','简历':'cv',work:'projects',portfolio:'projects',profile:'about','./start.sh':'home','start.sh':'home',meow:'pet',search:'find','作品':'projects','研究':'research','聯絡':'contact','联系':'contact',ddl:'deadlines',countdown:'deadlines',publications:'papers',pubs:'papers',bib:'papers','部落格':'blog','博客':'blog',now:'blog',posts:'blog','論文':'papers','论文':'papers',paper:'papers',quick:'brief','快速瀏覽':'brief','快速浏览':'brief','簡介':'brief','简介':'brief',guide:'tour','導覽':'tour','导览':'tour',cmdk:'palette','ctrl+k':'palette',adversarial:'attack',adv:'attack',fgsm:'attack',pgd:'attack','對抗':'attack','对抗':'attack','專題':'capstone','专题':'capstone','投稿':'deadlines','截止':'deadlines',hobby:'hobbies',cosplay:'hobbies',cos:'hobbies',fun:'hobbies','興趣':'hobbies','兴趣':'hobbies','日常':'hobbies','關於':'about','关于':'about'};
     const name=aliases[parsed.name]||parsed.name,args=parsed.args,arg=args.join(' '),lower=arg.toLowerCase();
     const definition=catalogue.find(c=>c.name===name);
     const usage=()=>record(value,`${t().usage}: ${definition?.usage||'help'}\n${definition?.description[locale]||t().unknown}`);
@@ -1252,10 +1258,22 @@
       case 'shortcuts':finish(t().keys.map(([key,description])=>`${key.padEnd(14)} ${description}`).join('\n')+'\n'+t().historyHint);break;
       case 'sudo':finish(t().sudo);yuki()?.act('poke');break;
       case 'meow':{const Y=yuki();if(!Y?.meow){finish(t().unknown);break;}const to=Y.form()==='cat'?'catgirl':'cat';Y.meow();finish(`nya~ → ${to} 🐾`);break;}
+      case 'dive': {
+        const p=projects().find(p=>p.id===lower||p.name.toLowerCase()===lower);
+        if(arg&&!p){usage();break;}
+        diveMode=true;
+        if(!p){projectFilter='all';projectQuery='';}
+        navigate('projects',p?.id||'',{keyboard:true});
+        break;
+      }
+      case 'season':case 'weather': {
+        if(!window.NiansiaSeasons?.command(name,lower))usage();
+        break;
+      }
       case 'sky': {
         const parts=DAYPARTS.map(([,p])=>p),S=skyCopy();
         if(lower&&lower!=='auto'&&!parts.includes(lower)){usage();break;}
-        if(lower){try{if(lower==='auto')sessionStorage.removeItem('niansia-sky');else sessionStorage.setItem('niansia-sky',lower);}catch{}tickClock();}
+        if(lower)window.NIANSIA_APP.setSky(lower);
         finish(`sky: ${S.names[document.documentElement.dataset.daypart]} · ${skyOverride()?S.fixed:S.auto}`);break;
       }
       case 'festival': {
@@ -1314,6 +1332,11 @@
     if(!target)return;
     if(target.tagName==='A'&&(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))return;
     if(menu.open)menu.close();
+    if(target.matches('.dive-idx')){
+      diveMode=!diveMode;
+      target.setAttribute('aria-pressed',String(diveMode));
+      setProjectFilter(projectFilter,false);return;
+    }
     if(target.dataset.journal){journal(target.dataset.journal);return;}
     if(target.dataset.filter){setProjectFilter(target.dataset.filter,true);return;}
     if(target.dataset.blogFilter){setBlogFilter(target.dataset.blogFilter,true);return;}
@@ -1332,6 +1355,7 @@
     if(target.dataset.commandFill){const input=$('#screen-command')||$('#terminal-command');input.value=target.dataset.commandFill;input.focus();input.select();}
     switch(target.dataset.action){
       case 'more':menu.showModal();break;
+      case 'seasons':window.NiansiaSeasons?.open();break;
       case 'motion-panel':toggleMotionMenu(true);break;
       case 'rail':{
         const closed=root.classList.toggle('rail-closed');
@@ -1418,7 +1442,7 @@
     if(compact.matches && (view!=='projects'||projectId))return;
     if(event.key==='ArrowLeft'){event.preventDefault();goBack();return;}
     if(['ArrowUp','ArrowDown','Home','End'].includes(event.key)&&!projectId){event.preventDefault();moveSelection(event.key);return;}
-    if(event.key==='ArrowRight'||(event.key==='Enter'&&!target.closest('button,a'))){event.preventDefault();if(view==='projects'&&!projectId){if(visibleProjects().length)navigate('projects',projects()[selectedProject].id,{keyboard:true});}else if(!projectId)navigate(paths[selectedNav],'',{keyboard:true});}
+    if(event.key==='ArrowRight'||(event.key==='Enter'&&!target.closest('button,a,summary'))){event.preventDefault();if(view==='projects'&&!projectId){if(visibleProjects().length)navigate('projects',projects()[selectedProject].id,{keyboard:true});}else if(!projectId)navigate(paths[selectedNav],'',{keyboard:true});}
   });
   reduced.addEventListener('change',applyMotion);
   window.addEventListener('pageswap',event=>{ if(!motion('pages')) event.viewTransition?.skipTransition(); });
@@ -1440,6 +1464,11 @@
     locale:()=>locale, t, projects, view:()=>({view,projectId}), store, esc, icon,
     navigate, setTheme:pickTheme, theme:()=>theme, themes, themeGroups, darkThemes, setLanguage:changeLanguage, setMotion, motion, toast, message, record,
     previewTheme, endPreview, pickTheme, runCommand, paths:()=>paths, files:()=>files, navLabel, pubList, pubText, pubHidden, pubCopy, briefCopy, pubSeg, bibtexAll, modKey,
+    skyCopy, skyOverride, setSky(part){
+      if(part!=='auto'&&!Object.hasOwn(SKY_ICON,part))return;
+      try{if(part==='auto')sessionStorage.removeItem('niansia-sky');else sessionStorage.setItem('niansia-sky',part);}catch{}
+      tickClock();
+    },
     toggleStyles, openStyles:()=>toggleStyles(true), motionParts:()=>({...motionParts}), allMotionOff:allOff, openMotion:()=>toggleMotionMenu(true)
   };
   document.documentElement.dataset.theme = theme;

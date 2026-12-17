@@ -36,6 +36,14 @@ Interactive parts (replays, sliders, galleries) are listed in `WIDGETS` in `tool
 
 An in-browser attack playground under the AI-security research direction, listed as a project (`adversarial-lab`). Its source, training and evaluation live in **[niansia/adversarial-lab](https://github.com/niansia/adversarial-lab)**; this site hosts the published page (`lab/adversarial/`) and its files (`assets/advlab/`: the JavaScript engine, the decision-map worker, float16 weights, `robustness.json`, sample digits). To update it, retrain or change the page in that repository and copy `web/*` into `assets/advlab/` (the page itself goes to `lab/adversarial/index.html` with absolute asset paths).
 
+## Project deep dives
+
+Each project can have a question, short story, three annotated steps, a technical explanation and a limitation in `projects_src/dive-*.json`. Edit the English and Traditional Chinese source once. `tools/build_static.py --public-content` builds the standalone pages and the Simplified Chinese edition. `quarto render` then shares exactly those localized sections with the terminal via `_site/assets/js/project-dives.js`. Use `dive` to browse questions or `dive lumigrid` to open a project. New projects without an article retain their regular description.
+
+## Seasons and hidden commands
+
+The window control, clock and phone menu open the same scene. `season` and `weather` also accept a preview name. Seasons follow the northern calendar and the visitor's clock. Weather is illustrative and uses no location or external service. The preview lasts for this tab. The background motion switch, system reduced motion and tab visibility control the animation loop. The three engineering puzzles are accessible from the home logo or `eggs` and store progress locally.
+
 ## Knowledge map and word cloud
 
 Publishing to `main` rebuilds the public feeds, checks their atlas links and renders the site. Open [the map](https://niansia.com/zh-tw/#atlas) to switch between constellations and the word cloud. Both read the same feeds on page load. Each changed file gets a new cache key.

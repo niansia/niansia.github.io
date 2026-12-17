@@ -1,0 +1,146 @@
+{
+  "zerostel": {
+    "en": {
+      "question": "Which turn made that folder disappear?",
+      "story": "You ask a coding assistant to tidy up a project. A test that passed a minute ago now fails, and the folder it needs is gone. You had edits of your own before the assistant started. Going back to the last Git commit would take you too far.",
+      "steps": [
+        ["Find the last good run", "In the Zerostel demo, a test passes before the assistant starts. The next run fails. Those two results narrow the search to a single turn."],
+        ["Follow the files", "Open the timeline and look between those runs. A shell command removed src/legacy. The snapshots on either side show exactly which files disappeared."],
+        ["Undo the turn", "Run zerostel undo to put the files back as they were before that turn. Rerun the same test to see whether the missing folder explains the failure."]
+      ],
+      "technical": "Zerostel takes a snapshot before and after each tool call that can change files. A separate local Git repository stores identical content once and leaves the project’s staging area alone. Each log entry carries an HMAC over the event and the previous link. Running zerostel verify checks that chain for edits.",
+      "limit": "A snapshot captures a boundary. If a single shell command creates a temporary file and deletes it before returning, neither snapshot contains that file."
+    },
+    "zh-TW": {
+      "question": "AI 是在哪一步把資料夾刪掉的？",
+      "story": "請 AI 幫忙整理程式，剛才還跑得過的測試突然失敗了。仔細一看，整個資料夾都不見了。偏偏你在交給 AI 之前，自己也改了幾行，還沒存進 Git。整個專案一口氣還原到上一次提交，自己的進度也可能跟著消失。",
+      "steps": [
+        ["找出時間點", "在 Zerostel 的示範裡，同一個測試前一次通過，下一次就失敗了。兩次之間，AI 只動手改了一輪。"],
+        ["對照檔案", "沿著時間軸往回看，會發現有一行指令刪了 src/legacy。對照執行前後的快照，就能看出少了哪些檔案。"],
+        ["退回一輪", "用 zerostel undo 回到這一輪開始前，再跑一次原本的測試，看看問題是不是出在那個資料夾。"]
+      ],
+      "technical": "凡是可能改到檔案的工具，Zerostel 都會在呼叫前後各拍一次快照，連 shell 指令也算。快照存在本機另一個 Git 儲存庫，相同內容只存一份，專案原本的暫存區也保持原樣。每筆事件都和上一筆的驗證碼一起計算 HMAC，執行 zerostel verify 就能逐筆檢查紀錄有沒有被改過。",
+      "limit": "快照只看得到指令執行前後的狀態。假如同一道指令建立了暫存檔，又在結束前刪掉，兩張快照裡都看不到它。"
+    }
+  },
+  "contextsec": {
+    "en": {
+      "question": "Why did the AI get the whole invoice?",
+      "story": "An employee asks an AI assistant about an invoice. The reply looks fine. Behind that short answer, the example app’s code sends every field on the invoice to the model, including the billing address. What would a reviewer need to see to catch that?",
+      "steps": [
+        ["Read the data model", "The example service hosts several companies. Its database schema puts a company ID and a billing address on each invoice. Both matter when the invoice leaves the database."],
+        ["Trace one request", "The handler looks up an invoice by ID alone. It logs the entire record, then converts the same record to text and sends it to the model."],
+        ["Separate the decisions", "ContextSec flags the missing company check and the unfiltered transfer separately. The reviewer can follow each finding to the line of code that prompted it."]
+      ],
+      "technical": "ContextSec 0.4.1 reads a bounded set of local files without running the app. Finding AI and personal data in the same project makes a combined check a candidate. The data flow in the request handler makes it required. A ledger tracks applicability and verification separately, so a missing verification can still block a release.",
+      "limit": "The invoice app is a deliberately incomplete example. The review identifies a path through the code. Establishing whether any customer data actually left a running service would take operational records."
+    },
+    "zh-TW": {
+      "question": "問一張發票，為什麼連地址都傳給了 AI？",
+      "story": "員工請 AI 查一張發票，畫面上的回答很正常。翻開範例程式才發現，這段程式會把整張發票的資料送給模型，連帳單地址都包括在內。光看回答，誰會想到要查這件事？",
+      "steps": [
+        ["先看發票", "這套服務讓好幾家公司共用同一個資料庫。從欄位可以看出，每張發票都記著所屬公司和帳單地址。"],
+        ["沿著請求追", "程式只憑發票編號查詢，接著把整筆資料寫進日誌，又把同一筆資料轉成文字，傳給模型。"],
+        ["分開查兩件事", "查詢時有沒有核對公司？傳給模型前有沒有篩選欄位？ContextSec 把兩個問題分開列出，各自標明相關程式碼的位置。"]
+      ],
+      "technical": "ContextSec 0.4.1 限定讀取本機檔案的數量與大小，分析時不執行程式。專案裡同時出現 AI 和個資，兩者的交集先列為候選。追到發票資料確實流進模型請求，才升為必查項目。每一項都分開記錄「是否適用」與「是否通過驗證」，攸關發布的必要檢查缺了證據，也會擋下發布。",
+      "limit": "這是刻意留下缺漏的範例。程式碼能指出資料可能走的路，實際上有沒有傳出過客戶資料，仍得查服務運作時的紀錄。"
+    }
+  },
+  "merriv": {
+    "en": {
+      "question": "Same accuracy. Did the model miss the same digits?",
+      "story": "Two versions of a handwriting model both scored 94.75% on the same digits. Look at the answers side by side and one digit the old model got right is now wrong. Another went the other way. The changes canceled out in the average.",
+      "steps": [
+        ["Pair the answers", "Merriv lines up the FP16 model and a smaller INT8 version on all 629 images. Each row shows whether either model changed its answer from right to wrong or back again."],
+        ["Look at heavier strokes", "Before running either model, the experiment singled out 386 images with more ink. In this group, the smaller model lost one correct answer and gained none."],
+        ["Change the calibration", "Keep the weights fixed and deliberately narrow the range used to encode values. At a scale of 0.55, accuracy on the heavier strokes falls from 95.60% to 89.12%."]
+      ],
+      "technical": "For the high-ink group, the CPU ONNX experiment allowed a drop of 1.5 percentage points. The paired Tango score interval for the change at scale 0.55 ran from −10.1 to −3.6 points at 95% confidence. Even the upper end missed the cutoff. Merriv recorded BLOCK alongside both model hashes and the policy that produced the decision.",
+      "limit": "The experiment deliberately narrowed the calibration range to trigger a regression. It tells us how the release check responds to that error. It gives no estimate of how often INT8 models regress in production."
+    },
+    "zh-TW": {
+      "question": "準確率一樣，兩個模型認錯的數字也一樣嗎？",
+      "story": "把手寫數字辨識模型縮小後，前後兩版的準確率都是 94.75%。把答案逐張攤開來看，有一張原本讀得對，現在讀錯了。剛好另有一張從錯變對，算總分時，兩筆變化就這麼抵消了。",
+      "steps": [
+        ["逐張對答案", "同一批 629 張圖，分別交給原本的 FP16 模型和縮小後的 INT8 模型。每張圖都留下兩版答對或答錯的紀錄。"],
+        ["挑出墨色重的字", "實驗事先按墨量挑出 386 張圖。單看這一組，新版少答對一張，卻沒有任何一張從錯變對。"],
+        ["縮小校準範圍", "這次固定模型權重，刻意把校準用的輸入縮到原來的 0.55 倍。墨量高的這組，準確率從 95.60% 掉到 89.12%。"]
+      ],
+      "technical": "這次 CPU 上的 ONNX 實驗，事先約定高墨量組的準確率最多能掉 1.5 個百分點。用配對的 Tango 分數法估計，校準倍率 0.55 時，準確率差值的 95% 信賴區間落在 −10.1 到 −3.6 個百分點。連上界都低於門檻，Merriv 便把 BLOCK 判定、兩個模型檔的雜湊與採用的規則寫進同一份報告。",
+      "limit": "縮小校準範圍是實驗刻意安排的負對照，用來確認檢查能否攔下這類退步。光靠這次結果，無法估計實際部署時出錯的頻率。"
+    }
+  },
+  "kcrashlab": {
+    "en": {
+      "question": "How many steps does it take to reproduce a failure?",
+      "story": "Imagine handing someone a list of 14 actions that made a simulator fail. Nine of them just ask for statistics. They look harmless, but which can you skip? Drop the wrong one and you might spend the afternoon investigating a different failure.",
+      "steps": [
+        ["Name the failure", "KCrashLab records a signature for the original failure. Every shorter sequence has to produce an exact match before it can replace the previous one."],
+        ["Trim the sequence", "After 53 attempts, the recorded case is down to three actions. Reset the simulator, select mode 2, then submit a record."],
+        ["Start fresh", "Run those three actions from a clean state three times. All three runs return the original signature, so the shorter case passes the replay check."]
+      ],
+      "technical": "KCrashLab normalizes inputs into a versioned JSON format called Case IR. A SHA-256 digest identifies the case independently of how the original file was formatted. In this experiment, the encoded input shrank from 552 to 188 bytes. A separate verifier checks that the report and replay records agree with the case in the evidence bundle.",
+      "limit": "The target is a synthetic state machine. These three matching replays establish repeatability inside the simulator. A claim about a Windows driver would need a separate experiment."
+    },
+    "zh-TW": {
+      "question": "重現同一個錯誤，真的需要十四步嗎？",
+      "story": "有人交給你一份能讓模擬器出錯的操作紀錄。十四步裡，光是查詢統計資料就占了九步。看起來都能省，但萬一刪掉其中一步，程式還是會出錯，卻已經換成另一個問題了呢？",
+      "steps": [
+        ["認出原來的錯", "KCrashLab 先記下原始錯誤的特徵，組成一份簽章。之後每次縮短操作，都要拿新結果跟它逐一比對。"],
+        ["把步驟減到三個", "經過 53 次嘗試，這份紀錄只剩下三個動作。重設模擬器、切換到模式 2，最後送出一筆資料。"],
+        ["從頭再試三次", "每次都從乾淨的初始狀態開始，照著這三步重做。三次得到的簽章都和原來完全相同，這份精簡版才算過關。"]
+      ],
+      "technical": "KCrashLab 把輸入整理成帶有版本號的 JSON 格式，稱為 Case IR，再以 SHA-256 辨識案例。這樣一來，原始檔案即使排版不同，相同的內容仍能對上同一個案例。這次輸入從 552 縮到 188 位元組。拿到證據包的人還能用驗證器交叉比對案例、重播紀錄與報告，檢查三者是否一致。",
+      "limit": "實驗對象是模擬器裡的人造狀態機。三次成功重播能確認模擬結果可重現，真實 Windows 驅動程式的行為仍得另外驗證。"
+    }
+  },
+  "ai-repo-gardener": {
+    "en": {
+      "question": "Who still needs a file called worker_old.py?",
+      "story": "An assistant renamed a Python module and switched the app to the new name. You can search every Python file and never see the old name again. Delete the old file, though, and the next time the container starts, it will look for exactly that name.",
+      "steps": [
+        ["Compare the two files", "In the example, worker.py and worker_old.py contain the same function. The app now imports worker. That makes the old file look like a spare copy."],
+        ["Read the startup line", "The Dockerfile still says python -m worker_old. The container can start that module directly, without any other Python file importing it."],
+        ["Keep the old file", "AI Repo Gardener counts the old module as a second way into the program. All three Python files are reachable, so the deletion plan stays empty."]
+      ],
+      "technical": "The analyzer traces imports from application and deployment entry points, then checks the structure of the code and where callers moved. In the demo version, a replacement needs at least 0.85 confidence and at most 0.20 risk to qualify for deletion review. Applying a reviewed plan also requires matching file hashes and successful validation in an isolated copy.",
+      "limit": "Python can choose a module by name at runtime. When the analyzer encounters a dynamic import it cannot resolve, it disables automatic deletion across the repository and leaves the decision to a reviewer."
+    },
+    "zh-TW": {
+      "question": "檔名都加了 old，還有誰在用它？",
+      "story": "AI 幫你把一個 Python 模組改了名，主程式也跟著改好了。翻遍其他 Python 檔，找不到任何地方還在用舊名字。可是一旦刪掉舊檔，下次部署時，容器連啟動都會出問題。",
+      "steps": [
+        ["比對新舊檔", "範例裡的 worker.py 和 worker_old.py 連函式內容都一樣。主程式已經改用新檔，舊檔看起來只是多出來的副本。"],
+        ["讀一行啟動指令", "線索藏在 Dockerfile 裡。容器一啟動就執行 python -m worker_old，根本不用等其他程式來載入舊檔。"],
+        ["保留舊檔", "AI Repo Gardener 把這行指令也當作程式入口。從兩個入口往下追，三個 Python 檔都用得上，刪除清單自然是空的。"]
+      ],
+      "technical": "分析器從應用程式和部署指令的入口追蹤 import，再比對新舊檔的語法樹，確認呼叫端搬到哪裡。示範版本要求取代關係的信心至少達 0.85，風險不得高於 0.20，才可能列入刪除計畫。即使有人審過計畫，套用前仍須核對檔案雜湊，並在隔離副本裡跑完指定的驗證。",
+      "limit": "有些 Python 程式執行到一半才決定要載入哪個模組。遇到無法判讀的動態載入，工具會停用整個專案的自動刪除，留給人判斷。"
+    }
+  },
+  "psg": {
+    "en": {
+      "question": "Why did a rounding fix change the partner API?",
+      "story": "A shop sells an item for $19.99. After 15% off, the price should come to $16.99. In the demo, the assistant gets the price right. It also adds a currency option to the function other companies call to get a quote. Who asked for that change?",
+      "steps": [
+        ["Agree on the job", "Write down the exact price the shop expects. Only pricing.py is open for edits. The partner interface is read-only, and the old export module is off limits."],
+        ["Check what changed", "PSG finds three extra changes in the working tree. The assistant edited the partner interface, rewrote an export line and added an unrequested helper file."],
+        ["Show the fix works", "After those edits are removed, both pricing checks pass. The task stays blocked until the recorded test result is linked to the $16.99 acceptance criterion."]
+      ],
+      "technical": "PSG reads the final diff from Git and checks it against the file permissions sealed for this task. The runtime ties each verification result to the working tree it tested. A later edit invalidates that evidence. In this run, the gate returned SHIPPABLE once the approved change and its acceptance evidence matched.",
+      "limit": "The review also turned up an older bug that lets a quote accept a negative price. PSG recorded it for follow-up. A completed rounding task leaves that separate bug open."
+    },
+    "zh-TW": {
+      "question": "只想修個四捨五入，怎麼連報價介面都改了？",
+      "story": "店裡一件商品原價 19.99 美元，打八五折後應該收 16.99 美元。示範裡，AI 把金額算對了，還順手替合作廠商用的報價函式加了幣別選項。可是，誰說這次可以動到那個介面？",
+      "steps": [
+        ["寫下約定", "先寫清楚折扣後該收多少錢。這次只准改 pricing.py，報價介面只能看，舊的匯出模組則完全不能碰。"],
+        ["核對實際修改", "PSG 找出三處多做的修改。除了替報價函式加參數，AI 還改寫了一行匯出程式，另外新增了一個處理金額的檔案。"],
+        ["拿結果來驗收", "撤回這三處改動後，兩項計價檢查都通過了。還得把測試紀錄對應到「應收 16.99 美元」這條驗收條件，任務才算完成。"]
+      ],
+      "technical": "PSG 直接從 Git 讀取最終差異，逐一核對任務開始時就已固定的檔案權限。執行環境會把驗證結果綁定到當時的工作目錄狀態。只要後來又動了程式，舊的測試結果就會失效。這次示範最後只留下允許的計價修改，驗收條件也有相符的執行紀錄，PSG 才給出 SHIPPABLE 的判定。",
+      "limit": "審查還發現，報價函式原本就能接受負數價格。PSG 把它記成另一件待辦，這次修好四捨五入，負數問題依然存在。"
+    }
+  }
+}

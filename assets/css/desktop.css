@@ -45,11 +45,22 @@
 .desktop-controls .icon-button .icon{width:20px;height:20px;stroke-width:1.85}
 :root .window-clock{margin:0;gap:7px;color:var(--muted);background:none;padding:0;font:500 13px var(--mono);white-space:nowrap}
 :root .window-clock .icon{width:17px;height:17px;color:var(--accent)}
-.locale-option{position:relative;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 5px;font:600 13px var(--mono);border-radius:8px}
+.locale-option{position:relative;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 5px;font:600 13px var(--mono);color:var(--ink);border-radius:8px}
 .locale-option svg:last-of-type{width:14px}
+/* The transparent language control still paints a native popup. Pair its
+   text and background explicitly so Bootstrap's light body colour never
+   meets dark-mode system text. Even glass menus need an opaque backing. */
+:root[data-theme='glass']:not([data-fskin]){--popup-bg:#fff}
+:root[data-theme='glass-night']:not([data-fskin]){--popup-bg:#22243a}
+:where([data-terminal-app]) select,:where([data-terminal-app]) select option{
+  color-scheme:inherit;color:var(--ink);background-color:var(--popup-bg,var(--surface))
+}
+/* A light holiday skin can temporarily override a dark base style. */
+:root[data-theme][data-fskin] .heat-foot input{color-scheme:inherit}
 .locale-option select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .locale-option:focus-within,.inline-command-form:focus-within{outline:2px solid var(--accent);outline-offset:1px}
-.locale-option:hover,.rail-toggle:hover{color:var(--accent);background:var(--wash)}
+.locale-option:hover,.rail-toggle:hover{background:var(--wash)}
+.locale-option:hover svg,.rail-toggle:hover{color:var(--accent)}
 :root .workspace{grid-template-columns:var(--rail-w) minmax(0,1fr)}
 :root .workspace .explorer{padding:10px 12px;background:var(--rail);gap:4px}
 :root .explorer-heading{margin:0;padding-left:15px;align-items:center;font:750 12px var(--sans);letter-spacing:.06em;text-transform:uppercase}

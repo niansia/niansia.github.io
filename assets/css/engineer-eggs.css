@@ -1,0 +1,64 @@
+/* Secret menu uses the terminal's active palette, including festival skins. */
+.window-bar .brand{touch-action:manipulation}
+dialog.ns-eggs{
+  width:min(440px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);
+  padding:0;border:1px solid var(--line);border-radius:20px;margin:auto;overflow:auto;overscroll-behavior:contain;
+  background:var(--surface);color:var(--ink);box-shadow:var(--shadow-lg);font:600 15px/1.65 var(--sans)
+}
+.ns-eggs::backdrop{background:rgb(16 13 36 / .45);backdrop-filter:blur(5px)}
+.ns-eggs :is(header,footer){display:flex;align-items:center;gap:10px;padding:8px 20px;background:var(--rail)}
+.ns-eggs header{border-bottom:1px solid var(--line)}
+.ns-eggs footer{border-top:1px solid var(--line);min-height:56px;justify-content:space-between}
+.ns-eggs code,.ns-eggs small,.ns-eggs .egg-score{color:var(--muted);font:600 13px/1.6 var(--mono);padding:0;background:none}
+.ns-eggs .egg-cat{width:48px;color:var(--accent)}
+.ns-eggs button{display:flex;gap:6px;justify-content:center;align-items:center;min-height:44px;border-radius:9px;padding:5px 10px;color:var(--ink);font:700 14px/1.3 var(--sans);touch-action:manipulation}
+.ns-eggs .icon{width:19px;height:19px;flex-shrink:0}
+.ns-eggs [data-egg-close]{margin-left:auto;margin-right:-8px;width:44px}
+.ns-eggs section{padding:20px 24px}
+.ns-eggs h2{font:800 24px/1.25 var(--sans);letter-spacing:-.025em;margin:0;outline:none;border:0;padding:0}
+.ns-eggs p{margin:9px 0 15px;line-height:1.65;font-size:15px}
+.ns-eggs footer button,.ns-eggs .egg-stamp{color:var(--accent)}
+.ns-eggs .egg-stamp{display:grid;place-items:center;width:30px;height:30px;border:1px dashed currentColor;border-radius:50%;transform:rotate(12deg)}
+.ns-eggs .egg-list button{width:100%;justify-content:flex-start;text-align:left;gap:12px;min-height:70px;padding:10px 6px}
+.ns-eggs .egg-list button+button{border-top:1px solid var(--line)}
+.ns-eggs .egg-list b{display:block;font:750 16px/1.45 var(--sans)}
+.ns-eggs .egg-list code{font-size:12px;overflow-wrap:anywhere}
+.ns-eggs .egg-list button>:last-child{flex-shrink:0;margin-left:auto}
+.ns-eggs .egg-symbol{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--wash);color:var(--accent);flex-shrink:0}
+.ns-eggs .egg-screen{display:flex;gap:10px;background:var(--rail);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.ns-eggs .egg-timer{flex-direction:column}
+.ns-eggs .egg-timer code{color:var(--ink);font-size:14px}
+.ns-eggs .egg-timer b{color:var(--accent);background:var(--wash)}
+.ns-eggs .egg-controls,.ns-eggs .egg-bits{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.ns-eggs .egg-controls button,.ns-eggs .egg-bits button{flex:1 1 auto;border:1px solid var(--line);background:var(--surface);font:700 14px/1.3 var(--mono)}
+.ns-eggs .egg-lunch,.ns-eggs .egg-byte{align-items:center;justify-content:space-between}
+.ns-eggs .egg-byte b{font:750 32px/1 var(--mono);color:var(--accent)}
+.ns-eggs .egg-byte code{font-size:20px}
+.ns-eggs .egg-bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.ns-eggs .egg-bits button{gap:3px;flex-direction:column;padding:7px 0}
+.ns-eggs .egg-bits b{font-size:20px}
+.ns-eggs .egg-bits small{font-size:12px}
+.ns-eggs .egg-lunch b{display:block;font:700 14px/1.5 var(--sans);word-break:keep-all}
+.ns-eggs .egg-stack{flex-shrink:0;display:flex;flex-direction:column-reverse;align-items:center;gap:2px;border-bottom:4px solid var(--muted);border-radius:5px;min-height:76px;width:90px;padding-bottom:3px}
+.ns-eggs .egg-stack i{display:block;border:2px solid #763e2e;border-radius:5px;width:72px;height:13px}
+.ns-eggs .egg-stack .egg-layer-0{background:radial-gradient(ellipse,#c88139 18%,transparent 23%) 0 0/14px 10px,#ffde9b;height:19px;border-radius:11px 11px 6px 6px}
+.ns-eggs .egg-stack .egg-layer-1{background:repeating-linear-gradient(60deg,#fd8976 0 6px,#ffd1bb 6px 9px);width:68px}
+.ns-eggs .egg-stack .egg-layer-2{background:#ffcd3e;height:9px;width:76px}
+@media(hover:hover){.ns-eggs button:hover{background:var(--wash)}}
+.ns-eggs button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.ns-eggs button[aria-pressed=true] small{color:inherit}
+.ns-eggs .egg-report{margin:12px 0 0;color:var(--muted);font-size:14px;min-height:2lh}
+.ns-eggs .is-solved{color:var(--accent);font-weight:700}
+@media(max-width:430px){
+  .ns-eggs section{padding:16px}
+  .ns-eggs :is(header,footer){padding:6px 14px}
+  .ns-eggs .egg-bits{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ns-eggs .egg-list button{gap:9px;padding-inline:0}
+  .ns-eggs .egg-timer code{font-size:clamp(11px,3.8vw,14px)}
+  .ns-eggs .egg-controls:has([data-food]){display:grid;grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:no-preference){
+  :root[data-fx-ui=on] .ns-eggs[open]{animation:egg-show .22s var(--ease)}
+  :root[data-fx-ui=on] .ns-eggs .is-solved{animation:egg-show .18s var(--ease)}
+}
+@keyframes egg-show{from{opacity:0;transform:translateY(6px)}}

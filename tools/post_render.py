@@ -150,11 +150,28 @@ def fallback_projects(prefix: str) -> str:
 
 # Change the feed URLs when their actual contents change. A repeat visitor
 # should never load a new index against yesterday's registry from cache.
-REGISTRIES = ("portfolio-data", "notes-data", "blog-data", "publications-data", "atlas-data", "atlas")
+REGISTRIES = ("portfolio-data", "notes-data", "blog-data", "publications-data", "atlas-data", "atlas", "project-dives", "seasons", "engineer-eggs", "lab-terminal", "terminal-commands")
 REGISTRY_SCRIPT = re.compile(r'(<script src="(?:\.\./|\./|/)*assets/js/)([\w-]+)\.js(?:\?[^"]*)?"')
 
 
+def build_dives() -> None:
+    """Share exactly the rendered, escaped article between both views."""
+    editions = {}
+    for lang, suffix in (("en", ""), ("zh-TW", "zh-tw/"), ("zh-CN", "zh-cn/")):
+        editions[lang] = {}
+        for path in (OUT / "p").glob(f"*/{suffix}index.html"):
+            page = path.read_text(encoding="utf-8")
+            match = re.search(r'<section id="deep-dive" .*?</section>', page, re.S)
+            if match:
+                title = re.search(r'<h2 id="dive-title">(.*?)</h2>', match[0], re.S)
+                editions[lang][path.relative_to(OUT / "p").parts[0]] = {
+                    "question": title[1], "html": match[0]}
+    output = "window.NIANSIA_DIVES=" + json.dumps(editions, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    (OUT / "assets/js/project-dives.js").write_text(output, encoding="utf-8")
+
+
 def main() -> None:
+    build_dives()
     versions = {name: hashlib.sha256((OUT / "assets/js" / f"{name}.js").read_bytes()).hexdigest()[:12]
                 for name in REGISTRIES}
 

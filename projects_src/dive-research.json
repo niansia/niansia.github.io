@@ -1,0 +1,254 @@
+{
+  "lumigrid": {
+    "en": {
+      "question": "How dark should a night sky stay?",
+      "story": "Try lifting the shadows in a night photo until you can see the street. Now look up. Has the sky turned grey? Test image 305 brought this problem home. LumiGrid brightened the sky even though it was dark in the reference photo. Which shadows belong in the picture?",
+      "steps": [
+        [
+          "Read the whole scene",
+          "A thumbnail puts the street and sky in the same frame. A small network uses it to plan how the brightness and colour should change across the photo."
+        ],
+        [
+          "Work at full size",
+          "Back in the original photo, each pixel gets its own adjustment by blending nearby settings. A patch of sky can take a different curve from a patch of road."
+        ],
+        [
+          "Check the shadows",
+          "Brightening also brings out speckles. A second network compares the original and the brightened photo, working in overlapping tiles to clean up the noise."
+        ]
+      ],
+      "technical": "A CNN turns a 256 × 256 thumbnail into a 16 × 16 × 8 bilateral grid. Trilinear interpolation by position and learned luminance gives each pixel a set of Zero-DCE curves and a colour matrix. On 20 held-out NTIRE 2025 pairs, the grid and the NAFNet refiner each scored 22.85 dB PSNR alone. SSIM told them apart at 0.768 and 0.833 respectively. Together they reached 24.57 dB and 0.840.",
+      "limit": "Across those 20 images, the learned luminance coordinates fell in just two of eight bins. A run with the coordinate held constant could tell us how much that dimension contributes."
+    },
+    "zh-TW": {
+      "question": "夜景裡的天空，該保留幾分黑？",
+      "story": "試著把夜景的暗部拉亮，直到看得清路面。再抬頭看，天空是不是也跟著泛白了？第 305 張測試照就碰上這個問題。參考照片裡，天空還是黑的，LumiGrid 卻把它也照亮了。",
+      "steps": [
+        [
+          "先看整張照片",
+          "把夜景縮小，讓模型一眼看見天空和街道的相對位置，先替畫面各處安排亮度和色調。"
+        ],
+        [
+          "回原圖逐點調光",
+          "原圖裡每個像素都從鄰近幾組設定中取值，混出自己的調光曲線。路面和天空就能分開調整。"
+        ],
+        [
+          "收拾暗部雜訊",
+          "拉亮之後，原本藏在暗處的雜點也冒了出來。第二個模型對照原圖和提亮的照片，分塊去除雜訊。"
+        ]
+      ],
+      "technical": "卷積網路從 256 × 256 縮圖預測 16 × 16 × 8 雙邊網格，依位置和亮度座標做三線性內插，取出 Zero-DCE 曲線與色彩矩陣。在 NTIRE 2025 的 20 組保留影像上，網格和 NAFNet 單獨使用時的 PSNR 同為 22.85 dB，SSIM 卻分別為 0.768 和 0.833。合用時達到 24.57 dB 和 0.840。",
+      "limit": "這 20 張圖裡，亮度座標只落在八層中的兩層。多設幾層到底有多少幫助？下一步可以固定亮度座標，再跑一次對照實驗。"
+    }
+  },
+  "adversarial-lab": {
+    "en": {
+      "question": "You still see a 7. Why did the model change its mind?",
+      "story": "Start with the handwritten 7 that opens the lab. Watch the bars for all ten digits as the pixels change. One of the other bars can overtake the 7 while the sloping stroke still looks perfectly familiar. Which parts of the image carried so much weight for the classifier?",
+      "steps": [
+        [
+          "Read the original",
+          "Look at the model’s first guess and its closest rival. Keep the original 7 on the left as a reference for your own eyes."
+        ],
+        [
+          "Watch the pixels",
+          "PGD nudges pixel brightness a little at a time. The centre panel isolates the changes. Follow the bar for 7 and see whether another digit takes the lead."
+        ],
+        [
+          "Switch models",
+          "Give the altered 7 to a second model that practised on examples like this during training. Then try an attack tailored to that model and compare the two outcomes."
+        ]
+      ],
+      "technical": "PGD steps along the sign of the input gradient, projecting back into the allowed pixel range and an L∞ ball around the original. At ε = 0.2 on a 0–1 scale, separate 40-step attacks on 2,000 MNIST images left the standard model at 0.20% accuracy and the adversarially trained one at 92.15%. The latter scored 95% when the examples came from the standard model.",
+      "limit": "Those figures cover one attack setting and one random start per image. A stronger search might find more failures. On a drawing of your own, the lab takes the model’s initial guess as the label."
+    },
+    "zh-TW": {
+      "question": "明明還是個 7，模型怎麼改口了？",
+      "story": "打開實驗室，先看預設的手寫數字 7。留意圖表裡每個數字的機率，像素一點一點改變，別的數字就可能追過 7。再回頭看那一撇，明明還是熟悉的樣子。模型到底在意哪些地方？",
+      "steps": [
+        [
+          "記下第一眼",
+          "先看模型把原圖認成哪個數字，再看誰排第二。左邊那張 7 會留在原位，方便你隨時比對。"
+        ],
+        [
+          "看哪裡變了",
+          "PGD 每次只調整一點亮暗。中間那格單獨顯示動過的像素，對照機率圖，看看有沒有哪個數字超過 7。"
+        ],
+        [
+          "換個模型試試",
+          "把改過的 7 交給訓練時就看過這類干擾的模型。接著針對它重新產生干擾，兩次結果一樣嗎？"
+        ]
+      ],
+      "technical": "PGD 沿輸入梯度的正負方向更新，每步都把像素限制在合法範圍和原圖的 L∞ 鄰域內。像素值介於 0 到 1，設 ε = 0.2，在 2,000 張 MNIST 測試圖上分別對兩個模型跑 40 步，普通模型的準確率為 0.20%，對抗訓練模型為 92.15%。若把前者的擾動直接移給後者，後者則有 95%。",
+      "limit": "這組評估每張圖只用一個隨機起點，換更強的攻擊還可能找到更多錯例。自己手寫時，實驗室會把模型的初次預測當作標籤。"
+    }
+  },
+  "chromarecover": {
+    "en": {
+      "question": "Same colours, same number of tiles. Where did 820 go?",
+      "story": "One mosaic hides the digits 820. Its twin uses the same colours and the same number of special tiles, scattered in different places. Count the colours and you get a tie. To tell the pictures apart, you have to ask where those tiles sit and whether they form strokes.",
+      "steps": [
+        [
+          "Separate the colours",
+          "Look at the tiles by hue, then account for local shading. A group that stands out in one view may blend into the background in another."
+        ],
+        [
+          "Try several outlines",
+          "Each way of grouping tiles gives a different candidate outline. The 820 example produced 156 distinct masks. An overlay shows exactly which tiles each mask keeps."
+        ],
+        [
+          "Test the lookalike",
+          "Run the same checks on the shuffled plate. The tiles in 820 form a pattern strong enough to keep. On the lookalike, the result stays uncertain."
+        ]
+      ],
+      "technical": "The candidates come from clustering, thresholding and spatial grouping across views including Lab chroma and opponent colour channels. The winning mask for 820 scored 0.888 in decision confidence. Its runner-up overlapped it closely at 0.835 intersection over union, so a narrow lead was acceptable. The decoy scored 0.313, well below the 0.74 threshold.",
+      "limit": "A reliable patch can be a small part of the shape. On the 2026 plate, every selected pixel belonged to the digits, yet the mask covered only 10% of their total area."
+    },
+    "zh-TW": {
+      "question": "色塊一樣多，820 怎麼不見了？",
+      "story": "兩張拼貼圖用的顏色一樣，連特殊色塊的數量都相同。一張藏著 820，另一張把那些色塊打散了。光數顏色，兩張圖會打成平手。要找回數字，得看這些色塊落在哪裡，能不能連成筆畫。",
+      "steps": [
+        [
+          "把顏色拆開看",
+          "先比色塊本身的色彩，再扣掉局部陰影的影響。原本混在背景裡的一群色塊，換個角度看可能就分得開。"
+        ],
+        [
+          "試畫幾種輪廓",
+          "每種分組方式都能圈出一批像素。光是 820 這張圖，就有 156 種不同的遮罩，疊回原圖就看得出各自圈了哪裡。"
+        ],
+        [
+          "拿打散的圖對照",
+          "用同一套條件檢查兩張圖。820 的色塊排列有足夠的規律，打散後那張則得到「不確定」的結果。"
+        ]
+      ],
+      "technical": "演算法從 Lab 色度、對立色等不同表示出發，透過分群、門檻切分和空間分組產生候選遮罩。820 的最佳遮罩決策信心為 0.888，和第二名的交並比（IoU）達 0.835，兩者圈到的範圍很接近，因此即使分差小也能通過。打散後的圖只得到 0.313，低於 0.74 的門檻。",
+      "limit": "圈得準也可能圈得太少。以另一張藏著 2026 的圖為例，選到的像素全在數字上，卻只涵蓋了全部筆畫面積的 10%。"
+    }
+  },
+  "taiwan-exam": {
+    "en": {
+      "question": "Can you solve the question once the answer key is gone?",
+      "story": "Suppose the solution to a geometry problem uses a length that’s missing from the diagram. With the answer key open, it’s easy to read straight past the gap. A student with just the printed page is stuck. That’s why the review starts with a copy of the paper stripped of answers.",
+      "steps": [
+        [
+          "Give the problem a slot",
+          "Before drafting the geometry question, budget its marks, difficulty and solving time. Leave room in the plan for a diagram a student can actually read."
+        ],
+        [
+          "Hide the key",
+          "Solve the problem again using only what appears on the question page. At the point where the solution needs that length, check whether the diagram or the wording supplies it."
+        ],
+        [
+          "Lock the revised copy",
+          "Once the problem checks out, lock it together with its solution. Inspect the typeset page, then deliver the question booklet and worked solutions as separate PDFs."
+        ]
+      ],
+      "technical": "The exam plan uses historical item success rates from Taiwan’s testing centre to calibrate four difficulty bands. After review, the workflow locks question text and answers together. PyMuPDF overlays the content on the official template. A pixel comparison catches any changes to the protected header and footer, and the PDF checker looks for missing glyphs and overlapping answer fields.",
+      "limit": "A page can pass every layout check and still ask an ambiguous question. Teachers still need to judge the reasoning, the difficulty and what a correct answer actually demonstrates."
+    },
+    "zh-TW": {
+      "question": "把詳解收起來，這題還解得出來嗎？",
+      "story": "想像你在看一題幾何題，詳解第一行就用到某條邊的長度，附圖卻漏標了。對著詳解往下看，很容易一路算完都沒發現。坐在考場裡的學生，手上只有那一頁，第一步就卡住了。",
+      "steps": [
+        [
+          "先排整份卷子",
+          "這題值幾分、預計讓學生算多久、需要幾張圖，都先放進整份考卷的規劃裡，再開始寫題目。"
+        ],
+        [
+          "遮住答案重算",
+          "把答案和詳解抽掉，只讀題本再解一遍。算到需要那條邊長的地方，回頭找題幹或圖上有沒有給足條件。"
+        ],
+        [
+          "鎖定後再排版",
+          "題目修好後，連同解答一起鎖定。套版後逐頁看圖和文字，最後把題本與詳解分成兩份 PDF 交付。"
+        ]
+      ],
+      "technical": "命題藍圖用大考中心歷年答對率校準四個難度帶。審查完的題目和答案寫進同一份鎖定檔，改題得重新鎖定並留下理由。排版時用 PyMuPDF 把透明的題目頁疊印到原始模板，逐像素核對頁首頁尾。哪怕只動到一個像素，流程也會停下來。PDF 檢查器還會找缺字和作答欄碰撞。",
+      "limit": "版面檢查全數通過，題意仍然可能模稜兩可。這題究竟考到了什麼、難度適不適合學生，還是要請老師讀過再判斷。"
+    }
+  },
+  "noveltyaudit": {
+    "en": {
+      "question": "Did anyone put these two ideas together before you?",
+      "story": "Imagine a paper claiming a new way to decide what a model remembers when space is tight. An earlier paper explains how to adapt the memory. Another explains how to choose what to keep under compression. Now comes the tricky part. Would anyone reading the literature at the time have seen the connection?",
+      "steps": [
+        [
+          "Pin down the claim",
+          "In this fictional example the claim needs both adaptive memory and a selection rule that accounts for compression. Write both down before looking at any search results."
+        ],
+        [
+          "Check the dates",
+          "Paper A covers memory. Paper B supplies the selection rule. Move the cutoff to a date before B went public and the evidence for the second part disappears."
+        ],
+        [
+          "Look for a connection",
+          "B cites A. A later survey, C, explicitly groups the two ideas. Move the cutoff past C and there’s now a passage a reader can inspect to see how the ideas fit."
+        ]
+      ],
+      "technical": "The agent ties passages to parts of a claim. Scripts hash the claim before retrieval, check the earliest public dates and search for minimal sets of up to three papers covering every essential part. In this example A and B remain the minimal set. C strengthens the evidence linking them without contributing a missing part of the claim.",
+      "limit": "Even a broad search can miss a relevant paper. The report keeps the reach of the search separate from the strength of the evidence and leaves the verdict open when support is too thin."
+    },
+    "zh-TW": {
+      "question": "兩個點子都有人做過，那放在一起呢？",
+      "story": "假設你想讓模型在記憶空間有限時，自己挑出值得留下的資訊。翻了文獻才發現，有人做過動態調整記憶，也有人研究過壓縮時該保留什麼。那麼，當年已經有人把兩件事連起來想了嗎？",
+      "steps": [
+        [
+          "寫清楚新意",
+          "在這個虛構案例裡，先把主張拆成兩件事。記憶得能動態調整，挑選資訊時也得考慮壓縮。"
+        ],
+        [
+          "把日期往前調",
+          "論文 A 談記憶，B 補上挑選資訊的方法。如果把截止日移到 B 公開之前，第二個條件就少了文獻支持。"
+        ],
+        [
+          "找出連結的原文",
+          "B 引用了 A。再把時間往後推，文獻回顧 C 已經把兩個想法歸在一起，還能讀到作者怎麼解釋兩者的關係。"
+        ]
+      ],
+      "technical": "搜尋前先對主張計算雜湊值，避免查完文獻又改口。AI 代理把原文段落逐一對應到主張，程式依最早公開日期篩選，再從最多三篇的組合中找出涵蓋所有關鍵條件的最小集合。這裡的答案仍是 A 和 B。C 的價值在於留下了兩者相關的文字證據，讓判斷比單憑引用關係更有把握。",
+      "limit": "每種搜尋都跑過，仍有可能漏掉重要論文。報告會分開列出查了多廣、證據多強，資料不足時就保留結論。"
+    }
+  },
+  "research-meeting-coach": {
+    "en": {
+      "question": "Accuracy dropped. What should you ask your advisor?",
+      "story": "In a sample set of lab notes, accuracy falls from 72.3 to 65.1 after compression. It’s tempting to open the meeting with “Compression hurts accuracy.” Then a line near the bottom catches your eye. With 32 video frames the score came back up to around 70. How many frames did the first two runs use?",
+      "steps": [
+        [
+          "Trace the numbers",
+          "Look up all three runs in the results table. The first two have no frame count recorded. For the 32-frame run, keep the word “around” attached to 70."
+        ],
+        [
+          "Reopen last week’s notes",
+          "The advisor asked for a test using early frames. It’s only half done. The new result with 32 frames leaves that request open."
+        ],
+        [
+          "Ask for a decision",
+          "The notes suggest two follow-ups. Should the next comparison hold the frame count fixed or give the model the same token budget? That’s a choice the advisor can make in the room."
+        ]
+      ],
+      "technical": "A language model drafts the brief. A structured record ties each fact to a source line, condition, unit and precision. A separate validator catches a number swapped between runs or an estimate rewritten as an exact value. In the project’s synthetic audit, the checks caught 14 of 16 deliberate edits.",
+      "limit": "Changing “half done” to “complete” can leave every number and citation intact. Both missed edits involved claims about completion. Someone who knows the work still needs to read the brief."
+    },
+    "zh-TW": {
+      "question": "準確率掉了，開會時該問老師什麼？",
+      "story": "在這份模擬週報裡，壓縮後的準確率從 72.3 掉到 65.1。簡報第一句差點就寫成「壓縮會讓準確率下降」。往下讀卻看到，改用 32 張影片畫面，成績又回到約 70。那前兩次各用了幾張？",
+      "steps": [
+        [
+          "回頭查實驗表",
+          "把三次結果排在一起，才發現前兩次都沒記錄取了幾幀畫面。第三次寫的是「約 70」，那個「約」也得留著。"
+        ],
+        [
+          "翻上週會議紀錄",
+          "老師上週請你用影片前段的畫面做一組對照，目前只做了一半。這週多跑了一組 32 幀的實驗，那件事還沒做完。"
+        ],
+        [
+          "請老師選下一步",
+          "筆記裡有兩個提案。下一輪先固定影片幀數，還是先讓模型能用的 token 數量相同？這就是會議要請老師決定的事。"
+        ]
+      ],
+      "technical": "語言模型負責寫簡報，另有一份結構化紀錄，把每筆事實對應到原文行號、實驗條件、單位和精確程度。驗證程式逐項比對，即使數字都抄對了，只要把基準組和壓縮組的數值對調，或把估計值寫成精確值，都會被攔下來。專案測試了 16 種竄改模擬資料的方式，檢查抓到了其中 14 種。",
+      "limit": "漏掉的兩種改動都和完成狀態有關。把「只做了一半」寫成「已完成」，數字和引文都可以原封不動，仍得由熟悉實驗的人把關。"
+    }
+  }
+}

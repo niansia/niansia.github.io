@@ -36,6 +36,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from content_safety import UnsafeContent, privacy_lint, render_markdown  # noqa: E402
+import project_dives
 
 ROOT = Path(__file__).resolve().parents[1]
 # The public address lives in one place, website.site-url in _quarto.yml; moving to a custom domain means changing only that line.
@@ -1326,6 +1327,7 @@ def showcase_html(blocks: list, *, loc: str, pid: str, hero: str) -> str:
 
 def build_share(projects: dict) -> list[str]:
     urls = []
+    dives = project_dives.load(ROOT, s_fix)
     show = json.loads(SHOWCASE.read_text(encoding="utf-8")) if SHOWCASE.is_file() else {}
     for seg, loc in LANGS.items():
         for p in projects[loc]:
@@ -1333,12 +1335,14 @@ def build_share(projects: dict) -> list[str]:
             base = f"/p/{pid}/" if seg == "en" else f"/p/{pid}/{seg}/"
             alts = {l: (f"/p/{pid}/" if s == "en" else f"/p/{pid}/{s}/") for s, l in LANGS.items()}
             hero = hero_img(pid, p["name"])
+            article = dives.get(pid, {}).get(loc)
+            intro = project_dives.render(article, loc, p["description"]) if article else f'<p class="lede">{e(p["description"])}</p>'
             extra = "".join(f'<a class="btn" href="{u.format(loc=loc)}">{e(UI[loc][k])}</a>' for k, u in EXTRA.get(pid, []))
             open_btn = f'<a class="btn primary" href="{HOME[loc]}#projects/{pid}">{e(UI[loc]["open"])} →</a>'
             others = "".join(f'<a class="card" href="/p/{q["id"]}/{"" if seg == "en" else seg + "/"}"><b>{e(q["name"])}</b><small>{e(q["category"])}</small></a>'
                              for q in projects[loc] if q["id"] != pid)
             body = (f'<main><p class="kicker">projects/{e(pid)}</p><h1>{e(p["name"])}</h1><div class="chips"><span>{e(p["category"])}</span><span>{e(p["status"])}</span></div>'
-                    f'{hero}<p class="lede">{e(p["description"])}</p>'
+                    f'{intro}{hero}'
                     f'<div class="btns">{open_btn}{extra}'
                     f'<a class="btn" href="{e(p["url"])}">{e(UI[loc]["repo"])} ↗</a><a class="btn" href="{e(p["reference"])}">{e(p["referenceLabel"])} ↗</a></div>'
                     f'{showcase_html(show.get(pid, {}).get(loc, []), loc=loc, pid=pid, hero=HERO.get(pid, ""))}'
@@ -1350,6 +1354,7 @@ def build_share(projects: dict) -> list[str]:
             out = ROOT / base.strip("/") / "index.html"
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(shell(loc=loc, title=f'{p["name"]} · Niansia', desc=p["description"], url=base, og=f"/assets/og/p-{pid}.jpg", alternates=alts,
+                                 head_extra='<link rel="stylesheet" href="/assets/css/project-dive.css?v=1">',
                                  body=body, jsonld=ld, crumbs=f' / <a href="{HOME[loc]}#projects">projects</a>', og_type="website", extra_css=SHOW_CSS), encoding="utf-8")
             urls.append(base)
     return urls

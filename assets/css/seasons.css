@@ -1,0 +1,78 @@
+/* The same painted desk is the foreground of the changing window. */
+.study-scene{overflow:hidden;pointer-events:none}
+.study-scene canvas{position:absolute;display:block;max-width:none;pointer-events:none}
+@media(max-width:760px){:root .desk-intro .study-scene{position:relative;inset:auto;flex:none}}
+:root[data-weather]:not([data-weather="off"]) .study-scene{--scene:url('../desk/day-880.webp')}
+:root[data-weather]:not([data-weather="off"]):is([data-daypart=evening],[data-daypart=night]) .study-scene{--scene:url('../desk/night-880.webp')}
+@media(min-width:1450px),(min-width:761px) and (min-resolution:1.4dppx){
+  :root[data-weather]:not([data-weather="off"]) .study-scene{--scene:url('../desk/day-1600.webp')}
+  :root[data-weather]:not([data-weather="off"]):is([data-daypart=evening],[data-daypart=night]) .study-scene{--scene:url('../desk/night-1600.webp')}
+}
+:root[data-season=spring]{--season-color:#fa89ad}
+:root[data-season=summer]{--season-color:#61cdba}
+:root[data-season=autumn]{--season-color:#f3a054}
+:root[data-season=winter]{--season-color:#84bafb}
+:root[data-weather]:not([data-weather=off],[data-fskin]) .day-sky{
+  background:linear-gradient(34deg,color-mix(in srgb,var(--season-color) 33%,transparent),transparent 70%)
+}
+:root:is([data-weather=rain],[data-weather=snow]) .day-sky :is(.sky-moon,.sky-stars,.sky-meteor){display:none}
+:root[data-weather=off] .study-scene canvas{visibility:hidden}
+:root .window-peek{position:absolute;right:18px;top:16px;display:flex;gap:7px;align-items:center;padding:0 13px;
+  min-height:38px;border-radius:24px;color:#fff;background:#171d3dcc;border:1px solid #ffffff66;
+  box-shadow:0 2px 8px #14214b24;font:700 13px/1.4 var(--sans);cursor:pointer;backdrop-filter:blur(10px)}
+:root .window-peek:before{content:"";position:absolute;inset:-4px 0}
+:root .window-peek .icon{height:17px;width:17px;color:#ffe7a8}
+:root .window-peek:is(:hover,:focus-visible){background:#111831;outline:2px solid #fff;outline-offset:1px}
+@media(max-width:760px){:root .window-peek{top:10px;right:auto;left:12px;font-size:12px;min-height:36px;padding-inline:10px;gap:5px}}
+.window-settings{font:600 15px/1.5 var(--sans);
+  background:var(--popup-bg,var(--surface));
+  padding:20px 24px;border:1px solid var(--line);border-radius:22px;margin:auto;
+  width:min(602px,calc(100vw - 24px));max-width:none;box-shadow:0 16px 60px #14132f44;color:var(--ink);
+  max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+.window-settings::backdrop{background:#100e2f70;backdrop-filter:blur(5px)}
+.window-settings header,.window-settings footer,.wind-line,.season-picks,.weather-line{display:flex;align-items:center;gap:12px}
+.window-settings :is(header,footer){justify-content:space-between}
+.window-settings h2{font:800 22px/1.3 var(--sans);margin:0;color:var(--ink);padding:0;border:0}
+.window-settings :is(button,select,input){min-height:44px;cursor:pointer;background:none;color:inherit;font:inherit;border:none;padding:0;border-radius:9px}
+.window-settings :is(button,select,input):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.window-settings button:hover{background:var(--wash)}
+.window-settings header button{display:grid;place-items:center;width:44px}
+.window-settings .icon{width:20px;height:20px}
+.window-landscape{margin:12px 0 16px;position:relative;isolation:isolate}
+.window-landscape canvas{display:block;width:100%;height:auto;border-radius:14px}
+.window-report{position:absolute;bottom:12px;left:12px;background:#131831cf;color:white;padding:5px 10px;border-radius:7px;font-size:13px}
+.season-picks{background:var(--rail);padding:4px;gap:3px;border:1px solid var(--line);border-radius:13px}
+.season-picks button{flex:1;font-size:15px}
+.window-settings .season-picks [aria-pressed=true],.window-settings footer [data-close]{background:var(--accent);color:var(--on-accent)}
+.weather-line{margin-top:17px}
+.weather-line label{flex:1;min-width:0}
+.window-settings select{margin-top:6px;display:block;width:100%;border:1px solid var(--line);padding-inline:10px;background:var(--rail)}
+.window-settings option{color:var(--ink);background:var(--popup-bg,var(--surface))}
+.wind-line{margin-top:9px}
+.wind-line input{min-width:0;flex:1;accent-color:var(--accent)}
+.wind-line output{font:600 14px var(--mono);min-width:44px;text-align:right}
+.window-settings .window-hint{font-weight:500;font-size:14px;color:var(--muted);margin:4px 0 16px}
+.window-settings footer button{padding-inline:16px}
+.window-settings footer [data-reset]{color:var(--accent)}
+@media(max-width:500px){
+  .window-settings{padding:10px 14px 14px;border-radius:18px}
+  .window-settings h2{font-size:19px}
+  .season-picks button{font-size:13px;flex:auto;white-space:nowrap}
+  .season-picks{gap:1px;padding:3px}
+  .window-settings select{font-size:16px}
+  .window-report{left:6px;bottom:6px;font-size:12px;padding:4px 8px}
+  .window-landscape{margin:6px 0 12px}
+}
+.window-bough{position:absolute;pointer-events:none;background:var(--scene) center/100% 100% no-repeat;
+  mask-image:radial-gradient(ellipse 9% 10% at 79% 11%,black 50%,transparent),
+    radial-gradient(ellipse 17% 14% at 88% 0%,black 64%,transparent),
+    radial-gradient(ellipse 8% 8% at 56% 0%,black 52%,transparent)}
+:root[data-season=summer] .window-bough{filter:hue-rotate(116deg) saturate(.9)}
+:root[data-season=autumn] .window-bough{filter:hue-rotate(41deg) saturate(1.56)}
+:root[data-season=winter] .window-bough{filter:hue-rotate(229deg) saturate(.38) brightness(1.28)}
+:root[data-fx-ui=on] .window-bough{transition:filter .7s ease}
+:root[data-weather=off] .window-bough{display:none}
+@media(max-width:350px){.season-picks button{font-size:12px}}
+:root .window-clock[data-action=seasons]{min-height:40px;border:0;cursor:pointer}
+:root .window-clock[data-action=seasons]:hover{color:var(--accent)}
+@container workspace (max-width:720px){:lang(en) .window-phenomenon{display:none}}

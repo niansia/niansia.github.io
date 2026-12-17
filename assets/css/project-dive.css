@@ -1,0 +1,41 @@
+/* Shared by the desktop, mobile and script-free project pages. */
+.project-dive {
+  --paper-tint:color-mix(in srgb,var(--accent) 6%,var(--surface,var(--paper)));
+  --mark:color-mix(in srgb,var(--accent) 80%,var(--ink));
+  container:explanation / inline-size;
+  margin:24px 0 30px;color:var(--ink);overflow-wrap:anywhere
+}
+.dive-caption{display:flex;align-items:center;gap:7px;color:var(--mark);font-size:14px;font-weight:760;letter-spacing:.035em}
+:root .project-dive #dive-title{margin:7px 0 10px;color:var(--ink);font-family:inherit;font-size:clamp(21px,3.4cqw,30px);line-height:1.4;font-weight:800;text-wrap:balance;border:none;padding:0;letter-spacing:-.015em}
+:root .project-dive :is(p,h3,ol,li,summary){text-align:left;letter-spacing:normal}
+:root .project-dive p{margin:0;line-height:1.8;font-size:16px;color:var(--ink);max-width:82ch}
+:root .project-dive ol{margin:20px 0 0;padding:20px 22px;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;background:var(--paper-tint);border-radius:14px 14px 0 0}
+:root .project-dive li{margin:0;padding:0;position:relative;display:block;min-width:0}
+.project-dive li b{position:relative;display:grid;place-items:center;border-radius:50%;width:32px;height:32px;background:var(--mark);color:var(--surface,var(--paper));font:700 14px var(--mono,monospace)}
+.project-dive li:not(:last-child):after{content:"";position:absolute;top:15px;left:43px;width:calc(100% - 49px);height:1.5px;background:color-mix(in srgb,var(--mark) 42%,transparent)}
+.project-dive li:not(:last-child):before{content:"";position:absolute;left:calc(100% - 13px);top:12px;border:solid var(--mark);border-width:1.5px 1.5px 0 0;width:6px;height:6px;transform:rotate(45deg)}
+:root .project-dive h3{margin:10px 0 6px;color:var(--ink);font-weight:800;font-size:17px;line-height:1.5}
+:root .project-dive li p{font-size:15px;line-height:1.68;color:color-mix(in srgb,var(--ink) 86%,var(--muted))}
+.project-dive details{background:var(--paper-tint);border-radius:0 0 14px 14px;border-top:1px solid var(--line);padding:0 22px}
+.project-dive summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;color:var(--mark);font-weight:770;font-size:16px;list-style:none;min-height:50px;gap:8px}
+.project-dive summary::-webkit-details-marker{display:none}
+.project-dive summary:focus-visible{outline:2px solid var(--mark);outline-offset:1px;border-radius:5px}
+.project-dive summary span{width:18px;height:18px;background:linear-gradient(currentColor,currentColor) center/14px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 14px no-repeat}
+.project-dive [open] summary span{background-size:14px 2px,0 0}
+:root .project-dive details p{padding:2px 0 15px}
+:root .project-dive details p:last-child,:root .project-dive p.dive-limit{font-size:15px;color:var(--muted)}
+.project-dive p strong{color:var(--ink);padding-inline-end:.75em}
+:root .project-dive p.dive-limit{margin-top:14px}
+:root .project-directory .project-row-title small{line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+:root .dive-idx{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:15px;color:var(--accent);font-weight:740}
+:root .dive-idx .icon{width:18px;height:18px}
+:root .dive-idx[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+@container explanation (max-width:630px){
+  :root .project-dive ol{grid-template-columns:minmax(0,1fr);gap:18px;padding:19px 16px}
+  :root .project-dive li{padding-left:43px}
+  .project-dive li b{position:absolute;left:0;top:0}
+  :root .project-dive h3{margin:2px 0 5px}
+  .project-dive li:not(:last-child):after{left:15px;top:38px;width:1.5px;height:calc(100% - 26px)}
+  .project-dive li:not(:last-child):before{display:none}
+  .project-dive details{padding:0 16px}
+}
