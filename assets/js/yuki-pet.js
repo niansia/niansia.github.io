@@ -342,7 +342,8 @@
     return accChoice === 'none' ? '' : accChoice;
   }
   function paintAccessory() {
-    const item = wardrobe()?.render(accessoryId());
+    const id = accessoryId(), item = wardrobe()?.render(id);
+    if (form!=='cat') pet.dataset.headwear = item ? id : '';
     accEl.hidden = !item;
     accEl.innerHTML = item ? item.html : '';
     if (!item) return;
@@ -469,6 +470,7 @@
     const W = wardrobe()?.cat, box = $('.yuki-catwear');
     if (!W || !box || !catShown || !Cat()?.dress) return;
     const ids = catWearIds(), piece = (table, id) => table[id] ? {id, ...table[id]} : null;
+    if (form==='cat') pet.dataset.headwear = ids.head;
     Cat().dress(box, catShown, {head: piece(W.head, ids.head), neck: piece(W.neck, ids.neck)});
   }
   function setPose(next, f, ms, after = 'idle') {

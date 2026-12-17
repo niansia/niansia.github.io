@@ -142,8 +142,13 @@
     if (forced === 'off') return null;
     const key = keyOf(date);
     const preview = FESTIVALS.find(f => f.id === forced);
-    const hits = preview ? [{festival: preview, days:[key], start:key, end:key}]
-      : occurrences(Number(key.slice(0,4))).filter(o => o.start <= key && key <= o.end);
+    const year = Number(key.slice(0,4));
+    // Preview the next active window rather than presenting today as
+    // Halloween or Christmas. Keep previews isolated from other festivals.
+    const match = o => o.festival === preview && o.end >= key;
+    const hits = preview ? [occurrences(year).find(match) || occurrences(year+1).find(match)
+      || {festival:preview, days:[], start:'', end:''}]
+      : occurrences(year).filter(o => o.start <= key && key <= o.end);
     if (!hits.length) return null;
     hits.sort((a,b) => Number(b.days.includes(key)) - Number(a.days.includes(key)) || a.start.localeCompare(b.start));
     const start = hits.map(h => h.start).sort()[0], end = hits.map(h => h.end).sort().at(-1);

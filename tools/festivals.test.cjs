@@ -98,6 +98,21 @@ test('lunar dates stay correct without ICU, with no false Gregorian fallback', (
   }
 });
 
+test('preview links show the upcoming celebration dates, even across years', () => {
+  const {F}=calendar({query:'?festival=christmas'});
+  const today=noon('2026-12-17');
+  assert.equal(F.active(today).start,'2026-12-24');
+  assert.equal(F.active(today).end,'2026-12-27');
+  F.force('nye');
+  assert.equal(F.active(today).start,'2026-12-31');
+  F.force('newyear');
+  assert.equal(F.active(today).start,'2027-01-01');
+  F.force('halloween');
+  assert.equal(F.active(today).start,'2027-10-31');
+  F.force('auto');
+  assert.equal(F.active(today),null);
+});
+
 test('a manual change can leave a preview link without losing navigation state', () => {
   const {F,load,location,history}=calendar({query:'?festival=halloween&lang=zh#about'});
   const day=noon('2026-12-25');

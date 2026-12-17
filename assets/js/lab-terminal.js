@@ -424,11 +424,12 @@
     const names = fest.festivals.map(f => f.name[locale]).join(locale === 'en' ? ' & ' : '・');
     const motifs = [...fest.primary.motifs, ...fest.festivals.slice(1).flatMap(f => f.motifs.slice(0, 2))].slice(0, 5);
     const days = fest.end !== fest.start;
+    const reset = F.forcedId() ? `<button type="button" data-fest-auto>${locale==='en'?'End preview':locale==='zh-TW'?'結束預覽':'结束预览'} ×</button>` : '';
     const countdown = fest.primary.id==='nye' ? '<span class="fest-countdown" data-fest-clock dir="ltr"></span>' : '';
     const range = `${fest.start.slice(5).replace('-', '/')} – ${fest.end.slice(5).replace('-', '/')}`;
     return `<section class="fest-banner" data-fest="${fest.primary.id}" aria-label="${esc(names)}">
       <div class="fest-scene" aria-hidden="true">${motifs.map((m, i) => F.motif(m, `m${i}`)).join('')}</div>
-      <div class="fest-copy"><span class="fest-kicker">${days ? range : fest.start.slice(5).replace('-', '/')} ${countdown}</span><strong>${esc(names)}</strong><span>${esc(fest.festivals.map(f => f.line[locale]).join(' '))}</span></div>
+      <div class="fest-copy"><span class="fest-kicker">${days ? range : fest.start.slice(5).replace('-', '/')} ${countdown} ${reset}</span><strong>${esc(names)}</strong><span>${esc(fest.festivals.map(f => f.line[locale]).join(' '))}</span></div>
       <button type="button" class="fest-cta" data-fest-celebrate>${c.festCelebrate} ✨</button></section>`;
   }
   const GARLAND = {midautumn: ['lantern', 'lantern'], teachers: ['star', 'pencil'], lunarnewyear: ['lantern', 'fu'], lantern: ['lantern', 'lantern'],
@@ -1304,6 +1305,7 @@
     if(target.dataset.project){event.preventDefault();navigate('projects',target.dataset.project,{keyboard:event.detail===0,origin:target});}
     if(target.dataset.projectStep){const i=projects().findIndex(p=>p.id===projectId),count=projects().length;navigate('projects',projects()[(i+Number(target.dataset.projectStep)+count)%count].id);}
     if(target.dataset.themePick)pickTheme(target.dataset.themePick,target);
+    if(target.hasAttribute('data-fest-auto')){window.NIANSIA_FESTIVAL.force('auto');refreshFestival(true);return;}
     if(target.hasAttribute('data-fest-skin')){const f=window.NIANSIA_FESTIVAL?.active();if(f){store.set('fest-skin',festSkinOn(f)?`off:${f.key}`:'on');transition(applyFestival,target);}}
     if(target.dataset.command)runCommand(target.dataset.command);
     if(target.dataset.motionPart){setMotion(!motionParts[target.dataset.motionPart],target.dataset.motionPart);return;}

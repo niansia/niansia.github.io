@@ -235,7 +235,11 @@
   animation:none;max-width:none
 }
 :root .yuki[data-stroking][data-form=cat] .yp-hand{top:calc(var(--ay,.2)*var(--h) + var(--aw,.3)*var(--w)*.22)}
-:root .yuki[data-stroking] .yuki-headprops{display:block}
+:root .yuki[data-stroking] .yuki-headprops{display:block;z-index:2}
+/* Stroke the side of a tall hat. Keep fingertips clear of the brim. */
+.yuki:is([data-headwear=santahat],[data-headwear=gradcap]) .yp-hand{translate:23% -40%;rotate:-15deg}
+.yuki:is([data-headwear=witchhat],[data-headwear=partyhat],[data-headwear=bunnyears]) .yp-hand{translate:31% -46%;rotate:-21deg}
+.yuki:is([data-headwear=crown],[data-headwear=flowercrown]) .yp-hand{translate:10% -24%;rotate:-6deg}
 :root .yuki[data-stroking] .y-earned{top:53%;left:calc(50% + var(--dir)*var(--h)*.39)}
 :root .yuki[data-stroking] .yuki-nameplate{display:none}
 :root .yuki[data-stroking][data-rest] .y-earned{top:89%}
