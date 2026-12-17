@@ -60,17 +60,17 @@ format:
           <link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
           <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
           <link rel="stylesheet" href="/assets/css/desktop.css?v=1">
-          <link rel="stylesheet" href="/assets/css/insights.css?v=1">
+          <link rel="stylesheet" href="/assets/css/insights.css?v=2">
           <link rel="stylesheet" href="/assets/css/yuki.css?v=nap-1">
           <script>try{var s=localStorage;if(s.getItem("niansia-style-v")!=="2"){s.removeItem("niansia-theme");s.setItem("niansia-style-v","2");}document.documentElement.dataset.theme=s.getItem("niansia-theme")||"sakura";}catch(e){document.documentElement.dataset.theme="sakura";}</script>
           <script src="/assets/js/portfolio-data.js" defer></script>
-          <script src="/assets/js/notes-data.js?v=yuki-93" defer></script>
-          <script src="/assets/js/blog-data.js?v=yuki-93" defer></script>
+          <script src="/assets/js/notes-data.js" defer></script>
+          <script src="/assets/js/blog-data.js" defer></script>
           <script src="/assets/js/cv-data.js?v=yuki-93" defer></script>
           <script src="/assets/js/site-stats.js?v=yuki-93" defer></script>
           <script src="/assets/js/hobbies-data.js?v=yuki-93" defer></script>
           <script src="/assets/js/submissions-data.js?v=yuki-93" defer></script>
-          <script src="/assets/js/publications-data.js?v=yuki-93" defer></script>
+          <script src="/assets/js/publications-data.js" defer></script>
           <script src="/assets/js/capstone-data.js?v=yuki-93" defer></script>
           <script src="/assets/js/terminal-copy.js?v=insights-1" defer></script>
           <script src="/assets/js/terminal-commands.js?v=insights-1" defer></script>
@@ -81,8 +81,8 @@ format:
           <script src="/assets/js/yuki-wardrobe.js?v=wardrobe-1" defer></script>
           <script src="/assets/js/community-data.js?v=yuki-93" defer></script>
           <script src="/assets/js/guestbook.js?v=yuki-93" defer></script>
-          <script src="/assets/js/atlas-data.js?v=1" defer></script>
-          <script src="/assets/js/atlas.js?v=1" defer></script>
+          <script src="/assets/js/atlas-data.js" defer></script>
+          <script src="/assets/js/atlas.js" defer></script>
           <script src="/assets/js/developer.js?v=1" defer></script>
           <script src="/assets/js/lab-terminal.js?v=insights-1" defer></script>
           <script src="/assets/js/cursor-fx.js?v=5" defer></script>

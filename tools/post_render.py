@@ -12,6 +12,7 @@ rendered pages, the site's scripts or styles.scss (see purge_css).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -147,7 +148,20 @@ def fallback_projects(prefix: str) -> str:
     )
 
 
+# Change the feed URLs when their actual contents change. A repeat visitor
+# should never load a new index against yesterday's registry from cache.
+REGISTRIES = ("portfolio-data", "notes-data", "blog-data", "publications-data", "atlas-data", "atlas")
+REGISTRY_SCRIPT = re.compile(r'(<script src="(?:\.\./|\./|/)*assets/js/)([\w-]+)\.js(?:\?[^"]*)?"')
+
+
 def main() -> None:
+    versions = {name: hashlib.sha256((OUT / "assets/js" / f"{name}.js").read_bytes()).hexdigest()[:12]
+                for name in REGISTRIES}
+
+    def fingerprint(m: re.Match) -> str:
+        version = versions.get(m[2])
+        return f'{m[1]}{m[2]}.js?v={version}"' if version else m[0]
+
     for path in OUT.rglob("*.html"):
         html = path.read_text(encoding="utf-8")
         if 'id="quarto-bootstrap"' in html and UNUSED.search(html):
@@ -161,6 +175,7 @@ def main() -> None:
             if not path.is_file():
                 continue
             html = path.read_text(encoding="utf-8")
+            html = REGISTRY_SCRIPT.sub(fingerprint, html)
             html = re.sub(rf"{re.escape(MARK)}.*?{re.escape(MARK)}\n?", "", html, flags=re.S)
             # Quarto makes the icon links relative (../assets/icons/…); the terminal switches language with pushState
             # (/ -> /zh-tw/), after which the browser refetched them from a path that does not exist.

@@ -17,12 +17,20 @@
   function constellation(i,count) {
     const pts=stars[i].slice(0,count);
     if (count===1) pts[0]=[50,22];
+    // Keep the original constellation and fill its gaps as the library grows.
+    // Two irrational steps distribute the extra lights across the same bounds.
+    const r=Math.min(2.4,12/Math.sqrt(count||1));
+    for(let n=1;pts.length<count;n++) {
+      const x=5+90*(n*.754877666%1), y=4+36*(n*.569840291%1);
+      if(stars[i].some(([u,v])=>(x-u)**2+(y-v)**2<64)) continue;
+      pts.push([+x.toFixed(2),+y.toFixed(2)]);
+    }
     return `<svg viewBox="0 0 100 44" aria-hidden="true">
-      <polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="1.25" opacity=".78"/>
+      <polyline points="${pts.slice(0,7).map(p=>p.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="1.25" opacity=".78"/>
       ${pts.map(([x,y],j)=>`<g transform="translate(${x} ${y})">
-        <circle r="${j===1?7:5}" fill="currentColor" opacity=".22"/>
+        <circle r="${j===1?7:r*2}" fill="currentColor" opacity=".22"/>
         ${j===1?'<path fill="currentColor" d="M0 -10Q1 -1 9 0Q1 1 0 10Q-1 1 -9 0Q-1 -1 0 -10Z"/>':''}
-        <circle r="2.4" fill="white"/></g>`).join('')}</svg>`;
+        <circle r="${r}" fill="white"/></g>`).join('')}</svg>`;
   }
 
   // Deterministic sky. Its decorative stars are muted; colored stars encode works.
@@ -90,7 +98,7 @@
   function mount(root,locale,route) {
     const {icon,esc,navLabel}=window.NIANSIA_APP, t=language(locale);
     const {domains,works}=window.NiansiaAtlasData.build(locale);
-    const types={all:t('All','全部'),project:t('Projects','作品'),reading:t('Paper readings','論文導讀','论文导读'),note:t('Notes','筆記','笔记'),post:t('Posts','文章')};
+    const types={all:t('All','全部'),project:t('Projects','作品'),...(works.some(w=>w.kind==='publication')?{publication:t('Publications','個人論文','个人论文')}:{}),reading:t('Paper readings','論文導讀','论文导读'),note:t('Notes','筆記','笔记'),post:t('Posts','文章')};
     const mapName=t('Constellations','星圖','星图'), cloudName=t('Word cloud','文字雲','词云');
     const reset=t('Clear selection','清除選取','清除选择'), empty=t('No matching entries','沒有符合的內容','没有匹配的内容');
     const saved=history.state?.atlas || {};
@@ -99,8 +107,8 @@
     let observer, available=new Set();
     root.innerHTML=`<header class="ins-heading"><h1>${t('Knowledge map','知識星圖','知识星图')}</h1>
       <a href="${route('activity')}" data-view="activity">${icon('activity')}${navLabel('activity')}${icon('arrow')}</a></header>
-      <p class="ins-intro">${t('Each star is a project, paper reading, note or post. Select a topic to see its sources.',
-        '每顆星代表一項作品、論文導讀、筆記或文章。點選星座，查看這個領域的內容。','每颗星代表一项作品、论文导读、笔记或文章。点选星座，查看这个领域的内容。')}</p>
+      <p class="ins-intro">${t('Each star represents a project, publication, paper reading, note or post. Select a topic to see its sources.',
+        '每顆星代表一項作品、論文、導讀、筆記或文章。點選星座，查看這個領域的內容。','每颗星代表一项作品、论文、导读、笔记或文章。点选星座，查看这个领域的内容。')}</p>
       <div class="ins-tools"><div class="ins-switch" role="group" aria-label="${t('View','檢視方式','显示方式')}">
         <button data-mode="map">${icon('atlas')}${mapName}</button>
         <button data-mode="cloud"><b aria-hidden="true">Aa</b>${cloudName}</button></div>
@@ -139,8 +147,9 @@
           if(!shared.length) return '';
           const [x,y]=centers[i], [u,v]=centers[b.i];
           const lit=chosen && (a===chosen||b===chosen);
-          return `<path d="M${x} ${y-5}Q${(x+u)/2+(v-y)*.13} ${(y+v)/2-5+(x-u)*.13} ${u} ${v-5}"
-            opacity="${lit ? .85 : chosen ? .09 : .36}" stroke-width="${lit?1.6:1}" vector-effect="non-scaling-stroke"/>`;
+          const weight=Math.min(shared.length-1,4)*.2;
+          return `<path data-from="${a.id}" data-to="${b.id}" data-count="${shared.length}" d="M${x} ${y-5}Q${(x+u)/2+(v-y)*.13} ${(y+v)/2-5+(x-u)*.13} ${u} ${v-5}"
+            opacity="${lit ? .85 : chosen ? .09 : .36}" stroke-width="${(lit?1.6:1)+weight}" vector-effect="non-scaling-stroke"/>`;
         })).join('');
         plot.innerHTML=`<svg class="atlas-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <defs><mask id="sky-gaps" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" stroke="none">
@@ -154,7 +163,7 @@
             aria-label="${esc(d.label)} · ${d.list.length} · ${proportion(d.list.length,subset.length)}">
             ${constellation(d.i,d.list.length)}<span>${esc(d.short)}</span><em>${proportion(d.list.length,subset.length)}</em></button>`).join('')}`;
       } else {
-        plot.innerHTML=`<div class="word-sky">${keywords.map(([k,n],i)=>`<button data-tag="${esc(k)}" data-keep="k${i}"
+        plot.innerHTML=`<div class="word-sky">${keywords.slice(0,100).map(([k,n],i)=>`<button data-tag="${esc(k)}" data-keep="k${i}"
           data-weight="${n}" aria-label="${esc(k)} · ${n} / ${subset.length}" title="${esc(k)} · ${n} / ${subset.length}"
           style="--glint:${hues[i%hues.length]}" aria-pressed="${word===k}">${esc(k)}</button>`).join('')}</div>`;
         const cloud=plot.firstElementChild;

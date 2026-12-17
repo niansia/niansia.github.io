@@ -67,7 +67,11 @@ async function visit(browser, path, mobile) {
     const urls = await rows.locator('div:first-child > a').evaluateAll(as=>as.map(a=>a.href));
     assert.equal(urls.length,total);
     for (const url of urls) {
-      assert.equal(new URL(url).origin,base.origin);
+      const target=new URL(url);
+      if (target.origin!==base.origin) {
+        assert.equal(target.protocol,'https:','Unsafe publication link '+url);
+        continue; // Do not issue requests to external publication hosts.
+      }
       const response=await page.request.head(url);
       assert.equal(response.status(),200,'Missing atlas item '+url);
     }
@@ -175,7 +179,7 @@ async function visit(browser, path, mobile) {
     await get('#terminal-command').press('Enter');
   }
   await get('.sky-node').first().waitFor();
-  const article=rows.first().locator('div:first-child > a');
+  const article=rows.locator('div:first-child > a[href^="/p/"]').first();
   const destination=await article.getAttribute('href');
   await activate(article);
   await page.waitForURL(new URL(destination,base).href);
@@ -184,6 +188,61 @@ async function visit(browser, path, mobile) {
   assert.deepEqual(errors,[]);
   await page.close();
   console.log(path,mobile?'mobile':'desktop','passed');
+}
+
+// Simulate successive editions in memory. No fixtures enter the public feeds.
+async function changingAtlas(browser) {
+  const page=await browser.newPage({reducedMotion:'reduce'});
+  page.setDefaultTimeout(7000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(new URL('/?festival=off',base).href);
+  await page.locator('.insight-launch').waitFor();
+  const rows=page.locator('.atlas-list li');
+  const links=page.locator('.atlas-links path[data-from][data-to]');
+  const vision=page.locator('.sky-node[data-domain=vision]');
+  const project=i=>({id:'camera-'+i,name:'Camera '+i,category:'Computer vision',tags:['Optics']});
+  const projects=Array.from({length:7},(_,i)=>project(i));
+  const paper={id:'sandbox',title:'AI safety',topics:['AI safety','UniqueTag'],status:'published',page:true};
+  async function edition(share,edges) {
+    await page.evaluate(({projects,paper})=>{
+      window.NIANSIA_PROJECTS={en:projects};
+      window.NIANSIA_NOTES={en:[]};
+      window.NIANSIA_BLOG.posts={en:[]};
+      window.NIANSIA_PUBS.papers=[paper,{...paper,id:'draft',draft:true},{...paper,id:'blind',anonymous:true}];
+      window.NIANSIA_APP.runCommand('home');
+      window.NIANSIA_APP.runCommand('atlas');
+    },{projects,paper});
+    await vision.waitFor();
+    assert.equal(await rows.count(),projects.length+1);
+    assert.equal(await vision.locator('svg g').count(),projects.length);
+    assert.equal(await vision.locator('em').textContent(),share);
+    assert.equal(await links.count(),edges);
+  }
+  await edition('87.5%',0);
+  projects.push({...project(7),tags:['UniqueTag','UniqueTag']});
+  await edition('88.9%',1);
+  assert.deepEqual(await links.evaluate(el=>[el.dataset.from,el.dataset.to].sort()),['safety','vision']);
+  await vision.click();
+  await page.locator('.atlas-shared [data-tag="UniqueTag"]').click();
+  assert.equal(await rows.count(),2);
+  assert.equal(await page.locator('[data-pick]').inputValue(),'UniqueTag');
+  await page.locator('[data-kind]').selectOption('publication');
+  assert.equal(await rows.count(),1);
+  assert.equal(await rows.locator('div:first-child a').getAttribute('href'),'/paper/sandbox/');
+  assert.equal(await page.locator('.word-sky [data-tag="UniqueTag"]').getAttribute('data-weight'),'1');
+  projects.at(-1).tags=['NewLens'];
+  await edition('88.9%',0);
+  await page.locator('[data-mode=cloud]').click();
+  await page.locator('[data-pick]').selectOption('NewLens');
+  assert.equal(await rows.count(),1);
+  projects.pop();
+  await edition('87.5%',0);
+  await page.locator('[data-mode=cloud]').click();
+  assert.equal(await page.locator('[data-pick] option[value="NewLens"]').count(),0);
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log('Atlas additions, edits, removals and cross-field links passed');
 }
 
 async function retry(browser) {
@@ -208,6 +267,7 @@ async function main() {
   const browser=await chromium.launch({channel:process.env.PW_CHANNEL || 'chrome'});
   try {
     await retry(browser);
+    await changingAtlas(browser);
     for (const path of Object.keys(titles)) {
       for (const mobile of [false,true]) await visit(browser,path,mobile);
     }

@@ -36,6 +36,19 @@ Interactive parts (replays, sliders, galleries) are listed in `WIDGETS` in `tool
 
 An in-browser attack playground under the AI-security research direction, listed as a project (`adversarial-lab`). Its source, training and evaluation live in **[niansia/adversarial-lab](https://github.com/niansia/adversarial-lab)**; this site hosts the published page (`lab/adversarial/`) and its files (`assets/advlab/`: the JavaScript engine, the decision-map worker, float16 weights, `robustness.json`, sample digits). To update it, retrain or change the page in that repository and copy `web/*` into `assets/advlab/` (the page itself goes to `lab/adversarial/index.html` with absolute asset paths).
 
+## Knowledge map and word cloud
+
+Publishing to `main` rebuilds the public feeds, checks their atlas links and renders the site. Open [the map](https://niansia.com/zh-tw/#atlas) to switch between constellations and the word cloud. Both read the same feeds on page load. Each changed file gets a new cache key.
+
+- Add projects as usual to `assets/js/portfolio-data.js` in each language. The category, name, optional tags and description inform classification.
+- Add papers to `assets/js/publications-data.js`. Public, non-anonymous entries with `published`, `accepted` or `preprint` status qualify. The map uses the localized paper page, a paper or arXiv link, or the publications tab in that order.
+- Notes use `notes_src/<slug>.en.md` and `notes_src/<slug>.zh-TW.md`. Blog posts use `blog_src/<slug>.zh-TW.md` with optional English. Only `post` and `paper` (reading notes) enter the map. Keep unpublished Markdown marked `draft: true`. Use assets available to the build runner and keep personal photos out of Git.
+- Optional `tags: [WebGPU, RAG, computer vision]` in Markdown or `topics` on a paper help name new subjects. Keep parallel translations of tags in the same order. Untagged items use their public metadata, titles and summaries. No separate atlas entry is required.
+
+The six subjects stay fixed. The classifier in `assets/js/atlas-data.js` weighs category, keywords, project references, title and summary to select a primary subject. Shares count each item once in the selected collection. Keywords can overlap, but each contributes at most one count per item. The map connects two subjects when their current items have a keyword in common. The keyword picker includes terms that do not fit on the current screen.
+
+For a local rebuild use `python tools/build_static.py --public-content`, `node --test tools/atlas.test.cjs`, then `quarto render`. This CI mode reuses the already sanitized log and statement. Use the regular local build when editing those sources.
+
 ## Navigation and style
 
 The terminal shares one router between the desktop explorer and the phone tabs. The sidebar button saves its collapsed state. On phones, **More** opens a native dialog with the remaining pages and actions. The paw button (on phones, **More → Companion**) shows or hides the draggable Yuki. Her portrait opens chat directly.

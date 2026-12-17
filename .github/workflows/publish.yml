@@ -24,6 +24,20 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
+      - name: Rebuild public content and feeds
+        run: |
+          python3 -m venv "$RUNNER_TEMP/content"
+          python="$RUNNER_TEMP/content/bin/python"
+          "$python" -m pip install Markdown==3.8 opencc-python-reimplemented==0.1.7 Pillow==12.3.0
+          # Start with fresh routes so removed or unpublished pages cannot
+          # survive as stale checked-in HTML in the Quarto resources.
+          mkdir "$RUNNER_TEMP/previous-pages"
+          for dir in notes blog p paper; do
+            if [ -d "$dir" ]; then mv "$dir" "$RUNNER_TEMP/previous-pages/"; fi
+          done
+          "$python" tools/build_static.py --public-content
+      - name: Check public knowledge map
+        run: node --test tools/atlas.test.cjs
       - name: Refresh public GitHub dashboard
         env:
           GH_TOKEN: ${{ github.token }}

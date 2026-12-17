@@ -14,10 +14,13 @@
 
 Requires: markdown, opencc (tw2sp), Pillow, Playwright (Chrome channel), Node.js.
 Run from the repository root:  python tools/build_static.py [--no-og | --og-missing]
+In CI use --public-content to rebuild the published articles, projects, papers
+and brief without the original, intentionally untracked research-log photos.
 """
 from __future__ import annotations
 
 import asyncio
+import csv
 import html
 import json
 import math
@@ -91,7 +94,12 @@ def parse_note(path: Path) -> dict:
     for line in meta.splitlines():
         k, _, v = line.partition(":")
         v = v.strip()
-        if v.startswith("[") and v.endswith("]"):
+        if k.strip() == "tags":
+            # new_post.py starts with tags: []. Accept a single tag too.
+            raw = v[1:-1] if v.startswith("[") and v.endswith("]") else v
+            tags = (x.strip().strip("'").strip() for x in next(csv.reader([raw], skipinitialspace=True)))
+            info["tags"] = list(dict.fromkeys(x for x in tags if x))
+        elif v.startswith("[") and v.endswith("]"):
             info[k.strip()] = [x.strip() for x in v[1:-1].split(",")]
         else:
             info[k.strip()] = v.strip('"')
@@ -99,12 +107,29 @@ def parse_note(path: Path) -> dict:
     return info
 
 
+def public_markdown(info: dict) -> bool:
+    """Visibility is checked before building any pages, feeds or indexes."""
+    flags = {k.casefold(): str(v).partition("#")[0].strip(" \t'\"").casefold() for k, v in info.items() if k != "body"}
+    if any(flags.get(k) in {"true", "yes", "1", "on"} for k in
+           ("draft", "anonymous", "private", "unlisted", "hidden", "unpublished")):
+        return False
+    if any(flags.get(k) in {"false", "no", "0", "off"} for k in ("public", "published", "publish", "listed")):
+        return False
+    return flags.get("visibility", "public") == "public" and flags.get("status") not in {
+        "draft", "anonymous", "private", "unlisted", "hidden", "unpublished", "in-prep", "under-review"}
+
+
 def load_notes() -> dict:
     notes = {}
     for f in sorted((ROOT / "notes_src").glob("*.md")):
         slug, lang = f.stem.rsplit(".", 1)
         notes.setdefault(slug, {})[lang] = parse_note(f)
-    for slug, by in notes.items():
+    for slug, by in list(notes.items()):
+        if not all(public_markdown(n) for n in by.values()):
+            del notes[slug]
+            continue
+        if "en" not in by or "zh-TW" not in by:
+            sys.exit(f"notes_src/{slug}: published notes require both en and zh-TW versions")
         tw = by["zh-TW"]
         by["zh-CN"] = {k: (s_fix(v) if isinstance(v, str) else [s_fix(x) for x in v] if isinstance(v, list) else v) for k, v in tw.items()}
         by["zh-CN"]["body"] = s_fix(tw["body"]).replace("/notes/zh-tw/", "/notes/zh-cn/").replace("lang=zh-TW", "lang=zh-CN")
@@ -262,7 +287,7 @@ PERSON = {"@type": "Person", "name": "Niansia", "url": f"{SITE}/", "email": f"ma
 
 
 # ------------------------------------------------------------------------------------------------ notes
-def build_notes(notes: dict) -> list[str]:
+def build_notes(notes: dict) -> tuple[list[str], dict]:
     urls = []
     md = lambda t: render_markdown(t, src_dir=ROOT / "notes_src", media_dir=MEDIA, md=MD)[0]
     for seg, loc in LANGS.items():
@@ -304,9 +329,9 @@ def build_notes(notes: dict) -> list[str]:
         'location.replace("/notes/"+(/^zh-(cn|sg)/.test(l)?"zh-cn":/^zh/.test(l)?"zh-tw":"en")+"/");</script></head>'
         '<body><a href="/notes/en/">English</a> · <a href="/notes/zh-tw/">繁體中文</a> · <a href="/notes/zh-cn/">简体中文</a></body></html>', encoding="utf-8")
     data = {loc: [{"slug": s, "title": b[loc]["title"], "description": b[loc]["description"], "date": b[loc]["date"],
+                   "tags": b[loc].get("tags", []),
                    "minutes": read_minutes(b[loc]["body"], loc), "url": f"/notes/{seg}/{s}/"} for s, b in notes.items()] for seg, loc in LANGS.items()}
-    (ROOT / "assets/js/notes-data.js").write_text("window.NIANSIA_NOTES = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
-    return urls
+    return urls, data
 
 
 
@@ -420,13 +445,18 @@ def load_blog() -> tuple[dict, dict]:
         info.setdefault("type", "post")
         if info["type"] not in BLOG_TYPES:
             sys.exit(f"{f.name}: type must be one of {', '.join(BLOG_TYPES)}")
-        if str(info.get("draft", "")).lower() == "true":
+        if lang != "zh-TW" and not public_markdown(info):
             continue
         posts.setdefault(slug, {})[lang] = info
-    for slug, by in posts.items():
+    for slug, by in list(posts.items()):
         if "zh-TW" not in by:
             sys.exit(f"blog_src/{slug}: a zh-TW version is required")
         tw = by["zh-TW"]
+        # A draft translation may fall back to the public original. A hidden
+        # original must never be surfaced through another language's index.
+        if not public_markdown(tw):
+            del posts[slug]
+            continue
         by["zh-CN"] = {k: (s_fix(v) if isinstance(v, str) else [s_fix(x) for x in v] if isinstance(v, list) else v) for k, v in tw.items()}
         by["zh-CN"]["body"] = s_fix(tw["body"]).replace("/zh-tw/", "/zh-cn/").replace("lang=zh-TW", "lang=zh-CN")
         for k in ("paper", "authors", "venue", "link", "code"):   # the paper itself is not translated
@@ -950,9 +980,9 @@ def first_sentence(text: str) -> str:
     return m.group(1) if m else text
 
 
-def build_brief(projects: dict, notes: dict, copy: dict, cv: dict, subs: dict, pubs: dict) -> list[str]:
+def build_brief(projects: dict, notes: dict, copy: dict, cv: dict, subs: dict, pubs: dict, *, revision: str = "") -> list[str]:
     urls = []
-    today = date.today().isoformat()
+    today = revision or date.today().isoformat()
     for seg, loc in LANGS.items():
         U, C = BRIEF_UI[loc], copy[loc]
         base = "/brief/" if seg == "en" else f"/brief/{seg}/"
@@ -1035,8 +1065,18 @@ def build_brief(projects: dict, notes: dict, copy: dict, cv: dict, subs: dict, p
               "dateModified": today, "mainEntity": PERSON | {"jobTitle": C["role"], "knowsAbout": C["interests"].split(" / ")}}
         out = ROOT / base.strip("/") / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(shell(loc=loc, author=False, title=f'Niansia · {U["title"]}', desc=U["desc"], url=base, og=f"/assets/og/brief-{seg}.jpg", alternates=alts, body=body,
-                             jsonld=ld, crumbs=" / brief", og_type="profile", extra_css=BRIEF_CSS, scripts=("/assets/js/static-pages.js",), top_extra=actions), encoding="utf-8")
+        page = shell(loc=loc, author=False, title=f'Niansia · {U["title"]}', desc=U["desc"], url=base, og=f"/assets/og/brief-{seg}.jpg", alternates=alts, body=body,
+                     jsonld=ld, crumbs=" / brief", og_type="profile", extra_css=BRIEF_CSS, scripts=("/assets/js/static-pages.js",), top_extra=actions)
+        if revision and out.is_file():
+            # The dashboard's six-hour rebuild is not a profile update.
+            previous = out.read_text(encoding="utf-8")
+            stamp = re.search(r'"dateModified": "(\d{4}-\d\d-\d\d)"', previous)
+            if stamp:
+                old = stamp.group(1)
+                normalized = previous.replace(f'"dateModified": "{old}"', f'"dateModified": "{today}"')
+                if normalized.replace(f'{e(U["updated"])} {old}</p>', f'{e(U["updated"])} {today}</p>') == page:
+                    page = previous
+        out.write_text(page, encoding="utf-8")
         urls.append(base)
     return urls
 
@@ -1493,10 +1533,35 @@ AI_TRAINING_BOTS = ["GPTBot", "ClaudeBot", "anthropic-ai", "CCBot", "Google-Exte
                     "meta-externalagent", "FacebookBot", "cohere-training-data-crawler", "Diffbot", "Omgilibot", "AI2Bot", "img2dataset"]
 
 
-def write_sitemap(urls: list[str]) -> None:
-    today = date.today().isoformat()
-    body = "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{today}</lastmod></url>\n" for u in ["/lab/lumigrid/", "/lab/adversarial/", "/lab/chromarecover/", *urls])
+def write_sitemap(urls: list[str], *, revision: str = "") -> None:
+    today = revision or date.today().isoformat()
+    body = ""
+    dates = {}
+    if revision:
+        # Keep the already published date and path of every unrelated page.
+        existing = (ROOT / "sitemap-extra.xml").read_text(encoding="utf-8")
+        dates = dict(re.findall(rf"<loc>{re.escape(SITE)}([^<]+)</loc><lastmod>([^<]+)</lastmod>", existing))
+        for entry in re.findall(r"<url>.*?</url>", existing, re.S):
+            if not re.search(rf"<loc>{re.escape(SITE)}/(?:notes|blog|p|paper|brief)/", entry):
+                body += entry + "\n"
+        if (ROOT / ".git").exists():
+            changed = subprocess.check_output(["git", "ls-files", "-mz", "--",
+                                               "notes", "blog", "p", "paper", "brief"], cwd=ROOT).decode("utf-8")
+            for path in changed.split("\0"):
+                if path.endswith("/index.html"):
+                    dates["/" + path.removesuffix("index.html")] = revision
+        for url in urls:
+            if url not in dates and url.startswith(("/notes/", "/blog/")):
+                page = (ROOT / url.strip("/") / "index.html").read_text(encoding="utf-8")
+                stamp = re.search(r'"dateModified": "(\d{4}-\d\d-\d\d)"', page)
+                if stamp:
+                    dates[url] = stamp.group(1)
+    else:
+        urls = ["/lab/lumigrid/", "/lab/adversarial/", "/lab/chromarecover/", *urls]
+    body += "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{dates.get(u, today)}</lastmod></url>\n" for u in urls)
     (ROOT / "sitemap-extra.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n', encoding="utf-8")
+    if revision:
+        return
     # Search engines may index everything; crawlers that collect text for training AI models are asked to stay out.
     # robots.txt is a request, not a lock: well-behaved crawlers honour it, and a public page can always be read.
     ai = "".join(f"User-agent: {bot}\n" for bot in AI_TRAINING_BOTS)
@@ -1511,33 +1576,47 @@ def write_sitemap(urls: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    projects, notes, log = load_projects(), load_notes(), load_log()
+    public_content = "--public-content" in sys.argv
+    revision = ""
+    if public_content:
+        revision = (subprocess.check_output(["git", "log", "-1", "--format=%cs"], cwd=ROOT, text=True).strip()
+                    if (ROOT / ".git").exists() else date.today().isoformat())
+    projects, notes = load_projects(), load_notes()
     blog, blog_cfg = load_blog()
     copy, cv = load_js("assets/js/terminal-copy.js", "NIANSIA_COPY"), load_js("assets/js/cv-data.js", "NIANSIA_CV")
     subs, pubs = load_js("assets/js/submissions-data.js", "NIANSIA_SUBMISSIONS"), load_js("assets/js/publications-data.js", "NIANSIA_PUBS")
     try:
         lint_sources()
-        urls = build_notes(notes) + build_share(projects)
-        log_urls, log_data = build_log(log)
-        st_urls, st_data = build_statement()
-        urls += log_urls + st_urls
-        urls += build_brief(projects, notes, copy, cv, subs, pubs)
+        urls, note_data = build_notes(notes)
+        urls += build_share(projects)
+        if public_content:
+            # Keep the checked-in sanitized versions. Their source photos are
+            # deliberately absent from a clean checkout and should stay local.
+            log_data = load_js("assets/js/notes-data.js", "NIANSIA_LOG")
+            st_data = load_js("assets/js/notes-data.js", "NIANSIA_STATEMENT")
+        else:
+            log_urls, log_data = build_log(load_log())
+            st_urls, st_data = build_statement()
+            urls += log_urls + st_urls
+        urls += build_brief(projects, notes, copy, cv, subs, pubs, revision=revision)
         paper_urls, _ = build_papers(pubs)
         urls += paper_urls
         blog_urls, _ = build_blog(blog, blog_cfg)
         urls += blog_urls
-        urls += build_exams(load_exams())
+        if not public_content:
+            urls += build_exams(load_exams())
         data_file = ROOT / "assets/js/notes-data.js"
-        data_file.write_text(data_file.read_text(encoding="utf-8")
+        data_file.write_text("window.NIANSIA_NOTES = " + json.dumps(note_data, ensure_ascii=False, indent=1) + ";\n"
                              + "window.NIANSIA_LOG = " + json.dumps(log_data, ensure_ascii=False, indent=1) + ";\n"
                              + "window.NIANSIA_STATEMENT = " + json.dumps(st_data, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
         lint_sources_and_output()
     except UnsafeContent as err:
         sys.exit(f"REFUSED TO BUILD: {err}")
-    write_sitemap(urls)
-    write_site_jsonld()
-    write_home_thumbs()
-    if "--no-og" not in sys.argv:
+    write_sitemap(urls, revision=revision)
+    if not public_content:
+        write_site_jsonld()
+        write_home_thumbs()
+    if not public_content and "--no-og" not in sys.argv:
         jobs = og_jobs(projects, notes, pubs)
         if "--og-missing" in sys.argv:
             jobs = [j for j in jobs if not (ROOT / "assets" / "og" / f"{j[0]}.jpg").exists()]

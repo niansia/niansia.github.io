@@ -55,6 +55,7 @@
 .atlas-stage{display:flex;flex-direction:column;min-width:0}
 .insights .atlas-jump button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;color:var(--accent);font:700 14px/1.4 var(--sans);text-align:left;padding:6px 12px;min-height:44px;border-radius:9px;margin-top:8px;background:var(--wash)}
 .atlas-jump button strong{white-space:nowrap}
+.atlas-jump button span,.atlas-results .ins-line h2,.insights :is(.atlas-tags,.atlas-shared) button{overflow-wrap:anywhere;max-width:100%}
 .atlas-jump .icon{vertical-align:middle}
 .night-sky{
   flex:1;position:relative;isolation:isolate;overflow:hidden;min-height:422px;border-radius:18px;color:#fff;
