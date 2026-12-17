@@ -122,7 +122,8 @@
   function paintThemeControls() {
     const button = $('[data-action="theme"]');
     if (button) { button.innerHTML = icon(darkAppearance() ? 'sun' : 'moon'); button.setAttribute('aria-pressed', String(darkAppearance())); }
-    root.querySelectorAll('[data-theme-pick]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.themePick === theme)));
+    const baseVisible=!document.documentElement.dataset.fskin;
+    root.querySelectorAll('[data-theme-pick]').forEach(el => el.setAttribute('aria-pressed', String(baseVisible && el.dataset.themePick === theme)));
   }
   /* Style picker: hovering or arrowing onto a style previews it on the whole page; only a click keeps it. */
   const styleCopy=()=>({en:{hint:'Hover to preview · click to keep',light:'light',dark:'dark'},'zh-TW':{hint:'滑過預覽 · 點一下套用',light:'淺色',dark:'深色'},'zh-CN':{hint:'滑过预览 · 点一下套用',light:'浅色',dark:'深色'}}[locale]);
@@ -1422,9 +1423,15 @@
       case 'share':{const url=`${location.origin}${target.dataset.share}`;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({url});}else{await navigator.clipboard.writeText(url);toast(noteCopy().shared);}}catch(e){if(e?.name!=='AbortError')toast(url);}break;}
     }
   });
-  root.addEventListener('pointerover',event=>{const pick=event.target.closest('.style-popover [data-theme-pick]');if(pick&&event.pointerType!=='touch')previewTheme(pick.dataset.themePick);});
+  function previewStyle(event) {
+    const pick=event.target.closest('.style-popover .style-option');
+    if(!pick || event.pointerType==='touch')return;
+    if(pick.hasAttribute('data-fest-skin'))endPreview();
+    else if(event.type==='pointerover' || pick.matches(':focus-visible'))previewTheme(pick.dataset.themePick);
+  }
+  root.addEventListener('pointerover',previewStyle);
   root.addEventListener('pointerout',event=>{const pop=event.target.closest('.style-popover');if(pop&&!pop.contains(event.relatedTarget))endPreview();});
-  root.addEventListener('focusin',event=>{const pick=event.target.closest('.style-popover [data-theme-pick]');if(pick&&pick.matches(':focus-visible'))previewTheme(pick.dataset.themePick);});
+  root.addEventListener('focusin',previewStyle);
   root.addEventListener('submit',event=>{
     event.preventDefault();
     if(event.target.matches('.command-form,.inline-command-form')){

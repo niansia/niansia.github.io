@@ -11,7 +11,7 @@ async function check(browser,phone){
     viewport:phone?{width:390,height:844}:{width:1350,height:860},
     ...(engine==='firefox'?{}:{isMobile:phone}),hasTouch:phone,
     colorScheme:phone?'dark':'light',reducedMotion:phone?'no-preference':'reduce',
-    timezoneId:'Asia/Taipei'
+    timezoneId:phone?'America/Los_Angeles':'Asia/Taipei'
   });
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
@@ -50,6 +50,7 @@ async function check(browser,phone){
   await page.evaluate(()=>window.NiansiaSeasons.command('season','spring'));
   assert.equal(await html.getAttribute('data-weather'),'clear');
   await tap(styles);
+  assert.equal(await get('.style-option[aria-pressed=true]').count(),1);
   await tap(skin);
   await checkSkin(null,false);
   assert.match(await html.getAttribute('data-weather'),/^(rain|breeze)$/);
@@ -59,6 +60,9 @@ async function check(browser,phone){
   if(!phone){
     await get('[data-theme-pick=light]').hover();
     assert.equal(await html.getAttribute('data-theme'),'light');
+    await get(skin).hover();
+    await checkSkin('nye',true);
+    await get('[data-theme-pick=light]').hover();
   }
   await switchTo('zh-CN');
   await checkSkin('nye',true);
@@ -129,6 +133,27 @@ async function check(browser,phone){
   await switchTo('zh-TW');
   await checkSkin('halloween',true);
   assert.equal(await get('input[data-day]').evaluate(el=>getComputedStyle(el).colorScheme),'dark');
+  if(phone) {
+    // Simulate resuming a tab at Taipei midnight, with the visitor's own
+    // clock still a day behind. No festival commands or query overrides.
+    await page.clock.setFixedTime(new Date('2026-12-31T15:59:56Z'));
+    await page.evaluate(()=>{
+      window.NIANSIA_FESTIVAL.force('auto');
+      localStorage.removeItem('niansia-fest-skin');
+    });
+    await page.goto(new URL('/zh-tw/',base).href,{waitUntil:'domcontentloaded'});
+    await get('[data-fest-clock]').waitFor();
+    await checkSkin('nye',true);
+    await tap(menu);
+    await page.clock.setFixedTime(new Date('2026-12-31T16:00:01Z'));
+    await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+    await checkSkin('newyear',false);
+    assert.equal(await get('[data-fest-clock]').count(),0);
+    assert.equal(await get('.fest-banner').count(),1);
+    await tap('[data-language-option=en]');
+    await page.waitForFunction(()=>document.documentElement.lang==='en');
+    await checkSkin('newyear',false);
+  }
   assert.deepEqual(errors,[]);
   console.log(engine,browser.version(),phone?'touch':'desktop','passed');
   await page.close();
