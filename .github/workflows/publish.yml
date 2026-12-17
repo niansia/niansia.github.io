@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 2,8,14,20 * * *'
 
 permissions:
   contents: read
@@ -22,6 +24,13 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
+      - name: Refresh public GitHub dashboard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # A scheduled API failure must leave the deployed copy intact. A
+        # code release can still ship with the dated, tested snapshot.
+        continue-on-error: ${{ github.event_name == 'push' }}
+        run: python3 tools/github_activity.py
       - name: Render website
         run: quarto render
       - name: Configure Pages

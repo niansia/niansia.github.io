@@ -5,9 +5,9 @@
   if (!root || !window.NIANSIA_COPY || !window.NIANSIA_PROJECTS || !window.NIANSIA_TERMINAL) return;
   const esc = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const store = { get(key, fallback) { try { return localStorage.getItem(`niansia-${key}`) ?? fallback; } catch { return fallback; } }, set(key,value) { try { localStorage.setItem(`niansia-${key}`,value); } catch {} } };
-  const BASE_PATHS = ['home','about','projects','research','papers','blog','contact','hobbies','guestbook','cv','help'];
-  const BASE_FILES = ['start.sh','about.md','projects/','research.md','papers.bib','blog/','contact.txt','hobbies.md','guestbook.md','cv.pdf','help'];
-  const NAV_ICONS = {home:'home',about:'person',projects:'folder',research:'research',papers:'paper',blog:'pen',contact:'mail',hobbies:'heart',guestbook:'chat',cv:'badge',help:'help'};
+  const BASE_PATHS = ['home','about','projects','research','papers','blog','atlas','activity','contact','hobbies','guestbook','cv','help'];
+  const BASE_FILES = ['start.sh','about.md','projects/','research.md','papers.bib','blog/','atlas.svg','activity.log','contact.txt','hobbies.md','guestbook.md','cv.pdf','help'];
+  const NAV_ICONS = {home:'home',about:'person',projects:'folder',research:'research',papers:'paper',blog:'pen',atlas:'atlas',activity:'activity',contact:'mail',hobbies:'heart',guestbook:'chat',cv:'badge',help:'help'};
   const cvState = () => { const s = window.NIANSIA_CV?.status || 'hidden'; return s === 'locked' && new URLSearchParams(location.search).get('cv') === 'preview' ? 'preview' : s; };
   const paths = BASE_PATHS.filter(p => p !== 'cv' || cvState() !== 'hidden');
   const files = paths.map(p => BASE_FILES[BASE_PATHS.indexOf(p)]);
@@ -18,6 +18,8 @@
   const themePairs = {sakura:'yozakura',yozakura:'sakura',glass:'glass-night','glass-night':'glass'}; // the moon/sun button flips to the matching light/dark twin
   const themeColors = {light:'#edf0f7',dark:'#101117',sakura:'#fbf0f4',matcha:'#eef2e8',retro:'#060a07',fuji:'#efe8fb',aizome:'#e8edf3',momiji:'#fbefe6',yozakura:'#110f1c',washi:'#f5f1e8',asagi:'#ecf7f6',glass:'#dfe8ff','glass-night':'#070914'};
   const icons = {
+    atlas:'M6 8a2.3 2.3 0 1 1 0-4.6A2.3 2.3 0 0 1 6 8Zm12 3a2.3 2.3 0 1 1 0-4.6A2.3 2.3 0 0 1 18 11ZM9 21a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5ZM8.4 6.2l7.3 1.9m.9 2.5-6 6M6.4 8l2 8M18 16v5m-2.5-2.5h5',
+    activity:'M3 12h4l3-9 4 18 3-9h4',
     terminal:'m4 5 6 7-6 7m9 0h7', file:'M14 2H6a2 2 0 0 0-2 2v16h16V8zM14 2v6h6M8 13h8M8 17h5',
     folder:'M3 7V4h6l2 3h10v13H3z', pen:'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4M14 20h6', research:'M9 3h6m-5 0v7l-5 9q-1 2 2 2h10q3 0 2-2l-5-9V3M8 15h8',
     mail:'M3 5h18v14H3zM3 5l9 8 9-8', help:'M9 8a3 3 0 1 1 5 3l-2 2v1M12 18h.01',
@@ -406,6 +408,7 @@
       </section>
       <div class="desk-feed">
         ${group(d.featured,'folder','projects')}<div class="cover-list">${featured}</div>
+        ${window.NiansiaAtlas?.home(locale,route)||''}
         <div class="desk-columns"><section>${group(d.writing,'pen','blog')}${latest}</section>
           <section>${group(d.labs,'research')}${demos}</section></div>
         <section class="ask-card">${group(c.askTitle,'chat')}<p>${c.askIntro}</p>
@@ -934,7 +937,9 @@
     message(`${filterCopy()[key]} · ${visibleProjects().length}`);
     return true;
   }
+  let disposeInsight;
   function screen(animate=true) {
+    disposeInsight?.(); disposeInsight=null;
     const c=t(), items=projects(), item=items.find(p=>p.id===projectId);
     let html='';
     // the home view keeps the pagetitle of index.qmd, which leads with the name people search for
@@ -943,6 +948,7 @@
     if (view==='about') html=`${commandTitle('cat about.md')}<h1>${c.aboutTitle}</h1><div class="reading"><p>${c.bio}</p><p>${c.bio2}</p><p>${c.bio3}</p><h2>${c.education}</h2><ul class="education-list"><li><span class="edu-dot" aria-hidden="true"></span>${c.undergrad}</li><li><span class="edu-dot is-now" aria-hidden="true"></span>${c.graduate}<small>${c.leave}</small></li></ul><div class="interest-tags">${c.interests.split(' / ').map(tag=>`<span>${tag}</span>`).join('')}</div></div>${communityBlock()}${button('research',c.nav[3],true)}`;
     if (view==='research') html=`${commandTitle('cat research.md')}<h1>${c.researchTitle}</h1><p class="screen-intro">${c.researchIntro}</p>${capCopy()?`<button type="button" class="cap-jump" data-cap-jump>✦ ${esc(capCopy().open)} ↓</button>`:''}<div class="research-entry"><span>01</span><div><h2>${c.researchA}</h2><p>${c.researchABody}</p><small>security / robustness / evaluation</small></div></div>${advCard()}<div class="research-entry"><span>02</span><div><h2>${c.researchB}</h2><p>${c.researchBBody}</p><small>vision / reasoning / grounding</small></div></div>${statementLink()}${notesBlock()}${logBlock()}${capstoneBlock()}${teBlock()}${submissionsBlock()}<p class="comment-line">${c.researchNote}</p>`;
     if (view==='contact') html=`${commandTitle('cat contact.txt')}<h1>${c.contactTitle}</h1><div class="reading"><p>${c.contactBody}</p><div class="contact-address"><span translate="no">email:</span><a href="mailto:niansia930202@gmail.com" translate="no">niansia930202@gmail.com</a></div><div class="output-actions"><a class="action-button primary" href="mailto:niansia930202@gmail.com">${icon('mail')}<span>${c.send}</span></a><button class="action-button" data-action="copy">${icon('copy')}<span>${c.copy}</span></button></div><a class="github-link" href="https://github.com/niansia" target="_blank" rel="noopener noreferrer">github.com/niansia ${icon('link')}</a></div>`;
+    if (view==='atlas'||view==='activity') html='<section class="insights"></section>';
     if (view==='hobbies') html=hobbiesScreen();
     if (view==='guestbook') html=window.NIANSIA_GUESTBOOK?window.NIANSIA_GUESTBOOK.screen(locale,commandTitle('cat guestbook.md')):`${commandTitle('cat guestbook.md')}<p>${t().noMatches}</p>`;
     if (view==='cv') html=cvScreen();
@@ -952,6 +958,16 @@
     if (view==='projects' && !item) html=`${commandTitle('ls ./projects/')}${directoryHTML(c)}`;
     if (view==='projects' && item) html=`${commandTitle('cat projects/'+esc(item.id)+'/README.md')}<button class="back-link" data-view="projects">← ${c.all}</button><div class="project-detail"><p class="detail-meta">${esc(item.category)}<span>${esc(item.status)}</span></p><h1 translate="no">${esc(item.name)}</h1><p class="project-description">${esc(item.description)}</p>${item.id==='taiwan-exam'?'<img class="project-art" src="/assets/work/taiwan-exam-social-preview.png" width="1280" height="640" alt="Taiwan Exam" loading="lazy">'+teFilmCard()+examsCard():''}${item.id==='zerostel'?'<img class="project-art" src="/assets/work/zerostel-demo.png" width="1560" height="860" alt="zerostel log and zerostel undo in a terminal" loading="lazy">':''}${showcaseHTML(item.id)}${item.id==='adversarial-lab'?'<img class="project-art" src="/assets/og/adversarial-demo.jpg" width="1200" height="630" alt="Adversarial Lab" loading="lazy">'+advCard():''}<h2>${c.evidence}</h2><p>${esc(item.evidence)}</p><div class="output-actions"><a class="action-button primary" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"><span>${c.source}</span>${icon('link')}</a><a class="action-button" href="${esc(item.reference)}" target="_blank" rel="noopener noreferrer"><span>${esc(item.referenceLabel)}</span>${icon('link')}</a><button class="action-button" data-ask="${esc(item.name)}">${icon('chat')}<span>${c.askTitle}</span></button><button class="action-button" data-action="share" data-share="/p/${esc(item.id)}/${locale==='en'?'':locale.toLowerCase()+'/'}">${icon('link')}<span>${esc(noteCopy().share)}</span></button></div><div class="project-pagination"><button data-project-step="-1">← ${c.prev}</button><span>${items.indexOf(item)+1} / ${items.length}</span><button data-project-step="1">${c.next} →</button></div></div>`;
     const output=$('.terminal-output'); output.dataset.view=view; output.innerHTML=html; output.scrollTop=0; renderJournal(); updateCountdown();
+    if (view==='atlas'||view==='activity') {
+      const panel=output.querySelector('.insights');
+      const module=view==='activity'?window.NiansiaDeveloper:window.NiansiaAtlasData&&window.NiansiaAtlas;
+      if(module) disposeInsight=module.mount(panel,locale,route);
+      else {
+        panel.innerHTML=`<button class="ins-more">${esc(navLabel(view))} · ${locale==='en'?'Reload':locale==='zh-TW'?'重新載入':'重新加载'}</button>`;
+        panel.querySelector('button').onclick=()=>location.reload();
+      }
+    }
+    if (view==='home') window.NiansiaDeveloper?.preview(output.querySelector('[data-activity-preview]'),locale);
     if (view==='research') initCapstone();
     if (view==='guestbook') window.NIANSIA_GUESTBOOK?.mount(output,locale);
     if (view==='projects' && projectId) initShowcase(projectId);
@@ -990,7 +1006,7 @@
     const change=()=>{
       view=next;projectId=id;selectedNav=paths.indexOf(view);
       if (id) selectedProject=Math.max(0,projects().findIndex(p=>p.id===id));
-      history.pushState(null,'',`${langBase()}#${view}${id?'/'+encodeURIComponent(id):''}`);
+      history.pushState(null,'',`${langBase()}#${view}${id?'/'+encodeURIComponent(id):options.section?'/'+encodeURIComponent(options.section):''}`);
       screen(!options.keyboard&&!smooth); message(t().ready);
       if (leaving && !id && next==='projects') $('.terminal-output').scrollTop=directoryTop;
       emit('navigate', {view, id, quiet: !!options.quiet});
@@ -1027,7 +1043,7 @@
     transition(() => {
       rememberPane();
       locale=next;store.set('language',locale);
-      history.pushState(null,'',`${langBase()}#${view}${projectId?'/'+projectId:''}`);
+      history.pushState(null,'',`${langBase()}#${view}${projectId?'/'+projectId:['atlas','activity'].includes(view)?location.hash.slice(1+view.length):''}`);
       shell(); emit('locale', {locale});
     }, origin);
   }
@@ -1067,7 +1083,7 @@
     const split=value.indexOf(' '),head=split<0?value:value.slice(0,split),tail=split<0?'':value.slice(split+1).toLowerCase();
     if(split<0)return catalogue.map(c=>c.name).filter(name=>name.startsWith(head.toLowerCase()));
     const values={festival:['list','auto','off',...(window.NIANSIA_FESTIVAL?.list||[]).map(f=>f.id)],accessory:['list','auto','none',...Object.keys(window.YukiWardrobe?.accessories||{})],outfit:['list','auto',...(window.YukiWardrobe?.outfits()||[]).map(o=>o.id)],theme:themes,style:themes,lang:['en','zh-tw','zh-cn'],tour:['research','builder','fun'],trick:['spin','guitar','dance','piano','violin','encore'],play:['yarn','wand','chase','jump','run','butterfly','roll'],yuki:['on','off','menu','levels','settings'],feed:['fish','taiyaki','cake'],projects:PROJECT_FILTERS.map(([k])=>k),motion:['on','off'],follow:['on','off'],trail:['hearts','paws','stars','petals','off'],cursor:['s','m','l'],help:catalogue.map(c=>c.name)};
-    const destinations=['home','about.md','research.md','papers.bib','contact.txt','hobbies.md','guestbook.md','projects/',...projects().map(p=>p.id),...projects().map(p=>'projects/'+p.id+'/README.md')];
+    const destinations=['home','about.md','research.md','papers.bib','atlas.svg','activity.log','contact.txt','hobbies.md','guestbook.md','projects/',...projects().map(p=>p.id),...projects().map(p=>'projects/'+p.id+'/README.md')];
     return (values[head]||(['cd','cat','open','github'].includes(head)?destinations:[])).filter(item=>item.startsWith(tail)).map(item=>head+' '+item);
   }
   let tabCycle=null;
@@ -1096,7 +1112,7 @@
   }
   function resolveTarget(value) {
     const name=value.toLowerCase().replace(/^(~\/|\.\/|\/)/,'').replace(/\/readme\.md$/,'').replace(/\/$/,'');
-    const aliases={'':'home','~':'home','start.sh':'home','about.md':'about','profile':'about','research.md':'research','contact.txt':'contact','hobbies.md':'hobbies','guestbook.md':'guestbook','cv.pdf':'cv','papers.bib':'papers','blog/':'blog','now':'blog','qa':'blog','publications':'papers','pubs':'papers','bib':'papers','hobby':'hobbies','cosplay':'hobbies','work':'projects','portfolio':'projects'};
+    const aliases={'':'home','~':'home','start.sh':'home','about.md':'about','profile':'about','research.md':'research','atlas.svg':'atlas','activity.log':'activity',dashboard:'activity',graph:'atlas','contact.txt':'contact','hobbies.md':'hobbies','guestbook.md':'guestbook','cv.pdf':'cv','papers.bib':'papers','blog/':'blog','now':'blog','qa':'blog','publications':'papers','pubs':'papers','bib':'papers','hobby':'hobbies','cosplay':'hobbies','work':'projects','portfolio':'projects'};
     const path=aliases[name]||name;
     if(paths.includes(path))return {view:path};
     const item=projects().find(p=>p.id===name.replace(/^projects\//,'')||p.name.toLowerCase()===name);
@@ -1119,7 +1135,7 @@
     commandHistory.push(value);if(commandHistory.length>50)commandHistory.shift();historyIndex=commandHistory.length;
     const parsed=window.NIANSIA_TERMINAL.parse(value);
     if(parsed.error){record(value,t().quoteError);return;}
-    const aliases={'?':'help',pat:'pet','摸摸':'pet','摸頭':'pet','摸头':'pet','趴下':'lie','趴著':'lie','趴着':'lie','起身':'wake',gb:'guestbook','考卷':'exams','模擬考':'exams','模拟考':'exams',gallery:'exams','留言板':'guestbook','留言':'guestbook',resume:'cv',linkedin:'cv','cv.pdf':'cv','履歷':'cv','简历':'cv',work:'projects',portfolio:'projects',profile:'about','./start.sh':'home','start.sh':'home',meow:'pet',search:'find','作品':'projects','研究':'research','聯絡':'contact','联系':'contact',ddl:'deadlines',countdown:'deadlines',publications:'papers',pubs:'papers',bib:'papers','部落格':'blog','博客':'blog',now:'blog',posts:'blog','論文':'papers','论文':'papers',paper:'papers',quick:'brief','快速瀏覽':'brief','快速浏览':'brief','簡介':'brief','简介':'brief',guide:'tour','導覽':'tour','导览':'tour',cmdk:'palette','ctrl+k':'palette',adversarial:'attack',adv:'attack',fgsm:'attack',pgd:'attack','對抗':'attack','对抗':'attack','專題':'capstone','专题':'capstone','投稿':'deadlines','截止':'deadlines',hobby:'hobbies',cosplay:'hobbies',cos:'hobbies',fun:'hobbies','興趣':'hobbies','兴趣':'hobbies','日常':'hobbies','關於':'about','关于':'about'};
+    const aliases={'?':'help',graph:'atlas',dashboard:'activity','星圖':'atlas','星图':'atlas','開發動態':'activity','开发动态':'activity',pat:'pet','摸摸':'pet','摸頭':'pet','摸头':'pet','趴下':'lie','趴著':'lie','趴着':'lie','起身':'wake',gb:'guestbook','考卷':'exams','模擬考':'exams','模拟考':'exams',gallery:'exams','留言板':'guestbook','留言':'guestbook',resume:'cv',linkedin:'cv','cv.pdf':'cv','履歷':'cv','简历':'cv',work:'projects',portfolio:'projects',profile:'about','./start.sh':'home','start.sh':'home',meow:'pet',search:'find','作品':'projects','研究':'research','聯絡':'contact','联系':'contact',ddl:'deadlines',countdown:'deadlines',publications:'papers',pubs:'papers',bib:'papers','部落格':'blog','博客':'blog',now:'blog',posts:'blog','論文':'papers','论文':'papers',paper:'papers',quick:'brief','快速瀏覽':'brief','快速浏览':'brief','簡介':'brief','简介':'brief',guide:'tour','導覽':'tour','导览':'tour',cmdk:'palette','ctrl+k':'palette',adversarial:'attack',adv:'attack',fgsm:'attack',pgd:'attack','對抗':'attack','对抗':'attack','專題':'capstone','专题':'capstone','投稿':'deadlines','截止':'deadlines',hobby:'hobbies',cosplay:'hobbies',cos:'hobbies',fun:'hobbies','興趣':'hobbies','兴趣':'hobbies','日常':'hobbies','關於':'about','关于':'about'};
     const name=aliases[parsed.name]||parsed.name,args=parsed.args,arg=args.join(' '),lower=arg.toLowerCase();
     const definition=catalogue.find(c=>c.name===name);
     const usage=()=>record(value,`${t().usage}: ${definition?.usage||'help'}\n${definition?.description[locale]||t().unknown}`);
@@ -1170,7 +1186,7 @@
         break;
       }
       case 'pwd':finish(view==='projects'?'~/projects/'+projectId:'~/');break;
-      case 'tree':finish('~/\n├── start.sh\n├── about.md\n├── research.md\n├── papers.bib\n├── blog/\n├── contact.txt\n├── hobbies.md\n├── guestbook.md\n└── projects/\n'+projects().map((p,i)=>`    ${i===projects().length-1?'└':'├'}── ${p.id}/`).join('\n'));break;
+      case 'tree':finish('~/\n├── start.sh\n├── about.md\n├── research.md\n├── papers.bib\n├── blog/\n├── atlas.svg\n├── activity.log\n├── contact.txt\n├── hobbies.md\n├── guestbook.md\n└── projects/\n'+projects().map((p,i)=>`    ${i===projects().length-1?'└':'├'}── ${p.id}/`).join('\n'));break;
       case 'find':case 'skills': {
         if(name==='find'&&!arg){usage();break;}
         const matches=projects().filter(p=>name==='skills'?/skill/i.test(p.description):`${p.name} ${p.id} ${p.description} ${p.category}`.toLowerCase().includes(lower));
@@ -1301,7 +1317,7 @@
     if(target.dataset.journal){journal(target.dataset.journal);return;}
     if(target.dataset.filter){setProjectFilter(target.dataset.filter,true);return;}
     if(target.dataset.blogFilter){setBlogFilter(target.dataset.blogFilter,true);return;}
-    if(target.dataset.view){event.preventDefault();const anchor=target.dataset.anchor;navigate(target.dataset.view,'',{keyboard:event.detail===0,origin:target});if(anchor)setTimeout(()=>root.querySelector('#'+CSS.escape(anchor))?.scrollIntoView({behavior:motion()?'smooth':'auto',block:'start'}),700);}
+    if(target.dataset.view){event.preventDefault();const anchor=target.dataset.anchor;navigate(target.dataset.view,'',{keyboard:event.detail===0,origin:target,section:target.dataset.section});if(anchor)setTimeout(()=>root.querySelector('#'+CSS.escape(anchor))?.scrollIntoView({behavior:motion()?'smooth':'auto',block:'start'}),700);}
     if(target.dataset.project){event.preventDefault();navigate('projects',target.dataset.project,{keyboard:event.detail===0,origin:target});}
     if(target.dataset.projectStep){const i=projects().findIndex(p=>p.id===projectId),count=projects().length;navigate('projects',projects()[(i+Number(target.dataset.projectStep)+count)%count].id);}
     if(target.dataset.themePick)pickTheme(target.dataset.themePick,target);
@@ -1355,6 +1371,7 @@
     const target=event.target,editable=target.matches('input,textarea,select,[contenteditable="true"]');
     if(!root.contains(target)&&target!==document.body&&target!==document.documentElement)return;
     if(target.closest('dialog,select')||$('#phone-menu').open)return;
+    if(target.closest('.insights') && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
     if(target.matches('[data-project-search]')){
       if(event.key==='Enter' || event.key==='ArrowDown'){
         event.preventDefault();

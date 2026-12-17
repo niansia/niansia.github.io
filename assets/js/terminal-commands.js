@@ -6,6 +6,8 @@ window.NIANSIA_TERMINAL = {
     ['about','about','about','Read the profile','閱讀個人介紹','阅读个人介绍'],
     ['whoami','whoami','whoami','Show Niansia’s profile summary','查看 Niansia 的簡介','查看 Niansia 的简介'],
     ['research','research','research','Explore research interests','探索研究方向','探索研究方向'],
+    ['atlas','atlas','atlas','Explore the knowledge graph and word cloud','探索知識星圖與文字雲','探索知识星图与词云'],
+    ['activity','activity','activity','See the GitHub developer dashboard','查看 GitHub 開發者儀表板','查看 GitHub 开发者仪表板'],
     ['capstone','capstone','capstone','Open the undergraduate capstone: propaganda detection with generative AI','查看大學專題：以生成式 AI 偵測宣傳新聞','查看大学专题：以生成式 AI 侦测宣传新闻'],
     ['deadlines','deadlines','deadlines','Count down to the conference deadlines being prepared for','查看準備投稿的會議截止倒數','查看准备投稿的会议截止倒数'],
     ['papers','papers','papers','Open papers.bib: publications and manuscripts in preparation','開啟 papers.bib：論文與準備中的稿件','打开 papers.bib：论文与准备中的稿件'],
