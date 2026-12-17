@@ -1,7 +1,7 @@
 /* The same painted desk is the foreground of the changing window. */
 .study-scene{overflow:hidden;pointer-events:none}
 .study-scene canvas{position:absolute;display:block;max-width:none;pointer-events:none}
-@media(max-width:760px){:root .desk-intro .study-scene{position:relative;inset:auto;flex:none}}
+@container workspace (max-width:680px){:root .desk-intro .study-scene{position:relative;inset:auto;flex:none}}
 :root[data-weather]:not([data-weather="off"]) .study-scene{--scene:url('../desk/day-880.webp')}
 :root[data-weather]:not([data-weather="off"]):is([data-daypart=evening],[data-daypart=night]) .study-scene{--scene:url('../desk/night-880.webp')}
 @media(min-width:1450px),(min-width:761px) and (min-resolution:1.4dppx){
@@ -23,7 +23,7 @@
 :root .window-peek:before{content:"";position:absolute;inset:-4px 0}
 :root .window-peek .icon{height:17px;width:17px;color:#ffe7a8}
 :root .window-peek:is(:hover,:focus-visible){background:#111831;outline:2px solid #fff;outline-offset:1px}
-@media(max-width:760px){:root .window-peek{top:10px;right:auto;left:12px;font-size:12px;min-height:36px;padding-inline:10px;gap:5px}}
+@container workspace (max-width:680px){:root .window-peek{top:10px;right:auto;left:12px;font-size:12px;min-height:36px;padding-inline:10px;gap:5px}}
 .window-settings{font:600 15px/1.5 var(--sans);
   background:var(--popup-bg,var(--surface));
   padding:20px 24px;border:1px solid var(--line);border-radius:22px;margin:auto;

@@ -1,0 +1,53 @@
+name: Mobile and Safari checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/browser-compat]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browsers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apple:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
+      - run: quarto render
+      - name: macOS Safari
+        run: python3 tools/apple_browser_check.py --browser safari
+      - name: iPhone Simulator Safari
+        if: ${{ !cancelled() }}
+        run: python3 tools/apple_browser_check.py --browser ios
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
+      - run: quarto render
+      - name: Chrome on Android
+        run: |
+          npm install --ignore-scripts --no-package-lock --no-save playwright-core@1.66.0
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          sudo chown "$USER" /dev/kvm
+          image='system-images;android-35;google_apis;x86_64'
+          sdkmanager "$image" >"$RUNNER_TEMP/sdk.log"
+          echo no | avdmanager create avd --name niansia --package "$image" --device pixel_6 --force
+          emulator -avd niansia -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect -port 5554 >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          python3 -m http.server 4719 --bind 127.0.0.1 --directory _site >"$RUNNER_TEMP/http.log" 2>&1 &
+          node tools/android_browser_check.cjs
+      - name: Emulator diagnostics
+        if: failure()
+        run: tail -40 "$RUNNER_TEMP/emulator.log" || tail -c 1000 "$RUNNER_TEMP/sdk.log"

@@ -194,7 +194,8 @@
   function fitKeyboard() {
     const vp=window.visualViewport;
     if (!vp) return;
-    const typing=compact.matches && vp.scale===1 && document.activeElement?.matches('input,textarea') && vp.height < innerHeight-100;
+    const typing=vp.scale===1 && document.activeElement?.matches('input,textarea') && vp.height < innerHeight-100;
+    document.documentElement.toggleAttribute('data-keyboard',!!typing);
     if(typing) document.documentElement.style.setProperty('--desk-height',vp.height+'px');
     else document.documentElement.style.removeProperty('--desk-height');
   }
@@ -202,7 +203,12 @@
   document.addEventListener('focusin',fitKeyboard);
   document.addEventListener('focusout',fitKeyboard);
   const shortLabel = path => t().desk[path] || navLabel(path);
-  const route = path => path === 'projects' ? langBase()+'work/' : langBase()+(path==='home'?'':'#'+path);
+  // Keep shared festival previews across history entries and language changes.
+  const festivalQuery = () => {
+    const id=new URLSearchParams(location.search).get('festival');
+    return id ? '?festival='+encodeURIComponent(id) : '';
+  };
+  const route = path => langBase()+(path==='projects'?'work/':'')+festivalQuery()+(['home','projects'].includes(path)?'':'#'+path);
   function tabLink(path) {
     return `<a href="${route(path)}" data-view="${path}">${icon(NAV_ICONS[path])}<span>${shortLabel(path)}</span></a>`;
   }
@@ -242,7 +248,12 @@
         <a class="brand window-title" href="${langBase()}" data-view="home" translate="no"><svg viewBox="0 0 36 34" aria-hidden="true"><path fill="currentColor" d="M2 25V4q0-4 4-2l8 5h8l8-5q4-2 4 2v21q0 7-7 7H9q-7 0-7-7Z"/><path d="m10 14 5 5-5 5m9 0h7" fill="none" stroke="var(--on-accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>niansia<span>.terminal</span></strong></a>
         <button type="button" class="bar-pill bar-search" data-action="palette" aria-label="${esc(d.search)}" aria-keyshortcuts="Control+K Meta+K" title="${esc(d.search)} (${modKey} K)">${icon('search')}<span>${esc(d.search)}</span><kbd translate="no">${modKey} K</kbd></button>
         <div class="desktop-controls">
-          <label class="locale-option" translate="no">${icon('globe')}<span>${languages.find(([l])=>l===locale)[1]}</span>${icon('chevDown')}<select aria-label="${c.language}" data-locale-select>${languages.map(([key,,label])=>`<option value="${key}"${key===locale?' selected':''}>${label}</option>`).join('')}</select></label>
+          <div class="language-menu" translate="no">
+            <button type="button" class="locale-option" data-language-menu aria-label="${c.language} · ${languages.find(([l])=>l===locale)[2]}" aria-expanded="false" aria-controls="language-options">${icon('globe')}<span>${languages.find(([l])=>l===locale)[1]}</span>${icon('chevDown')}</button>
+            <div class="language-options" id="language-options" role="group" aria-label="${c.language}" hidden>
+              ${languages.map(([key,,label])=>`<button type="button" lang="${key}" data-language-option="${key}" aria-pressed="${key===locale}">${label}</button>`).join('')}
+            </div>
+          </div>
           <span class="control-divider"></span>
           <div class="style-menu"><button class="icon-button" data-action="styles" title="${c.style}" aria-label="${c.style}" aria-expanded="false" aria-controls="style-popover">${icon('palette')}</button><div class="style-popover" id="style-popover" role="group" aria-label="${c.style}" hidden><div class="style-head"><p>${c.style}</p><span>${sc.hint}</span></div>${swatches}<button type="button" class="style-option fest-toggle" data-fest-skin aria-pressed="false" hidden></button></div></div>
           <button class="icon-button" data-action="theme" title="${c.theme}" aria-label="${c.theme}"></button><div class="motion-menu"><button class="icon-button" data-action="motion" title="${esc(mc.title)}" aria-label="${esc(mc.title)}" aria-expanded="false" aria-controls="motion-popover"></button><div class="motion-popover" id="motion-popover" role="group" aria-label="${esc(mc.title)}" hidden><div class="style-head"><p>${esc(mc.title)}</p><button type="button" class="motion-all" data-motion-all></button></div><p class="motion-reduced" hidden>${esc(mc.reduced)}</p>${MOTION_PARTS.map(k=>`<button type="button" class="motion-row" role="switch" data-motion-part="${k}" aria-checked="true"><span class="motion-ico">${icon(MOTION_ICONS[k])}</span><span class="motion-text"><b>${esc(mc.parts[k][0])}</b><small>${esc(mc.parts[k][1])}</small></span><i class="motion-switch" aria-hidden="true"></i></button>`).join('')}</div></div></div>
@@ -1011,7 +1022,7 @@
     const change=()=>{
       view=next;projectId=id;selectedNav=paths.indexOf(view);
       if (id) selectedProject=Math.max(0,projects().findIndex(p=>p.id===id));
-      history.pushState(null,'',`${langBase()}#${view}${id?'/'+encodeURIComponent(id):options.section?'/'+encodeURIComponent(options.section):''}`);
+      history.pushState(null,'',`${langBase()}${festivalQuery()}#${view}${id?'/'+encodeURIComponent(id):options.section?'/'+encodeURIComponent(options.section):''}`);
       screen(!options.keyboard&&!smooth); message(t().ready);
       if (leaving && !id && next==='projects') $('.terminal-output').scrollTop=directoryTop;
       emit('navigate', {view, id, quiet: !!options.quiet});
@@ -1045,11 +1056,16 @@
   }
   function changeLanguage(next, origin) {
     if (!window.NIANSIA_COPY[next]) return;
+    toggleStyles(false);
+    toggleMotionMenu(false);
+    toggleLanguages(false);
+    if (locale===next) { origin?.focus({preventScroll:true}); return; }
     transition(() => {
       rememberPane();
       locale=next;store.set('language',locale);
-      history.pushState(null,'',`${langBase()}#${view}${projectId?'/'+projectId:['atlas','activity'].includes(view)?location.hash.slice(1+view.length):''}`);
+      history.pushState(history.state,'',`${langBase()}${festivalQuery()}#${view}${projectId?'/'+projectId:['atlas','activity'].includes(view)?location.hash.slice(1+view.length):''}`);
       shell(); emit('locale', {locale});
+      if(origin?.matches('[data-language-menu]')) $('[data-language-menu]').focus({preventScroll:true});
     }, origin);
   }
   /* The command log shows the newest result; earlier ones wait behind "show N earlier", and the whole log can be folded
@@ -1291,11 +1307,35 @@
       default: {const target=resolveTarget(value);if(target)showTarget(target);else askYuki(value,value);}
     }
   }
+  function toggleLanguages(open) {
+    const pop=$('.language-options');
+    if(!pop)return;
+    const next=open??pop.hidden;
+    if(next===!pop.hidden)return;
+    pop.hidden=!next;
+    $('[data-language-menu]').setAttribute('aria-expanded',String(next));
+    if(next) {
+      toggleStyles(false);
+      toggleMotionMenu(false);
+      pop.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+    }
+  }
+  function dismissMenus(event) {
+    if(!event.target.closest('.language-menu'))toggleLanguages(false);
+    if(!event.target.closest('.style-menu'))toggleStyles(false);
+    if(!event.target.closest('.motion-menu'))toggleMotionMenu(false);
+  }
+  document.addEventListener('pointerdown',dismissMenus);
+  document.addEventListener('focusin',dismissMenus);
   function toggleStyles(open) {
     const pop=$('.style-popover'),btn=$('[data-action="styles"]');if(!pop)return;
     const next=open??pop.hidden;pop.hidden=!next;btn.setAttribute('aria-expanded',String(next));
     if(!next)endPreview();
-    if(next)pop.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+    if(next) {
+      const current=pop.querySelector('[data-fest-skin][aria-pressed="true"]')||pop.querySelector('[aria-pressed="true"]');
+      current?.focus({preventScroll:true});
+      if(current) pop.scrollTop=Math.max(0,current.offsetTop+current.offsetHeight-pop.clientHeight+16);
+    }
   }
   function toggleMotionMenu(open) {
     const pop=$('.motion-popover'),btn=$('[data-action="motion"]');if(!pop)return;
@@ -1309,7 +1349,6 @@
     if(kind==='win-max'){const max=document.documentElement.dataset.max!=='on';document.documentElement.dataset.max=max?'on':'off';toast(max?t().winMax:t().winRestore);setTimeout(()=>emit('layout'),320);}
   }
   root.addEventListener('change',e=>{
-    if(e.target.matches('[data-locale-select]'))changeLanguage(e.target.value,e.target);
     if(e.target.matches('[data-project-category]'))setProjectFilter(e.target.value,false);
   });
   root.addEventListener('input',e=>{
@@ -1319,8 +1358,9 @@
   });
   root.addEventListener('click',async event=>{
     const target=event.target.closest('button,a');
-    if(!event.target.closest('.style-menu'))toggleStyles(false);
-    if(!event.target.closest('.motion-menu'))toggleMotionMenu(false);
+    dismissMenus(event);
+    if(target?.hasAttribute('data-language-menu')){toggleLanguages();return;}
+    if(target?.dataset.languageOption){changeLanguage(target.dataset.languageOption,$('[data-language-menu]'));return;}
     if(event.target.closest('.window-title')&&$('.terminal-window').classList.contains('is-minimized')){
       event.preventDefault();windowAction('win-min');return;
     }
@@ -1345,7 +1385,7 @@
     if(target.dataset.projectStep){const i=projects().findIndex(p=>p.id===projectId),count=projects().length;navigate('projects',projects()[(i+Number(target.dataset.projectStep)+count)%count].id);}
     if(target.dataset.themePick)pickTheme(target.dataset.themePick,target);
     if(target.hasAttribute('data-fest-auto')){window.NIANSIA_FESTIVAL.force('auto');refreshFestival(true);return;}
-    if(target.hasAttribute('data-fest-skin')){const f=window.NIANSIA_FESTIVAL?.active();if(f){store.set('fest-skin',festSkinOn(f)?`off:${f.key}`:'on');transition(applyFestival,target);}}
+    if(target.hasAttribute('data-fest-skin')){const f=window.NIANSIA_FESTIVAL?.active();if(f){store.set('fest-skin',festSkinOn(f)?`off:${f.key}`:'on');endPreview();transition(()=>{applyFestival();emit('festival');},target);}}
     if(target.dataset.command)runCommand(target.dataset.command);
     if(target.dataset.motionPart){setMotion(!motionParts[target.dataset.motionPart],target.dataset.motionPart);return;}
     if(target.hasAttribute('data-motion-all')){setMotion(allOff());return;}
@@ -1395,6 +1435,20 @@
     const target=event.target,editable=target.matches('input,textarea,select,[contenteditable="true"]');
     if(!root.contains(target)&&target!==document.body&&target!==document.documentElement)return;
     if(target.closest('dialog,select')||$('#phone-menu').open)return;
+    if(target.closest('.language-menu')) {
+      if(event.key==='Escape'&&!$('.language-options').hidden){
+        event.preventDefault();toggleLanguages(false);$('[data-language-menu]').focus();return;
+      }
+      if(['ArrowUp','ArrowDown','Home','End'].includes(event.key)){
+        event.preventDefault();
+        toggleLanguages(true);
+        const choices=[...root.querySelectorAll('[data-language-option]')];
+        const i=choices.indexOf(target),n=choices.length;
+        const index=event.key==='Home'?0:event.key==='End'?n-1:i<0?choices.indexOf(document.activeElement):(i+(event.key==='ArrowUp'?-1:1)+n)%n;
+        choices[index]?.focus();return;
+      }
+      if(event.key==='ArrowRight'||event.key==='ArrowLeft')return;
+    }
     if(target.closest('.insights') && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
     if(target.matches('[data-project-search]')){
       if(event.key==='Enter' || event.key==='ArrowDown'){
@@ -1430,7 +1484,7 @@
       rows[(i+(event.key==='ArrowUp'?-1:1)+rows.length)%rows.length]?.focus();return;
     }
     if(target.closest('.style-popover')&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)){
-      event.preventDefault();const options=[...root.querySelectorAll('.style-option')],i=options.indexOf(target.closest('.style-option'));
+      event.preventDefault();const options=[...root.querySelectorAll('.style-option:not([hidden])')],i=options.indexOf(target.closest('.style-option'));
       options[(i+(['ArrowUp','ArrowLeft'].includes(event.key)?-1:1)+options.length)%options.length].focus();return;
     }
     if(event.key==='/'){
@@ -1449,6 +1503,7 @@
   window.addEventListener('resize',moveIndicator);
   compact.addEventListener('change',()=>$('#phone-menu')?.close());
   window.addEventListener('popstate',event=>{
+    toggleLanguages(false);toggleStyles(false);toggleMotionMenu(false);
     const before=locale, state=event.state;
     readLocation();
     if(state){

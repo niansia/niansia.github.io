@@ -47,9 +47,7 @@
 :root .window-clock .icon{width:17px;height:17px;color:var(--accent)}
 .locale-option{position:relative;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 5px;font:600 13px var(--mono);color:var(--ink);border-radius:8px}
 .locale-option svg:last-of-type{width:14px}
-/* The transparent language control still paints a native popup. Pair its
-   text and background explicitly so Bootstrap's light body colour never
-   meets dark-mode system text. Even glass menus need an opaque backing. */
+/* Opaque popup surfaces keep language and project choices readable even on glass. */
 :root[data-theme='glass']:not([data-fskin]){--popup-bg:#fff}
 :root[data-theme='glass-night']:not([data-fskin]){--popup-bg:#22243a}
 :where([data-terminal-app]) select,:where([data-terminal-app]) select option{
@@ -57,7 +55,22 @@
 }
 /* A light holiday skin can temporarily override a dark base style. */
 :root[data-theme][data-fskin] .heat-foot input{color-scheme:inherit}
-.locale-option select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.language-menu{position:relative}
+.language-options{
+  position:absolute;z-index:50;inset:calc(100% + 6px) 0 auto auto;width:158px;
+  max-height:calc(100dvh - 86px);overflow-y:auto;overscroll-behavior:contain;
+  border:1px solid var(--line);border-radius:14px;padding:6px;
+  color:var(--ink);background:var(--popup-bg,var(--surface));box-shadow:var(--shadow-lg)
+}
+.language-options button{
+  display:flex;justify-content:space-between;align-items:center;min-height:44px;width:100%;
+  border-radius:9px;padding:8px 12px;font:600 15px/1.4 var(--sans);
+  color:var(--ink);-webkit-text-fill-color:currentColor;background:var(--popup-bg,var(--surface))
+}
+.language-options button[aria-pressed=true]::after{content:"✓";color:var(--accent);font-weight:800}
+.language-options button:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--wash)}
+.language-options button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-width:370px){.language-options{right:-30px}}
 .locale-option:focus-within,.inline-command-form:focus-within{outline:2px solid var(--accent);outline-offset:1px}
 .locale-option:hover,.rail-toggle:hover{background:var(--wash)}
 .locale-option:hover svg,.rail-toggle:hover{color:var(--accent)}
@@ -376,6 +389,9 @@
   .static-fallback{padding:20px}
 }
 :root .desktop{height:var(--desk-height,100dvh)}
+@media(any-pointer:coarse){
+  :root .command-form input,:root .inline-command-form input{font-size:16px}
+}
 @media(max-height:490px){
   .terminal-window:has(.command-form input:focus) .phone-tabs{display:none}
   .desk-intro .intro-links a{flex-shrink:0}

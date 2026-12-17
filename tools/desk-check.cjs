@@ -48,7 +48,8 @@ async function check(browser,width,path){
   });
   assert.equal(layout,false,'Window overflow at '+width);
   await click('.window-settings footer [data-close]');
-  await get('[data-locale-select]').selectOption(path==='/'?'zh-TW':'en');
+  await get('[data-language-menu]').click();
+  await get('[data-language-option="'+(path==='/'?'zh-TW':'en')+'"]').click();
   assert.equal(await get('.study-scene canvas').count(),1);
   assert.equal(await data('weather'),'snow');
   await page.reload({waitUntil:'domcontentloaded'});
