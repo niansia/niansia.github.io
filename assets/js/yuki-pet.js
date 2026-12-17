@@ -209,7 +209,7 @@
   }
   function refuse(text) {
     if (busy) return text;
-    if (asleep) puff('zzz', 1);
+    if (asleep && (form==='cat' || pet.dataset.sleepPhase==='rest')) puff('zzz', 1);
     else if (S.out.sulky) { setPose('annoyed', 0, 1300); retrigger('is-shaking'); puff('anger', 1, .2); turnAway(); }
     else { setPose('yawn', 3, 1200); puff('sweat', 1); }
     return text;
@@ -335,7 +335,7 @@
         pet.style.setProperty('--tail-img', `url('${o.sheet}tail.webp')`);
         girlHeads = `url('${o.sheet}heads.webp')`;
         if (form !== 'cat') document.documentElement.style.setProperty('--yuki-heads', girlHeads);
-        reground(); setFrame(frame); showWhenReady();
+        reground(); setFrame(frame); showWhenReady(); nap.refresh();
         if (!first && motion() && !busy && !asleep) { pet.classList.remove('is-changing'); void pet.offsetWidth; pet.classList.add('is-changing'); puff('star', 4, .8); spinTime=.75; kick(); }
       }
       // An outfit that finished loading during a performance must not replace
@@ -362,7 +362,7 @@
     if (form!=='cat') pet.dataset.headwear = accessory ? id : '';
     accEl.hidden = !accessory;
     accEl.innerHTML = accessory ? accessory.html : '';
-    fitAccessory();
+    fitAccessory(); nap.refresh();
   }
   function festivalLine(f = festival()) {
     if (!f) return '';
@@ -418,7 +418,7 @@
     if (!floor) return;
     pet.style.transform = `translate3d(${(x - W / 2).toFixed(2)}px,${(y - H).toFixed(2)}px,0)`;
     if (pose === 'sleep') {
-      const half = Math.min(H * .56, innerWidth/2 - 6);
+      const half = Math.min(H * 260/444, innerWidth/2 - 6);
       pet.style.setProperty('--sleep-offset', (clamp(x,half+4,innerWidth-half-4)-x)+'px');
     }
     pet.style.setProperty('--dir', dir);
@@ -434,7 +434,7 @@
     measure();
     const f = floor, [a, b] = bounds(f);
     floorKind = f.kind;
-    pet.style.setProperty('--bed-width', Math.min(H * 1.12, innerWidth - 12) + 'px');
+    pet.style.setProperty('--bed-width', Math.min(H * 520/444, innerWidth - 12) + 'px');
     if (x < -900) x = b - W * .35;
     x = clamp(x, a, b);
     if (dragging && down?.moved) {
@@ -494,6 +494,9 @@
   function setPose(next, f, ms, after = 'idle') {
     clearTimeout(poseTimer);
     if (touch.active && pose!==next) touch.stop();
+    const catHat = form==='cat' && motion() && !tucked && (pose==='sleep')!==(next==='sleep')
+      ? $('.ycw-head:not([hidden])') : null;
+    const from = catHat?.getBoundingClientRect();
     pose = next; pet.dataset.pose = next;
     if (deferredOutfit && !stopStage && !busy) {
       const dress=deferredOutfit; deferredOutfit=null; dress();
@@ -506,6 +509,16 @@
     }
     setFrame(f ?? ({idle: 0, walk: 5, happy: 2, yawn: 3, pet: 4, lie: 0, sleep: 3, eat: 0, drag: 1, fall: 1, dizzy: 3, annoyed: 0, trick: 2, crouch: 0, jump: 2, cute: 2, dance: 0}[next] ?? 0));
     if (next === 'sleep') place();
+    // The cat curls up in her own smaller bed. Let the head piece slide
+    // to the cushion rim, without touching her saved hat or collar.
+    if (from?.width) {
+      const to=catHat.getBoundingClientRect();
+      const dx=(from.left+from.width/2-to.left-to.width/2)*dir;
+      const dy=from.top+from.height/2-to.top-to.height/2;
+      catHat.animate([{translate:`${dx}px ${dy}px`},
+        {translate:`${dx*.48+6}px ${dy*.6-8}px`},{translate:'0px 0px'}],
+        {duration:next==='sleep'?540:230,easing:'ease-in-out'});
+    }
     if (ms) poseTimer = setTimeout(() => { if (pose === next) setPose(asleep ? 'sleep' : after); }, ms);
     paintState();
   }
@@ -529,7 +542,7 @@
       const el = document.createElement('span');
       el.className = `pfx pfx-${kind}`;
       el.textContent = {note: pick(['♪', '♫']), zzz: 'z', anger: '', star: '', heart: '', crumb: '', sweat: '', dust: '', question: '?'}[kind] ?? '';
-      const ox = kind === 'note' ? (i % 2 ? -1 : dir) * W * rand(.63,.81) : kind === 'zzz' ? (form === 'cat' ? W * .21 * dir : -H * .29)
+      const ox = kind === 'note' ? (i % 2 ? -1 : dir) * W * rand(.63,.81) : kind === 'zzz' ? (form === 'cat' ? W * .21 * dir : (parseFloat(pet.style.getPropertyValue('--sleep-offset')) || 0) - H * .32 * dir)
         : kind === 'crumb' && form === 'cat' ? W * .32 * dir : rand(-W * .45, W * .45) * spread;
       const oy = kind === 'zzz' ? -H * .36 : kind === 'crumb' ? -H * (form === 'cat' ? .18 : .8) : kind === 'dust' ? -rand(2, 7) : -H * rand(.62, .9);
       el.style.left = `calc(50% + ${ox}px)`; el.style.top = `calc(100% + ${oy}px)`;
@@ -604,8 +617,7 @@
   function placeBubble() {
     const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
     const sleeping = pose === 'sleep' && form !== 'cat';
-    const ratio = Number(pet.style.getPropertyValue('--nap-ratio')) || 3;
-    const occupied = sleeping ? Math.max(.45,1.12/ratio) : pose === 'sleep' ? .62 : pose === 'lie' ? .7 : 1;
+    const occupied = sleeping ? Number(pet.style.getPropertyValue('--nap-height')) || 1 : pose === 'sleep' ? .62 : pose === 'lie' ? .7 : 1;
     const clearance = touch.active ? 22 : 12;
     const top = y - H*(busy==='lie' ? 1 : occupied) - clearance;
     const left = clamp(x - bw / 2, 8, innerWidth - bw - 8);
@@ -1033,14 +1045,14 @@
     lieTimer=setTimeout(standUp,ms);
     return form==='cat' ? cl('sit'):al('desk');
   }
-  const napImage = new Image();
-  napImage.src = '/assets/lab/yuki/sleep.webp';
-  napImage.decode().then(() => pet.classList.add('nap-ready')).catch(() => {});
   const nap = window.YukiNap.create(pet,
     () => motion() && !tucked && !document.hidden && form !== 'cat',
     () => app.store.get('yuki-nap','auto') === 'auto',
     next => { pet.dataset.nap = S.nap = next; save(); },
-    () => { if (!bubble.hidden) placeBubble(); });
+    () => { if (!bubble.hidden) placeBubble(); },
+    () => !tucked && !document.hidden && form !== 'cat',
+    () => ({outfit,sheet:artSheet,anchors,id:accessoryId(),accessory,
+      eyelids:pet.querySelector('.ys-eyes')?.innerHTML || ''}));
   function chooseNap(alternate) {
     const setting = app.store.get('yuki-nap','auto');
     if (alternate) S.nap = S.nap === 'side' ? 'hug' : 'side';
@@ -1052,7 +1064,6 @@
     interact();
     if (asleep || pendingSleep) return line('pet_sleep');
     interrupt(); busy = 'sleep'; setPose('yawn', 3);
-    if (form !== 'cat' && motion() && !tucked) nap.preload();
     const settle = () => {
       chooseNap(true); pendingSleep = 0; busy = ''; asleep = true; sleptAt = now();
       setPose('sleep'); save(); zzz(); nap.enter(pet.dataset.nap, true);
@@ -1071,7 +1082,7 @@
   let zzzTimer;
   function zzz() {
     clearInterval(zzzTimer);
-    if (motion() && asleep && !tucked) zzzTimer = setInterval(() => { if (asleep) puff('zzz', 1); }, 2200);
+    if (motion() && asleep && !tucked) zzzTimer = setInterval(() => { if (asleep && (form==='cat' || pet.dataset.sleepPhase==='rest')) puff('zzz', 1); }, 2200);
   }
   function wake(quietly) {
     if (!asleep && !pendingSleep) return;
@@ -1183,7 +1194,6 @@
     } else if (!asleep) setPose('happy', 2, 900);
     if (tucked) nap.stop();
     else if (asleep) nap.enter(pet.dataset.nap, false);
-    else if (motion()) nap.preload();
     zzz(); reground(); paintState();
     return line(tucked ? 'hide' : 'show');
   }
@@ -1989,7 +1999,7 @@
       picker = key; menuLine = ''; renderMenu(); placeMenu();
       menu.querySelector('.y-picker button')?.focus({preventScroll:true}); return;
     }
-    if (['pat','lie','rise'].includes(key)) {
+    if (['pat','lie','rise','sleep','wake'].includes(key)) {
       closeMenu(true); say(key==='rise' ? standUp() : act(key),{ms:2300}); return;
     }
     const text = act(key);
@@ -2785,7 +2795,6 @@
   checkNeeds();
   asleep = S.out.exhausted || (asleep && S.energy < 100);
   if (asleep) { sleptAt = now(); setPose('sleep'); zzz(); nap.enter(pet.dataset.nap,false); }
-  else if (!tucked && motion()) nap.preload();
   observeLayout();
   requestAnimationFrame(() => {
     reground();

@@ -150,7 +150,7 @@
     // when the wrist passes the shoulder or the arm is nearly straight.
     const rest = point(side*wx,wy);
     const restAngle = side*(n ? -26 : 18);
-    return (tx,ty,angle,weight=1,drop=0,plant=0) => {
+    return (tx,ty,angle,weight=1,drop=0,plant=0,pose=null) => {
       shoulder.y = (n ? 105:109) + drop;
       const r = angle*PI/180, reach = 16;
       const arc = 4*weight*(1-weight);
@@ -168,6 +168,11 @@
       if (plant) {
         elbow.x = mix(elbow.x,side*57,plant);
         elbow.y = mix(elbow.y,side===1?282:296,plant);
+      }
+      if (pose) {
+        Object.assign(shoulder,pose.shoulder);
+        Object.assign(elbow,pose.elbow);
+        Object.assign(wrist,pose.wrist);
       }
       if (fold) {
         // A lifted wrist lets the sleeve unfold. When the forearm rests
@@ -287,11 +292,11 @@
     17:[189,62,47,45], 18:[161,54,50,44], 19:[189,60,50,46],
     20:[188,56,46,44], 22:[183,64,55,47], 23:[162,54,48,47]
   };
-  function silhouette(n,width) {
+  function silhouette(n,width,night=false) {
     const line = profiles[n] || profiles[0];
-    const point = (x,y) => `${(50+x*100/width).toFixed(2)}% ${(y/4.44).toFixed(2)}%`;
+    const point = night ? (x,y) => x+','+y : (x,y) => `${(50+x*100/width).toFixed(2)}% ${(y/4.44).toFixed(2)}%`;
     const edge = side => {
-      const path=[], hair = n===18 && side<0 ? null : locks[n];
+      const path=[], hair = night || (n===18 && side<0) ? null : locks[n];
       if (hair) {
         const [tip, end, mid, root] = hair;
         path.push(point(side*width/2,tip-12),point(side*(end+10),tip),
@@ -321,6 +326,7 @@
       path.push(point(side*width/2,310));
       return path;
     };
+    if (night) return [...edge(1),point(width/2,444),point(-width/2,444),...edge(-1).reverse()].join(' ');
     return 'polygon('+['0 0','100% 0',...edge(1),'100% 100%','0 100%',...edge(-1).reverse()].join(',')+')';
   }
   function fit(pet,style,sheet) {
@@ -685,5 +691,22 @@
     };
     return stop;
   }
-  window.YukiStage = {start, rest, kick, legShape};
+  // Sleep uses the same seam landmarks and fabric cutouts, but its
+  // shoulders, elbows and wrists are all expressed in mattress coordinates.
+  function nightParts(outfit,sheet) {
+    const style=sleeves(outfit), {n,ex,ey,wx,wy}=style;
+    return {
+      n, ex, ey, wx, wy, locks:locks[n],
+      cutoff:silhouette(n,sheet.width,true),
+      defs:panels(style,sheet).replace('<image ', '<image class="yn-sheet" '),
+      coat:n ? '' : torso(sheet.width),
+      folds:looseSleeves(style),
+      arm:side=>armArt(side,style), hand:side=>handArt(side,'desk'),
+      join(root,side) {
+        const draw=rig(root,side,style);
+        return (pose,angle,compression)=>draw(0,0,angle,1,0,compression,pose);
+      }
+    };
+  }
+  window.YukiStage = {start, rest, kick, legShape, nightParts};
 })();

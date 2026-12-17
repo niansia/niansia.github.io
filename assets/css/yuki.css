@@ -155,15 +155,21 @@
   animation:none;rotate:calc(-3deg + 6deg * var(--bite-lift));transform-origin:40% 88%
 }
 .yuki-nap{display:none;pointer-events:none}
-:root .yuki.nap-ready:not([data-form=cat])[data-pose=sleep] :is(.yuki-bed,.yuki-tailbox,.yuki-figure,.yuki-blanket){visibility:hidden}
-:root .yuki.nap-ready:not([data-form=cat])[data-pose=sleep] :is(.yuki-hit,.yuki-nap){
-  position:absolute;display:block;left:calc(50% + var(--sleep-offset,0px));top:auto;bottom:0;
-  width:var(--bed-width);height:auto;aspect-ratio:var(--nap-ratio,3);transform:translateX(-50%)
+:root .yuki.nap-ready[data-pose=sleep] :is(.yuki-bed,.yuki-tailbox,.yuki-figure,.yuki-blanket,.yuki-shadow){visibility:hidden}
+:root .yuki.nap-ready[data-pose=sleep] :is(.yuki-hit,.yuki-nap){
+  position:absolute;display:block;left:calc(50% + var(--sleep-offset,0px)*var(--nap-wide,1));top:auto;bottom:0;
+  width:var(--bed-width);height:var(--h);transform:translateX(-50%) scaleX(var(--dir));
 }
-.yuki-nap{
-  filter:saturate(var(--y-color,1));background:url('../lab/yuki/sleep.webp') left top / 100% 200% no-repeat
+:root .yuki.nap-ready[data-pose=sleep] .yuki-hit{
+  height:calc(var(--h)*var(--nap-height,1));width:calc(var(--w) + (var(--bed-width) - var(--w))*var(--nap-wide,1));
+  border-radius:20%
 }
-.yuki[data-nap=hug] .yuki-nap{background-position-y:100%}
+.yuki-nap{filter:saturate(var(--y-color,1))}
+.yuki-nap,.yuki-nap .yn-stage{overflow:visible;pointer-events:none}
+.yuki-nap .yn-stage{display:block;width:100%;max-width:none;height:100%}
+:root .yuki[data-form=cat][data-pose=sleep] .ycw-head{
+  left:87%!important;top:91%!important;transform:translate(-50%,-65%) rotate(-14deg) scale(.84)
+}
 :root .yuki-menu .menu-title{white-space:nowrap;display:inline-block}
 .yuki-menu .y-nap-choice{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin:8px 4px}
 .yuki-menu .y-nap-choice select{color:var(--ink);background:var(--wash);padding:6px;border-radius:9px;min-height:38px;border:1px solid var(--line)}
@@ -176,7 +182,7 @@
 
 :root .yuki.y-kicking .yuki-sprite{animation:none}
 .yuki.y-kicking .ys-head{rotate:7deg}
-.yuki .yuki-nap[data-cel]{background-repeat:no-repeat}
+
 
 :root .yuki[data-form=cat] .yp-juggle.yp-bat{left:0;top:0;animation:none;will-change:transform}
 :root .yuki[data-form=cat] .yuki-cat[data-cat=belly]{animation-duration:.4s}

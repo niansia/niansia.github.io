@@ -60,7 +60,7 @@ format:
           <link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
           <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
           <link rel="stylesheet" href="/assets/css/desktop.css?v=1">
-          <link rel="stylesheet" href="/assets/css/yuki.css?v=wardrobe-1">
+          <link rel="stylesheet" href="/assets/css/yuki.css?v=nap-1">
           <script>try{var s=localStorage;if(s.getItem("niansia-style-v")!=="2"){s.removeItem("niansia-theme");s.setItem("niansia-style-v","2");}document.documentElement.dataset.theme=s.getItem("niansia-theme")||"sakura";}catch(e){document.documentElement.dataset.theme="sakura";}</script>
           <script src="/assets/js/portfolio-data.js" defer></script>
           <script src="/assets/js/notes-data.js?v=yuki-93" defer></script>
@@ -85,13 +85,15 @@ format:
           <script src="/assets/js/yuki-llm.js?v=yuki-93" defer></script>
           <script src="/assets/js/yuki-props.js?v=wardrobe-1" defer></script>
           <script src="/assets/js/yuki-cat.js?v=wardrobe-1" defer></script>
-          <script src="/assets/js/yuki-nap.js?v=3" defer></script>
           <script src="/assets/js/yuki-drape.js?v=4" defer></script>
           <script src="/assets/js/yuki-headwear.js?v=wardrobe-1" defer></script>
-          <script src="/assets/js/yuki-stage.js?v=wardrobe-1" defer></script>
+          <script src="/assets/js/yuki-stage.js?v=nap-1" defer></script>
           <script src="/assets/js/yuki-motion.js?v=3" defer></script>
+          <script src="/assets/js/yuki-bedding.js?v=nap-1" defer></script>
+          <script src="/assets/js/yuki-nap-rig.js?v=nap-1" defer></script>
+          <script src="/assets/js/yuki-nap.js?v=nap-1" defer></script>
           <script src="/assets/js/yuki-comfort.js?v=wardrobe-1" defer></script>
-          <script src="/assets/js/yuki-pet.js?v=wardrobe-1" defer></script>
+          <script src="/assets/js/yuki-pet.js?v=nap-1" defer></script>
           <script src="/assets/js/command-palette.js?v=yuki-93" defer></script>
           <script src="/assets/js/yuki-tour.js?v=desk-1" defer></script>
 
