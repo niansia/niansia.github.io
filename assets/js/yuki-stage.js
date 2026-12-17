@@ -89,6 +89,10 @@
     </g>`;
   }
   function handArt(side,kind) {
+    if (kind==='desk') return `<g data-hand="${side}"><g transform="scale(${-side} 1)" stroke="#ae736b" stroke-width=".9" fill="url(#ys-hand)" stroke-linecap="round">
+      <path d="M-5 0Q-5 5 -9 10Q-10 14 -6 12L-4 10L-4 17Q-4 21 0 20Q3 21 5 18L6 6L5 0Z"/>
+      <path d="M0 20L0 13M3 19L3 12" fill="none"/>
+    </g></g>`;
     // The index reaches a key. A curved thumb closes over a pick or bow.
     const press = kind==='piano', open = ['reach','dance','juggle'].includes(kind);
     const shape = press ? 'M-5 0Q-9 4 -7 13Q-5 16 -4 13L-3 9L-2 19Q0 22 1 19L1 9L3 15Q5 17 6 13L7 11Q10 9 6 3L5 0'
@@ -121,11 +125,12 @@
     // when the wrist passes the shoulder or the arm is nearly straight.
     const rest = point(side*wx,wy);
     const restAngle = side*(n ? -26 : 18);
-    return (tx,ty,angle,weight=1) => {
+    return (tx,ty,angle,weight=1,drop=0,plant=0) => {
+      shoulder.y = (n ? 105:109) + drop;
       const r = angle*PI/180, reach = 16;
       const arc = 4*weight*(1-weight);
       const wrist = point(mix(rest.x,tx+sin(r)*reach,weight)+side*6*arc,
-                          mix(rest.y,ty-cos(r)*reach,weight)-4*arc);
+                          mix(rest.y+drop,ty-cos(r)*reach,weight)-4*arc);
       angle = mix(restAngle,angle,weight);
       const dx = wrist.x-shoulder.x, dy = wrist.y-shoulder.y;
       const d = Math.hypot(dx,dy,32);
@@ -134,7 +139,11 @@
       const out = bend*(.46+.38*Math.hypot(dy,8)/d);
       const down = bend*(.19+.58*(1-ease((dy+8)/67))+.22*dx*dx/(d*d));
       const elbow = point(mix(side*ex,shoulder.x+dx*.5+side*38*Math.tanh(out/38),weight),
-                          mix(ey,shoulder.y+dy*.5+down,weight));
+                          mix(ey+drop,shoulder.y+dy*.5+down,weight));
+      if (plant) {
+        elbow.x = mix(elbow.x,side*57,plant);
+        elbow.y = mix(elbow.y,side===1?282:296,plant);
+      }
       svg(lining,'d',`M${elbow.x} ${elbow.y}L${wrist.x} ${wrist.y}`);
       upper(shoulder,elbow); fore(elbow,wrist);
       pos(seam,elbow.x,elbow.y); pos(jointCap,wrist.x,wrist.y); pos(hand,wrist.x,wrist.y,angle);
@@ -183,6 +192,7 @@
   }
   function scene(kind, outfit, sheet) {
     const style = sleeves(outfit);
+    const coat = outfit==='hoodie' ? torso(sheet.width):'';
     const instrument = kind === 'piano' ? piano() : kind === 'violin' ? violin : kind === 'guitar' ? guitar() : '';
     const prop = `<g class="ys-instrument">${instrument}</g>`;
     return `<svg class="y-stage" viewBox="-222 0 444 444" aria-hidden="true">
@@ -191,7 +201,8 @@
         <linearGradient id="ys-lilac"><stop stop-color="#ac9dc9"/><stop offset=".55" stop-color="#e3d7f3"/><stop offset="1" stop-color="#b5a8cd"/></linearGradient>
         <linearGradient id="ys-wood" x2="0" y2="1"><stop stop-color="#ffca74"/><stop offset=".67" stop-color="#ca6639"/><stop offset="1" stop-color="#964135"/></linearGradient>
       </defs>
-      ${outfit==='hoodie' ? torso(sheet.width) : ''}
+      ${kind==='desk' ? `<clipPath id="ys-edge"><rect x="-100" width="200" height="315"/></clipPath>
+        <g clip-path="url(#ys-edge)"><g class="desk-torso">${coat}</g></g>` : coat}
       ${kind==='piano' ? prop : ''}
       ${armArt(1,style)}
       ${kind==='guitar' ? prop : ''}
@@ -468,17 +479,55 @@
     };
     return stop;
   }
-  // Rest both forearms on the near edge of the desk, under her chin.
-  function rest(outfit,sheet) {
+  // Support the body first, then rest one forearm over the other. The
+  // crop follows the front edge of the desk throughout the seated motion.
+  function rest(pet,root,outfit,sheet) {
     const style = sleeves(outfit);
-    const {wx,ex,wy,ey} = style;
-    const angle = Math.atan2(wy-ey,ex-wx)*180/PI;
-    const fore = (x,y,d) => `<g transform="translate(${x} ${y}) scale(${d} 1) rotate(${-angle}) translate(${ex} ${-ey})"><use href="#ys-fore"/></g>`;
-    return `<svg class="y-folded" viewBox="-75 0 150 44" aria-hidden="true">
-      <defs>${panels(style,sheet)}</defs>
-      ${fore(-40,15,1.37)}${fore(42,26,-1.38)}
-      <path d="M-39 20C-59 17 -60 25 -50 26Q-65 35 -47 33L-36 31Z" fill="${skin}" stroke="#99696a" stroke-width="1.25"/>
-    </svg>`;
+    fit(pet,style);
+    pet.dataset.stage='desk';
+    root.innerHTML=scene('desk',outfit,sheet);
+    // Keep the tabletop behind her chin, the sleeves above it, and
+    // intersect both torso layers with the same moving edge.
+    const table=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    table.setAttribute('viewBox','-222 0 444 444');
+    table.setAttribute('aria-hidden','true');
+    table.classList.add('y-desk-layer');
+    table.innerHTML=window.YukiProps.desk();
+    pet.querySelector('.yuki-crop').before(table);
+    const desk=table.querySelector('.yp-desk'), coat=root.querySelector('.desk-torso');
+    const clipping=root.querySelector('#ys-edge rect'), shadow=table.querySelector('.desk-shade');
+    const hands=[rig(root,1,style),rig(root,-1,style)];
+    function draw(t) {
+      const show=gentle(t/.36), sit=gentle((t-.18)/.48), bow=gentle((t-.55)/.44);
+      const lower=105*sit+(style.n===0 ? 77:89)*bow;
+      const height=(1-show)*191;
+      pos(desk,0,height); svg(desk,'opacity',ease(show*2));
+      pos(coat,0,lower);
+      svg(shadow,'opacity',.19*bow);
+      const set = (key,value) => pet.style.setProperty(key,value);
+      const rim=263+height+23*bow;
+      svg(clipping,'height',rim);
+      set('--desk-cut',Math.max(0,(444-rim)/4.44)+'%');
+      set('--desk-drop',lower/4.44+'%');
+      set('--desk-zone',(lower-98)/4.44+'%');
+      set('--stage-look',(-5*sit-17*bow)+'deg');
+      hands.forEach((aim,i)=>{
+        const side = i ? -1:1;
+        const lift=gentle((t-.018*i)/.30);
+        const reach=gentle((t-.24-.035*i)/.32);
+        const fold=gentle((t-.48-.108*i)/.31);
+        const plant=gentle((t-.46-.05*i)/.35);
+        const tx=mix(mix(48,69,reach),-42,fold)*side;
+        const ty=mix(mix(214,284,reach),i?299:283,fold)-sin(PI*fold)*(i?11:6);
+        aim(tx,ty,side*mix(8+19*reach,91,fold),lift,lower,plant);
+      });
+      return lower/444;
+    }
+    function stop() {
+      table.remove(); root.replaceChildren(); unfit(pet);
+      for(const key of ['--desk-cut','--desk-drop','--desk-zone']) pet.style.removeProperty(key);
+    }
+    return {draw,stop};
   }
   // The shin pivots at the knee, or just under the hem for longer skirts.
   // The return value is the same shoe tip used by the contact solver.

@@ -130,9 +130,8 @@
 .yuki-menu .menu-body[data-body=set]{height:366px}
 .yuki-menu .y-reset{min-height:38px}
 .yuki-menu .menu-say:not([hidden]) + .menu-body{height:310px}
-.yuki .yp-desk{bottom:0}
 .yuki[data-pose=lie] .yuki-nameplate{bottom:calc(64% + 4px)}
-.yuki[data-pose=lie] .yuki-hit{clip-path:inset(32% -55% -4% -55%)}
+.yuki[data-rest] .yuki-hit{clip-path:inset(var(--desk-zone,0%) -65% -4% -65%)}
 .yuki[data-pose=lie][data-form=cat] .yuki-hit{clip-path:none}
 @media(max-height:565px){
   .yuki-menu .menu-body[data-body=set],.yuki-menu .menu-say:not([hidden]) + .menu-body{height:calc(100dvh - 182px)}
@@ -181,15 +180,6 @@
 .yuki-menu .y-nap-choice select{color:var(--ink);background:var(--wash);padding:6px;border-radius:9px;min-height:38px;border:1px solid var(--line)}
 
 .yuki .y-saucer{width:32%;left:69%;bottom:2%}
-:root .yuki .yp-desk{width:calc(var(--h)*.84);left:calc(50% - var(--h)*.42)}
-.yuki .y-folded{
-  width:calc(var(--h)*.32);left:calc(50% - var(--h)*.16);bottom:32%;
-  animation:prop-rise .45s var(--spring) both
-}
-:root .yuki[data-pose=lie] .yuki-sprite{transform:translateY(calc(var(--h)*.393))}
-:root .yuki[data-pose=lie] .yuki-headbox{translate:0 calc(var(--h)*.393)}
-:root .yuki[data-pose=lie]:not([data-form=cat]) .yuki-figure .ys-head,
-:root .yuki[data-pose=lie] .yuki-headbox{rotate:-24deg}
 :root[data-fx-yuki=off] .yuki[data-pose=lie] .yuki-props{display:block}
 
 .yuki[data-stage=juggle] .yuki-nameplate{display:none}
@@ -208,3 +198,44 @@
   animation:none;transition:none;
   transform:scaleX(var(--dir)) translateY(var(--dance-lift,0%)) rotate(var(--dance-sway,0deg))
 }
+
+/* Desk top, head, hair ornament and folded arms all use the same progress. */
+.yuki-crop{position:absolute;inset:0;pointer-events:none}
+:root .yuki[data-stage=desk] .yuki-crop{clip-path:inset(-70% -110% var(--desk-cut,0%) -110%)}
+:root .yuki[data-stage=desk] .yuki-sprite{transform:translateY(var(--desk-drop));transition:none}
+.yuki .y-desk-layer{
+  position:absolute;top:0;left:calc(50% - var(--h)*.5);width:var(--h);height:var(--h);
+  max-width:none;overflow:visible;pointer-events:none;clip-path:inset(-20% -5% 0 -5%)
+}
+:root .yuki[data-rest=resting]:not([data-form=cat]) .yuki-sprite,
+:root .yuki[data-rest=resting]:not([data-form=cat]) .yuki-headbox{animation:ys-desk-breathe 4.4s ease-in-out infinite}
+@keyframes ys-desk-breathe{50%{margin-top:calc(var(--h)*-.009)}}
+:root .yuki[data-rest] .yuki-cat{scale:1 var(--rest-fold,1);animation:none}
+:root .yuki[data-rest=resting] .yuki-cat{animation:cat-breathe 4.8s ease-in-out infinite}
+:root .yuki[data-rest] .yuki-headbox{translate:0 var(--desk-drop,0%);rotate:var(--stage-look,0deg);transition:none}
+:root .yuki[data-rest] .yuki-hit{border-radius:0}
+:root .yuki[data-stroking] .yuki-headbox{z-index:5}
+:root .yuki[data-stroking][data-pose=pet] .yuki-figure{
+  transform:scaleX(var(--dir)) rotate(calc(var(--pat-lean,0deg)*.23))
+}
+:root .yuki[data-stroking]:not([data-form=cat]) :is(.ys-head,.yuki-headbox){
+  rotate:calc(var(--stage-look,0deg) + var(--pat-lean,0deg));animation:none;transition:none;
+  scale:1 var(--pat-press,1)
+}
+:root .yuki[data-stroking] .ys-head{translate:0 var(--pat-dip,0%)}
+:root .yuki[data-stroking] .yuki-headbox{translate:0 calc(var(--desk-drop,0%) + var(--pat-dip,0%))}
+:root .yuki[data-stroking][data-form=cat] .yuki-cat{
+  animation:none;rotate:calc(var(--pat-lean,0deg)*.4);
+  scale:1 calc(var(--rest-fold,1)*var(--pat-press,1))
+}
+:root .yuki[data-stroking] .yp-hand{
+  width:calc(var(--aw,.37)*var(--w)*1.45);left:calc(var(--ax,.5)*var(--w));
+  top:calc(var(--ay,.02)*var(--h) + var(--aw,.37)*var(--w)*.36);
+  transform-origin:50% 86%;filter:drop-shadow(0 1px 1px #351d4026);
+  animation:none;max-width:none
+}
+:root .yuki[data-stroking][data-form=cat] .yp-hand{top:calc(var(--ay,.2)*var(--h) + var(--aw,.3)*var(--w)*.22)}
+:root .yuki[data-stroking] .yuki-headprops{display:block}
+:root .yuki[data-stroking] .y-earned{top:53%;left:calc(50% + var(--dir)*var(--h)*.39)}
+:root .yuki[data-stroking] .yuki-nameplate{display:none}
+:root .yuki[data-stroking][data-rest] .y-earned{top:89%}

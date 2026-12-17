@@ -113,9 +113,13 @@
     if (!changed) { apply(); return; }
     transition(apply, origin);
   }
+  function darkAppearance() {
+    const skin = document.documentElement.dataset.fskin;
+    return skin ? ['halloween','nye'].includes(skin) : darkThemes.includes(theme);
+  }
   function paintThemeControls() {
     const button = $('[data-action="theme"]');
-    if (button) { button.innerHTML = icon(darkThemes.includes(theme) ? 'sun' : 'moon'); button.setAttribute('aria-pressed', String(darkThemes.includes(theme))); }
+    if (button) { button.innerHTML = icon(darkAppearance() ? 'sun' : 'moon'); button.setAttribute('aria-pressed', String(darkAppearance())); }
     root.querySelectorAll('[data-theme-pick]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.themePick === theme)));
   }
   /* Style picker: hovering or arrowing onto a style previews it on the whole page; only a click keeps it. */
@@ -141,10 +145,14 @@
     if (previewing) { setSkinAttr(previewing.fskin); previewing=null; }
     root.querySelectorAll('.is-previewing').forEach(el=>el.classList.remove('is-previewing'));
     const f=window.NIANSIA_FESTIVAL?.active();
-    if (f&&festSkinOn(f)) { store.set('fest-skin',`off:${f.primary.id}`); applyFestival(); }
+    if (f&&festSkinOn(f)) { store.set('fest-skin',`off:${f.key}`); applyFestival(); }
     setTheme(name, origin);
   }
-  function toggleTheme(origin) { setTheme(themePairs[theme] || (darkThemes.includes(theme) ? 'sakura' : 'dark'), origin); }
+  function toggleTheme(origin) {
+    const dark = darkAppearance();
+    const next = dark===darkThemes.includes(theme) ? themePairs[theme] || (dark ? 'sakura':'dark') : theme;
+    pickTheme(next,origin);
+  }
   function applyMotion() {
     const html = document.documentElement, on = MOTION_PARTS.filter(k => motion(k));
     html.dataset.motion = on.length ? 'on' : 'off';
@@ -264,11 +272,12 @@
     </div>
     <div class="toast" role="status" hidden></div>`;
     paintThemeControls(); applyMotion(); screen(false); tickClock();
-    if (document.querySelector('.fest-sky')) applyFestival();
+    applyFestival();
     emit('shell', {locale});
   }
   function tickClock() {
     paintSky();
+    if (festivalDate && window.NIANSIA_FESTIVAL?.keyOf()!==festivalDate) refreshFestival();
     const el = $('.window-clock');
     if (el) el.innerHTML = `${icon(SKY_ICON[document.documentElement.dataset.daypart] || 'sun')}<span>${new Intl.DateTimeFormat(locale, {hour:'2-digit', minute:'2-digit'}).format(new Date())}</span>`;
   }
@@ -414,19 +423,20 @@
     if (!fest) return '';
     const names = fest.festivals.map(f => f.name[locale]).join(locale === 'en' ? ' & ' : '・');
     const motifs = [...fest.primary.motifs, ...fest.festivals.slice(1).flatMap(f => f.motifs.slice(0, 2))].slice(0, 5);
-    const days = Math.round((new Date(fest.end) - new Date(fest.start)) / 864e5) + 1;
+    const days = fest.end !== fest.start;
+    const countdown = fest.primary.id==='nye' ? '<span class="fest-countdown" data-fest-clock dir="ltr"></span>' : '';
     const range = `${fest.start.slice(5).replace('-', '/')} – ${fest.end.slice(5).replace('-', '/')}`;
     return `<section class="fest-banner" data-fest="${fest.primary.id}" aria-label="${esc(names)}">
       <div class="fest-scene" aria-hidden="true">${motifs.map((m, i) => F.motif(m, `m${i}`)).join('')}</div>
-      <div class="fest-copy"><span class="fest-kicker">${days > 1 ? `${c.festLongWeekend} · ` : ''}${days > 1 ? range : fest.start.slice(5).replace('-', '/')}</span><strong>${esc(names)}</strong><span>${esc(fest.festivals.map(f => f.line[locale]).join(' '))}</span></div>
+      <div class="fest-copy"><span class="fest-kicker">${days ? range : fest.start.slice(5).replace('-', '/')} ${countdown}</span><strong>${esc(names)}</strong><span>${esc(fest.festivals.map(f => f.line[locale]).join(' '))}</span></div>
       <button type="button" class="fest-cta" data-fest-celebrate>${c.festCelebrate} ✨</button></section>`;
   }
   const GARLAND = {midautumn: ['lantern', 'lantern'], teachers: ['star', 'pencil'], lunarnewyear: ['lantern', 'fu'], lantern: ['lantern', 'lantern'],
     valentine: ['heart', 'heart'], peace: ['dove', 'lily'], children: ['kite', 'balloon'], labor: ['star', 'coffee'], dragonboat: ['zongzi', 'star'],
-    qixi: ['star', 'magpie'], national: ['balloon', 'star'], retrocession: ['leaf', 'leaf'], halloween: ['bat', 'pumpkin'], christmas: ['snowflake', 'gift'], newyear: ['star', 'balloon']};
+    qixi: ['star', 'magpie'], national: ['balloon', 'star'], retrocession: ['leaf', 'leaf'], halloween: ['bat', 'pumpkin'], christmas: ['snowflake', 'gift'], nye:['clock','fireworks'], newyear: ['star', 'balloon']};
   const WATERMARK = {midautumn: 'moon', teachers: 'book', lunarnewyear: 'fu', lantern: 'lantern', valentine: 'heart', peace: 'dove', children: 'kite', labor: 'coffee',
-    dragonboat: 'boat', qixi: 'magpie', national: 'fireworks', retrocession: 'leaf', halloween: 'pumpkin', christmas: 'tree', newyear: 'fireworks'};
-  const festSkinOn = fest => !['off', `off:${fest.primary.id}`].includes(store.get('fest-skin', 'on'));
+    dragonboat: 'boat', qixi: 'magpie', national: 'fireworks', retrocession: 'leaf', halloween: 'pumpkin', christmas: 'tree', nye:'clock', newyear: 'fireworks'};
+  const festSkinOn = fest => !['off', `off:${fest.key}`].includes(store.get('fest-skin', 'on'));
   function paintFestivalChrome(fest) {
     const F = window.NIANSIA_FESTIVAL, garland = $('.fest-garland'), mark = $('.fest-watermark'), toggle = $('[data-fest-skin]');
     const skin = fest && festSkinOn(fest);
@@ -448,13 +458,49 @@
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tone || themeColors[theme]);
     paintFestivalChrome(fest);
     let sky = document.querySelector('.fest-sky');
-    if (fest && !sky) {
+    if (skin && !sky) {
       sky = document.createElement('div'); sky.className = 'fest-sky'; sky.setAttribute('aria-hidden', 'true');
       const day = document.querySelector('.day-sky');     // above the time-of-day sky
       if (day) day.after(sky); else document.body.prepend(sky);
     }
-    if (sky) sky.dataset.fest = fest ? fest.primary.id : '';
-    fx()?.ambient(fest ? fest.festivals.map(f => f.particle) : []);
+    if (sky) sky.dataset.fest = skin ? fest.primary.id : '';
+    fx()?.ambient(skin ? fest.festivals.map(f => f.particle) : []);
+    paintThemeControls();
+    updateCountdown();
+  }
+  // Taipei determines the occasion, independently of the visitor's clock.
+  // Only renew the banner on rollover. Keep scroll, forms and open projects.
+  let festivalDate='', nextFestival=0, countdownTimer=0;
+  function updateCountdown() {
+    clearTimeout(countdownTimer);
+    const clock = $('[data-fest-clock]'), F = window.NIANSIA_FESTIVAL;
+    if (!clock || !F || document.hidden) return;
+    const day = F.keyOf();
+    const year = Number(day.slice(0,4))+1;
+    if (!day.endsWith('-12-31')) { clock.textContent = '· '+year; return; }
+    const left = F.msToMidnight(), seconds = Math.ceil(left/1000);
+    const digits = [Math.floor(seconds/3600), Math.floor(seconds/60)%60, seconds%60];
+    clock.textContent = '· '+digits.map(d=>String(d).padStart(2,'0')).join(':')+' → '+year+' (UTC+8)';
+    countdownTimer = setTimeout(updateCountdown, left%1000+36);
+  }
+  function refreshFestival(force=false) {
+    const F = window.NIANSIA_FESTIVAL;
+    if (!F) return;
+    const day=F.keyOf();
+    clearTimeout(nextFestival);
+    nextFestival=setTimeout(()=>refreshFestival(),F.msToMidnight()+45);
+    if (!force && festivalDate===day) { updateCountdown(); return; }
+    const previous=document.documentElement.dataset.festival;
+    festivalDate=day;
+    endPreview();
+    const output=$('.terminal-output');
+    if (view==='home' && output) {
+      const banner=festivalBanner(t());
+      output.querySelector('.fest-banner')?.remove();
+      if (banner) output.insertAdjacentHTML('afterbegin',banner);
+    }
+    applyFestival();
+    if (force || previous!==document.documentElement.dataset.festival) emit('festival');
   }
   /* Undergraduate capstone (propaganda detection): pipeline, live detection demo and charts, animated on reveal. */
   const cap=()=>window.NIANSIA_CAPSTONE;
@@ -904,7 +950,7 @@
     if (view==='help') html=`${commandTitle('help')}<h1>${c.guideTitle}</h1><p>${c.guideIntro}</p><dl class="keyboard-guide">${c.keys.map(([key,description])=>`<div><dt><kbd>${key}</kbd></dt><dd>${description}</dd></div>`).join('')}</dl><h2>${c.commands}</h2>${commandCatalogue()}<p class="comment-line">${c.simulation}</p>`;
     if (view==='projects' && !item) html=`${commandTitle('ls ./projects/')}${directoryHTML(c)}`;
     if (view==='projects' && item) html=`${commandTitle('cat projects/'+esc(item.id)+'/README.md')}<button class="back-link" data-view="projects">← ${c.all}</button><div class="project-detail"><p class="detail-meta">${esc(item.category)}<span>${esc(item.status)}</span></p><h1 translate="no">${esc(item.name)}</h1><p class="project-description">${esc(item.description)}</p>${item.id==='taiwan-exam'?'<img class="project-art" src="/assets/work/taiwan-exam-social-preview.png" width="1280" height="640" alt="Taiwan Exam" loading="lazy">'+teFilmCard()+examsCard():''}${item.id==='zerostel'?'<img class="project-art" src="/assets/work/zerostel-demo.png" width="1560" height="860" alt="zerostel log and zerostel undo in a terminal" loading="lazy">':''}${showcaseHTML(item.id)}${item.id==='adversarial-lab'?'<img class="project-art" src="/assets/og/adversarial-demo.jpg" width="1200" height="630" alt="Adversarial Lab" loading="lazy">'+advCard():''}<h2>${c.evidence}</h2><p>${esc(item.evidence)}</p><div class="output-actions"><a class="action-button primary" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"><span>${c.source}</span>${icon('link')}</a><a class="action-button" href="${esc(item.reference)}" target="_blank" rel="noopener noreferrer"><span>${esc(item.referenceLabel)}</span>${icon('link')}</a><button class="action-button" data-ask="${esc(item.name)}">${icon('chat')}<span>${c.askTitle}</span></button><button class="action-button" data-action="share" data-share="/p/${esc(item.id)}/${locale==='en'?'':locale.toLowerCase()+'/'}">${icon('link')}<span>${esc(noteCopy().share)}</span></button></div><div class="project-pagination"><button data-project-step="-1">← ${c.prev}</button><span>${items.indexOf(item)+1} / ${items.length}</span><button data-project-step="1">${c.next} →</button></div></div>`;
-    const output=$('.terminal-output'); output.dataset.view=view; output.innerHTML=html; output.scrollTop=0; renderJournal();
+    const output=$('.terminal-output'); output.dataset.view=view; output.innerHTML=html; output.scrollTop=0; renderJournal(); updateCountdown();
     if (view==='research') initCapstone();
     if (view==='guestbook') window.NIANSIA_GUESTBOOK?.mount(output,locale);
     if (view==='projects' && projectId) initShowcase(projectId);
@@ -1072,7 +1118,7 @@
     commandHistory.push(value);if(commandHistory.length>50)commandHistory.shift();historyIndex=commandHistory.length;
     const parsed=window.NIANSIA_TERMINAL.parse(value);
     if(parsed.error){record(value,t().quoteError);return;}
-    const aliases={'?':'help',gb:'guestbook','考卷':'exams','模擬考':'exams','模拟考':'exams',gallery:'exams','留言板':'guestbook','留言':'guestbook',resume:'cv',linkedin:'cv','cv.pdf':'cv','履歷':'cv','简历':'cv',work:'projects',portfolio:'projects',profile:'about','./start.sh':'home','start.sh':'home',meow:'pet',search:'find','作品':'projects','研究':'research','聯絡':'contact','联系':'contact',ddl:'deadlines',countdown:'deadlines',publications:'papers',pubs:'papers',bib:'papers','部落格':'blog','博客':'blog',now:'blog',posts:'blog','論文':'papers','论文':'papers',paper:'papers',quick:'brief','快速瀏覽':'brief','快速浏览':'brief','簡介':'brief','简介':'brief',guide:'tour','導覽':'tour','导览':'tour',cmdk:'palette','ctrl+k':'palette',adversarial:'attack',adv:'attack',fgsm:'attack',pgd:'attack','對抗':'attack','对抗':'attack','專題':'capstone','专题':'capstone','投稿':'deadlines','截止':'deadlines',hobby:'hobbies',cosplay:'hobbies',cos:'hobbies',fun:'hobbies','興趣':'hobbies','兴趣':'hobbies','日常':'hobbies','關於':'about','关于':'about'};
+    const aliases={'?':'help',pat:'pet','摸摸':'pet','摸頭':'pet','摸头':'pet','趴下':'lie','趴著':'lie','趴着':'lie','起身':'wake',gb:'guestbook','考卷':'exams','模擬考':'exams','模拟考':'exams',gallery:'exams','留言板':'guestbook','留言':'guestbook',resume:'cv',linkedin:'cv','cv.pdf':'cv','履歷':'cv','简历':'cv',work:'projects',portfolio:'projects',profile:'about','./start.sh':'home','start.sh':'home',meow:'pet',search:'find','作品':'projects','研究':'research','聯絡':'contact','联系':'contact',ddl:'deadlines',countdown:'deadlines',publications:'papers',pubs:'papers',bib:'papers','部落格':'blog','博客':'blog',now:'blog',posts:'blog','論文':'papers','论文':'papers',paper:'papers',quick:'brief','快速瀏覽':'brief','快速浏览':'brief','簡介':'brief','简介':'brief',guide:'tour','導覽':'tour','导览':'tour',cmdk:'palette','ctrl+k':'palette',adversarial:'attack',adv:'attack',fgsm:'attack',pgd:'attack','對抗':'attack','对抗':'attack','專題':'capstone','专题':'capstone','投稿':'deadlines','截止':'deadlines',hobby:'hobbies',cosplay:'hobbies',cos:'hobbies',fun:'hobbies','興趣':'hobbies','兴趣':'hobbies','日常':'hobbies','關於':'about','关于':'about'};
     const name=aliases[parsed.name]||parsed.name,args=parsed.args,arg=args.join(' '),lower=arg.toLowerCase();
     const definition=catalogue.find(c=>c.name===name);
     const usage=()=>record(value,`${t().usage}: ${definition?.usage||'help'}\n${definition?.description[locale]||t().unknown}`);
@@ -1139,7 +1185,7 @@
       case 'date':finish(new Intl.DateTimeFormat(locale,{dateStyle:'full'}).format(new Date()));break;
       case 'time':finish(new Intl.DateTimeFormat(locale,{timeStyle:'long'}).format(new Date()));break;
       case 'theme':case 'style': {
-        if(!arg)toggleTheme();else if(themes.includes(lower))setTheme(lower);else {usage();break;}
+        if(!arg)toggleTheme();else if(themes.includes(lower))pickTheme(lower);else {usage();break;}
         finish(`${name}: ${theme} · ${t().themeNames[theme]}`);break;
       }
       case 'lang': {
@@ -1198,7 +1244,7 @@
       case 'festival': {
         const F=window.NIANSIA_FESTIVAL;if(!F){finish(t().unknown);break;}
         if(lower==='list'){finish(F.upcoming(new Date(),8).map(o=>`${o.start}${o.end!==o.start?' → '+o.end:''}  ${o.festival.id.padEnd(13)} ${o.festival.name[locale]}`).join('\n'));break;}
-        if(lower){if(lower!=='auto'&&lower!=='off'&&!F.list.some(f=>f.id===lower)){finish(`${t().usage}: ${definition.usage}\n${F.list.map(f=>f.id).join(' ')}`);break;}F.force(lower==='auto'?'':lower);applyFestival();screen(false);emit('festival');}
+        if(lower){if(lower!=='auto'&&lower!=='off'&&!F.list.some(f=>f.id===lower)){finish(`${t().usage}: ${definition.usage}\n${F.list.map(f=>f.id).join(' ')}`);break;}F.force(lower);refreshFestival(true);}
         const a=F.active();finish(a?`${a.festivals.map(f=>f.name[locale]).join(' + ')}  ${a.start} → ${a.end}\n${t().festivalHelp}`:`${t().festivalNone.replace('{next}',(F.upcoming(new Date(),1)[0]||{festival:{name:{}}}).festival.name[locale]||'-')}\n${t().festivalHelp}`);break;
       }
       case 'outfit':case 'accessory': {
@@ -1258,7 +1304,7 @@
     if(target.dataset.project){event.preventDefault();navigate('projects',target.dataset.project,{keyboard:event.detail===0,origin:target});}
     if(target.dataset.projectStep){const i=projects().findIndex(p=>p.id===projectId),count=projects().length;navigate('projects',projects()[(i+Number(target.dataset.projectStep)+count)%count].id);}
     if(target.dataset.themePick)pickTheme(target.dataset.themePick,target);
-    if(target.hasAttribute('data-fest-skin')){const f=window.NIANSIA_FESTIVAL?.active();if(f){store.set('fest-skin',festSkinOn(f)?`off:${f.primary.id}`:'on');transition(applyFestival,target);}}
+    if(target.hasAttribute('data-fest-skin')){const f=window.NIANSIA_FESTIVAL?.active();if(f){store.set('fest-skin',festSkinOn(f)?`off:${f.key}`:'on');transition(applyFestival,target);}}
     if(target.dataset.command)runCommand(target.dataset.command);
     if(target.dataset.motionPart){setMotion(!motionParts[target.dataset.motionPart],target.dataset.motionPart);return;}
     if(target.hasAttribute('data-motion-all')){setMotion(allOff());return;}
@@ -1373,12 +1419,21 @@
   setInterval(tickClock, 15000);
   window.NIANSIA_APP = {
     locale:()=>locale, t, projects, view:()=>({view,projectId}), store, esc, icon,
-    navigate, setTheme, theme:()=>theme, themes, themeGroups, darkThemes, setLanguage:changeLanguage, setMotion, motion, toast, message, record,
+    navigate, setTheme:pickTheme, theme:()=>theme, themes, themeGroups, darkThemes, setLanguage:changeLanguage, setMotion, motion, toast, message, record,
     previewTheme, endPreview, pickTheme, runCommand, paths:()=>paths, files:()=>files, navLabel, pubList, pubText, pubHidden, pubCopy, briefCopy, pubSeg, bibtexAll, modKey,
     toggleStyles, openStyles:()=>toggleStyles(true), motionParts:()=>({...motionParts}), allMotionOff:allOff, openMotion:()=>toggleMotionMenu(true)
   };
   document.documentElement.dataset.theme = theme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColors[theme]);
   root.classList.toggle('rail-closed',store.get('rail','open')==='closed');
-  readLocation();shell();applyFestival();
+  readLocation();shell();
+  if (window.NIANSIA_FESTIVAL) {
+    festivalDate=window.NIANSIA_FESTIVAL.keyOf();
+    refreshFestival();
+    window.addEventListener('pageshow',()=>refreshFestival());
+    document.addEventListener('visibilitychange',()=>{
+      if (!document.hidden) refreshFestival();
+      else clearTimeout(countdownTimer);
+    });
+  }
 })();

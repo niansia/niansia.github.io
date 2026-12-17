@@ -1,13 +1,13 @@
-/* Taiwan holiday themes, Google-doodle style. Lunar dates come from the browser's built-in
-   Chinese calendar (Intl, ICU), so no yearly table is needed. A day-off holiday spreads across
-   the whole long weekend it belongs to (holidays plus adjoining Saturdays and Sundays), so a
-   Friday Mid-Autumn and a Monday Teachers' Day share one four-day theme. */
+/* Taipei holiday themes. A shared long weekend can show more than one
+   festival. The actual holiday gets priority over an extended weekend. */
 (() => {
   'use strict';
-  const TZ = 'Asia/Taipei';
   const DAY = 864e5;
+  const TAIPEI = 8 * 36e5;
   // off: a national day off (extends over the long weekend). accessory/particle/motifs drive the visuals.
   const FESTIVALS = [
+    {id: 'nye', off: false, when: y => [ymd(y, 12, 31)], accessory: 'starpin', particle: 'confetti', motifs: ['fireworks', 'clock', 'star'],
+      name: {en: 'New Year’s Eve', 'zh-TW': '跨年夜', 'zh-CN': '跨年夜'}, line: {en: 'One last wish before midnight. Let’s count down together!', 'zh-TW': '在午夜前許個願吧。等一下要一起倒數喔！', 'zh-CN': '在午夜前许个愿吧。等一下要一起倒数哦！'}},
     {id: 'newyear', off: true, when: y => [ymd(y, 1, 1)], accessory: 'crown', particle: 'confetti', motifs: ['fireworks', 'clock', 'star'],
       name: {en: 'Happy New Year', 'zh-TW': '新年快樂', 'zh-CN': '新年快乐'}, line: {en: 'A brand-new year! Let’s build lovely things together.', 'zh-TW': '新的一年開始了！今年也一起做很多可愛的東西吧。', 'zh-CN': '新的一年开始了！今年也一起做很多可爱的东西吧。'}},
     {id: 'lunarnewyear', off: true, when: y => lunarNewYear(y), accessory: 'flower', particle: 'redpaper', motifs: ['lantern', 'firecracker', 'fu'],
@@ -43,19 +43,52 @@
   const pad = n => String(n).padStart(2, '0');
   function ymd(y, m, d) { return `${y}-${pad(m)}-${pad(d)}`; }
   const toDate = key => new Date(`${key}T12:00:00+08:00`);
-  const keyOf = date => new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(date);
+  // Modern Taipei stays at UTC+08. ISO slicing is independent of visitor
+  // locale, browser-specific en-CA separators and daylight saving at home.
+  const keyOf = (date = new Date()) => new Date(date.getTime() + TAIPEI).toISOString().slice(0, 10);
+  const msToMidnight = (date = new Date()) => DAY - (date.getTime() + TAIPEI) % DAY;
   const shift = (key, days) => keyOf(new Date(toDate(key).getTime() + days * DAY));
   const weekday = key => toDate(key).getUTCDay();
-  const lunarFmt = new Intl.DateTimeFormat('en-u-ca-chinese', {timeZone: TZ, month: 'numeric', day: 'numeric'});
+
+  // Lunar 1/1, 5/5, 7/7 and 8/15 in UTC+08. ICU versions disagree when a
+  // new moon falls near midnight (notably 2027 and 2030). Use verified dates
+  // for the near term and keep a calendar fallback outside this range.
+  // https://www.hko.gov.hk/en/gts/time/conversion.htm
+  // https://www.dgpa.gov.tw/information?pid=12982&uid=30
+  const LUNAR = {
+    2024: ['02-10','06-10','08-10','09-17'],
+    2025: ['01-29','05-31','08-29','10-06'],
+    2026: ['02-17','06-19','08-19','09-25'],
+    2027: ['02-06','06-09','08-08','09-15'],
+    2028: ['01-26','05-28','08-26','10-03'],
+    2029: ['02-13','06-16','08-16','09-22'],
+    2030: ['02-03','06-05','08-05','09-12'],
+    2031: ['01-23','06-24','08-24','10-01'],
+    2032: ['02-11','06-12','08-12','09-19'],
+    2033: ['01-31','06-01','08-01','09-08'],
+    2034: ['02-19','06-20','08-20','09-27'],
+    2035: ['02-08','06-10','08-10','09-16']
+  };
   const lunarCache = new Map();
   function lunarYear(y) {
-    // Map "month/day" (non-leap months only) to Gregorian keys for every day of year y.
     if (lunarCache.has(y)) return lunarCache.get(y);
     const map = new Map();
-    for (let t = toDate(ymd(y, 1, 1)).getTime(); keyOf(new Date(t)).startsWith(String(y)); t += DAY) {
-      const parts = Object.fromEntries(lunarFmt.formatToParts(new Date(t)).map(p => [p.type, p.value]));
-      if (/^\d+$/.test(parts.month)) map.set(`${parts.month}/${parts.day}`, keyOf(new Date(t)));
+    if (LUNAR[y]) {
+      ['1/1','5/5','7/7','8/15'].forEach((id,i) => map.set(id, y + '-' + LUNAR[y][i]));
+    } else {
+      try {
+        const fmt = new Intl.DateTimeFormat('en-u-ca-chinese', {timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric'});
+        // Unsupported calendars can silently fall back to Gregorian.
+        if (fmt.resolvedOptions().calendar === 'chinese') {
+          for (let t = Date.UTC(y,0,1,4); t < Date.UTC(y+1,0,1,4); t += DAY) {
+            const date = new Date(t);
+            const {month, day} = Object.fromEntries(fmt.formatToParts(date).map(p => [p.type,p.value]));
+            if (/^\d+$/.test(month)) map.set(Number(month) + '/' + Number(day), keyOf(date));
+          }
+        }
+      } catch { /* Fixed-date celebrations still work without lunar support. */ }
     }
+    if (map.has('1/1')) map.set('1/15', shift(map.get('1/1'), 14));
     lunarCache.set(y, map);
     return map;
   }
@@ -68,62 +101,88 @@
     const yy = y % 100;
     return ymd(y, 4, Math.floor(yy * .2422 + 4.81) - Math.floor(yy / 4));
   }
-  /* Every festival occurrence for years y-1..y+1 as {festival, days:[keys]} with long weekends merged. */
+
+  const calendars = new Map();
   function occurrences(y) {
-    const offDays = new Set();
-    const raw = [];
-    for (const year of [y - 1, y, y + 1]) {
-      for (const f of FESTIVALS) {
-        const days = f.when(year).filter(Boolean);
-        if (!days.length) continue;
-        raw.push({festival: f, days});
-        if (f.off) days.forEach(d => {
-          offDays.add(d);
-          // Taiwan compensatory days: a holiday on Saturday frees the Friday before, on Sunday the Monday after.
-          if (weekday(d) === 6) offDays.add(shift(d, -1));
-          if (weekday(d) === 0) offDays.add(shift(d, 1));
-        });
-      }
-    }
+    if (calendars.has(y)) return calendars.get(y);
+    const raw = FESTIVALS.map(festival => ({festival, days: festival.when(y)})).filter(o => o.days.length);
+    const offDays = new Set(raw.filter(o => o.festival.off).flatMap(o => o.days));
     const isOff = key => offDays.has(key) || weekday(key) === 0 || weekday(key) === 6;
-    return raw.map(({festival, days}) => {
+    function observe(day, direction) {
+      do { day = shift(day, direction); } while (isOff(day));
+      offDays.add(day);
+    }
+    // Reserve all official dates first. A substitute day can't be spent on
+    // another day off. Spring Festival weekend days are made up afterwards.
+    for (const {festival, days} of raw) {
+      if (!festival.off) continue;
+      for (const day of new Set(days)) {
+        if (weekday(day) === 6) observe(day, festival.id === 'lunarnewyear' ? 1 : -1);
+        if (weekday(day) === 0) observe(day, 1);
+      }
+      if (festival.id === 'children' && days[0] === days[1]) observe(days[0], weekday(days[0]) === 4 ? 1 : -1);
+    }
+    const calendar = raw.map(({festival, days}) => {
       let start = days[0], end = days.at(-1);
       if (festival.off) {
-        while (isOff(shift(start, -1))) start = shift(start, -1);
+        // Reserve December 31 for the countdown even when it is an
+        // observed January 1 holiday. Switch the greeting at midnight.
+        if (festival.id !== 'newyear') while (isOff(shift(start, -1))) start = shift(start, -1);
         while (isOff(shift(end, 1))) end = shift(end, 1);
       }
-      return {festival, start, end};
+      // Christmas Eve shares the Christmas look without inventing a day off.
+      if (festival.id === 'christmas' && start === days[0]) start = shift(start,-1);
+      return {festival, days, start, end};
     });
+    calendars.set(y, calendar);
+    return calendar;
   }
   function active(date = new Date()) {
     const forced = forcedId();
     if (forced === 'off') return null;
     const key = keyOf(date);
-    const year = Number(key.slice(0, 4));
-    let hits = occurrences(year).filter(o => o.start <= key && key <= o.end);
-    if (forced) {
-      const f = FESTIVALS.find(item => item.id === forced);
-      if (f) hits = [{festival: f, start: key, end: key}];
-    }
+    const preview = FESTIVALS.find(f => f.id === forced);
+    const hits = preview ? [{festival: preview, days:[key], start:key, end:key}]
+      : occurrences(Number(key.slice(0,4))).filter(o => o.start <= key && key <= o.end);
     if (!hits.length) return null;
-    hits.sort((a, b) => a.start.localeCompare(b.start) || FESTIVALS.indexOf(a.festival) - FESTIVALS.indexOf(b.festival));
+    hits.sort((a,b) => Number(b.days.includes(key)) - Number(a.days.includes(key)) || a.start.localeCompare(b.start));
     const start = hits.map(h => h.start).sort()[0], end = hits.map(h => h.end).sort().at(-1);
-    return {ids: hits.map(h => h.festival.id), festivals: hits.map(h => h.festival), primary: hits[0].festival, start, end, key: `${hits.map(h => h.festival.id).join('+')}@${start}`};
-  }
-  function forcedId() {
-    try {
-      const q = new URLSearchParams(location.search).get('festival');
-      if (q) return q;
-      return sessionStorage.getItem('niansia-festival') || '';
-    } catch { return ''; }
+    const festivals = hits.map(h => h.festival), ids = festivals.map(f => f.id);
+    return {ids, festivals, primary: festivals[0], start, end, key: ids.join('+') + '@' + start};
   }
   function upcoming(date = new Date(), count = 5) {
-    const key = keyOf(date), year = Number(key.slice(0, 4));
-    const seen = new Set();
-    return occurrences(year).concat(occurrences(year + 1)).filter(o => o.end >= key).sort((a, b) => a.start.localeCompare(b.start))
-      .filter(o => { const k = o.festival.id + o.start; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, count);
+    const key = keyOf(date), year = Number(key.slice(0,4));
+    return occurrences(year).concat(occurrences(year+1)).filter(o => o.end >= key)
+      .sort((a,b) => a.start.localeCompare(b.start)).slice(0,count)
+      .map(({festival,start,end}) => ({festival,start,end}));
   }
-  function force(id) { try { if (id) sessionStorage.setItem('niansia-festival', id); else sessionStorage.removeItem('niansia-festival'); } catch {} }
+
+  const validMode = id => id === 'off' || id === 'auto' || FESTIVALS.some(f => f.id === id);
+  let localPreview;
+  function forcedId() {
+    if (localPreview !== undefined) return localPreview;
+    try {
+      const q = new URLSearchParams(location.search).get('festival');
+      const id = validMode(q) ? q : sessionStorage.getItem('niansia-festival');
+      return validMode(id) && id !== 'auto' ? id : '';
+    } catch { return ''; }
+  }
+  function force(id) {
+    if (id && !validMode(id)) return;
+    localPreview = id && id !== 'auto' ? id : '';
+    try {
+      if (localPreview) sessionStorage.setItem('niansia-festival', localPreview);
+      else sessionStorage.removeItem('niansia-festival');
+    } catch { /* Session storage can be disabled. */ }
+    try {
+      // Manual changes supersede a shared preview link, including on reload.
+      const url = new URL(location.href);
+      if (url.searchParams.has('festival')) {
+        url.searchParams.delete('festival');
+        history.replaceState(history.state, '', url);
+      }
+    } catch { /* Still honor the in-memory selection. */ }
+  }
 
   /* Little flat SVG motifs for the doodle banner (24x24, drawn with currentColor accents). */
   const M = {
@@ -164,5 +223,5 @@
   };
   const motif = (name, cls = '') => `<svg class="fest-motif ${cls}" viewBox="0 0 24 24" aria-hidden="true">${M[name] || M.star}</svg>`;
 
-  window.NIANSIA_FESTIVAL = {active, upcoming, force, motif, list: FESTIVALS, keyOf};
+  window.NIANSIA_FESTIVAL = {active, upcoming, force, motif, list: FESTIVALS, keyOf, msToMidnight, forcedId};
 })();

@@ -37,7 +37,7 @@
   };
 
   let outfits = [{id: 'hoodie', name: {en: 'Lilac hoodie', 'zh-TW': '紫色連帽外套', 'zh-CN': '紫色连帽外套'}, sheet: '/assets/lab/yuki/', thumb: 'heads.webp'}];
-  const ready = fetch('/assets/lab/yuki/outfits.json').then(r => r.ok ? r.json() : []).then(list => {
+  const ready = fetch('/assets/lab/yuki/outfits.json?v=5').then(r => r.ok ? r.json() : []).then(list => {
     if (Array.isArray(list) && list.length) outfits = outfits.concat(list.filter(o => o.id !== 'hoodie'));
     return outfits;
   }).catch(() => outfits);

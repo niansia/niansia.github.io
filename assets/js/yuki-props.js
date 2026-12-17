@@ -6,13 +6,21 @@
   let uid = 0;
   const P = {};
 
-  P.hand = () => `<svg class="yp-hand" viewBox="0 0 60 44" aria-hidden="true">
-    <path d="M6 26c0-9 8-15 18-15h14c10 0 18 6 18 13 0 6-4 10-10 10H16C10 34 6 31 6 26z" fill="#ffe3d3" stroke="#d9a48c" stroke-width="1.6"/>
-    <path d="M22 34v6M30 34v7M38 34v6M46 32v5" stroke="#d9a48c" stroke-width="1.6" stroke-linecap="round"/>
-    <path d="M18 34c0 5 3 8 4 8s4-3 4-8M26 34c0 6 3 9 4 9s4-3 4-9M34 34c0 5 3 8 4 8s4-3 4-8M42 33c0 4 2 6 4 6s3-2 3-6" fill="#ffe3d3" stroke="#d9a48c" stroke-width="1.6"/>
-    <rect x="0" y="10" width="14" height="22" rx="5" fill="var(--accent,#b8406f)" opacity=".9"/>
-    <path d="M14 13v16" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="2 3"/>
-    <ellipse cx="44" cy="18" rx="5" ry="2.4" fill="#fff" opacity=".45"/></svg>`;
+  // Palm facing down. The contact edge is the pad of the fingers at y=58.
+  P.hand = () => `<svg class="yp-hand" viewBox="0 0 104 72" aria-hidden="true">
+    <defs>
+      <linearGradient id="yp-palm" x2=".2" y2="1"><stop stop-color="#fff4e5"/><stop offset=".68" stop-color="#ffdfcb"/><stop offset="1" stop-color="#ecb29f"/></linearGradient>
+      <linearGradient id="yp-sleeve" x2=".8" y2="1"><stop stop-color="#eae3ff"/><stop offset="1" stop-color="#afa4d4"/></linearGradient>
+    </defs>
+    <g stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8">
+      <path stroke="#996d70" fill="url(#yp-palm)" d="M83 40Q73 52 55 54L39 59Q30 62 30 55L18 60Q8 62 11 54Q4 55 5 49Q5 45 14 40L25 32Q15 36 15 30Q15 26 24 22L43 16Q53 13 66 17L79 18Z"/>
+      <path stroke="#ca8981" fill="none" d="M11 54Q26 43 37 40M30 55Q37 48 48 46M25 32L35 28M45 20L54 20"/>
+      <path fill="#fff4e5" d="M13 47L20 43L21 46L14 50ZM20 53L26 50L27 53L21 56Z" stroke="none"/>
+      <path stroke="#77638a" fill="url(#yp-sleeve)" d="M67 14L97 4L101 39L78 48L66 40L62 21Z"/>
+      <path stroke="#937da5" fill="#f8edff" d="M64 12L74 11L84 46L74 51Q59 31 64 12Z"/>
+      <path fill="none" stroke="#9c8db9" d="M69 18L72 28M74 33L79 44M86 35L95 32"/>
+      <path fill="#ffe691" stroke="#a87669" d="M89 13L92 18L97 19L93 23L94 28L89 25L84 28L85 23L81 19L87 18Z"/>
+    </g></svg>`;
 
   /* Snacks. A mask gets a "bite" circle added per bite, so the snack really disappears from the mouth side. */
   const FOOD = {
@@ -31,14 +39,40 @@
     g.insertAdjacentHTML('beforeend', `<circle cx="${at[0]}" cy="${at[1] - 6}" r="9"/><circle cx="${at[0] + 3}" cy="${at[1] + 8}" r="8"/><circle cx="${at[0] - 4}" cy="${at[1] + 2}" r="9"/>`);
   };
 
-  P.desk = () => `<svg class="yp-desk" viewBox="0 0 130 70" aria-hidden="true">
-    <path d="M18 20h94l-4 50h-6l3-40H25l3 40h-6z" fill="#8a94a6"/>
-    <rect x="6" y="10" width="118" height="12" rx="3" fill="#d6a15f"/><rect x="6" y="18" width="118" height="4" fill="#b98044"/>
-    <path d="M22 26h86v18H22z" fill="#7a8394"/><path d="M26 29h78" stroke="#ffffff33" stroke-width="1.2"/>
-    <path d="M60 11.5l16-4 16 4-16 3.6z" fill="#fffdf7" stroke="#d8cdbb" stroke-width="1"/><path d="M76 7.5v7.6" stroke="#d8cdbb" stroke-width="1"/>
-    <path d="M64 10.5l9-2M64 12.2l9-2M79 8.6l9 2M79 10.3l9 2" stroke="#c9bda8" stroke-width=".7"/>
-    <path d="M28 12.6l20-5" stroke="#f2c14e" stroke-width="2.4" stroke-linecap="round"/><path d="M48 7.6l3-.8" stroke="#3a2630" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M100 9c1.5-2.5 5-2 5 .5 0 2.5-3.5 4-5 5-1.5-1-5-2.5-5-5 0-2.5 3.5-3 5-.5z" fill="var(--accent-2,#c9578b)" opacity=".85"/></svg>`;
+  // Desk surface at y=266..310 in the 444-unit performance rig.
+  P.desk = () => `<g class="yp-desk">
+    <defs>
+      <linearGradient id="yp-oak" x2=".25" y2="1"><stop stop-color="#ffdfb7"/><stop offset="1" stop-color="#e7ac80"/></linearGradient>
+      <linearGradient id="yp-panel" x2=".4" y2="1"><stop stop-color="#877c9a"/><stop offset="1" stop-color="#696782"/></linearGradient>
+    </defs>
+    <g stroke="#70617a" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M-140 317H-115L-124 442H-141ZM140 317H115L124 442H141Z" fill="#938aa6"/>
+      <path d="M-142 434H-123V442H-142ZM123 434H142V442H123Z" fill="#544962"/>
+      <rect x="-148" y="309" width="296" height="85" rx="7" fill="url(#yp-panel)"/>
+      <path d="M-145 343H145" stroke="#cdc4df"/>
+      <path d="M-36 351h72q0 12-10 12h-52q-10 0-10-12" fill="#dac5b6"/>
+      <path d="M-91 369q-12-16-19-5t19 19q25-17 18-20t-18 6" fill="#f9c2d2" stroke="#fbe1df"/>
+      <path d="M-174 309L-149 267Q-147 263-140 263H140Q147 263 149 267L174 309V321Q174 326 168 326H-168Q-174 326-174 321Z" fill="url(#yp-oak)" stroke="#975f5d"/>
+      <path d="M-172 310H172V318Q172 324 166 324H-166Q-172 324-172 318Z" fill="#c88566" stroke="#935755"/>
+      <path d="M-167 309H167M-130 269H129" stroke="#ffe9bc"/>
+      <path d="M-109 299H-68M78 302H116" stroke="#d09270"/>
+      <g transform="translate(-121 283) rotate(-10)">
+        <path d="M-32 10L-17-12H27L17 12Z" fill="#fff4da" stroke="#995c6d"/>
+        <path d="M-31 5L-17-15L28-12L16 8Z" fill="#d7c9f5" stroke="#957d9d"/>
+        <path d="M-5-7L11-6M-9-2L8-1" stroke="#fff"/>
+        <path d="M-12 11L23 5" stroke="#a37548" stroke-width="5"/>
+        <path d="M-12 10L24 4" stroke="#ffdb75" stroke-width="3"/>
+      </g>
+      <g transform="translate(113 284)">
+        <ellipse rx="26" ry="6" fill="#ac786c" opacity=".38" stroke="none"/>
+        <path d="M14-22Q35-28 28-13Q25-7 15-7" stroke="#fff4da" fill="none" stroke-width="6"/>
+        <path d="M-19-30L-15-4Q0 4 15-4L19-30Z" fill="#fff1e7" stroke="#966876"/>
+        <ellipse cy="-30" rx="19" ry="6" fill="#ad6a4d" stroke="#fff4e1" stroke-width="4"/>
+        <path d="M0-13Q-12-24-10-15Q-9-11 0-7Q10-11 10-16Q8-22 0-13" fill="#efa2b1" stroke="none"/>
+      </g>
+    </g>
+    <ellipse class="desk-shade" cy="294" rx="80" ry="13" fill="#8c5375" opacity=".22"/>
+  </g>`;
 
   const KEYS = 8;
   P.feather = () => `<g class="yp-feather"><path d="M0 0c-6 4-10 12-8 22 6-4 10-12 8-22z" fill="var(--accent-2,#c9578b)"/><path d="M0 0c6 4 10 12 8 22-6-4-10-12-8-22z" fill="var(--accent,#b8406f)" opacity=".85"/><path d="M0 0v24" stroke="#fff" stroke-width="1"/><circle cx="0" cy="0" r="2.4" fill="#ffd36e"/></g>`;

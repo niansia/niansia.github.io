@@ -249,7 +249,7 @@
       <svg class="bed-front" viewBox="0 0 200 62" preserveAspectRatio="none"><defs><linearGradient id="yuki-bed-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="bed-front-top"/><stop offset="1" class="bed-front-bottom"/></linearGradient></defs><path fill="url(#yuki-bed-front)" d="M2 27A98 34 0 0 0 198 27L186 27A86 16 0 0 1 14 27Z"/><path class="bed-stitch" d="M22 40Q100 64 178 40"/></svg></div>
     <div class="yuki-nap" aria-hidden="true"></div>
     <div class="yuki-tailbox" aria-hidden="true"><i class="yuki-tail"></i></div>
-    <button type="button" class="yuki-hit" aria-haspopup="true" aria-expanded="false"><span class="yuki-figure"><span class="yuki-sprite"><i class="ys-body"></i><i class="ys-head"></i></span><span class="yuki-cat" aria-hidden="true"><span class="yuki-catwear"></span></span><span class="yuki-headbox"><span class="yuki-acc" aria-hidden="true" hidden></span><span class="yuki-headprops" aria-hidden="true"></span></span><span class="yuki-props" aria-hidden="true"></span></span></button>
+    <button type="button" class="yuki-hit" aria-haspopup="true" aria-expanded="false"><span class="yuki-figure"><span class="yuki-crop"><span class="yuki-sprite"><i class="ys-body"></i><i class="ys-head"></i></span></span><span class="yuki-cat" aria-hidden="true"><span class="yuki-catwear"></span></span><span class="yuki-headbox"><span class="yuki-acc" aria-hidden="true" hidden></span><span class="yuki-headprops" aria-hidden="true"></span></span><span class="yuki-props" aria-hidden="true"></span></span></button>
     <div class="yuki-blanket" aria-hidden="true"></div><div class="yuki-bowl" aria-hidden="true"><i class="bowl-fish"></i><i class="bowl-dish"></i></div>
     <div class="yuki-fx" aria-hidden="true"></div><svg class="yuki-wand" aria-hidden="true" hidden><path class="wand-rod"/><path class="wand-string"/><g class="wand-tip"></g></svg>
     <div class="yuki-bubble" role="status" aria-live="polite" hidden><p></p><div class="bubble-actions"></div></div>
@@ -448,7 +448,8 @@
   let catShown = '', catTimer = 0;
   function paintCat() {
     if (form !== 'cat' || !Cat()?.layout()) return;
-    const name = Cat().frameFor(pose === 'eat' ? 'crouch' : pose, frame), el = $('.yuki-cat');
+    const catRest=pose==='lie' && ['idle','sit','crouch','lie'][pet.dataset.catRest];
+    const name = Cat().frameFor(catRest || (pose==='eat'?'crouch':pose),frame), el = $('.yuki-cat');
     const [ax, ay, aw] = Cat().anchor(name);
     pet.style.setProperty('--ax', ax); pet.style.setProperty('--ay', ay); pet.style.setProperty('--aw', aw);
     if (name === catShown) return;
@@ -472,6 +473,7 @@
   }
   function setPose(next, f, ms, after = 'idle') {
     clearTimeout(poseTimer);
+    if (touch.active && pose!==next) touch.stop();
     pose = next; pet.dataset.pose = next;
     if (deferredOutfit && !stopStage && !busy) {
       const dress=deferredOutfit; deferredOutfit=null; dress();
@@ -491,9 +493,9 @@
   function blink() {
     clearTimeout(blinkTimer);
     blinkTimer = setTimeout(() => {
-      if (motion() && !tucked && !document.hidden && !busy && ((pose === 'idle' || pose === 'lie') && frame === 0)) {
+      if (motion() && !tucked && !document.hidden && !busy && pose === 'idle' && frame === 0) {
         setFrame(4);
-        setTimeout(() => { if (frame === 4 && (pose === 'idle' || pose === 'lie')) setFrame(0); }, 140);
+        setTimeout(() => { if (frame === 4 && pose === 'idle' && !busy) setFrame(0); }, 140);
         if (Math.random() < .25) setTimeout(() => { if (frame === 0 && pose === 'idle') { setFrame(4); setTimeout(() => pose === 'idle' && setFrame(0), 120); } }, 300);
       }
       blink();
@@ -524,7 +526,8 @@
   /* ---------- props (assets/js/yuki-props.js): hand, snacks, desk, instruments, toys ---------- */
   const Props = window.YukiProps;
   const propsEl = $('.yuki-props'), headProps = $('.yuki-headprops'), wandSvg = $('.yuki-wand');
-  let propTimers = [], song = null, wandState = null, handTimer = 0;
+  const touch=window.YukiComfort.touch(pet,headProps,motion);
+  let propTimers = [], song = null, wandState = null, restingPose=null;
   const PROP_CLASSES = ['is-swipe', 'is-disco'];
   const later = (ms, fn) => { const id = setTimeout(fn, motion() ? ms : 0); propTimers.push(id); return id; };
   let stopStage = null, stageSway = 0;
@@ -559,13 +562,15 @@
     if (busy === 'rise') nap.stop();
     clearTimeout(pendingSleep); pendingSleep = 0;
     clearTimeout(lieTimer); clearInterval(danceTimer);
-    clearTimeout(poseTimer); clearTimeout(handTimer);
-    headProps.innerHTML = '';
+    clearTimeout(poseTimer); touch.stop();
+    if (down) clearTimeout(down.hold);
+    if (busy==='lie') advance(now());
+    restingPose?.stop(); restingPose=null;
     stopPlay(); endButterfly(); clearProps();
     walkTo = onArrive = afterLand = null;
     busy = ''; leaping = false; slide = speed = look = 0;
     setGait('walk');
-    pet.classList.remove('is-wiggling','is-patted','is-landing','is-spinning','is-hop','is-shaking','is-calling','is-stretching','is-changing','is-swipe');
+    pet.classList.remove('is-wiggling','is-landing','is-spinning','is-hop','is-shaking','is-calling','is-stretching','is-changing','is-swipe');
     if (!grounded && !dragging) { grounded = true; y = floor.y; vx = vy = swing = 0; }
     restPose(); place();
   }
@@ -581,7 +586,8 @@
     const sleeping = pose === 'sleep' && form !== 'cat';
     const ratio = Number(pet.style.getPropertyValue('--nap-ratio')) || 3;
     const occupied = sleeping ? Math.max(.45,1.12/ratio) : pose === 'sleep' ? .62 : pose === 'lie' ? .7 : 1;
-    const top = y - H*occupied - 12;
+    const clearance = touch.active ? 22 : 12;
+    const top = y - H*(busy==='lie' ? 1 : occupied) - clearance;
     const left = clamp(x - bw / 2, 8, innerWidth - bw - 8);
     const below = top - bh < 6 && y + bh + 14 < floor.y;
     const by = below ? y + 10 : clamp(top - bh, 6, innerHeight - bh - 6);
@@ -721,7 +727,7 @@
   function schedule() {
     clearTimeout(behaviourTimer);
     behaviourTimer = setTimeout(() => {
-      if (!down && !morphing && !slide && !busy && walkTo === null && !asleep && !tucked && !dragging && grounded && !leaping && menu.hidden && chat.hidden && motion() && !document.hidden) {
+      if (!down && !touch.active && !morphing && !slide && !busy && walkTo === null && !asleep && !tucked && !dragging && grounded && !leaping && menu.hidden && chat.hidden && motion() && !document.hidden) {
         const r = Math.random(), f = floorOf(floorKind), [a, b] = bounds(f);
         const near = pointer.t && now() - pointer.t < 8000 && pointer.y > f.y - H * 2.2;
         const late = daypart() === 'night', drowsy = S.energy < 35 || late;   // after 23:00 she is sleepy whatever her energy
@@ -945,41 +951,67 @@
     if (fell > 10 || leapt) retrigger('is-landing');
     then?.();
   }
-  function patReact(fromRub) {
+  function patReact(fromRub, localX) {
     interact();
-    if (asleep && S.out.exhausted) { puff('heart', 1); puff('zzz', 1); return nl('tiredPat'); }   // too worn out to wake
-    if (asleep) { wake(true); return line('pet_wake'); }
-    if (S.out.sulky) {   // coaxing her round: the first pat is swatted away, the third wins her over
-      if (fromRub && now() - coaxAt < 900) return '';
-      coaxAt = now(); coax++;
-      if (coax === 1) { refuse(''); return nl('sulkyPat1'); }
-      if (coax === 2) { setPose('annoyed', 0, 1100); puff('heart', 1); gain(0, 4); if (!menu.hidden) paintMenu(); return nl('sulkyPat2'); }
-      coax = 0; gain(0, 22, 0, 4, 'pat'); setPose('pet', 4, 1600); puff('heart', 4);
-      return nl('sulkyOut');
+    if (asleep && S.out.exhausted) { puff('heart', 1); puff('zzz', 1); return nl('tiredPat'); }
+    if (asleep || pendingSleep) { wake(true); return line('pet_wake'); }
+    const resting = busy==='lie';
+    const free = !busy && grounded && !leaping;
+    if (free && walkTo!==null) plant();
+    let reply=line(fromRub ? 'patRub' : 'pet_pat');
+    let shy=false;
+    if (S.out.sulky) {
+      if (fromRub && now()-coaxAt<900) return '';
+      coaxAt=now(); coax++;
+      if (coax===1) { if (free) refuse(''); else puff('anger',1,.2); return nl('sulkyPat1'); }
+      if (coax===2) { shy=true; gain(0,4); reply=nl('sulkyPat2'); }
+      else { coax=0; gain(0,22,0,4,'pat'); reply=nl('sulkyOut'); }
+    } else {
+      const credit=now()-patAt>1200;
+      if (credit) patAt=now();
+      gain(0,fromRub?2:6,0,credit?(fromRub?1:2):0,'pat');
     }
-    const credit = now() - patAt > 1200;
-    if (credit) patAt = now();
-    gain(0, fromRub ? 2 : 6, 0, credit ? fromRub ? 1 : 2 : 0, 'pat');
-    puff('heart', fromRub ? 1 : 3);
-    window.NIANSIA_FX?.react('happy');
-    if (!busy && !fromRub && motion() && headProps) {
-      clearTimeout(handTimer); headProps.innerHTML = Props.hand(); retrigger('is-patted');
-      handTimer = setTimeout(() => { headProps.innerHTML = ''; pet.classList.remove('is-patted'); }, 1650);
+    // Keep the hands free for the current instrument or toy. Resting at the
+    // desk, in contrast, leaves her head available for a nuzzle.
+    if (!free && !resting) { puff('heart',1); return reply; }
+    if (free && !touch.active) {
+      clearTimeout(poseTimer);
+      setPose(shy?'annoyed':'pet',0);
     }
-    const quiet = busy && busy !== 'lie';   // mid-performance: a pat should not reset her pose
-    if (busy === 'lie') { setFrame(4); clearTimeout(poseTimer); poseTimer = setTimeout(() => pose === 'lie' && setFrame(0), 1400); }
-    else if (!quiet) setPose(fromRub ? 'pet' : 'pet', 4, fromRub ? 1100 : 1600);
-    return line(fromRub ? 'patRub' : 'pet_pat');
+    const contact = pressed => {
+      if (pressed) {
+        if (resting || pose==='pet' || pose==='annoyed') setFrame(4);
+        puff('heart',shy||fromRub?1:3);
+        window.NIANSIA_FX?.react('happy');
+      } else if (busy==='lie') setFrame(pet.dataset.rest==='resting'?4:0);
+      else if (!busy && (pose==='pet' || pose==='annoyed')) restPose();
+    };
+    touch.start(contact,localX);
+    if (!bubble.hidden) placeBubble();
+    return reply;
+  }
+  function finishRest() {
+    if (busy!=='lie') return;
+    advance(now()); clearTimeout(lieTimer); touch.stop();
+    restingPose?.stop(); restingPose=null;
+    busy=''; restPose(); save();
+    if (!menu.hidden) refreshMenu();
+    if (!bubble.hidden) placeBubble();
+  }
+  function standUp() {
+    if (busy!=='lie') return '';
+    clearTimeout(lieTimer); touch.stop();
+    if (restingPose) restingPose.rise(); else finishRest();
+    return tr('All stretched out. Ready to go!','伸個懶腰，起來囉！','伸个懒腰，起来咯！');
   }
   function lieDown(ms = 26000) {
-    if (asleep) wake(true);
-    interrupt();
-    busy = 'lie'; setPose('lie');
-    if (form === 'cat') { clearTimeout(lieTimer); lieTimer = setTimeout(() => { if (busy === 'lie') { busy = ''; restPose(); } }, ms); return cl('sit'); }
-    if (propsEl) propsEl.innerHTML = Props.desk() + window.YukiStage.rest(outfit,artSheet);
-    later(1000, () => { if (busy === 'lie') setFrame(4); });
-    clearTimeout(lieTimer); lieTimer = setTimeout(() => { if (busy === 'lie') { busy = ''; clearProps(); restPose(); } }, ms);
-    return al('desk');
+    if (busy==='lie') return standUp();
+    if (asleep || pendingSleep) wake(true);
+    interrupt(); advance(now());
+    busy='lie'; setPose('lie');
+    restingPose=window.YukiComfort.rest(pet,propsEl,outfit,artSheet,form==='cat',motion,setFrame,finishRest);
+    lieTimer=setTimeout(standUp,ms);
+    return form==='cat' ? cl('sit'):al('desk');
   }
   const napImage = new Image();
   napImage.src = '/assets/lab/yuki/sleep.webp';
@@ -1517,17 +1549,42 @@
   for (const type of ['pointerup','pointercancel','lostpointercapture']) ball.addEventListener(type, releaseBall);
 
   /* ---------- pointer: click, drag, rub ---------- */
+  // Test the crown in the current pose, including a lowered head and
+  // a mirrored cat. A quick pull still drags; holding or brushing pets.
+  function crown(e) {
+    const cat = form==='cat', a=cat ? Cat()?.anchor(catShown) : anchors[frame];
+    const px=x+dir*((a?.[0]??.5)-.5)*W;
+    const py=y-H+H*((restingPose?.drop||0)+(a?.[1]??.02)+(cat ? .14:.10));
+    const radius=Math.max(18,(a?.[2]??.37)*W*.88);
+    return {over:Math.abs(e.clientX-px)<=radius && Math.abs(e.clientY-py)<Math.max(15,H*(cat ? .24:.135)),
+      x:clamp(dir*(e.clientX-px)/radius,-1,1)};
+  }
+  function holdPat(d) {
+    if (down!==d || d.moved || d.patting || tucked) return;
+    d.patting=true; closeMenu();
+    say(patReact(false,d.local),{ms:2300});
+  }
+  let lastRub=null;
   hit.addEventListener('pointerdown', e => {
     if (e.button !== 0 || down || morphing) return;
+    // A roaming head must stay within reach during the long-press window.
+    if (!busy && grounded && !leaping && walkTo!==null) plant();
+    const zone=crown(e);
     down = {id: e.pointerId, x: e.clientX, y: e.clientY, ox: e.clientX - x, oy: e.clientY - y,
-      t: e.timeStamp, moved: false, track: physics.tracker(x, y, e.timeStamp)};
+      head:zone.over,local:zone.x,t: e.timeStamp, moved: false, track: physics.tracker(x, y, e.timeStamp)};
+    const d=down;
+    d.hold=setTimeout(()=>holdPat(d),420);
     hit.setPointerCapture(e.pointerId);
   });
   hit.addEventListener('pointermove', event => {
     lastActive = now();
     if (down) {
       if (down.id !== event.pointerId) return;
-      if (!down.moved && Math.hypot(event.clientX - down.x, event.clientY - down.y) > 6 && !tucked && !S.out.exhausted) {
+      const zone=crown(event), dx=Math.abs(event.clientX-down.x), dy=Math.abs(event.clientY-down.y);
+      if (!down.moved && down.head && zone.over && dx>=7 && dx>dy*1.8) holdPat(down);
+      if (down.patting) { touch.move(zone.x,true); return; }
+      if (!down.moved && Math.hypot(dx,dy)>7 && !tucked && !S.out.exhausted) {
+        clearTimeout(down.hold);
         down.moved = true; dragging = true;
         if (asleep || pendingSleep) wake(true);
         interrupt(); grounded = false;
@@ -1544,23 +1601,25 @@
       }
       return;
     }
-    // Rubbing her head (hover without pressing) counts as gentle pats.
-    if (event.pointerType === 'mouse' && !tucked) {
-      const box = hit.getBoundingClientRect(), headZone = event.clientY < box.top + box.height * (pose === 'sleep' ? .75 : pose === 'lie' ? .6 : .32);
-      if (headZone) {
-        rub += Math.abs(event.movementX) + Math.abs(event.movementY) * .5;
-        if (rub > 110) {
-          rub = 0; rubHearts++;
-          const text = patReact(true);
-          if (rubHearts % 3 === 1) say(text, {ms: 1800});
-        }
-        clearTimeout(rubTimer); rubTimer = setTimeout(() => { rub = 0; }, 700);
+    if (event.pointerType==='mouse' && !tucked && !asleep && !pendingSleep) {
+      const zone=crown(event);
+      if (!zone.over) { lastRub=null; rub=0; return; }
+      touch.move(zone.x);
+      if (lastRub!==null) rub+=Math.abs(zone.x-lastRub);
+      lastRub=zone.x;
+      if (rub>2.2) {
+        rub=0; rubHearts++;
+        const text=patReact(true,zone.x);
+        if (text && rubHearts%3===1) say(text,{ms:1800});
       }
+      clearTimeout(rubTimer); rubTimer=setTimeout(()=>{rub=0;lastRub=null;},650);
     }
   });
+  hit.addEventListener('pointerleave',()=>{lastRub=null;rub=0;});
   function releasePet(e, cancelled = false) {
     if (!down || (e && e.pointerId !== down.id)) return;
-    const d = down; down = null;
+    const d = down; down = null; clearTimeout(d.hold);
+    if (d.patting) return;
     if (d.moved) {
       dragging = false;
       pet.classList.remove('is-dragging');
@@ -1575,7 +1634,7 @@
       return;
     }
     if (cancelled || !e) return;
-    if (e.timeStamp - d.t >= 450) say(patReact(false), {ms: 2200});
+    if (e.timeStamp - d.t >= 420) say(patReact(false,d.local), {ms: 2200});
     else toggleMenu();
   }
   hit.addEventListener('pointerup', e => releasePet(e));
@@ -1746,6 +1805,7 @@
     const {span, into} = xpParts(shownOf('xp'));
     const xp = `<button type="button" class="menu-xp" data-tab="lv"><span class="xp-bar"><b style="width:${(into / span * 100).toFixed(1)}%"></b></span><span class="xp-text">${esc(r.xp(Math.round(into), span))}</span><span class="xp-next">${next ? `${esc(r.next)} ${next.icon} ${esc(rewardName(next))} · Lv ${next.lv}` : esc(r.all)}</span></button>`;
     const actBtn = ([key, ic]) => {
+      if (key==='lie' && busy==='lie') return `<button type="button" data-pet-act="rise">${svg('sun')}<span>${tr('Get up','起身','起身')}</span></button>`;
       const no = blocked(key), hint = key === suggestedAct(), fav = favorite(key);
       return `<button type="button" data-pet-act="${key}"${no ? ` class="is-blocked" title="${esc(no)}"` : hint ? ' class="is-suggested"' : ''}>${svg(ic)}<span>${a[key]}${choices[key] ? ' ›' : ''}</span>${fav ? '<em>★</em>' : key === 'chat' && unread ? `<em>${unread}</em>` : ''}</button>`;
     };
@@ -1850,7 +1910,7 @@
     interact();
     const button = event.target.closest('button'); if (!button) return;
     const {setting, tab, use, favorite: fav} = button.dataset;
-    if (button.hasAttribute('data-stop')) { interrupt(); closeMenu(true); return; }
+    if (button.hasAttribute('data-stop')) { if (busy==='lie') standUp(); else interrupt(); closeMenu(true); return; }
     if (button.hasAttribute('data-close-menu')) { closeMenu(true); return; }
     if (tab) { menuTab = tab; picker = ''; menuLine = ''; renderMenu(); retriggerMenu(); return; }
     if (button.hasAttribute('data-form-toggle')) { setForm(form === 'cat' ? 'girl' : 'cat'); return; }
@@ -1909,6 +1969,9 @@
       picker = key; menuLine = ''; renderMenu(); placeMenu();
       menu.querySelector('.y-picker button')?.focus({preventScroll:true}); return;
     }
+    if (['pat','lie','rise'].includes(key)) {
+      closeMenu(true); say(key==='rise' ? standUp() : act(key),{ms:2300}); return;
+    }
     const text = act(key);
     if (key !== 'hide') { refreshMenu(); if (text) say(text); }
   });
@@ -1965,7 +2028,7 @@
       case 'play': return startPlay(arg);
       case 'lie': return lieDown();
       case 'sleep': return sleep();
-      case 'wake': if (asleep || pendingSleep) wake(true); else if (!busy) setPose('happy', 2, 900); return line('pet_wake');
+      case 'wake': if (busy==='lie') return standUp(); if (asleep || pendingSleep) wake(true); else if (!busy) setPose('happy', 2, 900); return line('pet_wake');
       case 'trick': return trick(arg);
       case 'hide': return tuck();
       case 'off': return tuck(true);
@@ -2213,6 +2276,9 @@
       .replace(/^(?:yuki[,， ]*|請|请|可以|幫我|帮我|我想聽|我想听|please |can you )+/u, '')
       .replace(/(?:吧|嗎|吗|好嗎|好吗|一下| please)$/u, '');
     const choice = [
+      [/^(?:摸摸(?:頭|头|你)?|摸頭|摸头|揉揉(?:頭|头)?|pet(?: you)?|pat(?: you)?|head ?pats?)$/, 'pat'],
+      [/^(?:趴下(?:來|来)?|趴著|趴着|趴桌(?:上)?|趴一會兒|lie down|rest(?: your head)?)$/, 'lie'],
+      [/^(?:起身|站起來|站起来|stand up|get up)$/, 'wake'],
       [/^(?:彈|弹|演奏|來一首|来一首)?(?:木)?吉他$|^play (?:the )?(?:acoustic )?guitar$/, 'trick:guitar'],
       [/^(?:彈|弹|演奏|來一首|来一首)?(?:鋼琴|钢琴)(?:曲)?$|^play (?:the )?piano$/, 'trick:piano'],
       [/^(?:拉|演奏)?小提琴$|^play (?:the )?violin$/, 'trick:violin'],
@@ -2461,10 +2527,10 @@
   /* ---------- notifications & neglect ---------- */
   function notify(text, {pose: p = 'happy', actions} = {}) {
     if (!text || tucked) return;
-    if (!asleep && !busy && !dragging && grounded && !leaping && walkTo === null) setPose(p, p === 'happy' ? 2 : undefined, 1200);
+    if (!asleep && !busy && !touch.active && !dragging && grounded && !leaping && walkTo === null) setPose(p, p === 'happy' ? 2 : undefined, 1200);
     say(text, {actions, ms: 8000});
     pushMessage({who: 'yuki', text, unread: chat.hidden});
-    if (chat.hidden && !busy && grounded && !asleep && !dragging) { pet.classList.remove('is-calling'); void pet.offsetWidth; pet.classList.add('is-calling'); }
+    if (chat.hidden && !busy && !touch.active && grounded && !asleep && !dragging) { pet.classList.remove('is-calling'); void pet.offsetWidth; pet.classList.add('is-calling'); }
   }
   function nudge() {
     nudges++;
@@ -2602,7 +2668,12 @@
   window.addEventListener('niansia:daypart', () => nightNudge(4000));
   window.addEventListener('niansia:theme', () => { if (!asleep && !busy && !dragging && grounded && !tucked) { setPose('happy', 2, 900); puff('star', 2, .5); } });
   window.addEventListener('niansia:locale', () => { if (!chat.hidden) renderChatShell(); if (!menu.hidden) renderMenu(); paintState(); });
-  window.addEventListener('niansia:festival', () => { loadOutfit(outfitChoice); paintAccessory(); paintCatWear(); if (!menu.hidden) renderMenu(); const l = festivalLine(); if (l) say(l); });
+  window.addEventListener('niansia:festival', () => {
+    if (outfitChoice==='auto') loadOutfit(outfitChoice);
+    paintAccessory(); paintCatWear(); if (!menu.hidden) renderMenu();
+    const greeting=festivalLine();
+    if (greeting && !asleep && !busy && !quiet()) say(greeting);
+  });
   const layoutObserver = new ResizeObserver(() => reground());
   function observeLayout() {
     layoutObserver.disconnect();

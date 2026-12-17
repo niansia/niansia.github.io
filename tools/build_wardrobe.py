@@ -27,7 +27,7 @@ FESTIVALS = {
     '21-moon-rabbit-yukata': ['midautumn'], '18-teacher-formal': ['teachers'], '07-newyear-qipao': ['lunarnewyear'],
     '06-midautumn-hanfu': ['lantern', 'dragonboat'], '04-wedding-dress': ['valentine'], '05-yukata': ['qixi'],
     '13-christmas': ['christmas'], '14-halloween-witch': ['halloween'], '12-winter-coat': ['newyear'],
-    '15-sportswear': ['children'], '09-cyber-techwear': ['labor'], '23-idol-stage': ['national'],
+    '15-sportswear': ['children'], '09-cyber-techwear': ['labor'], '23-idol-stage': ['national', 'nye'],
     '11-autumn-cardigan': ['retrocession', 'peace'],
 }
 

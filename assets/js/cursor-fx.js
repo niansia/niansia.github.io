@@ -147,10 +147,10 @@
     if (!buddy.hidden) { setFace(1, 900); buddy.classList.remove('is-hop'); void buddy.offsetWidth; buddy.classList.add('is-hop'); }
   }, {passive: true});
   document.addEventListener('pointerout', event => { if (!event.relatedTarget) hideBuddy(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { clear(); hideBuddy(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { clear(); hideBuddy(); } restartAmbient(); });
   window.addEventListener('niansia:motion', () => {
     if (!app.motion('cursor')) { layer.querySelectorAll('.fx-p:not(.is-ambient)').forEach(el => el.remove()); hideBuddy(); }
-    if (!app.motion('ui')) layer.querySelectorAll('.is-ambient').forEach(el => el.remove());
+    if (!app.motion('ui') || !ambientTimer) restartAmbient();
   });
   window.addEventListener('yuki:state', event => { if (!faceTimer || face !== 1) setFace(event.detail.asleep ? 2 : 0); });
   fine.addEventListener('change', () => { if (!fine.matches) hideBuddy(); });
@@ -158,16 +158,41 @@
   const AMBIENT = {
     osmanthus: {shape: 'bloom', colors: ['#ffc94d', '#ffb13b', '#ffd97a']}, chalk: {shape: 'star', colors: ['#fff3b0', '#ffc2d4', '#b8e0ff', '#c8f2c2']},
     confetti: {shape: 'rect', colors: ['#ff8fbf', '#9b8cff', '#ffd166', '#6fd3c7']}, redpaper: {shape: 'rect', colors: ['#e63946', '#ff6b6b', '#ffd166']},
-    snow: {shape: 'dot', colors: ['#ffffff', '#e8f4ff']}, hearts: {shape: 'heart', colors: ['#ff8fbf', '#ffb3d1']},
+    snow: {shape: 'snowflake', colors: ['#ffffff', '#e8f4ff']}, hearts: {shape: 'heart', colors: ['#ff8fbf', '#ffb3d1']},
     petals: {shape: 'petal', colors: ['#ffc3d8', '#ffd6e6']}, leaves: {shape: 'petal', colors: ['#f4a261', '#e9c46a', '#7bd389']},
     stars: {shape: 'star', colors: ['#ffd166', '#fff3b0']}, sparkles: {shape: 'star', colors: ['#b8b0ff', '#ffd166']},
-    bats: {shape: 'rect', colors: ['#4a3f6b', '#ff9f43', '#7a5cc9']}, glow: {shape: 'dot', colors: ['#ffb35c', '#ff7b5c', '#ffd98a']},
+    bats: {shape: 'bat', colors: ['#c8a5ff', '#e4cfff', '#ac88de']}, glow: {shape: 'dot', colors: ['#ffb35c', '#ff7b5c', '#ffd98a']},
+    fireworks: {shape: 'firework', colors: ['#ffdf96', '#ffb1cf', '#9edfff']},
     feathers: {shape: 'petal', colors: ['#ffffff', '#eef2ff']}
   };
-  let ambientKinds = [], ambientTimer = 0, ambientTurn = 0;
+  let ambientKinds = [], ambientTimer = 0, ambientTurn = 0, generation = 0;
   function drop(kind, startY) {
     const spec = AMBIENT[kind]; if (!spec || !app.motion('ui') || document.hidden) return;
     if (layer.querySelectorAll('.is-ambient').length > 16) return;
+    if (kind === 'fireworks') {
+      // Keep fireworks near the edges and away from the central reading area.
+      const rim = rand(.06,.17);
+      const x = (Math.random() < .5 ? rim : 1-rim)*innerWidth;
+      const spark = particle(spec.shape, x, rand(.13,.44)*innerHeight, [
+        {opacity:0, transform:'translate(-50%,-50%) scale(.04)'},
+        {opacity:.85, transform:'translate(-50%,-50%) scale(.52)', offset:.21},
+        {opacity:0, transform:'translate(-50%,-36%) scale(1.6)'}
+      ], {duration:1750,easing:'ease-out'}, 'is-ambient');
+      spark.style.color = pick(spec.colors);
+      return;
+    }
+    if (kind === 'bats') {
+      const direction = Math.random()<.5 ? 1:-1;
+      const x = direction===1 ? -25 : innerWidth+25;
+      const wing = particle(spec.shape,x,rand(.12,.42)*innerHeight,
+        Array.from({length:17},(_,i)=>({
+          transform:`translate(${direction*(innerWidth+50)*i/16}px,${Math.sin(i*.9)*25}px) rotate(${direction*Math.cos(i*.9)*14}deg) scaleY(${i%2 ? .48:1})`,
+          opacity: i===0 || i===16 ? 0:.66
+        })),{duration:rand(7200,9700),easing:'linear'},'is-ambient');
+      wing.style.width = '21px'; wing.style.height = '12px';
+      wing.style.background = pick(spec.colors);
+      return;
+    }
     const size = rand(6, 11), x = rand(0, innerWidth), fall = innerHeight + 40 - (startY ?? -20), sway = rand(-60, 60), turn = rand(-240, 240);
     const el = particle(spec.shape === 'rect' ? 'confetti' : spec.shape === 'bloom' ? 'bloom' : spec.shape === 'dot' ? 'snowdot' : spec.shape, x, startY ?? -20, [
       {opacity: 0, transform: 'translate(-50%,-50%) rotate(0deg)'},
@@ -176,28 +201,48 @@
       {opacity: 0, transform: `translate(calc(-50% + ${sway * 1.1}px),calc(-50% + ${fall}px)) rotate(${turn * 1.1}deg)`}
     ], {duration: rand(9000, 14000), easing: 'linear'}, 'is-ambient');
     el.style.width = el.style.height = `${size}px`;
-    el.style.background = pick(spec.colors);
+    if (kind === 'snow') el.style.color = pick(spec.colors);
+    else el.style.background = pick(spec.colors);
     if (spec.shape === 'rect') el.style.height = `${size * 1.5}px`;
   }
   const pick = list => list[Math.floor(Math.random() * list.length)];
-  function ambient(kinds) {
-    ambientKinds = (kinds || []).filter(k => AMBIENT[k]);
+  function restartAmbient() {
+    generation++;
     clearInterval(ambientTimer);
-    if (!ambientKinds.length) return;
-    ambientTimer = setInterval(() => drop(ambientKinds[ambientTurn++ % ambientKinds.length]), 1700);
+    ambientTimer=0; ambientTurn=0;
+    layer.querySelectorAll('.is-ambient').forEach(el=>el.remove());
+    if (!ambientKinds.length || !app.motion('ui') || document.hidden) return;
+    const next=()=>drop(ambientKinds[ambientTurn++ % ambientKinds.length]);
+    next();
+    ambientTimer = setInterval(next, ambientKinds.includes('bats') ? 3400 : 1800);
+  }
+  function ambient(kinds) {
+    const skin = document.documentElement.dataset.fskin;
+    ambientKinds = skin ? (kinds || []).filter(k => AMBIENT[k]) : [];
+    if (skin==='nye' && ambientKinds.length) ambientKinds=['fireworks','confetti'];
+    restartAmbient();
   }
   function celebrate() {
+    if (!app.motion('ui') || document.hidden) return;
     const kinds = ambientKinds.length ? ambientKinds : ['confetti'];
-    for (let i = 0; i < 26; i++) setTimeout(() => drop(kinds[i % kinds.length], rand(-20, innerHeight * .3)), i * 60);
+    const id = generation;
+    const sparse = kinds.includes('bats') || kinds.includes('fireworks');
+    for (let i = 0; i < (sparse ? 5:18); i++) {
+      setTimeout(() => {
+        if (id===generation) drop(kinds[i % kinds.length], rand(-20,innerHeight*.3));
+      },i*(sparse ? 285:75));
+    }
   }
-  const fest = window.NIANSIA_FESTIVAL?.active();
-  if (fest) ambient(fest.festivals.map(f => f.particle));
+  if (document.documentElement.dataset.fskin) {
+    const fest = window.NIANSIA_FESTIVAL?.active();
+    if (fest) ambient(fest.festivals.map(f => f.particle));
+  }
 
   paintSize(); setFace(0);
   window.NIANSIA_FX = {
     ambient, celebrate,
     setFollow(on) { follow = on; app.store.set('follow', on ? 'on' : 'off'); if (!on) hideBuddy(); },
-    setTrail(mode) { trail = trails.includes(mode) ? mode : 'hearts'; app.store.set('trail', trail); if (trail === 'off') clear(); },
+    setTrail(mode) { trail = trails.includes(mode) ? mode : 'hearts'; app.store.set('trail', trail); if (trail === 'off') layer.querySelectorAll('.fx-p:not(.is-ambient)').forEach(el=>el.remove()); },
     setSize(next) { size = ['s', 'm', 'l'].includes(next) ? next : 'm'; app.store.set('cursor', size); paintSize(); },
     state: () => ({follow, trail, size}),
     burst, spawn: (mode, cx, cy) => spawn(mode, cx, cy, -90),
