@@ -145,7 +145,9 @@
     const {view, projectId} = app.view();
     if (view !== s.view || (projectId || '') !== (s.id || '')) app.navigate(s.view, s.id || '', {quiet: true});
     card().classList.add('is-moving');
-    const el = await find(s.target);
+    const selector = s.target === '.explorer-bottom a' && innerWidth <= 760 ? '.social-dock a' : s.target;
+    if(selector==='.yuki-hit' && document.querySelector('.yuki.is-tucked'))window.YUKI?.act('show');
+    const el = await find(selector);
     if (my !== token) return;
     if (el && reveal(el)) { await wait(app.motion() ? 420 : 30); if (my !== token) return; }
     target = el;

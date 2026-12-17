@@ -1,0 +1,8 @@
+/*-- scss:defaults --*/
+$font-family-sans-serif: 'Nunito', 'Microsoft JhengHei', sans-serif;
+$body-bg: #edf0f7;
+$body-color: #262938;
+$link-color: #5854b8;
+/*-- scss:rules --*/
+// Let Sass handle the app stylesheet separately from Quarto's variable analysis.
+@import "styles";

@@ -12,8 +12,10 @@ rendered pages, the site's scripts or styles.scss (see purge_css).
 """
 from __future__ import annotations
 
+import json
 import os
 import re
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -131,6 +133,20 @@ def purge_css() -> None:
         path.write_text(purge(css, used), encoding="utf-8")
 
 
+def fallback_projects(prefix: str) -> str:
+    """Share the terminal's published projects with crawlers and script-free readers."""
+    locale = {"": "en", "zh-tw/": "zh-TW", "zh-cn/": "zh-CN"}[prefix]
+    data = (ROOT / "assets/js/portfolio-data.js").read_text(encoding="utf-8")
+    projects = json.loads(data.split("=", 1)[1].strip().removesuffix(";"))[locale]
+    return "".join(
+        f'<article><h2><a href="/p/{escape(p["id"])}/{prefix}">{escape(p["name"])}</a></h2>'
+        f'<p>{escape(p["description"])}</p><p>{escape(p["status"])}</p>'
+        f'<p>{escape(p["evidence"])}</p><a href="{escape(p["url"])}">GitHub</a> · '
+        f'<a href="{escape(p["reference"])}">{escape(p["referenceLabel"])}</a></article>'
+        for p in projects
+    )
+
+
 def main() -> None:
     for path in OUT.rglob("*.html"):
         html = path.read_text(encoding="utf-8")
@@ -149,6 +165,8 @@ def main() -> None:
             # Quarto makes the icon links relative (../assets/icons/…); the terminal switches language with pushState
             # (/ -> /zh-tw/), after which the browser refetched them from a path that does not exist.
             html = re.sub(r'(<link rel="(?:icon|apple-touch-icon)" href=")(?:\.\./|\./)*(assets/icons/)', r"\1/\2", html)
+            html = re.sub(r"<!--projects-->.*?<!--/projects-->",
+                          lambda _: f"<!--projects-->{fallback_projects(prefix)}<!--/projects-->", html, flags=re.S)
             url = f"{SITE}/{prefix}{page}"
             block = f'{MARK}<link rel="canonical" href="{url}"><meta property="og:url" content="{url}">{links}{MARK}\n'
             path.write_text(html.replace("</head>", block + "</head>", 1), encoding="utf-8")

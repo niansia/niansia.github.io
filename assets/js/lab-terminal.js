@@ -7,7 +7,7 @@
   const store = { get(key, fallback) { try { return localStorage.getItem(`niansia-${key}`) ?? fallback; } catch { return fallback; } }, set(key,value) { try { localStorage.setItem(`niansia-${key}`,value); } catch {} } };
   const BASE_PATHS = ['home','about','projects','research','papers','blog','contact','hobbies','guestbook','cv','help'];
   const BASE_FILES = ['start.sh','about.md','projects/','research.md','papers.bib','blog/','contact.txt','hobbies.md','guestbook.md','cv.pdf','help'];
-  const NAV_ICONS = {home:'terminal',about:'file',projects:'folder',research:'research',papers:'paper',blog:'pen',contact:'mail',hobbies:'heart',guestbook:'chat',cv:'badge',help:'help'};
+  const NAV_ICONS = {home:'home',about:'person',projects:'folder',research:'research',papers:'paper',blog:'pen',contact:'mail',hobbies:'heart',guestbook:'chat',cv:'badge',help:'help'};
   const cvState = () => { const s = window.NIANSIA_CV?.status || 'hidden'; return s === 'locked' && new URLSearchParams(location.search).get('cv') === 'preview' ? 'preview' : s; };
   const paths = BASE_PATHS.filter(p => p !== 'cv' || cvState() !== 'hidden');
   const files = paths.map(p => BASE_FILES[BASE_PATHS.indexOf(p)]);
@@ -21,7 +21,7 @@
     terminal:'m4 5 6 7-6 7m9 0h7', file:'M14 2H6a2 2 0 0 0-2 2v16h16V8zM14 2v6h6M8 13h8M8 17h5',
     folder:'M3 7V4h6l2 3h10v13H3z', pen:'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4M14 20h6', research:'M9 3h6m-5 0v7l-5 9q-1 2 2 2h10q3 0 2-2l-5-9V3M8 15h8',
     mail:'M3 5h18v14H3zM3 5l9 8 9-8', help:'M9 8a3 3 0 1 1 5 3l-2 2v1M12 18h.01',
-    sun:'M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 1.4 1.4m10 10 1.4 1.4M5.6 18.4 1.4-1.4m10-10 1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+    sun:'M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0',
     moon:'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z', pause:'M8 5v14M16 5v14', play:'m8 4 12 8-12 8z',
     paw:'M8 14q4-5 8 0l2 4q0 4-6 1-6 3-6-1zM5 7v3M10 4v3M15 4v3M20 7v3',
     arrow:'M4 12h15m-6-6 6 6-6 6', close:'m6 6 12 12M6 18 18 6', chat:'M4 4h16v13H9l-5 4z', link:'M8 16 16 8M10 4h10v10M5 9H3v12h12v-2', copy:'M8 8h12v12H8zM4 16H2V2h14v2', heart:'M12 20 3 11C-2 3 8-1 12 6c4-7 14-3 9 5z',
@@ -35,11 +35,21 @@
     discord:'M7.2 7q4.8-1.8 9.6 0 2.4 3.4 2.7 9-2 1.6-4.4 2l-1-1.7q-2.1.5-4.2 0l-1 1.7q-2.4-.4-4.4-2 .3-5.6 2.7-9zM9.6 12.6h.01M14.4 12.6h.01'});
   // The GitHub mark (Octicons mark-github, MIT), filled rather than stroked like the rest of the set.
   const ghMark = '<svg class="icon gh-mark" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>';
+  Object.assign(icons, {
+    home:'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
+    person:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',
+    folder:'M2 7V5q0-2 2-2h5l3 3h8q2 0 2 2v10q0 2-2 2H4q-2 0-2-2Zm0 3h20',
+    globe:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20Z',
+    rail:'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16',
+    upRight:'M5 19 19 5M6 5h13v13',enter:'M20 5v10H4m5-5-5 5 5 5',more:'M4 12h.5m7.5 0h.5m7.5 0h.5',
+    chat:'M21 11.5a9 8.5 0 0 1-12.6 7.8L3 21l1.5-4.7A9 8.5 0 1 1 21 11.5ZM8 12h.1m3.8 0h.1m3.8 0h.1',
+    mail:'M5 4h14q3 0 3 3v10q0 3-3 3H5q-3 0-3-3V7q0-3 3-3Zm-2 2 9 7 9-7'
+  });
   const icon = (name, cls='') => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name] || icons.file}"/></svg>`;
   let locale = root.dataset.locale || 'en';
   let view = root.dataset.initial || 'home', projectId = '', selectedNav = 0, selectedProject = 0;
   let theme = themes.includes(store.get('theme','sakura')) ? store.get('theme','sakura') : 'sakura';
-  let toastTimer, commandHistory = [], historyIndex = 0, booted = false;
+  let toastTimer, commandHistory = [], historyIndex = 0;
   let username = store.get('user','niansia').slice(0,24), historyDraft = '', commandEntries = [];
   const catalogue = window.NIANSIA_TERMINAL.commands;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -168,29 +178,89 @@
     selectedNav = paths.indexOf(view);
     if (projectId) selectedProject = projects().findIndex(p => p.id === projectId);
   }
+  const primaryTabs = ['home','projects','research','blog'];
+  const compact = matchMedia('(max-width: 760px)');
+  // A phone keyboard can shrink the visual viewport without changing 100dvh.
+  function fitKeyboard() {
+    const vp=window.visualViewport;
+    if (!vp) return;
+    const typing=compact.matches && vp.scale===1 && document.activeElement?.matches('input,textarea') && vp.height < innerHeight-100;
+    if(typing) document.documentElement.style.setProperty('--desk-height',vp.height+'px');
+    else document.documentElement.style.removeProperty('--desk-height');
+  }
+  window.visualViewport?.addEventListener('resize',fitKeyboard);
+  document.addEventListener('focusin',fitKeyboard);
+  document.addEventListener('focusout',fitKeyboard);
+  const shortLabel = path => t().desk[path] || navLabel(path);
+  const route = path => path === 'projects' ? langBase()+'work/' : langBase()+(path==='home'?'':'#'+path);
+  function tabLink(path) {
+    return `<a href="${route(path)}" data-view="${path}">${icon(NAV_ICONS[path])}<span>${shortLabel(path)}</span></a>`;
+  }
+  function mobileMenu(c) {
+    return `<nav class="phone-tabs" aria-label="${c.files}">${primaryTabs.map(tabLink).join('')}
+      <button type="button" data-action="more" aria-haspopup="dialog" aria-controls="phone-menu">${icon('more')}<span>${c.desk.more}</span></button>
+    </nav>
+    <dialog id="phone-menu" aria-label="${c.desk.more}">
+      <header><b>${c.files}</b><button type="button" class="icon-button" data-action="dismiss" aria-label="${c.close}">${icon('close')}</button></header>
+      <nav>${paths.filter(p=>!primaryTabs.includes(p)).map(tabLink).join('')}
+        <a href="/brief/${pubSeg()}">${icon('file')}${c.desk.brief}</a>
+        <button type="button" data-tour="">${icon('compass')}${c.desk.tour}</button>
+        <button type="button" data-action="motion-panel">${icon('play')}${c.motion}</button>
+        <button type="button" data-action="companion">${icon('paw')}${c.companion}</button>
+      </nav>
+      <a class="phone-github" href="https://github.com/niansia" target="_blank" rel="noopener noreferrer">${ghMark} GitHub ${icon('link')}</a>
+    </dialog>`;
+  }
   function shell() {
     const c = t();
     document.documentElement.lang = locale;
     const sc = styleCopy(), mc = motionCopy();
     const thumb = name => `<span class="theme-thumb" data-theme-scope="${name}" aria-hidden="true"><i class="tt-desk"></i><i class="tt-win"><i class="tt-bar"><b></b><b></b><b></b></i><i class="tt-side"><b></b><b></b><b></b></i><i class="tt-main"><i class="tt-h"></i><i class="tt-l"></i><i class="tt-l tt-s"></i><i class="tt-btn"></i><i class="tt-chip"></i></i></i></span>`;
     const swatches = `<div class="style-groups">${themeGroups.map(([group, list]) => `<section class="style-block"><h3 class="style-group">${c.themeGroups[group]}</h3><div class="style-grid">` + list.map(name => `<button type="button" class="style-option" data-theme-pick="${name}" aria-pressed="${name===theme}" aria-label="${esc(c.themeNames[name])} · ${darkThemes.includes(name)?sc.dark:sc.light}">${thumb(name)}<span class="style-name">${c.themeNames[name]}<small>${darkThemes.includes(name)?'☾ '+sc.dark:'☀ '+sc.light}</small></span></button>`).join('') + `</div></section>`).join('')}</div>`;
+    const d=c.desk;
+    const languages=[['en','EN','English'],['zh-TW','繁','繁體中文'],['zh-CN','简','简体中文']];
+    const nav=paths.map((path,i)=>`<a class="file-item" href="${route(path)}" data-view="${path}" data-nav-index="${i}" title="${shortLabel(path)} · ${files[i]}" aria-label="${shortLabel(path)} (${files[i]})">
+      <span class="file-symbol">${icon(NAV_ICONS[path])}</span><span class="file-name">${shortLabel(path)}</span>
+      ${path==='projects'?`<em>${projects().length}</em>`:path==='cv'&&cvState()==='locked'?`<em class="nav-lock" title="${esc(cvCopy().lockedTag)}">${icon('lock')}</em>`:''}</a>`).join('');
     root.innerHTML = `<div class="desktop">
-      <header class="desktop-bar"><a class="brand" href="${langBase()}" data-view="home" translate="no">${icon('terminal')}<strong>niansia<span>.terminal</span></strong><i class="brand-caret" aria-hidden="true"></i></a><span class="desktop-motto">${c.desktop}</span>
-        <div class="desktop-controls"><button type="button" class="bar-pill bar-search" data-action="palette" aria-keyshortcuts="Control+K Meta+K" title="${esc(briefCopy().search)} (${modKey} K)">${icon('search')}<span>${esc(briefCopy().search)}</span><kbd translate="no">${modKey} K</kbd></button><a class="bar-pill bar-brief" href="/brief/${pubSeg()}" title="${esc(briefCopy().sub)}">${icon('bolt')}<span>${esc(briefCopy().label)}</span></a><span class="control-divider"></span><div class="language-switch" role="group" aria-label="${c.language}"><span class="lang-pill" aria-hidden="true"></span>${[['en','EN'],['zh-TW','繁'],['zh-CN','简']].map(([key,label])=>`<button type="button" data-lang="${key}" aria-pressed="${key===locale}" translate="no">${label}</button>`).join('')}</div><span class="control-divider"></span>
+      <section class="terminal-window" aria-label="Niansia terminal">
+      <header class="desktop-bar window-bar">
+        <div class="fest-garland" aria-hidden="true"></div>
+        <div class="window-dots"><button type="button" data-action="win-close" aria-label="${c.close}"></button><button type="button" data-action="win-min" aria-label="${c.winMin}"></button><button type="button" data-action="win-max" aria-label="${c.winMax}"></button></div>
+        <a class="brand window-title" href="${langBase()}" data-view="home" translate="no"><svg viewBox="0 0 36 34" aria-hidden="true"><path fill="currentColor" d="M2 25V4q0-4 4-2l8 5h8l8-5q4-2 4 2v21q0 7-7 7H9q-7 0-7-7Z"/><path d="m10 14 5 5-5 5m9 0h7" fill="none" stroke="var(--on-accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>niansia<span>.terminal</span></strong></a>
+        <button type="button" class="bar-pill bar-search" data-action="palette" aria-label="${esc(d.search)}" aria-keyshortcuts="Control+K Meta+K" title="${esc(d.search)} (${modKey} K)">${icon('search')}<span>${esc(d.search)}</span><kbd translate="no">${modKey} K</kbd></button>
+        <div class="desktop-controls">
+          <label class="locale-option" translate="no">${icon('globe')}<span>${languages.find(([l])=>l===locale)[1]}</span>${icon('chevDown')}<select aria-label="${c.language}" data-locale-select>${languages.map(([key,,label])=>`<option value="${key}"${key===locale?' selected':''}>${label}</option>`).join('')}</select></label>
+          <span class="control-divider"></span>
           <div class="style-menu"><button class="icon-button" data-action="styles" title="${c.style}" aria-label="${c.style}" aria-expanded="false" aria-controls="style-popover">${icon('palette')}</button><div class="style-popover" id="style-popover" role="group" aria-label="${c.style}" hidden><div class="style-head"><p>${c.style}</p><span>${sc.hint}</span></div>${swatches}<button type="button" class="style-option fest-toggle" data-fest-skin aria-pressed="false" hidden></button></div></div>
           <button class="icon-button" data-action="theme" title="${c.theme}" aria-label="${c.theme}"></button><div class="motion-menu"><button class="icon-button" data-action="motion" title="${esc(mc.title)}" aria-label="${esc(mc.title)}" aria-expanded="false" aria-controls="motion-popover"></button><div class="motion-popover" id="motion-popover" role="group" aria-label="${esc(mc.title)}" hidden><div class="style-head"><p>${esc(mc.title)}</p><button type="button" class="motion-all" data-motion-all></button></div><p class="motion-reduced" hidden>${esc(mc.reduced)}</p>${MOTION_PARTS.map(k=>`<button type="button" class="motion-row" role="switch" data-motion-part="${k}" aria-checked="true"><span class="motion-ico">${icon(MOTION_ICONS[k])}</span><span class="motion-text"><b>${esc(mc.parts[k][0])}</b><small>${esc(mc.parts[k][1])}</small></span><i class="motion-switch" aria-hidden="true"></i></button>`).join('')}</div></div></div>
+          <span class="window-clock" translate="no"></span>
       </header>
-      <section class="terminal-window" aria-label="Niansia terminal">
-        <div class="window-bar"><div class="fest-garland" aria-hidden="true"></div><div class="window-dots"><button type="button" data-action="win-close" aria-label="close"></button><button type="button" data-action="win-min" aria-label="${c.winMin}"></button><button type="button" data-action="win-max" aria-label="${c.winMax}"></button></div><span class="window-title" translate="no">niansia@home <span class="muted">: ~</span></span><span class="window-note"><span class="window-clock" translate="no"></span>${icon('terminal')} portfolio / v.03</span></div>
-        <div class="window-body">
+      <div class="window-body">
         <div class="workspace">
-          <div class="explorer"><div class="explorer-heading">${c.files}<span>~/</span></div><nav aria-label="${c.files}"><span class="nav-indicator" aria-hidden="true"></span>${paths.map((path,i)=>`<button class="file-item" data-view="${path}" data-nav-index="${i}" aria-label="${navLabel(path,c)} (${files[i]})"><span class="file-symbol">${icon(NAV_ICONS[path])}</span><span><b translate="no">${files[i]}</b><small>${navLabel(path,c)}</small></span>${path==='projects'?`<em>${String(projects().length).padStart(2,'0')}</em>`:path==='cv'&&cvState()==='locked'?`<em class="nav-lock" title="${esc(cvCopy().lockedTag)}">${icon('lock')}</em>`:''}</button>`).join('')}</nav><div class="explorer-bottom"><span class="branch-mark" aria-hidden="true">⑂</span><span translate="no">main</span><a href="https://github.com/niansia" target="_blank" rel="noopener noreferrer">GitHub ${icon('link')}</a></div></div>
-          <div class="terminal-main"><div class="fest-watermark" aria-hidden="true"></div><div class="pane-bar"><span class="pane-path" translate="no"></span></div><div class="terminal-output" id="terminal-content" tabindex="-1"></div></div>
+          <div class="explorer">
+            <div class="explorer-heading"><span>${c.files}</span><button type="button" class="rail-toggle" data-action="rail" aria-label="${d.rail}" title="${d.rail}" aria-expanded="${!root.classList.contains('rail-closed')}">${icon('rail')}</button></div>
+            <nav aria-label="${c.files}"><span class="nav-indicator" aria-hidden="true"></span>${nav}</nav>
+            <div class="explorer-bottom">
+              <button type="button" data-tour="">${icon('compass')}<span>${d.tour}</span></button>
+              <a href="https://github.com/niansia" target="_blank" rel="noopener noreferrer" aria-label="GitHub">${ghMark}<span>GitHub</span>${icon('link')}</a>
+            </div>
+          </div>
+          <div class="terminal-main"><div class="fest-watermark" aria-hidden="true"></div><div class="terminal-output" id="terminal-content" tabindex="-1"></div></div>
         </div>
-        <div class="command-area"><div class="command-message" role="status" aria-live="polite">${c.ready}</div><form class="command-form"><label for="terminal-command" class="prompt" translate="no"><span class="session-user">${esc(username)}</span><span>@home</span><b>:~$</b><span class="sr-only">${c.command}</span></label><input id="terminal-command" data-command-input maxlength="500" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="${c.placeholder}" aria-label="${c.command}"><button type="submit" aria-label="${c.run}">${icon('arrow')}<span>${c.run}</span></button></form></div>
-        <footer class="terminal-status"><span class="status-keys"><kbd>↑</kbd><kbd>↓</kbd> ${c.selected} <kbd>Enter</kbd> ${c.open} <kbd>Esc</kbd> ${c.back}</span><button class="status-yuki" data-action="chat" data-yuki-status>${icon('paw')}<span>yuki</span></button><button data-view="help" aria-label="${c.nav[paths.indexOf('help')]}">${icon('help')}<span>${c.nav[paths.indexOf('help')]}</span></button><span class="status-stats" data-stats hidden><i class="live-dot" aria-hidden="true"></i><b data-stat="online">–</b> ${esc(statCopy().online)} · <b data-stat="total">–</b> ${esc(statCopy().visits)}</span><span class="status-signature" translate="no">made with curiosity <span>✦</span></span></footer>
-        </div>
-      </section><div class="desktop-footer"><span>© ${new Date().getFullYear()} Niansia</span><span>Quarto + a little cat magic</span></div>
+        <footer class="command-area">
+          <div class="command-message sr-only" role="status">${c.ready}</div>
+          <form class="command-form">
+            <label for="terminal-command" class="prompt" translate="no"><span class="session-user">${esc(username)}</span><span>@home</span><b>:~$</b><span class="sr-only">${c.command}</span></label>
+            <input id="terminal-command" data-command-input maxlength="500" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="${esc(d.prompt)}" aria-label="${c.command}" enterkeyhint="go">
+            <button type="submit" aria-label="${c.run}">${icon('enter')}<span>${c.run}</span></button>
+          </form>
+          <button type="button" class="desk-chat" data-action="chat" aria-label="${c.chatTitle}"><i class="chat-avatar" aria-hidden="true"></i><b>${c.askTitle}</b>${icon('chat')}</button>
+          <button type="button" class="icon-button desk-pet" data-action="companion" title="${c.companion}" aria-label="${c.companion}">${icon('paw')}</button>
+        </footer>
+        ${mobileMenu(c)}
+      </div>
+      </section>
     </div>
     <div class="toast" role="status" hidden></div>`;
     paintThemeControls(); applyMotion(); screen(false); tickClock();
@@ -246,18 +316,14 @@
       auto: '跟著你的時鐘', fixed: '這次造訪的預覽 · 輸入 sky auto 回到跟著時鐘'},
     'zh-CN': {names: {dawn: '黎明', morning: '早晨', noon: '正午', afternoon: '午后', dusk: '黄昏', evening: '晚上', night: '深夜'},
       auto: '跟着你的时钟', fixed: '本次访问的预览 · 输入 sky auto 回到跟着时钟'}}[locale]);
-  /* Only the home screen keeps a second, inline prompt (the tour points at it); every other screen shows the command as a
-     read-only line, so the command bar at the bottom is the one place to type. Command output still lands in .command-results. */
   function commandTitle(command) {
-    if (view !== 'home') return `<p class="output-command is-static" translate="no"><span class="output-prompt" aria-hidden="true">❯</span><span>${esc(command)}</span><i class="output-caret" aria-hidden="true"></i></p><section class="command-results" aria-label="${t().output}" hidden></section>`;
-    return `<form class="output-command inline-command-form"><label for="screen-command" aria-hidden="true">❯</label><input id="screen-command" data-command-input maxlength="500" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${t().inlineCommand}" aria-describedby="screen-command-hint" placeholder="${esc(command)} · ${t().typeHere}"><button type="submit" aria-label="${t().run}"><kbd>Enter</kbd><span>↵</span></button></form><div id="screen-command-hint" class="command-hint">${t().historyHint}</div><section class="command-results" aria-label="${t().output}" hidden></section>`;
+    return `<p class="output-command is-static" translate="no"><span class="output-prompt" aria-hidden="true">❯</span><span>${esc(command)}</span><i class="output-caret" aria-hidden="true"></i></p><section class="command-results" aria-label="${t().output}" hidden></section>`;
   }
   function commandCatalogue() {
     return `<p class="comment-line">${n(t().commandHelp)}</p><div class="command-catalogue">${catalogue.map(c=>`<button data-command-fill="${esc(c.example)}"><code>${esc(c.usage)}</code><span>${esc(c.description[locale])}</span></button>`).join('')}</div>`;
   }
   function button(path,label,primary=false) { return `<button class="action-button ${primary?'primary':''}" data-view="${path}"><span>${label}</span>${icon('arrow')}</button>`; }
-  /* Where to find me, right under the intro: GitHub first and largest, then e-mail, then the off-the-clock accounts
-     (their links come from hobbies-data.js, so they are kept in one place). Each chip names the account on hover or focus. */
+  /* Keep account URLs in hobbies-data.js. */
   const socialCopy=()=>({en:{label:'Find me',gh:'Open-source projects and research code',mail:'Email',hobby:'Off the clock'},
     'zh-TW':{label:'在這裡找到我',gh:'開源作品與研究程式碼',mail:'Email',hobby:'下班後的我'},
     'zh-CN':{label:'在这里找到我',gh:'开源作品与研究代码',mail:'Email',hobby:'下班后的我'}}[locale]);
@@ -265,8 +331,8 @@
     const S=socialCopy(), mail='niansia930202@gmail.com';
     const hobby=(window.NIANSIA_HOBBIES?.links||[]).filter(l=>icons[l.id]);
     const chip=(href,ico,label,tip,ext=true)=>`<a class="sd-chip" href="${esc(href)}"${ext?' target="_blank" rel="noopener noreferrer"':''} data-tip="${esc(tip)}" aria-label="${esc(label)} · ${esc(tip)}">${icon(ico)}<span>${esc(label)}</span></a>`;
-    return `<nav class="social-dock" aria-label="${esc(S.label)}"><a class="sd-github" href="https://github.com/niansia" target="_blank" rel="noopener noreferrer">${ghMark}<span class="sd-gh-text"><b translate="no">github.com/<em>niansia</em></b><small>${esc(S.gh)}</small></span><span class="sd-gh-arrow" aria-hidden="true">↗</span></a>
-      <div class="sd-chips">${chip('mailto:'+mail,'mail',S.mail,mail,false)}${hobby.length?`<span class="sd-sep" title="${esc(S.hobby)}" aria-hidden="true"></span>${hobby.map(l=>chip(l.url,l.id,l.label,l.handle||l.label)).join('')}`:''}</div></nav>`;
+    return `<nav class="social-dock" aria-label="${esc(S.label)}"><a class="sd-chip" href="https://github.com/niansia" target="_blank" rel="noopener noreferrer" data-tip="GitHub · niansia" aria-label="GitHub · niansia">${ghMark}</a>
+      ${chip('mailto:'+mail,'mail',S.mail,mail,false)}${hobby.map(l=>chip(l.url,l.id,l.label,l.handle||l.label)).join('')}</nav>`;
   }
   /* LINE communities Niansia runs (community-data.js): a chip on the home profile line and a section on about.md. */
   const community=()=>window.NIANSIA_COMMUNITY;
@@ -293,26 +359,55 @@
     return communityCards()?`<button type="button" class="sub-chip cm-chip" data-view="about" data-anchor="community"><img src="/assets/icons/cm-gsat.svg" alt="" width="18" height="18">${esc(cmFill(communityCopy().chip))}</button>`:'';
   }
   function homeScreen(c) {
-    const featured = [
-      {id:'zerostel',ext:'.rec',copy:c.newestZs,media:'<img src="/assets/work/cards/home-zerostel.webp" alt="" loading="lazy" width="960" height="480">'},
-      {id:'adversarial-lab',ext:'.lab',copy:c.newestAdv,media:'<img src="/assets/work/cards/home-adversarial.webp" alt="" loading="lazy" width="960" height="480">'},
-      {id:'lumigrid',ext:'.pth',copy:c.newestLumi,media:'<span class="lg-thumb"><img src="/assets/work/cards/home-lumigrid-out.webp" alt="" loading="lazy" width="960" height="480"><img class="lg-thumb-in" src="/assets/work/cards/home-lumigrid-in.webp" alt="" loading="lazy" width="960" height="480"><i aria-hidden="true"></i></span>'},
-      {id:'taiwan-exam',ext:'.skill',copy:c.newest,media:'<img src="/assets/work/cards/home-taiwan-exam.webp" alt="" loading="lazy" width="960" height="480">'}
-    ].map(f=>({...f,p:projects().find(p=>p.id===f.id)})).filter(f=>f.p);
-    const boot = booted || !motion() ? 'boot-lines' : 'boot-lines is-booting';
-    booted = true;
-    const name = c.name.replace('Niansia', '<span class="name-glow" translate="no">Niansia</span>');
-    const quick = ['projects','theme sakura','neofetch','trick','trail paws','help'];
-    return `${commandTitle('./start.sh')}${festivalBanner(c)}<div class="${boot}"><span><b>✓</b> profile loaded</span><span><b>✓</b> ${projects().length} projects mounted</span><span><b>✓</b> yuki.exe is awake</span><span><b>✓</b> brain.nn ready</span></div>
-      <div class="welcome-copy"><p class="hello-world" translate="no">${c.welcome}<i class="text-cursor" aria-hidden="true"></i></p><h1>${name}</h1><p class="welcome-tagline">${c.tagline}</p><p>${c.intro}</p></div>${socialDock()}
-      <a class="brief-chip" href="/brief/${pubSeg()}">${icon('bolt')}<span>${esc(briefCopy().chip)}</span><em aria-hidden="true">→</em></a><div class="profile-facts"><span>${c.role}</span><span>${c.leave}</span>${subCopy()?`<button type="button" class="sub-chip" data-view="research">✍ ${subCopy().chip}${nextDeadline()?` · <b data-deadline="${nextDeadline().deadline}">${countdown(nextDeadline().deadline)}</b>`:''}</button>`:''}${communityChip()}</div>
-      <div class="output-actions">${button('projects',c.start,true)}${button('about',c.more)}</div>
-      <div class="home-cards">
-        <div class="home-card latest-card"><span class="card-label">${c.latestCard}${featured.length>1?`<span class="latest-dots">${featured.map((f,i)=>`<button type="button" class="latest-dot" data-latest-dot="${i}" aria-label="${esc(f.p.name)}" aria-pressed="${i===0}"></button>`).join('')}</span>`:''}</span><div class="latest-slides">${featured.map((f,i)=>`<button class="latest-slide${i?'':' is-on'}" data-project="${f.p.id}"${i?' tabindex="-1" aria-hidden="true"':''}>${f.media}<strong translate="no">${esc(f.p.name)} <span class="file-extension">${f.ext}</span></strong><span class="card-copy">${f.copy}</span></button>`).join('')}</div></div>
-        <div class="home-card ask-card"><span class="card-label">${icon('chat')} ${c.askTitle}</span><p>${c.askIntro}</p><div class="ask-chips">${c.askChips.map(q=>`<button data-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div>${window.YUKI_TOUR||document.querySelector('script[src*="yuki-tour"]')?`<button type="button" class="tour-cta" data-tour="">${icon('compass')}<span>${esc(tourCta())}</span><em aria-hidden="true">→</em></button>`:''}</div>
-      </div>
-      <div class="site-pulse" data-stats hidden><div><span>${esc(statCopy().totalL)}</span><b data-stat="total" data-count>–</b></div><div><span>${esc(statCopy().todayL)}</span><b data-stat="today" data-count>–</b></div><div class="is-live"><span><i class="live-dot" aria-hidden="true"></i>${esc(statCopy().onlineL)}</span><b data-stat="online">–</b></div><small>${esc(statCopy().note)}</small></div>
-      <div class="quick-commands"><span class="card-label">${c.quickTitle}</span><div>${quick.map(cmd=>`<button data-command="${cmd}" translate="no"><span>$</span> ${cmd}</button>`).join('')}</div></div>`;
+    const d = c.desk;
+    const title = c.name.replace('Niansia', '<span translate="no">Niansia</span>');
+    const group = (label, symbol, path) => `<div class="desk-heading"><h2>${icon(symbol)}${esc(label)}</h2>
+      ${path?`<a href="${route(path)}" data-view="${path}" aria-label="${esc(d.all+' · '+shortLabel(path))}">${d.all} ${icon('arrow')}</a>`:''}</div>`;
+    const featured = ['zerostel','lumigrid','taiwan-exam'].map((id,i)=>{
+      const p=projects().find(p=>p.id===id);
+      return p?`<a class="cover-link" data-project="${id}" href="/p/${id}/${pubSeg()}">
+        <div><img src="/assets/desk/${id}.webp" width="832" height="364" alt="" loading="lazy" decoding="async"></div>
+        <strong translate="no">${esc(p.name)}${icon('upRight')}</strong>
+        <span>${esc(d.covers[i])}</span></a>`:'';
+    }).join('');
+    const demos = [['adversarial-lab','adversarial'],['lumigrid','lumigrid'],['chromarecover','chromarecover']].map(([id,slug],i)=>{
+      const p=projects().find(p=>p.id===id);
+      return p?`<a class="desk-row" href="/lab/${slug}/?lang=${locale}">${icon('play')}<span><strong>${esc(p.name)}</strong><small>${d.demos[i]}</small></span>${icon('upRight')}</a>`:'';
+    }).join('');
+    const latest = blogEntries().slice(0,3).map(p=>`<a class="desk-row" href="${esc(p.url)}"><span><time datetime="${p.date}">${p.date}</time><strong>${esc(p.title)}</strong></span>${icon('upRight')}</a>`).join('');
+    const quick=['projects','theme sakura','neofetch','trick','trail paws','help'];
+    return `${festivalBanner(c)}
+      <section class="command-results" aria-label="${c.output}" hidden></section>
+      <section class="desk-intro">
+        <div class="study-scene" aria-hidden="true"></div>
+        <div class="welcome-copy">
+          <form class="output-command inline-command-form">
+            <label for="screen-command" aria-hidden="true">${icon('terminal')}</label>
+            <input id="screen-command" data-command-input maxlength="500" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${esc(c.inlineCommand)}" placeholder="${d.hello}" enterkeyhint="go">
+            <button type="submit" aria-label="${c.run}">${icon('enter')}</button>
+          </form>
+          <h1>${title}</h1>
+          <p>${d.intro}</p>
+          <div class="intro-links">
+            <a href="${route('projects')}" data-view="projects">${icon('folder')}${d.explore}</a>
+            <a class="brief-chip" href="/brief/${pubSeg()}" title="${esc(briefCopy().sub)}">${icon('file')}${d.brief}</a>
+          </div>
+          ${socialDock()}
+        </div>
+      </section>
+      <div class="desk-feed">
+        ${group(d.featured,'folder','projects')}<div class="cover-list">${featured}</div>
+        <div class="desk-columns"><section>${group(d.writing,'pen','blog')}${latest}</section>
+          <section>${group(d.labs,'research')}${demos}</section></div>
+        <section class="ask-card">${group(c.askTitle,'chat')}<p>${c.askIntro}</p>
+          <div class="ask-chips">${c.askChips.map(q=>`<button data-ask="${esc(q)}">${esc(q)}</button>`).join('')}
+            <button type="button" data-tour="">${icon('compass')} ${esc(tourCta())}</button></div>
+        </section>
+        <div class="quick-commands"><span class="card-label">${c.quickTitle}</span><div>${quick.map(cmd=>`<button data-command="${cmd}" translate="no"><span>$</span> ${cmd}</button>`).join('')}</div></div>
+        <div class="profile-facts"><span>${c.role}</span><span>${c.leave}</span>${communityChip()}</div>
+        <div class="site-pulse" data-stats hidden><div><span>${esc(statCopy().totalL)}</span><b data-stat="total" data-count>–</b></div><div><span>${esc(statCopy().todayL)}</span><b data-stat="today" data-count>–</b></div><div class="is-live"><span><i class="live-dot" aria-hidden="true"></i>${esc(statCopy().onlineL)}</span><b data-stat="online">–</b></div><small>${esc(statCopy().note)}</small></div>
+        <footer>© ${new Date().getFullYear()} Niansia <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a></footer>
+      </div>`;
   }
   function festivalBanner(c) {
     const F = window.NIANSIA_FESTIVAL, fest = F?.active();
@@ -583,12 +678,6 @@
   }
   function paintCountdowns() { root.querySelectorAll('[data-deadline]').forEach(el=>{el.textContent=countdown(el.dataset.deadline);}); }
   setInterval(paintCountdowns,30000);
-  function showLatest(i) {
-    const card=$('.latest-card'); if(!card) return;
-    card.querySelectorAll('.latest-slide').forEach((el,k)=>{el.classList.toggle('is-on',k===i);el.tabIndex=k===i?0:-1;el.toggleAttribute('aria-hidden',k!==i);});
-    card.querySelectorAll('.latest-dot').forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)));
-  }
-  setInterval(()=>{const card=$('.latest-card');if(!card||!motion()||document.hidden||card.matches(':hover,:focus-within'))return;const slides=card.querySelectorAll('.latest-slide'),i=[...slides].findIndex(el=>el.classList.contains('is-on'));if(slides.length>1)showLatest((i+1)%slides.length);},6500);
   /* Off the clock: hobbies, cosplay and fandoms, kept apart from the research pages. */
   function hobbiesScreen() {
     const h=window.NIANSIA_HOBBIES, L=h?.[locale]||h?.en;
@@ -721,7 +810,7 @@
     const foot=total?`<div class="blog-card blog-foot"><p class="blog-side-h">${icon('book')}${esc(B.foot)}</p><div class="blog-bars" aria-hidden="true">${bars}</div><small>${esc(B.footN(total))}</small></div>`:'';
     const askCard=`<div class="blog-card blog-ask"><p class="blog-side-h">${icon('chat')}${esc(B.ask)}</p><small>${esc(B.askSub)}</small>${ask?`<a class="action-button primary" href="${esc(ask)}" target="_blank" rel="noopener noreferrer"><span>${esc(B.askBtn)}</span>${icon('link')}</a>`:`<span class="action-button is-soon" aria-disabled="true">${esc(B.askSoon)}</span>`}
       <span class="blog-side-links"><a href="/blog/${seg}/qa/">${esc(B.qa)} →</a><a href="/blog/${seg}/feed.xml">${esc(B.rss)}</a><a href="/blog/${seg}/">${esc(B.page)} ↗</a></span></div>`;
-    return `${commandTitle('ls ./blog/')}<div class="directory-heading"><h1>${esc(B.title)}</h1><span class="dir-count">${esc(B.count(all.length))}</span></div><p class="screen-intro">${esc(B.intro)}</p>
+    return `${commandTitle('ls ./blog/')}<div class="directory-heading"><h1>${esc(B.title)}</h1><span class="dir-count" role="status">${esc(B.count(all.length))}</span></div><p class="screen-intro">${esc(B.intro)}</p>
       <div class="blog-layout"><div class="blog-col"><div class="project-filters blog-filters" role="group" aria-label="${esc(B.filter)}">${chips}</div><div class="blog-list">${blogList()}</div></div>
       <div class="blog-side" role="complementary" aria-label="${esc(B.side)}">${blogNext(all.find(p=>p.type==='now'))}${askCard}${foot}</div></div>`;
   }
@@ -754,35 +843,53 @@
   let projectFilter=(()=>{try{return sessionStorage.getItem('niansia-project-filter')||'all';}catch{return 'all';}})();
   if(!PROJECT_FILTERS.some(([k])=>k===projectFilter))projectFilter='all';
   const filterIds=key=>PROJECT_FILTERS.find(([k])=>k===key)?.[1];
-  const visibleProjects=()=>{const ids=filterIds(projectFilter);return projects().map((p,i)=>({p,i})).filter(({p})=>!ids||ids.includes(p.id));};
+  let projectQuery='';
+  function visibleProjects() {
+    const ids=filterIds(projectFilter);
+    const words=projectQuery.toLowerCase().trim().split(/\s+/);
+    return projects().map((p,i)=>({p,i})).filter(({p})=>{
+      if (ids && !ids.includes(p.id)) return false;
+      const text=[p.name,p.category,p.status,p.description,p.evidence,p.id].join(' ').toLowerCase();
+      return words.every(word=>text.includes(word));
+    });
+  }
   function directoryHTML(c) {
     const F=filterCopy(), all=projects(), vis=visibleProjects();
     if(!vis.some(v=>v.i===selectedProject))selectedProject=vis[0]?.i??0;
+    const categories=PROJECT_FILTERS.map(([key])=>`<option value="${key}" ${key===projectFilter?'selected':''}>${esc(F[key])}</option>`).join('');
     const chips=PROJECT_FILTERS.map(([k,ids])=>`<button type="button" class="pf-chip${k==='demo'?' is-demo':''}" data-filter="${k}" aria-pressed="${k===projectFilter}">${k==='demo'?icon('play'):''}<span>${esc(F[k])}</span><em>${ids?ids.filter(id=>all.some(p=>p.id===id)).length:all.length}</em></button>`).join('');
     const rows=vis.map(({p,i},n)=>`<a class="project-row ${i===selectedProject?'is-selected':''}" href="/p/${p.id}/${pubSeg()}" data-project="${p.id}" data-project-index="${i}" style="--i:${n}"><span class="row-index">${String(n+1).padStart(2,'0')}</span><span class="project-row-title"><strong translate="no">${p.name}</strong><small>${p.category}</small></span><span class="project-status">${p.status}</span><span class="row-arrow">↗</span></a>`).join('');
-    const count=projectFilter==='all'?`${String(all.length).padStart(2,'0')} ${c.directory}`:F.of(vis.length,all.length);
-    return `<div class="directory-heading"><h1>${c.all}</h1><span class="dir-count">${esc(count)}</span></div><p class="screen-intro">${c.projectIntro}</p>
-      <div class="project-filters" role="group" aria-label="${esc(F.label)}">${chips}</div><div class="project-directory" aria-label="${c.all}">${rows}</div>`;
+    const count=projectFilter==='all'&&!projectQuery?`${String(all.length).padStart(2,'0')} ${c.directory}`:F.of(vis.length,all.length);
+    return `<div class="directory-heading"><h1>${c.all}</h1><span class="dir-count" role="status">${esc(count)}</span></div><p class="screen-intro">${c.projectIntro}</p>
+      <label class="project-query">${icon('search')}<input type="search" autocomplete="off" maxlength="100" enterkeyhint="search" data-project-search aria-label="${c.desk.find}" placeholder="${c.desk.find}" value="${esc(projectQuery)}"></label>
+      <label class="project-category">${icon('folder')}<select aria-label="${esc(F.label)}" data-project-category>${categories}</select>${icon('chevDown')}</label>
+      <div class="project-filters" role="group" aria-label="${esc(F.label)}">${chips}</div><div class="project-directory" aria-label="${c.all}">${rows||`<div class="query-empty">${c.desk.empty} <button type="button" data-action="reset-filters">${c.desk.clear}</button></div>`}</div>`;
   }
   function setProjectFilter(key, focus) {
     if(!PROJECT_FILTERS.some(([k])=>k===key))return false;
     projectFilter=key; try{sessionStorage.setItem('niansia-project-filter',key);}catch{}
     if(view!=='projects'||projectId)return true;
     const out=$('.terminal-output'), top=out.scrollTop;
+    const filters=out.querySelector('.project-filters'), left=filters.scrollLeft;
     const box=document.createElement('div'); box.innerHTML=directoryHTML(t());
-    out.querySelector('.project-filters').replaceWith(box.querySelector('.project-filters'));
+    $('[data-project-category]').value=key;
+    filters.replaceWith(box.querySelector('.project-filters'));
+    out.querySelector('.project-filters').scrollLeft=left;
     out.querySelector('.project-directory').replaceWith(box.querySelector('.project-directory'));
     out.querySelector('.dir-count').textContent=box.querySelector('.dir-count').textContent;
-    const dir=out.querySelector('.project-directory'); if(motion()){dir.classList.add('is-filtering');}
+    if(focus && motion())out.querySelector('.project-directory').classList.add('is-filtering');
     out.scrollTop=top;
-    if(focus)out.querySelector(`[data-filter="${key}"]`)?.focus({preventScroll:true});
+    if(focus){
+      const active=out.querySelector(`[data-filter="${key}"]`);
+      active.focus({preventScroll:true});
+      active.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
     message(`${filterCopy()[key]} · ${visibleProjects().length}`);
     return true;
   }
   function screen(animate=true) {
     const c=t(), items=projects(), item=items.find(p=>p.id===projectId);
     let html='';
-    $('.pane-path').textContent=`~/ ${view === 'home'?'start.sh':view === 'projects'?'projects/'+(item ? item.id : ''):files[paths.indexOf(view)]}`;
     // the home view keeps the pagetitle of index.qmd, which leads with the name people search for
     document.title = view==='home' ? ({en:'Niansia | AI Security & Computer Vision Portfolio','zh-TW':'Niansia｜AI 安全與電腦視覺作品集','zh-CN':'Niansia｜AI 安全与计算机视觉作品集'}[locale]) : `${item?.name || navLabel(view,c)} | Niansia terminal`;
     if (view==='home') html=homeScreen(c);
@@ -800,9 +907,13 @@
     const output=$('.terminal-output'); output.dataset.view=view; output.innerHTML=html; output.scrollTop=0; renderJournal();
     if (view==='research') initCapstone();
     if (view==='guestbook') window.NIANSIA_GUESTBOOK?.mount(output,locale);
-    if (view==='projects') { if (projectId) initShowcase(projectId); else loadShowcases().catch(() => {}); }
+    if (view==='projects' && projectId) initShowcase(projectId);
     output.classList.remove('screen-enter'); if (animate && motion()) { void output.offsetWidth; output.classList.add('screen-enter'); }
     root.querySelectorAll('[data-nav-index]').forEach((el,i)=>{el.classList.toggle('is-current',i===paths.indexOf(view));el.classList.toggle('is-selected',i===selectedNav);el.setAttribute('aria-current',i===paths.indexOf(view)?'page':'false');});
+    for (const link of root.querySelectorAll('.phone-tabs [data-view], #phone-menu [data-view]')) {
+      link.setAttribute('aria-current',link.dataset.view===view?'page':'false');
+    }
+    $('[data-action="more"]').setAttribute('aria-current',primaryTabs.includes(view)?'false':'page');
     moveIndicator();
   }
   function moveIndicator() {
@@ -811,8 +922,17 @@
     bar.style.transform = `translate(${current.offsetLeft}px, ${current.offsetTop}px)`;
     bar.style.width = `${current.offsetWidth}px`; bar.style.height = `${current.offsetHeight}px`;
   }
+  // Store pane positions per history entry. The document itself never scrolls.
+  let directoryTop=0;
+  function rememberPane() {
+    const top=$('.terminal-output').scrollTop;
+    if (view==='projects' && !projectId) directoryTop=top;
+    history.replaceState({...history.state,top,projectQuery,projectFilter,blogFilter},'');
+  }
   function navigate(next,id='',options={}) {
     if (!paths.includes(next)) return;
+    rememberPane();
+    if ($('.terminal-window').classList.contains('is-minimized')) windowAction('win-min');
     const a=depthOf(view,projectId), b=depthOf(next,id);
     const dir=b>a?'fwd':b<a?'back':paths.indexOf(next)>=paths.indexOf(view)?'fwd':'back';
     // The morphing title: the row (or card) that was clicked going in, the page heading coming back out.
@@ -825,6 +945,7 @@
       if (id) selectedProject=Math.max(0,projects().findIndex(p=>p.id===id));
       history.pushState(null,'',`${langBase()}#${view}${id?'/'+encodeURIComponent(id):''}`);
       screen(!options.keyboard&&!smooth); message(t().ready);
+      if (leaving && !id && next==='projects') $('.terminal-output').scrollTop=directoryTop;
       emit('navigate', {view, id, quiet: !!options.quiet});
       if (options.keyboard) $('.terminal-output').focus({preventScroll:true});
     };
@@ -848,6 +969,7 @@
     const inDirectory=view==='projects'&&!projectId;
     const order=inDirectory?visibleProjects().map(v=>v.i):null;
     const count=inDirectory?order.length:paths.length;
+    if (!count) return;
     let index=inDirectory?Math.max(0,order.indexOf(selectedProject)):selectedNav;
     index=key==='Home'?0:key==='End'?count-1:(index+(key==='ArrowUp'?-1:1)+count)%count;
     if(inDirectory){selectedProject=order[index];root.querySelectorAll('[data-project-index]').forEach(el=>el.classList.toggle('is-selected',Number(el.dataset.projectIndex)===selectedProject));const el=$(`[data-project-index="${selectedProject}"]`);el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});}
@@ -856,6 +978,7 @@
   function changeLanguage(next, origin) {
     if (!window.NIANSIA_COPY[next]) return;
     transition(() => {
+      rememberPane();
       locale=next;store.set('language',locale);
       history.pushState(null,'',`${langBase()}#${view}${projectId?'/'+projectId:''}`);
       shell(); emit('locale', {locale});
@@ -1093,24 +1216,40 @@
   }
   function windowAction(kind) {
     const win=$('.terminal-window');
-    if(kind==='win-close'){win.classList.remove('is-shaking');void win.offsetWidth;win.classList.add('is-shaking');yuki()?.say(t().winClose,'poke');if(!yuki())toast(t().winClose);}
+    if(kind==='win-close'){win.classList.remove('is-shaking');void win.offsetWidth;win.classList.add('is-shaking');yuki()?.say(t().winClose,'poke');if(!yuki()||document.querySelector('.yuki.is-tucked'))toast(t().winClose);}
     if(kind==='win-min'){const min=!win.classList.contains('is-minimized');win.classList.toggle('is-minimized',min);if(min)toast(t().winMin);emit('layout');}
     if(kind==='win-max'){const max=document.documentElement.dataset.max!=='on';document.documentElement.dataset.max=max?'on':'off';toast(max?t().winMax:t().winRestore);setTimeout(()=>emit('layout'),320);}
   }
+  root.addEventListener('change',e=>{
+    if(e.target.matches('[data-locale-select]'))changeLanguage(e.target.value,e.target);
+    if(e.target.matches('[data-project-category]'))setProjectFilter(e.target.value,false);
+  });
+  root.addEventListener('input',e=>{
+    if(!e.target.matches('[data-project-search]'))return;
+    projectQuery=e.target.value;
+    setProjectFilter(projectFilter,false);
+  });
   root.addEventListener('click',async event=>{
     const target=event.target.closest('button,a');
     if(!event.target.closest('.style-menu'))toggleStyles(false);
     if(!event.target.closest('.motion-menu'))toggleMotionMenu(false);
-    if(event.target.closest('.window-title')&&$('.terminal-window').classList.contains('is-minimized'))windowAction('win-min');
+    if(event.target.closest('.window-title')&&$('.terminal-window').classList.contains('is-minimized')){
+      event.preventDefault();windowAction('win-min');return;
+    }
+    const menu=$('#phone-menu');
+    if(event.target===menu){
+      const box=menu.getBoundingClientRect();
+      if(event.clientY<box.top||event.clientX<box.left||event.clientX>box.right)menu.close();
+    }
     if(!target)return;
+    if(target.tagName==='A'&&(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))return;
+    if(menu.open)menu.close();
     if(target.dataset.journal){journal(target.dataset.journal);return;}
     if(target.dataset.filter){setProjectFilter(target.dataset.filter,true);return;}
     if(target.dataset.blogFilter){setBlogFilter(target.dataset.blogFilter,true);return;}
-    if(target.dataset.latestDot!==undefined){showLatest(Number(target.dataset.latestDot));return;}
     if(target.dataset.view){event.preventDefault();const anchor=target.dataset.anchor;navigate(target.dataset.view,'',{keyboard:event.detail===0,origin:target});if(anchor)setTimeout(()=>root.querySelector('#'+CSS.escape(anchor))?.scrollIntoView({behavior:motion()?'smooth':'auto',block:'start'}),700);}
-    if(target.dataset.project){if(target.tagName==='A'){if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();}navigate('projects',target.dataset.project,{keyboard:event.detail===0,origin:target});}
+    if(target.dataset.project){event.preventDefault();navigate('projects',target.dataset.project,{keyboard:event.detail===0,origin:target});}
     if(target.dataset.projectStep){const i=projects().findIndex(p=>p.id===projectId),count=projects().length;navigate('projects',projects()[(i+Number(target.dataset.projectStep)+count)%count].id);}
-    if(target.dataset.lang&&target.dataset.lang!==locale){changeLanguage(target.dataset.lang,target);}
     if(target.dataset.themePick)pickTheme(target.dataset.themePick,target);
     if(target.hasAttribute('data-fest-skin')){const f=window.NIANSIA_FESTIVAL?.active();if(f){store.set('fest-skin',festSkinOn(f)?`off:${f.primary.id}`:'on');transition(applyFestival,target);}}
     if(target.dataset.command)runCommand(target.dataset.command);
@@ -1121,6 +1260,18 @@
     if(target.dataset.bib){const entry=pubList().find(p=>p.id===target.dataset.bib);try{await navigator.clipboard.writeText(entry.bibtex);toast(pubCopy().copied);}catch{toast(entry.bibtex.split('\n')[0]);}}
     if(target.dataset.commandFill){const input=$('#screen-command')||$('#terminal-command');input.value=target.dataset.commandFill;input.focus();input.select();}
     switch(target.dataset.action){
+      case 'more':menu.showModal();break;
+      case 'motion-panel':toggleMotionMenu(true);break;
+      case 'rail':{
+        const closed=root.classList.toggle('rail-closed');
+        target.setAttribute('aria-expanded',String(!closed));
+        store.set('rail',closed?'closed':'open');
+        moveIndicator();emit('layout');break;
+      }
+      case 'companion':yuki()?.act('hide');break;
+      case 'reset-filters':
+        projectQuery='';$('[data-project-search]').value='';
+        setProjectFilter('all',false);$('[data-project-search]').focus();break;
       case 'theme':toggleTheme(target);break;
       case 'styles':toggleStyles();break;
       case 'motion':toggleMotionMenu();break;
@@ -1137,12 +1288,27 @@
   root.addEventListener('focusin',event=>{const pick=event.target.closest('.style-popover [data-theme-pick]');if(pick&&pick.matches(':focus-visible'))previewTheme(pick.dataset.themePick);});
   root.addEventListener('submit',event=>{
     event.preventDefault();
-    if(event.target.matches('.command-form,.inline-command-form')){const input=event.target.querySelector('[data-command-input]'),id=input.id,value=input.value;input.value='';historyDraft='';runCommand(value);$('#'+id)?.focus({preventScroll:true});}
+    if(event.target.matches('.command-form,.inline-command-form')){
+      const input=event.target.querySelector('[data-command-input]'),value=input.value;
+      input.value='';historyDraft='';runCommand(value);
+      if(compact.matches)input.blur();
+      else if(!document.activeElement?.closest('.yuki-chat,.palette-box'))$('#'+input.id)?.focus({preventScroll:true});
+    }
   });
   document.addEventListener('keydown',event=>{
     if(event.isComposing||event.ctrlKey||event.metaKey||event.altKey||event.defaultPrevented)return;
     const target=event.target,editable=target.matches('input,textarea,select,[contenteditable="true"]');
     if(!root.contains(target)&&target!==document.body&&target!==document.documentElement)return;
+    if(target.closest('dialog,select')||$('#phone-menu').open)return;
+    if(target.matches('[data-project-search]')){
+      if(event.key==='Enter' || event.key==='ArrowDown'){
+        event.preventDefault();
+        const first=$('[data-project-index]');
+        if(event.key==='Enter'&&first)first.click();
+        else first?.focus();
+      }
+      return;
+    }
     if(event.key==='Escape'){event.preventDefault();if(!$('.style-popover').hidden){toggleStyles(false);$('[data-action="styles"]').focus();return;}if(!$('.motion-popover').hidden){toggleMotionMenu(false);$('[data-action="motion"]').focus();return;}goBack();return;}
     if(editable){
       if(target.matches('[data-command-input]')) {
@@ -1171,15 +1337,32 @@
       event.preventDefault();const options=[...root.querySelectorAll('.style-option')],i=options.indexOf(target.closest('.style-option'));
       options[(i+(['ArrowUp','ArrowLeft'].includes(event.key)?-1:1)+options.length)%options.length].focus();return;
     }
-    if(event.key==='/'){event.preventDefault();($('#screen-command')||$('#terminal-command')).focus();return;}
+    if(event.key==='/'){
+      event.preventDefault();
+      const top=$('#screen-command');
+      (top&&$('.terminal-output').scrollTop<40?top:$('#terminal-command')).focus();
+      return;
+    }
+    if(compact.matches && (view!=='projects'||projectId))return;
     if(event.key==='ArrowLeft'){event.preventDefault();goBack();return;}
     if(['ArrowUp','ArrowDown','Home','End'].includes(event.key)&&!projectId){event.preventDefault();moveSelection(event.key);return;}
-    if(event.key==='ArrowRight'||(event.key==='Enter'&&!target.closest('button,a'))){event.preventDefault();if(view==='projects'&&!projectId)navigate('projects',projects()[selectedProject].id,{keyboard:true});else if(!projectId)navigate(paths[selectedNav],'',{keyboard:true});}
+    if(event.key==='ArrowRight'||(event.key==='Enter'&&!target.closest('button,a'))){event.preventDefault();if(view==='projects'&&!projectId){if(visibleProjects().length)navigate('projects',projects()[selectedProject].id,{keyboard:true});}else if(!projectId)navigate(paths[selectedNav],'',{keyboard:true});}
   });
   reduced.addEventListener('change',applyMotion);
   window.addEventListener('pageswap',event=>{ if(!motion('pages')) event.viewTransition?.skipTransition(); });
   window.addEventListener('resize',moveIndicator);
-  window.addEventListener('popstate',()=>{const before=locale;readLocation();if(before!==locale)shell();else screen(false);});
+  compact.addEventListener('change',()=>$('#phone-menu')?.close());
+  window.addEventListener('popstate',event=>{
+    const before=locale, state=event.state;
+    readLocation();
+    if(state){
+      projectQuery=state.projectQuery||'';
+      if(PROJECT_FILTERS.some(([k])=>k===state.projectFilter))projectFilter=state.projectFilter;
+      if(BLOG_KINDS.includes(state.blogFilter))blogFilter=state.blogFilter;
+    }
+    if(before!==locale){shell();emit('locale',{locale});}else screen(false);
+    $('.terminal-output').scrollTop=state?.top||0;
+  });
   setInterval(tickClock, 15000);
   window.NIANSIA_APP = {
     locale:()=>locale, t, projects, view:()=>({view,projectId}), store, esc, icon,
@@ -1189,5 +1372,6 @@
   };
   document.documentElement.dataset.theme = theme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColors[theme]);
+  root.classList.toggle('rail-closed',store.get('rail','open')==='closed');
   readLocation();shell();applyFestival();
 })();

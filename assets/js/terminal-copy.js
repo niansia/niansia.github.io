@@ -173,3 +173,31 @@ Object.assign(window.NIANSIA_COPY['zh-CN'], {
   festivalNone:'今天没有节日哦。下一个是 {next}。', festCelebrate:'和 Yuki 一起庆祝', festLongWeekend:'连假',
   festPreview:'预览', festivalHelp:'试试 festival list、festival midautumn、festival auto'
 });
+/* Interface labels for the terminal desktop and compact navigation. */
+window.NIANSIA_COPY.en.desk = {
+  home:'Home', projects:'Projects', about:'About me', more:'More', cv:'CV', tour:'Guided tour', rail:'Toggle sidebar',
+  search:'Search or run a command', prompt:'Command or ask Yuki…', hello:'Hello, world!',
+  intro:'I’m a computer science master’s student at NYCU in Taiwan. I study AI security, computer vision and vision-language models.',
+  explore:'View projects', brief:'One-page brief', featured:'Featured projects', all:'View all', writing:'Latest writing', labs:'Interactive demos',
+  find:'Search by name, topic or tool', empty:'No projects match these filters.', clear:'Clear filters',
+  covers:['Record and undo changes made by AI coding agents.','Bring out detail in low-light images with a learned curve grid.','Create original practice exams for Taiwan’s GSAT, with worked solutions.'],
+  demos:['Test how a digit classifier handles noise.', 'Brighten a photo in your browser.', 'Uncover patterns hidden in subtle color differences.']
+};
+window.NIANSIA_COPY['zh-TW'].desk = {
+  home:'首頁', projects:'作品集', more:'更多', tour:'Yuki 導覽', rail:'切換側邊欄',
+  search:'搜尋或執行指令', prompt:'輸入指令，或直接問 Yuki…', hello:'Hello, world!',
+  intro:'我是陽明交通大學資工碩士生，研究 AI 安全、電腦視覺與視覺語言模型，也把研究做成能動手試的工具。',
+  explore:'探索作品', brief:'一頁簡介', featured:'精選作品', all:'查看全部', writing:'最近的文章', labs:'互動實驗',
+  find:'搜尋作品名稱、主題或工具', empty:'沒有符合條件的作品。', clear:'清除篩選',
+  covers:['記錄 AI 的程式變更，一個指令就能復原。','讓模型學習調整亮度，找回低光影像中的細節。','產生原創學測模擬試題，附驗算與詳解。'],
+  demos:['觀察雜訊如何影響手寫數字辨識。','在瀏覽器裡把暗部細節找回來。','從細微色差中找出隱藏的圖案。']
+};
+window.NIANSIA_COPY['zh-CN'].desk = {
+  home:'首页', projects:'作品集', more:'更多', tour:'Yuki 导览', rail:'切换侧边栏',
+  search:'搜索或执行命令', prompt:'输入命令，或直接问 Yuki…', hello:'Hello, world!',
+  intro:'我是阳明交通大学计算机科学硕士生，研究 AI 安全、计算机视觉与视觉语言模型，也把研究做成能动手试的工具。',
+  explore:'探索作品', brief:'一页简介', featured:'精选作品', all:'查看全部', writing:'最近的文章', labs:'互动实验',
+  find:'搜索作品名称、主题或工具', empty:'没有符合条件的作品。', clear:'清除筛选',
+  covers:['记录 AI 写代码的每一步，一个命令就能撤销更改。','让模型学习调整亮度，找回低光图像中的细节。','从原创命题、验算到详解，制作完整的学测模拟试题。'],
+  demos:['观察噪声如何影响手写数字识别。','在浏览器中找回暗部细节。','从细微色差中找出隐藏的图案。']
+};

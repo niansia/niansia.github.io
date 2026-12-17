@@ -843,6 +843,7 @@
     closeMenu();
     if (tucked) { busy = ''; stopPlay(); clearProps(); setPose('idle'); } else setPose('happy', 2, 900);
     app.store.set('yuki-tucked', tucked ? '1' : '0');
+    paintState();
     place();
     return line(tucked ? 'hide' : 'show');
   }
@@ -1525,12 +1526,13 @@
   }
   function placeChat() {
     if (chat.hidden || innerWidth < 720) { chat.style.right = chat.style.bottom = ''; return; }
+    if(tucked){ chat.style.right = chat.style.bottom = ''; return; }
     const box = pet.getBoundingClientRect(), cw = chat.offsetWidth;
     const roomLeft = box.left - 12 - cw > 8;
     chat.style.right = roomLeft && !tucked ? `${Math.round(innerWidth - box.left + 12)}px` : '24px';
     chat.style.bottom = roomLeft && !tucked ? `${Math.max(12, Math.round(innerHeight - box.bottom))}px` : `${Math.round(innerHeight - box.top + 12)}px`;
   }
-  function closeChat() { if (chat.hidden) return; chat.hidden = true; hit.focus({preventScroll: true}); }
+  function closeChat() { if (chat.hidden) return; chat.hidden = true; (tucked ? document.querySelector('.desk-chat') : hit)?.focus({preventScroll: true}); }
   let typingEl = null;
   function typing(on) {
     const log = chat.querySelector('.chat-log');
@@ -1813,6 +1815,7 @@
 
   /* ---------- state painting & app events ---------- */
   function paintState() {
+    document.querySelectorAll('[data-action="companion"]').forEach(el=>el.setAttribute('aria-pressed',String(!tucked)));
     const key = moodKey(), word = t().moodWords?.[key] || key;
     pet.dataset.mood = key;
     hit.setAttribute('aria-label', `${t().petLabel} ${word}.`);
@@ -1940,7 +1943,7 @@
   loadOutfit(outfitChoice); paintAccessory();
   wardrobe()?.ready.then(() => { loadOutfit(outfitChoice); if (!menu.hidden) renderMenu(); });
   pet.dataset.pose = 'idle'; setFrame(0);
-  tucked = app.store.get('yuki-tucked', coarse.matches || innerWidth < 720 ? '1' : '0') === '1';
+  tucked = app.store.get('yuki-tucked', '1') === '1';
   pet.classList.toggle('is-tucked', tucked);
   checkNeeds();   // a need that recovered while she was away ends quietly; one still empty carries on
   requestAnimationFrame(() => {
