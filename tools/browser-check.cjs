@@ -43,6 +43,9 @@ async function check(browser,phone){
     assert.equal(await get('[data-language-option][aria-pressed=true]').getAttribute('lang'),lang);
   }
   await get('.window-peek').waitFor();
+  // Recent Quarto builds make <main> focusable. Exercise the same WebKit
+  // click path even if the locally installed Quarto predates this change.
+  await page.locator('main#quarto-document-content').evaluate(el=>el.tabIndex=-1);
   await checkSkin('nye',true);
   await switchTo('zh-TW');
   await checkSkin('nye',true);

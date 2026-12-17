@@ -1331,7 +1331,11 @@
     if(!$('.motion-popover')?.hidden&&!event.target.closest('.motion-menu'))toggleMotionMenu(false);
   }
   document.addEventListener('pointerdown',dismissMenus);
-  document.addEventListener('focusin',dismissMenus);
+  document.addEventListener('focusin',event=>{
+    // WebKit can focus Quarto's tabindex="-1" wrapper between pressing
+    // and releasing a button. The pointer is still inside the popover.
+    if(!event.target.contains(root))dismissMenus(event);
+  });
   function toggleStyles(open) {
     const pop=$('.style-popover'),btn=$('[data-action="styles"]');if(!pop)return;
     const next=open??pop.hidden;pop.hidden=!next;btn.setAttribute('aria-expanded',String(next));

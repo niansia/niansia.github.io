@@ -77,6 +77,13 @@ window.addEventListener('DOMContentLoaded', async () => {
         await pause(120);
         const items = document.querySelectorAll('[data-language-option]');
         check(items.length === 3, 'Missing language options');
+        // Safari may focus the nearest focusable ancestor on pointer down.
+        // DOM click() alone skips this part of the native event sequence.
+        const wrapper = $('main#quarto-document-content');
+        wrapper.tabIndex = -1;
+        wrapper.focus({preventScroll:true});
+        check($('[data-language-menu]').getAttribute('aria-expanded') === 'true',
+              'Wrapper focus dismissed the language menu');
         items.forEach(readable);
         $('[data-language-option="' + locale + '"]').click();
         await pause(150);
