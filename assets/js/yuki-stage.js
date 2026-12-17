@@ -6,6 +6,8 @@
   const PI = Math.PI, sin = Math.sin, cos = Math.cos;
   const clamp = v => Math.max(0, Math.min(v, 1));
   const ease = v => { const t = clamp(v); return t*t*(3-2*t); };
+  // A minimum-jerk reach starts and ends with zero velocity and acceleration.
+  const gentle = v => { const u = clamp(v); return u*u*u*(10+u*(-15+6*u)); };
   const mix = (a,b,t) => a + (b-a)*t;
   const point = (x,y) => ({x,y});
   const svg = (el, key, val) => el.setAttribute(key, val);
@@ -114,17 +116,29 @@
     const upper = joint('.upper',-sx,106,-ex,ey);
     const fore = joint('.fore',-ex,ey,-wx,wy);
     const shoulder = point(side*(n ? 27 : 26),n ? 105 : 109);
-    return (tx,ty,angle) => {
+    // Ease out of the painted resting pose. The hand stays on its target,
+    // even when the wrist rotates. Keep the elbow solution well behaved
+    // when the wrist passes the shoulder or the arm is nearly straight.
+    const rest = point(side*wx,wy);
+    const restAngle = side*(n ? -26 : 18);
+    return (tx,ty,angle,weight=1) => {
       const r = angle*PI/180, reach = 16;
-      const wrist = point(tx+sin(r)*reach,ty-cos(r)*reach);
+      const arc = 4*weight*(1-weight);
+      const wrist = point(mix(rest.x,tx+sin(r)*reach,weight)+side*6*arc,
+                          mix(rest.y,ty-cos(r)*reach,weight)-4*arc);
+      angle = mix(restAngle,angle,weight);
       const dx = wrist.x-shoulder.x, dy = wrist.y-shoulder.y;
-      const d = Math.max(1, Math.hypot(dx,dy));
-      const bend = Math.sqrt(Math.max(0, 63*63-d*d/4));
-      const elbow = point(shoulder.x+dx*.5+side*Math.min(32,bend*(.39+.56*Math.abs(dy)/d)),
-        shoulder.y+dy*.5+bend*Math.max(mix(.85,.2,ease((dy-5)/38)),Math.abs(dx)/d));
+      const d = Math.hypot(dx,dy,32);
+      const extension = 62*62-(dx*dx+dy*dy)/4;
+      const bend = Math.sqrt((extension+Math.hypot(extension,340))*.5);
+      const out = bend*(.46+.38*Math.hypot(dy,8)/d);
+      const down = bend*(.19+.58*(1-ease((dy+8)/67))+.22*dx*dx/(d*d));
+      const elbow = point(mix(side*ex,shoulder.x+dx*.5+side*38*Math.tanh(out/38),weight),
+                          mix(ey,shoulder.y+dy*.5+down,weight));
       svg(lining,'d',`M${elbow.x} ${elbow.y}L${wrist.x} ${wrist.y}`);
       upper(shoulder,elbow); fore(elbow,wrist);
       pos(seam,elbow.x,elbow.y); pos(jointCap,wrist.x,wrist.y); pos(hand,wrist.x,wrist.y,angle);
+      return point(wrist.x-reach*sin(angle*PI/180),wrist.y+reach*cos(angle*PI/180));
     };
   }
   // The alternate hoodie frame exposes the front zipper under the folded hands.
@@ -169,7 +183,8 @@
   }
   function scene(kind, outfit, sheet) {
     const style = sleeves(outfit);
-    const prop = kind === 'piano' ? piano() : kind === 'violin' ? violin : kind === 'guitar' ? guitar() : '';
+    const instrument = kind === 'piano' ? piano() : kind === 'violin' ? violin : kind === 'guitar' ? guitar() : '';
+    const prop = `<g class="ys-instrument">${instrument}</g>`;
     return `<svg class="y-stage" viewBox="-222 0 444 444" aria-hidden="true">
       <defs>
         ${panels(style,sheet)}
@@ -188,20 +203,38 @@
       ${handArt(-1,kind)}${handArt(1,kind)}
     </svg>`;
   }
-  function start(pet, root, kind, outfit, sheet, score = [], snack, mouth = 80) {
+  function fit(pet,style) {
+    // The hanfu's painted sleeve hangs below the hand, further on the
+    // right than on the tail side. Follow the fabric down to the seam.
+    if (style.n===6) {
+      pet.style.setProperty('--cut-left','55.5%');
+      pet.style.setProperty('--cut-right','56%');
+      pet.style.setProperty('--panel-end','62%');
+    }
+    pet.style.setProperty('--hem',(style.n===0 ? 57:style.hem) / 444);
+    const waist = [51,45,50,41,52,46,51,37,52,48,58,55,50,55,57,46,42,54,46,48,57,48,40,56][style.n] || 46;
+    pet.style.setProperty('--skirt',waist/444);
+    pet.style.setProperty('--locks',[14,15,17,19,20,21,23].includes(style.n) ? '39' : '21');
+  }
+  function unfit(pet) {
+    delete pet.dataset.stage;
+    for (const prop of ['--stage-look','--stage-nod','--bite-lift','--hem','--skirt','--locks','--cut-left','--cut-right','--panel-end','--dance-sway','--dance-lift'])
+      pet.style.removeProperty(prop);
+  }
+  const bites = [1.12,2.61,4.2];
+  const mealEnd = 5.35, tossPeriod = 1.14, tossLead = .53, tossEnd = tossLead + 4*tossPeriod + .63;
+  const danceEnd = 5.85;
+  function start(pet, root, kind, outfit, sheet, score = [], snack, mouth = 80, cues = {}) {
     const cat = pet.dataset.form === 'cat';
     pet.dataset.stage = kind;
     const style = sleeves(outfit);
     if (!cat) {
-      pet.style.setProperty('--hem',style.hem / 444);
-      const waist = [44,45,50,41,52,46,51,37,52,48,58,55,50,55,57,46,42,54,46,48,57,48,40,56][style.n] || 46;
-      pet.style.setProperty('--skirt',waist/444);
-      pet.style.setProperty('--locks',[14,15,17,19,20,21,23].includes(style.n) ? '39' : '21');
+      fit(pet,style);
       root.innerHTML = scene(kind,outfit,sheet);
     }
     const left = !cat && rig(root,-1,style), right = !cat && rig(root,1,style);
     const keys = root.querySelectorAll('.yp-key');
-    const bowEl = root.querySelector('.y-bow');
+    const bowEl = root.querySelector('.y-bow'), instrument = root.querySelector('.ys-instrument');
     const food = snack && window.YukiProps.food(snack);
     const snackEl = root.querySelector('.y-snack'), lips = root.querySelector('.y-mouth');
     const yarn = kind === 'juggle' ? document.createElementNS('http://www.w3.org/2000/svg','g') : null;
@@ -223,136 +256,215 @@
       }
     }
     const edible = root.querySelector('.yp-food');
-    let bite = 0, frame = 0, lastKey;
-    const fingers = [-52.5,52.5];
-    const begin = performance.now();
+    let bite = 0, frame = 0, lastKey, throwCount = 0;
+    const begin = cues.start ?? performance.now();
+    const last = score.at(-1);
+    const end = kind === 'eat' ? mealEnd : kind === 'juggle' ? tossEnd
+      : last ? last.time + last.duration + .62 : danceEnd;
+    // Plan each hand independently. Prepare the next key during the rest
+    // of that hand, even when the other hand is still playing.
+    const lines = [[],[]], strokes = [-24];
+    if (kind === 'piano') for (const note of score) {
+      const key = window.YukiProps.sound.pianoKey(note.midi);
+      lines[Number(key>=4)].push({time:note.time, key, x:(key-3.5)*21});
+    }
+    if (kind === 'violin') for (const note of score) {
+      const distance = Math.min(64, note.duration*139);
+      const sign = strokes.length%2 ? 1 : -1;
+      strokes.push(sign*Math.min(34,sign*strokes.at(-1)+distance));
+    }
+    function fingertip(line,side,t) {
+      let x = side*46, time = 0, press = 0, key;
+      for (const note of line) {
+        const delta = t-note.time;
+        const travel = Math.min(.56,note.time-time-.10);
+        x = mix(x,note.x,gentle(1+(delta+.055)/travel));
+        if (delta>=-.135 && delta<.205) {
+          press = ease((delta+.135)/.155)*(1-ease((delta-.055)/.15));
+          key = note.key;
+        }
+        if (delta<0) break;
+        time = note.time;
+      }
+      return {x,press,key};
+    }
     function draw(ts) {
       const t = Math.max(0,(ts-begin)/1000);
       let i = 0;
       while (score[i+1] && t >= score[i+1].time) ++i;
       const note = score[i], upcoming = score[i+1];
       const phase = note ? clamp((t-note.time)/note.duration) : 0;
-      const reach = upcoming ? ease((t-upcoming.time+.145)/.145) : 0;
-      const sway = sin(t*3.8);
-      let tilt = 2*sway, dip = 0;
+      const change = upcoming ? Math.min(.32,note.duration*.76) : 0;
+      const reach = upcoming ? gentle((t-upcoming.time+.025+change)/change) : 0;
+      const sway = sin(t*2.55);
+      const up = gentle(t/.50), relax = gentle((t-end+.60)/.58);
+      const weight = up*(1-relax);
+      const reveal = ease((weight-.13)/.68);
+      if (instrument) svg(instrument,'opacity',reveal);
+      let tilt = 1.7*sway, dip = 0, shift = 0;
       if (kind === 'eat') {
-        // Lift, contact, bite, lower and chew. Advance the remaining edge
-        // to the lips after every bite instead of hovering beside her face.
-        const cycle = Math.min(2, Math.floor(t/.95));
-        const u = t - cycle*.95;
-        const lift = ease(u/.38) * (1-ease((u-.52)/.39));
-        const chew = Math.max(0,sin((u-.45)*30)) * Number(u>.45);
-        dip = 4*lift + 1.6*chew; tilt = 3*lift;
-        while (bite < 3 && t >= .45 + .95*bite) {
+        // The snack stays in the same grip through the pauses. Move the
+        // remaining edge forward between bites, while the hands are low.
+        let lift=0, open=0, chew=0, advance=0, arc=0;
+        bites.forEach((at,j) => {
+          const d = t-at, travel = [ .66,.56,.62 ][j];
+          const raise = gentle(1+(d+.055)/travel);
+          const lower = gentle((d-.10)/(.52+.035*j));
+          lift += raise-lower;
+          arc += sin(PI*raise)-.65*sin(PI*lower);
+          open += ease((d+.22)/.17)*(1-ease((d+.035)/.115));
+          if (d>0 && d<.76) chew += sin(d*PI*3.3)**2*(1-ease((d-.44)/.32));
+          if (j<2) advance += gentle((d-.24)/.61);
+        });
+        dip = 4.4*lift + 1.35*chew; tilt = 2.6*lift + .9*arc;
+        while (bite < bites.length && t >= bites[bite]) {
           window.YukiProps.bite(edible, bite++);
+          cues.bite?.();
           if (bite===3) edible.style.opacity = '0';
         }
         if (cat) {
-          // The cat eats from a saucer, lowering her muzzle to the food.
           pet.style.setProperty('--bite-lift',lift);
           edible.style.transform = `translateX(${-9*bite}%) scale(${1-.12*bite})`;
         } else {
-          const finish = ease((t - 2.44)/.5);
-          const fx = mix(3 - 6*cycle, -3-13*cycle, lift), fy = mix(160, mouth+5, lift);
-          pos(lips, -1, mouth + dip);
-          svg(lips,'ry', (ease((u-.23)/.13)*(1-ease((u-.42)/.08))*4+.65*chew).toFixed(2));
-          pos(snackEl,fx,fy,mix(-10,3,lift));
-          right(mix(fx+40,9,finish),mix(fy+6,219,finish),mix(145,14,finish));
-          left(mix(fx+13+cycle*7,-9,finish),mix(fy+11,219,finish),mix(-135,-14,finish));
+          const finish = gentle((t-4.42)/.82);
+          const grip = gentle(t/.44)*(1-finish);
+          const fx = mix(-21-advance*4,-4-advance*13,lift)+arc*6;
+          const fy = mix(151+advance*4,mouth+(snack==='cake'?-1:7),lift);
+          const roll = mix(-8,2,lift)+arc*4;
+          const r = roll*PI/180;
+          pos(lips,-1,mouth+dip);
+          svg(lips,'ry',(4*open+.7*chew).toFixed(2));
+          const tail = point(fx+43*cos(r)-6*sin(r),fy+43*sin(r)+6*cos(r));
+          const hand = right(tail.x,tail.y,134+11*lift+4*arc,grip);
+          pos(snackEl,fx+hand.x-tail.x,fy+hand.y-tail.y,roll);
+          svg(snackEl,'opacity',ease((t-.22)/.2));
+          const support = 12+advance*6;
+          left(fx+support*cos(r)-12*sin(r),fy+support*sin(r)+12*cos(r),-117-18*lift+4*arc,grip);
+          shift = .07*arc+.065*lift;
         }
       } else if (kind === 'piano') {
-        const index = window.YukiProps.sound.pianoKey(note.midi);
-        const side = index < 4 ? 0 : 1;
-        fingers[side] = (index-3.5)*21;
-        const targets = [...fingers];
-        if (upcoming) {
-          const n = window.YukiProps.sound.pianoKey(upcoming.midi), k = n<4?0:1;
-          targets[k] = mix(fingers[k],(n-3.5)*21,reach);
-        }
-        const pressure = (1-ease((phase-.14)/.44))*Number(t>=note.time);
-        const key = keys[index];
+        const l = fingertip(lines[0],-1,t), r = fingertip(lines[1],1,t);
+        const playing = l.press>r.press ? l:r;
+        const pressure = ease((playing.press-.76)/.24);
+        const key = keys[playing.key];
         if (lastKey && lastKey !== key) {
           lastKey.classList.remove('on'); lastKey.removeAttribute('transform');
         }
         lastKey = key;
         if (key) {
-          key.classList.toggle('on',pressure>.2);
+          key.classList.toggle('on',pressure>.1);
           svg(key,'transform',`translate(0 ${pressure*4})`);
         }
-        left(targets[0],207+(side===0?pressure*20:0),-8);
-        right(targets[1],207+(side===1?pressure*20:0),9);
-        dip = 3 + 2*pressure; tilt = (index-3)*1.2;
+        const float = .95*sin(3.1*t);
+        left(l.x,210+12*l.press+float*(1-l.press),-8+5*l.press+float,weight);
+        right(r.x,210+12*r.press-float*(1-r.press),9-5*r.press+float,weight);
+        shift = (l.x+r.x)*.0025;
+        dip = 3+.75*sin(2.9*t)+.65*playing.press; tilt = shift*18+.7*sway;
       } else if (kind === 'violin') {
-        // The bow travels on the normal to the string, continuously
-        // crossing the bridge as the right hand reverses direction.
-        const distance = 33 + (i%2 ? 1-ease(phase) : ease(phase))*71;
-        const angle = -9*PI/180;
-        const bx = -34-distance*sin(angle), by = 120+distance*cos(angle);
-        pos(bowEl,bx,by,-9);
-        left(bx,by,-34);
+        // A short note uses less bow. Both directions keep the horsehair on
+        // the bridge and follow through with a relaxed wrist at the reversal.
+        const distance = 68+mix(strokes[i],strokes[i+1],(.5-.5*cos(PI*phase)));
+        const a = -9*PI/180;
+        const bx = -34-distance*sin(a), by = 120+distance*cos(a);
+        const grip = left(bx,by,-35+sin(phase*PI)**2*(i%2?-7:7),weight);
+        pos(bowEl,grip.x,grip.y,-9);
+        svg(bowEl,'opacity',reveal);
         const fret = 66+(mix(note.midi,(upcoming || note).midi,reach)-60)*3;
-        right(-30+fret*cos(angle),120+fret*sin(angle),-144);
-        tilt = -10+2*sway; dip = 5;
+        const neck = point(-30+fret*cos(a),120+fret*sin(a));
+        const hand = right(neck.x,neck.y,-144+1.5*sway,weight);
+        pos(instrument,hand.x-neck.x,hand.y-neck.y);
+        tilt = -8+1.4*sway; dip = 4.5;
+        shift = (distance-68)*.004;
       } else if (kind === 'guitar') {
         const a = -20*PI/180;
-        const fret = 74 + mix(55-note.midi, 55-(upcoming || note).midi, reach)*4;
-        right(-16+cos(a)*fret,175+sin(a)*fret,-133);
-        // The pick crosses the sound hole just as the chord starts.
-        const sweep = mix(-21,22,ease((t-note.time+.04)/.125))*(i%2?-1:1);
-        left(-16-sin(a)*sweep,175+cos(a)*sweep,-37);
-        dip = 2+2*sin(t*9);
+        const fret = 74 + mix(55-note.midi,55-(upcoming || note).midi,reach)*4;
+        const neck = point(-16+cos(a)*fret,175+sin(a)*fret);
+        const hand = right(neck.x,neck.y,-133+1.6*sway,weight);
+        pos(instrument,hand.x-neck.x,hand.y-neck.y);
+        // Start each pass before its note. Never reset the pick at a beat.
+        let sweep = -16, roll = 0;
+        for (const [j,n] of score.entries()) {
+          const u = clamp(.5+(t-n.time-.018)/(j%2 ? .28:.306));
+          if (u===0) break;
+          sweep = mix(sweep,j%2 ? -16:18,ease(u));
+          roll = sin(u*PI)**2*(j%2 ? -8:8);
+        }
+        left(-16-sin(a)*sweep+roll*.23,175+cos(a)*sweep,-37+roll,weight);
+        dip = 2+1.1*sin(t*4.3); shift = sweep*.007;
       } else if (kind === 'dance') {
-        // Alternate side reaches, hands in at the heart and overhead waves.
-        const beat = sin(t*PI/.4);
-        const close = ease((t-1.38)/.36)*(1-ease((t-2.69)/.36));
-        const wave = ease((t-3.04)/.36)*(1-ease((t-4.38)/.38));
+        const time = t-(score[0]?.time ?? .5);
+        const beat = sin(time*PI/.8);
+        const close = gentle((time-.95)/.72)*(1-gentle((time-2.23)/.75));
+        const wave = gentle((time-2.52)/.70)*(1-gentle((time-3.76)/.78));
         for (const side of [-1,1]) {
-          const reach = mix(85-15*side*beat,13,close) - 34*wave;
-          const height = mix(mix(117-65*side*beat,142+6*beat,close),41+9*beat,wave);
-          const gesture = mix(mix(-100*side+beat*40,-222*side,close),-175*side, wave);
-          (side<0 ? left : right)(side*reach,height,gesture);
+          const trail = sin((time-.07*side)*PI/.8);
+          const reach = mix(mix(83-12*side*trail,13,close),44-side*trail*19,wave);
+          const height = mix(mix(124-44*side*trail,142+5*beat,close),44+8*beat,wave);
+          const gesture = mix(mix(-104*side+trail*23,-202*side,close),-170*side+15*beat,wave);
+          (side<0 ? left : right)(side*reach,height,gesture,weight);
         }
-        tilt = beat*5;
+        tilt = beat*4;
+        shift = beat*.85;
+        pet.style.setProperty('--dance-sway',(-beat*5*weight)+'deg');
+        pet.style.setProperty('--dance-lift',(-1.85*beat*beat*weight)+'%');
       } else if (kind === 'juggle') {
-        // The held phase absorbs the catch and winds up the next throw.
-        // The ball leaves the palm only during the free-flight parabola.
-        const index = Math.min(3,Math.floor(t/.83)), u = Math.min(.83,t-index*.83);
-        const side = index%2 ? 1 : -1;
-        const air = clamp((u-.2)/.53), arc = 4*air*(1-air);
-        const receive = ease((u-.73)/.10), release = ease(u/.20);
-        const finish = ease((t-3.22)/.26);
-        const from = mix(194,142,release)+ease((u-.21)/.42)*52;
-        const to = 194-52*ease((u-.36)/.36)*(1-receive);
+        // A single curve joins each catch to the following release. Match
+        // both components of the ball velocity at the ends of the parabola.
+        const hold=.46, flight=tossPeriod-hold, radius=44, height=86, level=143;
+        const clock = Math.max(hold/2,t-tossLead+hold/2);
+        const index = Math.min(4,Math.floor(clock/tossPeriod));
+        const u = Math.min(index===4 ? hold/2:tossPeriod,clock-index*tossPeriod);
+        const side = index%2 ? 1:-1;
+        const air = clamp((u-hold)/flight), arc = 4*air*(1-air);
+        const v = clamp(u/hold), h = v*(1-v);
+        const offset = radius+hold*(2*radius/flight)*h;
+        const cradle = level+hold*(4*height/flight)*h*(1-.68*h);
+        const close = gentle((t-tossEnd+.71)/.46);
+        const spread = mix(offset,17,close);
+        const receiving = u<hold ? 0 : ease((air-.30)/.70);
+        const opened = ease((u-hold)/.19);
+        // The empty palm is already travelling down when the ball arrives.
+        // Ease the follow-through on both sides of the contact.
+        const follow = a => a*Math.exp(-12*a)*(1-ease((a-.19)/.2));
+        const drift = follow(flight*air), gather = follow(flight*(1-air));
+        const ballX = side*(u<hold ? spread : radius*(1-2*air));
+        const ballY = u<hold ? cradle : level-height*arc;
+        let grip;
         for (const s of [-1,1]) {
-          const handY = mix(s===side ? from : to,177,finish);
-          (s<0 ? left : right)(s*mix(52,13,finish),handY,-s*128);
+          const throwing = s===side;
+          const palmY = throwing ? mix(cradle,193,ease(air/.8))-drift*4*height/flight : mix(193,level,receiving)-gather*4*height/flight;
+          const palmX = throwing ? mix(spread,57,opened)-drift*2*radius/flight : mix(57,radius,receiving)-gather*2*radius/flight;
+          const bring = throwing ? 0 : close;
+          const hand = (s<0?left:right)(s*mix(palmX,17,bring),palmY,-s*(124+9*sin(air*PI)**2),weight);
+          if (throwing) grip=hand;
         }
-        const ballX = mix(side*52*(1-2*air),0,finish);
-        const ballY = air===0 ? from : air===1 ? to : 142-165*arc;
-        pos(yarn,ballX,mix(ballY,177,finish)-12,(index+air)*280);
-        tilt = ballX*.105; dip = 4-8*arc;
+        pos(yarn,air ? ballX:grip.x,(air ? ballY:grip.y)-12,(index+ease(air))*235);
+        svg(yarn,'opacity',ease((t-.3)/.19)*(1-ease((t-tossEnd+.6)/.25)));
+        if (throwCount<4 && clock>=throwCount*tossPeriod+hold) { throwCount++; cues.toss?.(); }
+        tilt = ballX*.068; dip = 2+3*h-6*arc;
+        shift = ballX*.006;
       }
-      if (note && !upcoming) {
-        const bow = ease((t-note.time-note.duration+.1)/.28);
-        dip += 10*bow;
-        tilt = mix(tilt, 4, bow);
+      if (!cat) {
+        if (note && !upcoming) dip += 7*ease((phase-.64)/.36);
+        pet.style.setProperty('--stage-look',(tilt*weight).toFixed(2)+'deg');
+        pet.style.setProperty('--stage-nod',(dip*weight/444*100).toFixed(2)+'%');
+        cues.sway?.(shift*weight);
       }
-      pet.style.setProperty('--stage-look', tilt.toFixed(2)+'deg');
-      pet.style.setProperty('--stage-nod', (dip/444*100).toFixed(2)+'%');
-      frame = requestAnimationFrame(draw);
+      if (t<end) frame = requestAnimationFrame(draw);
     }
     if (kind !== 'reach') draw(begin);
     const stop = () => {
-      cancelAnimationFrame(frame); delete pet.dataset.stage;
-      for (const prop of ['--stage-look','--stage-nod','--bite-lift']) pet.style.removeProperty(prop);
-      root.replaceChildren(); pet.style.removeProperty('--hem'); pet.style.removeProperty('--skirt'); pet.style.removeProperty('--locks');
+      cancelAnimationFrame(frame); unfit(pet);
+      root.replaceChildren();
     };
+    stop.duration = end;
     if (kind === 'reach') stop.point = (x,y,weight) => {
-      left(-34,208,16);
-      const angle = -90-Math.atan2(115-y,x-32)*180/PI;
-      right(mix(44,x,weight),mix(204,y,weight),mix(-20,angle,weight));
-      pet.style.setProperty('--stage-look',(y-110)*.045+'deg');
-      pet.style.setProperty('--stage-nod',Math.max(0,(y-165)*.025)+'%');
+      const angle = -90+Math.atan2(y-110,Math.max(25,x-25))*180/PI;
+      left(-42-16*weight,206-6*weight,13,weight);
+      const palm = right(x,y,angle,weight);
+      pet.style.setProperty('--stage-look',((y-110)*.045*weight)+'deg');
+      pet.style.setProperty('--stage-nod',Math.max(0,(y-165)*.006*weight)+'%');
+      return palm;
     };
     return stop;
   }
@@ -393,6 +505,7 @@
     sprite.style.clipPath = `polygon(0 0,100% 0,100% ${knee/444*100}%,${edge},0 100%)`;
     const outline = line.map(([x,y]) => `${x} ${y}`).join('L');
     const style = sleeves(outfit);
+    fit(pet,style);
     root.innerHTML = scene('kick',outfit,sheet);
     pet.dataset.stage = 'kick';
     const left = rig(root,-1,style), right = rig(root,1,style);
@@ -403,14 +516,16 @@
     pet.classList.add('y-kicking');
     const stop = () => {
       pet.classList.remove('y-kicking'); sprite.style.removeProperty('clip-path'); root.replaceChildren();
-      delete pet.dataset.stage; pet.style.removeProperty('--stage-look');
+      unfit(pet);
     };
-    stop.point = angle => {
+    stop.point = (angle,time) => {
       svg(leg,'transform',`rotate(${-angle} ${pivot} ${knee})`);
       const r = angle*PI/180, length = 425-knee;
-      left(-57-angle*1.8,214-angle*1.6,15+angle);
-      right(64+angle*.6,208-angle,-17-angle*.35);
-      pet.style.setProperty('--stage-look',(5+angle*.22)+'deg');
+      const weight = gentle(time/.28)*(1-gentle((time-.33)/.31));
+      const counter = sin(PI*clamp((time-.09)/.49));
+      left(-58-counter*19,196-counter*13,19+counter*11,weight);
+      right(65+counter*6,203-counter*7,-17-counter*5,weight);
+      pet.style.setProperty('--stage-look',(5+angle*.12)*weight+'deg');
       return {x:pivot+length*sin(r)+9*cos(r),y:knee+length*cos(r)-9*sin(r)};
     };
     return stop;

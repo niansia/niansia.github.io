@@ -55,13 +55,13 @@
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
   }
-  function tone(kind, midi, t, dur, bus) {
+  function tone(kind, midi, t, dur, bus, upstroke = false) {
     const c = ctx, out = c.createGain(); out.connect(bus);
     if (kind === 'guitar') {
       // A short downward sweep through the strings, with quicker decay on
       // higher harmonics and a little detuning between the string pairs.
       for (const [i, interval] of [0, 7, 12, 16].entries()) {
-        const o = c.createOscillator(), g = c.createGain(), start = t + i * .012;
+        const o = c.createOscillator(), g = c.createGain(), start = t + (upstroke ? 3-i : i) * .012;
         o.type = i ? 'triangle' : 'sine'; o.frequency.value = hz(midi + interval) * (1 + i * .0008);
         g.gain.setValueAtTime(0, start);
         g.gain.linearRampToValueAtTime(.52 / (1 + i * .45), start + .005);
@@ -105,20 +105,25 @@
   /* Plays a song (if sound is on) and calls onNote(midi, index, seconds-from-start) in time with it, sound or not. */
   function play(kind, {sound = true, onNote} = {}) {
     const song = SONGS[kind]; if (!song) return {stop() {}, duration: 0};
-    const timers = [], score = []; let at = 0;
-    const c = sound ? audio() : null, t0 = c ? c.currentTime + .05 : 0;
+    // Include time to lift the arms. Audio, fingertips and particles share
+    // the same downbeat, including the short breath at a phrase ending.
+    const timers = [], score = [];
+    const c = sound ? audio() : null, startedAt = performance.now();
+    const t0 = c ? c.currentTime : 0;
+    let at = .56;
     // All scheduled oscillators for this performance share a gain node, so
     // muting or interrupting it also silences notes scheduled in the future.
     const bus = c?.createGain();
     if (bus) bus.connect(master);
     song.notes.forEach(([m, beats], i) => {
-      const dur = beats * song.beat;
-      score.push({midi: m, time: at + .05, duration: dur});
+      const phrasing = kind === 'dance' ? 1 : beats >= 2 ? 1.09 : [1.025, .986, .978, 1.011][i%4];
+      const dur = beats * song.beat * phrasing;
+      score.push({midi: m, time: at, duration: dur});
       if (c) {
-        tone(kind === 'dance' ? 'lead' : kind, m, t0 + at, dur, bus);
+        tone(kind === 'dance' ? 'lead' : kind, m, t0 + at, dur, bus, !!(i%2));
         if (kind === 'dance') { if (i % 2 === 0) tone('bass', m - 24, t0 + at, dur * 1.6, bus); tick(t0 + at, bus); }
       }
-      const when = at; timers.push(setTimeout(() => onNote?.(m, i, when), when * 1000 + 50));
+      const when = at; timers.push(setTimeout(() => onNote?.(m, i, when), when * 1000));
       at += dur;
     });
     function mute() {
@@ -126,7 +131,7 @@
       bus.gain.setTargetAtTime(0, c.currentTime, .008);
       setTimeout(() => bus.disconnect(), 65);
     }
-    return {duration: at, score, mute, stop() { timers.forEach(clearTimeout); mute(); }};
+    return {startedAt, duration: at, score, mute, stop() { timers.forEach(clearTimeout); mute(); }};
   }
   P.sound = {play, pianoKey: m => PIANO_KEYS[m] ?? (m % KEYS)};
   window.YukiProps = P;

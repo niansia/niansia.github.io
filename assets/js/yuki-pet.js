@@ -272,6 +272,8 @@
 
   /* ---------- wardrobe: outfit sheets, head-anchored accessories, festivals ---------- */
   const accEl = $('.yuki-acc');
+  const cloth = window.YukiDrape.create($('.ys-body'));
+  let spinTime = 0, hopTime = 0, deferredOutfit = null;
   let artSheet = {width:191, url:'/assets/lab/yuki/pet.webp'};
   let outfitToken = 0, cellRatio = 191 / 444, stride = 160;
   let anchors = [], outfitChoice = app.store.get('yuki-outfit', 'auto'), outfit = 'hoodie', accChoice = app.store.get('yuki-acc', 'auto'), wardrobeOpen = false;
@@ -306,24 +308,33 @@
       id = (fest && fest.ids.map(fid => list.find(o => (o.festival || []).includes(fid))).find(Boolean)?.id) || 'hoodie';
     }
     const o = list.find(x => x.id === id) || list[0] || {id: 'hoodie', sheet: '/assets/lab/yuki/'};
+    deferredOutfit = null;
     const token = ++outfitToken, first = !pet.style.getPropertyValue('--sheet');
     // Preload the sheet and its layout, then swap everything in one go (no half-drawn frame).
     const sheet = new Image();
     sheet.src = `${o.sheet}pet.webp`;
     Promise.all([fetch(o.sheet + 'layout.json').then(r => r.json()), sheet.decode().catch(() => {})]).then(([l]) => {
+      function dress() {
+        if (token !== outfitToken) return;
+        outfit = o.id;
+        cloth.change(outfit,sheet);
+        artSheet = {url:sheet.src, width:l.cell?.[0] || 191};
+        anchors = l.anchors || [];
+        cellRatio = l.cell ? l.cell[0] / l.cell[1] : 191 / 444;
+        stride = l.tail === null ? 120 : 160;
+        pet.dataset.tail = l.tail === null ? '0' : '1';
+        pet.style.setProperty('--sheet', `url('${o.sheet}pet.webp')`);
+        pet.style.setProperty('--tail-img', `url('${o.sheet}tail.webp')`);
+        girlHeads = `url('${o.sheet}heads.webp')`;
+        if (form !== 'cat') document.documentElement.style.setProperty('--yuki-heads', girlHeads);
+        reground(); setFrame(frame); showWhenReady();
+        if (!first && motion() && !busy && !asleep) { pet.classList.remove('is-changing'); void pet.offsetWidth; pet.classList.add('is-changing'); puff('star', 4, .8); spinTime=.75; kick(); }
+      }
+      // An outfit that finished loading during a performance must not replace
+      // the torso underneath the previous costume's moving arms.
       if (token !== outfitToken) return;
-      outfit = o.id;
-      artSheet = {url:sheet.src, width:l.cell?.[0] || 191};
-      anchors = l.anchors || [];
-      cellRatio = l.cell ? l.cell[0] / l.cell[1] : 191 / 444;
-      stride = l.tail === null ? 120 : 160;
-      pet.dataset.tail = l.tail === null ? '0' : '1';
-      pet.style.setProperty('--sheet', `url('${o.sheet}pet.webp')`);
-      pet.style.setProperty('--tail-img', `url('${o.sheet}tail.webp')`);
-      girlHeads = `url('${o.sheet}heads.webp')`;
-      if (form !== 'cat') document.documentElement.style.setProperty('--yuki-heads', girlHeads);
-      reground(); setFrame(frame); showWhenReady();
-      if (!first && motion() && !busy && !asleep) { pet.classList.remove('is-changing'); void pet.offsetWidth; pet.classList.add('is-changing'); puff('star', 4, .8); }
+      if (stopStage || busy==='play' || busy==='lie') deferredOutfit=dress;
+      else dress();
     }).catch(() => {});
   }
   function accessoryId() {
@@ -462,6 +473,15 @@
   function setPose(next, f, ms, after = 'idle') {
     clearTimeout(poseTimer);
     pose = next; pet.dataset.pose = next;
+    if (deferredOutfit && !stopStage && !busy) {
+      const dress=deferredOutfit; deferredOutfit=null; dress();
+    }
+    if (next==='sleep' || next==='lie') cloth.reset();
+    if (next==='trick' || next==='happy') {
+      if (next==='trick') spinTime=.9;
+      else hopTime=.5;
+      if (form!=='cat') kick();
+    }
     setFrame(f ?? ({idle: 0, walk: 5, happy: 2, yawn: 3, pet: 4, lie: 0, sleep: 3, eat: 0, drag: 1, fall: 1, dizzy: 3, annoyed: 0, trick: 2, crouch: 0, jump: 2, cute: 2, dance: 0}[next] ?? 0));
     if (next === 'sleep') place();
     if (ms) poseTimer = setTimeout(() => { if (pose === next) setPose(asleep ? 'sleep' : after); }, ms);
@@ -507,15 +527,24 @@
   let propTimers = [], song = null, wandState = null, handTimer = 0;
   const PROP_CLASSES = ['is-swipe', 'is-disco'];
   const later = (ms, fn) => { const id = setTimeout(fn, motion() ? ms : 0); propTimers.push(id); return id; };
-  let stopStage = null;
+  let stopStage = null, stageSway = 0;
   function stage(kind, score, snack) {
     stopStage?.();
     const at = anchors[0] || [.5, .02, .37];
     const mouth = outfit === 'hoodie' ? 80 : clamp(at[1]*444 + at[2]*cellRatio*444, 64, 83);
-    stopStage = window.YukiStage.start(pet, propsEl, kind, outfit, artSheet, score, snack, mouth);
+    stopStage = window.YukiStage.start(pet, propsEl, kind, outfit, artSheet, score, snack, mouth, {
+      start: song?.startedAt,
+      bite() {
+        setFrame(4); puff('crumb',2,.3);
+        later(210, () => { if (busy === 'eat') setFrame(0); });
+      },
+      toss() { puff('note',1); },
+      sway(value) { stageSway = value; }
+    });
+    if (form!=='cat') kick();
   }
   function clearProps() {
-    stopStage?.(); stopStage = null;
+    stopStage?.(); stopStage = null; stageSway = 0;
     propTimers.forEach(clearTimeout); propTimers = []; song?.stop(); song = null;
     if (propsEl) propsEl.innerHTML = '';
     pet.classList.remove(...PROP_CLASSES);
@@ -526,6 +555,7 @@
   // a cancelled yawn must never put her to sleep in the middle of another act.
   function interrupt() {
     ++actionEpoch;
+    spinTime = hopTime = 0;
     if (busy === 'rise') nap.stop();
     clearTimeout(pendingSleep); pendingSleep = 0;
     clearTimeout(lieTimer); clearInterval(danceTimer);
@@ -593,16 +623,33 @@
     last = ts;
     accumulator += elapsed;
     while (accumulator >= physics.tick) {
-      simulate(physics.tick); accumulator -= physics.tick;
+      const px=x, py=y;
+      simulate(physics.tick);
+      if (form!=='cat' && pose!=='lie' && pose!=='sleep') {
+        const stride = pose==='walk' ? Math.sin(walkPhase*Math.PI/4)*Math.min(1,Math.abs(speed)/H) : 0;
+        spinTime = Math.max(0,spinTime-physics.tick);
+        hopTime = Math.max(0,hopTime-physics.tick);
+        const hop = hopTime>0 ? 1.45*Math.sin(4*Math.PI*hopTime) : 0;
+        cloth.step(physics.tick,{
+          vx:(x-px)/(physics.tick*H), vy:(y-py)/(physics.tick*H)+hop, dir,stride,
+          lean:stageSway+(wandState?.reach?.weight || 0)*.36,
+          spin:Math.sin(Math.PI*spinTime/.9),
+          kick:ballState?.swing ? physics.strike(ballState.swing.time)/29 : 0
+        });
+      }
+      accumulator -= physics.tick;
     }
     if (ballState) {
       const s = ballState;
       ball.style.transform = `translate3d(${s.x - s.r}px,${s.y - s.r}px,0) rotate(${s.spin}rad)`;
     }
     if (wandState) drawWand(wandState);
+    const dressed = form!=='cat' && pose!=='lie' && pose!=='sleep';
+    if (dressed) cloth.paint(frame,dir,!!stopStage,ballState?.swing ? window.YukiStage.legShape(outfit).knee:444);
     if (bf) fly.style.transform = `translate3d(${bf.x-9}px,${bf.y-7}px,0) rotate(${Math.sin(bf.t*5)*12}deg)`;
     place();
-    if (dragging || !grounded || slide || walkTo !== null || ballState || wandState || bf || Math.abs(swing) > .1) kick();
+    if (dragging || !grounded || slide || walkTo !== null || ballState || wandState || bf || Math.abs(swing) > .1 ||
+      (dressed && (cloth.active || spinTime || hopTime || stopStage))) kick();
     else last = accumulator = 0;
   }
   function simulate(dt) {
@@ -787,7 +834,12 @@
   function dance() {
     if (!unlocked('dance')) return;
     busy = 'dance'; setPose('dance', 0);
-    if (form !== 'cat') stage('dance');
+    if (form !== 'cat') {
+      stage('dance');
+      for (let t=.5; t<stopStage.duration-.5; t+=.8) later(t*1000, () => puff('note',1));
+      later(stopStage.duration*1000, () => { clearProps(); busy = ''; restPose(); });
+      return;
+    }
     let n = 0;
     clearInterval(danceTimer);
     danceTimer = setInterval(() => {
@@ -1000,13 +1052,9 @@
     const big = kind === 'cake' ? 1.4 : kind === 'taiyaki' ? 1.2 : 1;
     if (!motion() || tucked || !propsEl) { busy = ''; const after = eaten(big); setPose('happy', 2, 900); return after ? `${al(kind)} ${after}` : al(kind); }
     stage('eat', [], kind);
-    [450, 1400, 2350].forEach(ms => later(ms, () => {
-      setFrame(4); puff('crumb', 2, .3);
-      later(270, () => { if (busy === 'eat') setFrame(0); });
-    }));
-    later(3010, () => {
+    later(stopStage.duration*1000, () => {
       clearProps(); busy = '';
-      const after = eaten(big); setPose('happy', 2, 1300); puff('heart', kind === 'fish' ? 2 : 4);
+      const after = eaten(big); settleHands(1300); puff('heart', kind === 'fish' ? 2 : 4);
       if (after) { puff('star', 3, .8); say(after); }
     });
     return al(kind);
@@ -1027,9 +1075,15 @@
     } : null);
     return al(encore ? 'encore' : kind);
   }
+  // The hoodie's happy frame has a hand raised by the ear. End a gesture
+  // with the closed-eye smile and folded hands instead of snapping into a wave.
+  function settleHands(ms) {
+    if (form!=='cat' && outfit==='hoodie') setPose('pet',4,ms);
+    else setPose('happy',2,ms);
+  }
   function performAct(kind, then) {
     const done = () => {
-      clearProps(); busy = ''; setPose('happy', 2, 1100); puff('heart', 2);
+      clearProps(); busy = ''; settleHands(1100); puff('heart', 2);
       petals(); gain(0, 6, -3, 6, 'trick');
       then?.();
     };
@@ -1051,7 +1105,7 @@
       if (dancing && i % 4 === 0) puff('star', 1, 1.2);
     }});
     if (form !== 'cat') stage(kind, song.score);
-    later(Math.max(1500, (song?.duration || 2) * 1000 + 450), done);
+    later((stopStage?.duration || song.duration+.62)*1000,done);
   }
   function poke() {
     interact();
@@ -1072,6 +1126,7 @@
     closeMenu(); bubble.hidden = true; clearTimeout(levelTimer);
     if (tucked) {
       fxLayer.replaceChildren(); document.querySelectorAll('.yuki-print').forEach(el => el.remove());
+      cloth.reset();
       cancelAnimationFrame(raf); raf = last = accumulator = 0;
     } else if (!asleep) setPose('happy', 2, 900);
     if (tucked) nap.stop();
@@ -1117,6 +1172,7 @@
   }
   function showWhenReady() { if (form !== 'cat' || Cat()?.layout()) pet.classList.add('is-ready'); }
   function applyForm(next) {
+    cloth.reset(); spinTime=hopTime=0;
     form = next; pet.dataset.form = next; catShown = '';
     const L = next === 'cat' && Cat().layout();
     if (L) pet.style.setProperty('--cn', L.frames.length);
@@ -1173,8 +1229,7 @@
   function juggle() {
     busy = 'play'; walkTo = null; setPose('idle', 0);
     stage('juggle');
-    for (let i = 0; i < 5; i++) later(i * 830, () => puff('note', 1));
-    later(3500, () => {
+    later(stopStage.duration*1000, () => {
       clearProps(); busy = ''; setPose('pet', 4, 1200); puff('heart', 3); say(al('caught'), {ms: 1800});
       gain(-4, 12, -8, 8, 'play');
     });
@@ -1237,7 +1292,18 @@
     s.hand.x += (clamp(s.tip.x+s.side*W*1.8,f.left,f.right)-s.hand.x)*(1-Math.exp(-dt*3.7));
     s.hand.y = Math.max(ceiling,f.y-H*1.8);
     s.tilt = clamp((s.tip.x-s.hand.x)*.12+s.horizontal.v*.052,-44,44);
-    if (s.caught) return;
+    if (s.caught) {
+      if (!cat && s.reach) {
+        // Let the feather settle into the palm, then draw it in with her arm.
+        const h = s.reach, u = physics.smooth((s.t-s.caughtAt)/.65);
+        const release = physics.smooth((s.t-s.caughtAt-1.02)/.43);
+        const palm = stopStage.point(h.x+(53-h.x)*u,h.y+(148-h.y)*u,(h.weight+(1-h.weight)*u)*(1-release));
+        s.grip.x = x+dir*palm.x*H/444+Math.sin(s.tilt*Math.PI/180)*13;
+        s.grip.y = y-H+palm.y*H/444-Math.cos(s.tilt*Math.PI/180)*13;
+        wandSvg.style.opacity = 1-physics.smooth((s.t-s.caughtAt-1)/.36);
+      }
+      return;
+    }
     const dx = s.tip.x-x-Math.sin(s.tilt*Math.PI/180)*13;
     const tyContact = s.tip.y+Math.cos(s.tilt*Math.PI/180)*13;
     const height = (tyContact-y+H)/H;
@@ -1265,20 +1331,29 @@
     if (s.reach) {
       const hand = s.reach;
       hand.time += dt;
-      const weight = physics.smooth(hand.time/.17)*(1-physics.smooth((hand.time-.24)/.21));
+      // A swat leads the feather, then follows through along the original
+      // arc instead of tracking a tip that has already bounced away.
+      const weight = cat ? 1 : physics.smooth(hand.time/.31)*(1-physics.smooth((hand.time-.38)/.34));
       const tx = dx*dir*444/H, ty = height*444;
       const length = Math.max(1,Math.hypot(tx-28,ty-108));
       const factor = Math.min(1,128/length);
       const localX = 28+(tx-28)*factor, localY = 108+(ty-108)*factor;
-      if (!cat) stopStage.point(localX,localY,weight);
-      const actualX = cat ? W*.3 : (44+(localX-44)*weight)*H/444;
-      const actualY = cat ? H*.07 : (204+(localY-204)*weight)*H/444;
+      if (!hand.hit) {
+        const follow = 1-Math.exp(-23*dt);
+        hand.x ??= localX; hand.y ??= localY;
+        hand.x += (localX-hand.x)*follow;
+        hand.y += (localY-hand.y)*follow;
+      }
+      hand.weight = weight;
+      const palm = cat ? null : stopStage.point(hand.x,hand.y,weight);
+      const actualX = cat ? W*.3 : palm.x*H/444;
+      const actualY = cat ? H*.07 : palm.y*H/444;
       const offset = {x:dx*dir-actualX,y:height*H-actualY};
-      touched = !hand.hit && hand.time>=.12 && hand.time<=.25 &&
+      touched = !hand.hit && hand.time>=(cat ? .12:.20) && hand.time<=(cat ? .25:.41) &&
         physics.touches(hand.previous || offset,offset,cat ? W*.155 : 7);
       hand.previous = offset;
       if (touched) hand.hit = true;
-      if (hand.time>.45) {
+      if (hand.time>(cat ? .45:.72)) {
         s.reach = null; releaseRig(); restPose(); s.cool=.18;
       }
     } else if (!grounded && leaping && s.cool<.62 && !s.airHit) {
@@ -1288,7 +1363,7 @@
     if (!touched) return;
     s.swipes++;
     if (s.swipes>=3 && grounded && !leaping && wandFinger===null) {
-      s.grip = {...s.tip}; catchWand(); return;
+      s.caughtAt=s.t; s.grip = {...s.tip}; catchWand(); return;
     }
     // A physical hit deflects the feather before tension pulls it back.
     s.horizontal.v += dir*H*3.1; s.vertical.v -= H*4.4;
@@ -1311,6 +1386,7 @@
   }
   function endWand() {
     if (!wandState) return;
+    wandSvg.style.removeProperty('opacity');
     releaseRig(); wandState = null; wandFinger = null; wandSvg.setAttribute('hidden', ''); walkTo = null; speed = 0; setGait('walk');
     if (busy === 'play') { busy = ''; setLook(0); restPose(); }
   }
@@ -1327,7 +1403,7 @@
     return line('pet_play');
   }
   function releaseRig() {
-    stopStage?.(); stopStage = null;
+    stopStage?.(); stopStage = null; stageSway = 0;
   }
   function faceToy(dx) {
     if (Math.abs(dx) > W*.14) dir = Math.sign(dx);
@@ -1385,7 +1461,7 @@
     const angle = physics.strike(swing.time);
     const point = cat
       ? {x: x+dir*W*(.31+angle*.004), y:y-H*.08}
-      : stopStage.point(angle);
+      : stopStage.point(angle,swing.time);
     const delta = cat ? {x:s.x-point.x,y:s.y-point.y} :
       {x:s.x-(x+dir*H*point.x/444),y:s.y-(y-H+H*point.y/444)};
     // Relative segment against a disc, so a fast ball cannot tunnel
@@ -1400,7 +1476,7 @@
       if (cat) setPose('jump',1);
     }
     swing.previous = delta;
-    if (swing.time >= .52) {
+    if (swing.time >= (cat ? .52 : .64)) {
       if (!swing.hit) s.cool = .22;
       releaseRig(); s.swing = null; restPose();
       if (s.kicks >= 4) { endPlay(true); return; }
@@ -1412,7 +1488,7 @@
     releaseRig(); look = 0;
     ballState = null; walkTo = null; busy = ''; speed = 0; setGait('walk');
     ball.classList.add('is-out'); setTimeout(() => { if (!ballState) ball.hidden = true; }, 360);
-    if (won) { gain(-6, 15, -12, 10, 'play'); setPose('happy', 2, 1300); puff('heart', 3); say(line('caught')); }
+    if (won) { gain(-6, 15, -12, 10, 'play'); settleHands(1300); puff('heart', 3); say(line('caught')); }
     else restPose();
   }
   function stopPlay() { if (ballState) endPlay(false); if (wandState) endWand(); }
@@ -2435,6 +2511,7 @@
       if (song) interrupt();
       if (ballState?.held) { ballState.held = false; ballState.vx = ballState.vy = 0; }
       wandFinger = null;
+      cloth.reset();
       cancelAnimationFrame(raf); last = raf = accumulator = 0;
       if (!tucked) { advance(hiddenAt); save(); }
       if (!quiet()) titleTimer = setTimeout(() => { titleBackup = document.title; document.title = `(${unread + 1}) ♡ ${line('titleNudge')}`; }, 300000);
@@ -2537,6 +2614,7 @@
   window.addEventListener('niansia:motion', () => {
     if (!motion()) {
       releasePet(null,true); interrupt();
+      cloth.reset();
       cancelAnimationFrame(raf); raf = last = accumulator = 0;
       fxLayer.replaceChildren(); document.querySelectorAll('.yuki-print,.cat-smoke').forEach(el => el.remove());
     }

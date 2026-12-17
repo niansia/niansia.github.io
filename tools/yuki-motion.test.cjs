@@ -86,3 +86,34 @@ test('a moving toy brakes on reversal and the kick returns to rest', () => {
   assert.ok(strike(.12)<0 && strike(.28)>0);
   assert.equal(strike(.52),0);
 });
+
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../assets/js/yuki-drape.js'), 'utf8'),{window});
+const still = {vx:0,vy:0,dir:1,stride:0,spin:0,lean:0,kick:0};
+
+test('the hem trails the waist, keeps its momentum on turns and settles', () => {
+  for (const rate of [11,15,21]) {
+    const cloth = window.YukiDrape.dynamics();
+    assert.equal(cloth.step(tick,rate,still),false);
+    for (let i=0;i<6;i++) cloth.step(tick,rate,{...still,vx:1});
+    assert.ok(cloth.sway.x<cloth.hem.x && cloth.hem.x<0);
+    for (let i=0;i<54;i++) cloth.step(tick,rate,{...still,vx:1});
+    const before = cloth.hem.x;
+    cloth.step(tick,rate,{...still,vx:-1,dir:-1});
+    assert.ok(before<-.6 && Math.abs(cloth.hem.x-before)<.04);
+    for (let i=0;i<60;i++) cloth.step(tick,rate,{...still,vx:-1,dir:-1});
+    assert.ok(cloth.hem.x>.6);
+    for (let i=0;i<240;i++) cloth.step(tick,rate,still);
+    assert.equal(cloth.step(tick,rate,still),false);
+  }
+});
+
+test('a falling garment follows the landing, and a reset removes inertia', () => {
+  const cloth = window.YukiDrape.dynamics();
+  for (let i=0;i<36;i++) cloth.step(tick,15,{...still,vy:4});
+  assert.ok(cloth.lift.x>.45 && cloth.folds.x>.2);
+  for (let i=0;i<21;i++) cloth.step(tick,15,still);
+  assert.ok(cloth.lift.x<0);
+  cloth.reset();
+  assert.equal(cloth.step(tick,15,still),false);
+  assert.equal(cloth.lift.v,0);
+});

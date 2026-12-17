@@ -148,8 +148,10 @@
   clip-path:polygon(
     0 0,100% 0,100% var(--hair-end),calc(50% + var(--h)*.135) var(--hair-end),
     calc(50% + var(--h)*.098) 21%,calc(50% + var(--h)*.08) 23%,calc(50% + var(--h)*.068) 36%,
-    calc(50% + var(--skirt-edge)) 53%,calc(50% + var(--hip)) 53.8%,100% 53.8%,100% 100%,0 100%,0 53.8%,
-    calc(50% - var(--hip)) 53.8%,calc(50% - var(--skirt-edge)) 53%,calc(50% - var(--h)*.068) 36%,
+    calc(50% + var(--skirt-edge)) 53%,calc(50% + var(--hip)) var(--cut-right,53.8%),
+    calc(50% + var(--h)*.192) var(--panel-end,53.8%),100% var(--panel-end,53.8%),
+    100% 100%,0 100%,0 var(--cut-left,53.8%),
+    calc(50% - var(--hip)) var(--cut-left,53.8%),calc(50% - var(--skirt-edge)) 53%,calc(50% - var(--h)*.068) 36%,
     calc(50% - var(--h)*.08) 23%,calc(50% - var(--h)*.098) 21%,
     calc(50% - var(--h)*.135) var(--hair-end),0 var(--hair-end))
 }
@@ -199,3 +201,10 @@
 
 :root .yuki[data-form=cat] .yp-juggle.yp-bat{left:0;top:0;animation:none;will-change:transform}
 :root .yuki[data-form=cat] .yuki-cat[data-cat=belly]{animation-duration:.4s}
+
+/* Decorative only. Keep the original neck mask, knee clip and direction. */
+.ys-drape{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}
+:root .yuki[data-stage=dance] .yuki-figure{
+  animation:none;transition:none;
+  transform:scaleX(var(--dir)) translateY(var(--dance-lift,0%)) rotate(var(--dance-sway,0deg))
+}
