@@ -1,0 +1,187 @@
+/* Yuki's figure, physics and care panel. Colors inherit the active desk theme. */
+:root .yuki .yuki-figure{transition:none;filter:saturate(var(--y-color,1))}
+:root .yuki .yuki-tailbox{filter:saturate(var(--y-color,1))}
+:root .yuki[data-pose=walk] .yuki-figure{transform:scaleX(var(--dir))}
+:root .yuki:is([data-pose=drag],[data-pose=fall],[data-pose=jump],[data-pose=walk]) .yuki-figure{animation:none}
+:root .yuki:is([data-pose=drag],[data-pose=fall],[data-pose=jump],[data-pose=walk]) .ys-head{display:none}
+:root .yuki:is([data-pose=drag],[data-pose=fall],[data-pose=jump],[data-pose=walk]) .ys-body{mask:none;-webkit-mask:none}
+:root .yuki:is([data-pose=jump],[data-pose=walk]) .yuki-headbox{rotate:0deg;animation:none}
+:root .yuki:is([data-pose=drag],[data-pose=fall],[data-pose=jump]) .yuki-shadow{
+  display:block;animation:none;transition:none;opacity:var(--shade);transform:translate(-50%,var(--lift)) scaleX(var(--shade))
+}
+.yuki-bubble.below:after{bottom:auto;top:-6px;transform:rotate(225deg)}
+.yuki-nameplate{
+  position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);white-space:nowrap;pointer-events:none;
+  background:linear-gradient(115deg,#fff3ae,#ffc74d);border:1px solid #d9a338;color:#553400;box-shadow:0 2px 6px #48220c22;
+  font:800 11px/18px var(--sans);padding:0 8px;border-radius:99px
+}
+.yuki :is(.yuki-bubble:not([hidden])) ~ .yuki-nameplate,.yuki[data-pose=sleep] .yuki-nameplate,.yuki.is-dragging .yuki-nameplate{display:none}
+.yuki.is-radiant .yuki-hit{filter:drop-shadow(0 0 4px #ffc96980)}
+.yuki-print{position:fixed;z-index:39;pointer-events:none;font-size:13px;animation:y-print .9s ease-out both}
+@keyframes y-print{from{opacity:.75}to{opacity:0;transform:translateY(-4px)}}
+.y-petal{position:absolute;top:-10%;background:#ff96bd;width:9px;height:6px;border-radius:75% 15% 75% 10%;animation:y-flower 1.7s ease-in both}
+@keyframes y-flower{0%{opacity:0}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--h)) rotate(340deg)}}
+:root .yuki-ball{width:44px;height:44px;margin:-11px 0 0 -11px;background-size:22px 22px}
+:root .desk-pet[aria-pressed=false]{color:var(--muted);background:var(--rail)}
+:root .desk-pet[aria-pressed=true]{background:var(--wash);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+:root .command-area .desk-pet{display:grid;flex-shrink:0}
+@media(max-width:760px){
+  :root .command-area{padding-inline:6px;gap:2px}
+  :root .command-area .desk-pet{height:42px;width:42px}
+}
+@media(max-width:355px){:root .command-form .session-user{display:none}}
+
+:root .yuki-menu{
+  display:flex;flex-direction:column;isolation:isolate;gap:10px;overflow:hidden;
+  width:min(344px,calc(100vw - 20px));padding:15px;border-radius:22px;
+  font:600 14px/1.5 var(--sans);max-height:calc(100dvh - 20px - env(safe-area-inset-bottom));
+  box-shadow:0 15px 60px -14px #241b4940,0 2px 8px #241b490d;
+}
+:root .yuki-menu [hidden],:root .yuki-menu[hidden]{display:none}
+.yuki-menu .menu-head{margin:0}
+.yuki-menu .menu-avatar{height:44px;width:44px;background-size:300% 100%,cover}
+.yuki-menu .menu-head strong{font:850 18px/1.2 var(--sans)}
+.yuki-menu .menu-head small{font:600 12px/1.45 var(--sans);color:var(--muted)}
+.yuki-menu .menu-level{min-height:36px;font:800 13px var(--mono);padding-inline:11px;flex-shrink:0}
+.yuki-menu [data-close-menu]{width:36px;height:36px;display:grid;place-items:center;color:var(--muted);border-radius:50%}
+.yuki-menu [data-close-menu] svg{width:18px;height:18px}
+.yuki-menu [data-close-menu]:hover{background:var(--rail)}
+.yuki-menu .menu-form{margin:0;min-height:38px;font-size:13px;border:1px solid var(--line)}
+.yuki-menu .menu-tabs{margin:0;flex-shrink:0}
+.yuki-menu .menu-tabs button{min-height:38px;font-weight:750;font-size:13px}
+.yuki-menu .menu-say{font-size:13px;line-height:1.5;margin:0;max-height:76px;overflow-y:auto;flex-shrink:0;overflow-wrap:anywhere}
+.yuki-menu .menu-body{height:332px;min-height:0;margin:0 -5px;padding:1px 5px 5px;animation:none}
+.yuki-menu .menu-stats{padding:12px;margin:0;gap:9px}
+.yuki-menu .stat{grid-template-columns:60px 1fr 28px;font-size:13px;color:var(--ink)}
+.yuki-menu .stat em{font-size:12px}
+.yuki-menu .stat i,.yuki-menu .xp-bar{height:8px}
+.yuki-menu .stat b,.yuki-menu .xp-bar b{border-radius:99px}
+.yuki-menu .stat.is-mood b{background:linear-gradient(90deg,#fb9dbe,#da4b99)}
+.yuki-menu .stat.is-food b{background:linear-gradient(90deg,#ffd288,#ee9342)}
+.yuki-menu .stat.is-energy b{background:linear-gradient(90deg,#83e0c2,#20af93)}
+.yuki-menu .menu-xp{font-size:11px;gap:6px;align-items:center;margin-top:1px;padding-top:10px}
+.yuki-menu .xp-text{white-space:nowrap}
+.yuki-menu .xp-next{font-size:12px;font-weight:700}
+.yuki-menu .menu-actions{margin-top:10px;gap:6px}
+.yuki-menu .menu-actions button{font-size:12px;font-weight:700;min-height:71px;background:var(--rail);gap:6px;line-height:1.25}
+.yuki-menu .menu-actions button:hover,.yuki-menu .menu-actions button.is-suggested{background:var(--wash)}
+.yuki-menu .menu-actions .yicon{width:22px;height:22px}
+.yuki-menu .menu-actions em{color:var(--accent);background:none;top:0;right:1px}
+.yuki-menu .menu-alert{margin:8px 0 0}
+.yuki-menu .y-daily{padding:9px 2px 5px;font-size:12px;color:var(--muted)}
+.yuki-menu .y-daily b{color:var(--ink)}
+.yuki-menu .y-daily div{display:flex;gap:4px;margin-top:6px}
+.yuki-menu .y-daily span{flex:1;background:var(--rail);border-radius:8px;padding:5px 0;text-align:center}
+.yuki-menu .y-daily .earned{background:var(--wash);color:var(--accent)}
+.yuki-menu .menu-rewards{gap:7px;overflow:visible;padding:0}
+.yuki-menu .reward{display:flex;gap:0;padding:0;opacity:1;background:var(--rail);border-radius:14px;overflow:hidden}
+.yuki-menu .reward.is-on:is(:hover,:focus-within){background:var(--wash)}
+.yuki-menu .reward.is-on em{color:var(--accent)}
+.yuki-menu .reward b{font-size:14px;color:var(--ink);font-weight:800}
+.yuki-menu .reward small{font:600 12px/1.35 var(--sans);margin-top:2px}
+.yuki-menu .reward em{font:700 12px var(--sans);max-width:83px;text-align:right}
+.yuki-menu .reward .reward-icon{font-size:21px}
+.yuki-menu .reward.is-locked .reward-icon{filter:grayscale(.9);opacity:.65}
+.yuki-menu .y-use{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;text-align:left;flex:1;min-height:62px;padding:9px 10px}
+.yuki-menu .y-use:disabled{cursor:default}
+.yuki-menu .y-use[aria-pressed=true]{background:var(--wash)}
+.yuki-menu .y-pin{font-size:21px;width:44px;min-height:48px;color:var(--muted)}
+.yuki-menu .y-pin[aria-pressed=true]{color:var(--accent)}
+.yuki-menu .y-picker{display:flex;align-items:center;justify-content:space-between}
+.yuki-menu .y-picker button{min-height:40px;text-align:left;font-weight:800;color:var(--accent)}
+.yuki-menu .y-picker small,.yuki-menu .menu-settings small{font-size:12px;color:var(--muted)}
+.yuki-menu .menu-stay{min-height:44px;font-size:13px;margin:6px 0 0}
+.yuki-menu .menu-stay:disabled{opacity:.65}
+.yuki-menu .stay-switch{width:34px;height:20px}
+.yuki-menu .stay-switch i{width:16px;height:16px}
+.yuki-menu .menu-stay[aria-pressed=true] .stay-switch i{transform:translateX(14px)}
+.yuki-menu .y-color{display:block;font-size:13px;margin:14px 4px 0}
+.yuki-menu output{float:right;font:600 12px var(--mono)}
+.yuki-menu input[type=range]{width:100%;height:32px;accent-color:var(--accent);display:block}
+.yuki-menu .y-reset{min-height:42px;width:100%;color:var(--accent);font-size:13px}
+.yuki-menu .wardrobe-outfits button{font-size:12px;min-height:44px}
+.yuki-menu .wardrobe-outfits img{height:52px;width:52px}
+.yuki-menu .wardrobe-accs{grid-template-columns:repeat(5,1fr)}
+.yuki-menu .wardrobe-accs button{height:44px}
+.yuki-menu button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-height:565px){
+  :root .yuki-menu{gap:5px;padding:10px}
+  .yuki-menu .menu-head{height:38px}
+  .yuki-menu .menu-body{height:calc(100dvh - 182px)}
+  .yuki-menu .menu-form{min-height:32px;padding:3px}
+  .yuki-menu .menu-say{max-height:40px}
+}
+@media(max-height:360px){:root .yuki-menu{overflow-y:auto}.yuki-menu .menu-body{flex:none;min-height:164px}}
+:root[data-fx-yuki=off] .yuki *,:root[data-fx-yuki=off] .yuki-menu *{animation:none!important;transition:none!important}
+
+.yuki .wand-tip{pointer-events:all;cursor:grab;touch-action:none}
+.yuki .wand-tip:active{cursor:grabbing}
+.yuki .y-earned{
+  position:absolute;left:50%;top:8%;font:800 12px var(--mono);padding:4px 7px;border-radius:99px;
+  white-space:nowrap;background:var(--surface);color:var(--accent);box-shadow:0 2px 10px #49365025;
+  animation:y-xp 1.5s ease-out both
+}
+@keyframes y-xp{from{opacity:0;transform:translate(-50%,0)}20%,62%{opacity:1}to{opacity:0;transform:translate(-50%,-48px)}}
+.yuki-menu .y-quick{display:flex;gap:5px;flex-wrap:wrap;padding-top:8px}
+.yuki-menu .y-quick button{flex:1;padding:6px 7px;min-height:38px;border-radius:10px;background:var(--wash);color:var(--accent);font-size:12px}
+.yuki-menu .reward em{max-width:none;white-space:nowrap;font-size:11.5px}
+.yuki-menu .reward small{font-size:11.5px}
+.yuki-menu .reward.is-locked em{font-variant-numeric:tabular-nums}
+.yuki-menu .menu-body[data-body=set]{height:366px}
+.yuki-menu .y-reset{min-height:38px}
+.yuki-menu .menu-say:not([hidden]) + .menu-body{height:310px}
+.yuki .yp-desk{bottom:0}
+.yuki[data-pose=lie] .yuki-nameplate{bottom:calc(64% + 4px)}
+.yuki[data-pose=lie] .yuki-hit{clip-path:inset(32% -55% -4% -55%)}
+.yuki[data-pose=lie][data-form=cat] .yuki-hit{clip-path:none}
+@media(max-height:565px){
+  .yuki-menu .menu-body[data-body=set],.yuki-menu .menu-say:not([hidden]) + .menu-body{height:calc(100dvh - 182px)}
+}
+
+/* The stage shares the sprite's centre, scale and facing direction. Mask
+   the original sleeves only while the articulated arms are visible. */
+:root .yuki[data-stage]:not([data-form=cat]) .yuki-sprite{
+  animation:none;
+  clip-path:polygon(0 0,100% 0,100% 21%,calc(50% + var(--h)*.08) 24%,calc(50% + var(--h)*.068) 39%,
+    calc(50% + var(--h)*.127) 54.5%,100% 54.5%,100% 100%,0 100%,0 54.5%,calc(50% - var(--h)*.127) 54.5%,
+    calc(50% - var(--h)*.068) 39%,calc(50% - var(--h)*.08) 24%,0 21%)
+}
+:root .yuki[data-stage] :is(.ys-head,.yuki-headbox){
+  animation:none;rotate:var(--stage-look);translate:0 var(--stage-nod);transition:none
+}
+:root .yuki .yuki-props>.y-stage{
+  width:var(--h);height:var(--h);left:calc(50% - var(--h)*.5);top:0;overflow:visible;max-width:none
+}
+:root .y-stage .yp-food{animation:none;position:static;width:56px;height:44px;filter:none}
+:root .yuki[data-stage=eat][data-form=cat] .yp-food{animation:none;width:23%;left:76%;top:76%;filter:none;transform-origin:50% 80%}
+:root .yuki[data-stage=eat][data-form=cat] .yuki-cat{
+  animation:none;rotate:calc(-3deg + 6deg * var(--bite-lift));transform-origin:40% 88%
+}
+.yuki-nap{display:none;pointer-events:none}
+:root .yuki.nap-ready:not([data-form=cat])[data-pose=sleep] :is(.yuki-bed,.yuki-tailbox,.yuki-figure,.yuki-blanket){visibility:hidden}
+:root .yuki.nap-ready:not([data-form=cat])[data-pose=sleep] :is(.yuki-hit,.yuki-nap){
+  position:absolute;display:block;left:calc(50% + var(--sleep-offset,0px));top:auto;bottom:0;
+  width:var(--bed-width);height:auto;aspect-ratio:3;transform:translateX(-50%)
+}
+.yuki-nap{
+  filter:saturate(var(--y-color,1));background:url('../lab/yuki/sleep.webp') left top / 100% 200% no-repeat
+}
+.yuki[data-nap=hug] .yuki-nap{background-position-y:100%}
+:root .yuki-menu .menu-title{white-space:nowrap;display:inline-block}
+.yuki-menu .y-nap-choice{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin:8px 4px}
+.yuki-menu .y-nap-choice select{color:var(--ink);background:var(--wash);padding:6px;border-radius:9px;min-height:38px;border:1px solid var(--line)}
+
+.yuki .y-saucer{width:32%;left:69%;bottom:2%}
+:root .yuki .yp-desk{width:calc(var(--h)*.84);left:calc(50% - var(--h)*.42)}
+.yuki .y-folded{
+  width:calc(var(--h)*.32);left:calc(50% - var(--h)*.16);bottom:32%;
+  animation:prop-rise .45s var(--spring) both
+}
+:root .yuki[data-pose=lie] .yuki-sprite{transform:translateY(calc(var(--h)*.393))}
+:root .yuki[data-pose=lie] .yuki-headbox{translate:0 calc(var(--h)*.393)}
+:root .yuki[data-pose=lie]:not([data-form=cat]) .yuki-figure .ys-head,
+:root .yuki[data-pose=lie] .yuki-headbox{rotate:-24deg}
+:root[data-fx-yuki=off] .yuki[data-pose=lie] .yuki-props{display:block}
+
+.yuki[data-stage=juggle] .yuki-nameplate{display:none}
+.yuki-menu [data-stop]{font-weight:700}

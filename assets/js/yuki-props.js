@@ -41,21 +41,6 @@
     <path d="M100 9c1.5-2.5 5-2 5 .5 0 2.5-3.5 4-5 5-1.5-1-5-2.5-5-5 0-2.5 3.5-3 5-.5z" fill="var(--accent-2,#c9578b)" opacity=".85"/></svg>`;
 
   const KEYS = 8;
-  P.piano = () => `<svg class="yp-piano" viewBox="0 0 120 64" aria-hidden="true">
-    <rect x="4" y="4" width="112" height="56" rx="8" fill="var(--accent,#b8406f)"/><rect x="4" y="4" width="112" height="14" rx="7" fill="#ffffff26"/>
-    <rect x="10" y="22" width="100" height="24" rx="3" fill="#fffdf9"/>
-    ${Array.from({length: KEYS}, (_, i) => `<rect class="yp-key" data-k="${i}" x="${10 + i * 12.5}" y="22" width="12" height="24" rx="2" fill="#fffdf9" stroke="#d9cfd8" stroke-width=".8"/>`).join('')}
-    ${[0, 1, 3, 4, 5].map(i => `<rect x="${18.5 + i * 12.5}" y="22" width="7" height="14" rx="1.5" fill="#3a2630"/>`).join('')}
-    <path d="M14 52h92" stroke="#ffffff55" stroke-width="2" stroke-dasharray="3 5"/><circle cx="18" cy="11" r="2" fill="#fff" opacity=".7"/><circle cx="102" cy="11" r="2" fill="#fff" opacity=".7"/></svg>`;
-
-  P.violin = () => `<svg class="yp-violin" viewBox="0 0 34 90" aria-hidden="true">
-    <path d="M17 26c-6 0-10 4-10 9 0 3 2 5 2 7s-3 4-3 9c0 8 5 13 11 13s11-5 11-13c0-5-3-7-3-9s2-4 2-7c0-5-4-9-10-9z" fill="#b5622d" stroke="#7a3b16" stroke-width="1.4"/>
-    <path d="M13 44c-1 2-1 4 0 6M21 44c1 2 1 4 0 6" stroke="#3a1c0b" stroke-width="1.4" fill="none"/>
-    <rect x="15" y="4" width="4" height="26" rx="1.5" fill="#3a2630"/><circle cx="17" cy="4" r="3.4" fill="none" stroke="#3a2630" stroke-width="1.8"/>
-    <path d="M16 8v52M18 8v52" stroke="#e8dfcf" stroke-width=".5"/><rect x="13" y="58" width="8" height="2" rx=".8" fill="#e8c28a"/>
-    <path d="M15 64l2 6 2-6z" fill="#3a2630"/></svg>`;
-  P.bow = () => `<svg class="yp-bow" viewBox="0 0 90 10" aria-hidden="true"><path d="M3 4h82" stroke="#6b3b1d" stroke-width="2" stroke-linecap="round"/><path d="M6 7.4h76" stroke="#f3ead7" stroke-width="1.1"/><rect x="0" y="2" width="8" height="6" rx="1.5" fill="#3a2630"/></svg>`;
-
   P.feather = () => `<g class="yp-feather"><path d="M0 0c-6 4-10 12-8 22 6-4 10-12 8-22z" fill="var(--accent-2,#c9578b)"/><path d="M0 0c6 4 10 12 8 22-6-4-10-12-8-22z" fill="var(--accent,#b8406f)" opacity=".85"/><path d="M0 0v24" stroke="#fff" stroke-width="1"/><circle cx="0" cy="0" r="2.4" fill="#ffd36e"/></g>`;
   P.yarn = () => `<svg class="yp-yarn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--accent-2,#c9578b)"/><path d="M3 9q9 1 13 12M2 14q9-3 15-12M8 2q6 6 5 20" stroke="#fff" stroke-opacity=".6" stroke-width="1.3" fill="none"/></svg>`;
 
@@ -70,9 +55,20 @@
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
   }
-  function tone(kind, midi, t, dur) {
-    const c = ctx, out = c.createGain(); out.connect(master);
-    if (kind === 'piano') {
+  function tone(kind, midi, t, dur, bus) {
+    const c = ctx, out = c.createGain(); out.connect(bus);
+    if (kind === 'guitar') {
+      // A short downward sweep through the strings, with quicker decay on
+      // higher harmonics and a little detuning between the string pairs.
+      for (const [i, interval] of [0, 7, 12, 16].entries()) {
+        const o = c.createOscillator(), g = c.createGain(), start = t + i * .012;
+        o.type = i ? 'triangle' : 'sine'; o.frequency.value = hz(midi + interval) * (1 + i * .0008);
+        g.gain.setValueAtTime(0, start);
+        g.gain.linearRampToValueAtTime(.52 / (1 + i * .45), start + .005);
+        g.gain.exponentialRampToValueAtTime(.001, start + dur + .46 - .065*i);
+        o.connect(g).connect(out); o.start(start); o.stop(start + dur + .5);
+      }
+    } else if (kind === 'piano') {
       [[1, 'triangle', .9], [2, 'sine', .25], [3, 'sine', .08]].forEach(([mul, type, amp]) => {
         const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = hz(midi) * mul;
         g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + .006); g.gain.exponentialRampToValueAtTime(.001, t + Math.max(.5, dur * 2.4));
@@ -91,15 +87,16 @@
       o.connect(g).connect(out); o.start(t); o.stop(t + dur);
     }
   }
-  function tick(t) {  // a soft hat for the dance beat
+  function tick(t, bus) {  // a soft hat for the dance beat
     const c = ctx, len = .05, buf = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
     const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
     s.buffer = buf; f.type = 'highpass'; f.frequency.value = 6000; g.gain.value = .25;
-    s.connect(f).connect(g).connect(master); s.start(t);
+    s.connect(f).connect(g).connect(bus); s.start(t);
   }
   // [midi, beats]; public domain: Twinkle Twinkle Little Star (piano), Ode to Joy (violin). The dance loop is original.
   const SONGS = {
+    guitar: {beat: .36, notes: [[48,2],[48,1],[55,1],[53,2],[53,1],[55,1],[48,1],[48,1],[53,1],[55,1],[48,3]]},
     piano: {beat: .34, notes: [[60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2], [65, 1], [65, 1], [64, 1], [64, 1], [62, 1], [62, 1], [60, 2]]},
     violin: {beat: .36, notes: [[64, 1], [64, 1], [65, 1], [67, 1], [67, 1], [65, 1], [64, 1], [62, 1], [60, 1], [60, 1], [62, 1], [64, 1], [64, 1.5], [62, .5], [62, 2]]},
     dance: {beat: .2, notes: [[72, 1], [76, 1], [79, 1], [76, 1], [74, 1], [77, 1], [81, 2], [79, 1], [76, 1], [72, 1], [74, 1], [76, 2], [72, 2], [79, 1], [81, 1], [79, 1], [76, 1], [77, 1], [74, 1], [72, 4]]},
@@ -108,18 +105,28 @@
   /* Plays a song (if sound is on) and calls onNote(midi, index, seconds-from-start) in time with it, sound or not. */
   function play(kind, {sound = true, onNote} = {}) {
     const song = SONGS[kind]; if (!song) return {stop() {}, duration: 0};
-    const timers = []; let at = 0;
+    const timers = [], score = []; let at = 0;
     const c = sound ? audio() : null, t0 = c ? c.currentTime + .05 : 0;
+    // All scheduled oscillators for this performance share a gain node, so
+    // muting or interrupting it also silences notes scheduled in the future.
+    const bus = c?.createGain();
+    if (bus) bus.connect(master);
     song.notes.forEach(([m, beats], i) => {
       const dur = beats * song.beat;
+      score.push({midi: m, time: at + .05, duration: dur});
       if (c) {
-        tone(kind === 'dance' ? 'lead' : kind, m, t0 + at, dur);
-        if (kind === 'dance') { if (i % 2 === 0) tone('bass', m - 24, t0 + at, dur * 1.6); tick(t0 + at); }
+        tone(kind === 'dance' ? 'lead' : kind, m, t0 + at, dur, bus);
+        if (kind === 'dance') { if (i % 2 === 0) tone('bass', m - 24, t0 + at, dur * 1.6, bus); tick(t0 + at, bus); }
       }
       const when = at; timers.push(setTimeout(() => onNote?.(m, i, when), when * 1000 + 50));
       at += dur;
     });
-    return {duration: at, stop() { timers.forEach(clearTimeout); }};
+    function mute() {
+      if (!bus) return;
+      bus.gain.setTargetAtTime(0, c.currentTime, .008);
+      setTimeout(() => bus.disconnect(), 65);
+    }
+    return {duration: at, score, mute, stop() { timers.forEach(clearTimeout); mute(); }};
   }
   P.sound = {play, pianoKey: m => PIANO_KEYS[m] ?? (m % KEYS)};
   window.YukiProps = P;

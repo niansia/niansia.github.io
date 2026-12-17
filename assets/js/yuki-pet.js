@@ -15,6 +15,13 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const now = () => Date.now();
   const motion = () => app.motion('yuki');
+  const physics = window.YukiMotion;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const pref = (key, fallback = true) => app.store.get('yuki-' + key, fallback ? '1' : '0') === '1';
+  const setPref = (key, on) => app.store.set('yuki-' + key, on ? '1' : '0');
+  const tr = (en, tw, cn) => ({en, 'zh-TW': tw, 'zh-CN': cn})[app.locale()] || en;
+  const effectsOn = id => unlocked(id) && pref(id);
+  const quiet = () => !pref('reminders') || tucked;
   const coarse = matchMedia('(pointer: coarse)');
   const ICON = {
     heart:'M12 20 3 11C-2 3 8-1 12 6c4-7 14-3 9 5z', pin:'M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11zM12 10.5h.01', fish:'M3 12q6-7 13-2l4-3v10l-4-3q-7 5-13-2zM13 11h.01',
@@ -29,31 +36,71 @@
   const LANG_NAMES = {en: 'English', 'zh-TW': '繁體中文', 'zh-CN': '简体中文'};
 
   /* ---------- persistent needs ---------- */
-  let S = {food: 80, mood: 75, energy: 85, xp: 0, visits: 0, seen: [], t: now()};
-  try { S = {...S, ...JSON.parse(app.store.get('yuki', '{}'))}; } catch {}
-  const awayMin = clamp((now() - S.t) / 60000, 0, 30);
-  S.food = clamp(S.food - awayMin * 1.2, 20, 100); S.energy = clamp(S.energy + awayMin * 1.5, 0, 100); S.mood = clamp(S.mood - awayMin * .5, 30, 100);
-  S.visits += 1;
+  const initial = {food: 80, mood: 75, energy: 85, xp: 0, visits: 0, seen: [], t: now()};
+  let S = {...initial};
+  try { S = {...initial, ...JSON.parse(app.store.get('yuki', '{}'))}; } catch {}
+  for (const key of ['food','mood','energy','xp','visits','t']) {
+    if (!Number.isFinite(S[key])) S[key] = initial[key];
+    S[key] = clamp(S[key], 0, ['food','mood','energy'].includes(key) ? 100 : Number.MAX_SAFE_INTEGER);
+  }
+  S.xp = Math.floor(S.xp);
+  if (!Array.isArray(S.seen)) S.seen = [];
+  S.visits++;
+  const dateKey = () => new Date().toDateString();
+  function daily() {
+    if (S.day !== dateKey() || !Array.isArray(S.cared)) { S.day = dateKey(); S.cared = []; }
+    return S.cared;
+  }
+  let lastCare = S.t, patAt = 0, levelTimer;
+  // One elapsed-time clock for reloads, suspended tabs, sleep and normal play.
+  // Neglect is capped at half an hour. Hiding the companion pauses care.
+  function advance(stamp, away = false) {
+    const minutes = clamp((stamp - lastCare) / 60000, 0, 30);
+    lastCare = stamp;
+    if (tucked || !minutes) return;
+    const resting = asleep || S.out.exhausted;
+    S.food = clamp(S.food - minutes * (resting ? .6 : 1.2), 0, 100);
+    const rest = S.out.exhausted ? 15 : 9;
+    S.energy = clamp(S.energy + minutes * (resting ? rest : busy === 'lie' ? 4 : away ? 1.5 : -.6), 0, 100);
+    const lonely = away ? minutes : clamp((stamp - lastInteract - 120000) / 60000, 0, minutes);
+    S.mood = clamp(S.mood - (resting ? 0 : lonely * .8) - (S.out.starving ? minutes * 1.2 : 0), 0, 100);
+  }
   /* A need at 0 is a state, not just a number (see "empty needs" below). The flags persist with the needs and each one
      ends only after the need has climbed back a little, so a state cannot flicker on and off. */
   S.out = {starving: false, exhausted: false, sulky: false, ...(S.out || {})};
   const OUT = {starving: ['food', 15], exhausted: ['energy', 30], sulky: ['mood', 20]};
-  const save = () => { S.t = now(); app.store.set('yuki', JSON.stringify({...S, seen: S.seen.slice(-20)})); };
+  function save() {
+    S.t = lastCare;
+    S.sleeping = asleep;
+    app.store.set('yuki', JSON.stringify({...S, seen: S.seen.slice(-20)}));
+  }
   const levelAt = xp => Math.floor(Math.sqrt(xp / 12)) + 1, level = () => levelAt(S.xp);
-  function gain(food = 0, mood = 0, energy = 0, xp = 0) {
+  function gain(food = 0, mood = 0, energy = 0, xp = 0, care = '') {
+    advance(now());
     const before = level(), o = S.out;
     // While a need is empty, only the care that refills it earns experience.
     if ((o.starving || o.sulky || o.exhausted) && !((o.starving && food > 0) || (o.sulky && mood > 0) || (o.exhausted && energy > 0))) xp = 0;
+    if (xp > 0 && care && !daily().includes(care)) { daily().push(care); xp += 8; }
     S.food = clamp(S.food + food, 0, 100); S.mood = clamp(S.mood + mood, 0, 100); S.energy = clamp(S.energy + energy, 0, 100); S.xp += xp;
+    if (xp && !tucked && motion()) {
+      const gainEl = document.createElement('b');
+      gainEl.textContent = '+' + xp + ' XP'; gainEl.className = 'y-earned';
+      fxLayer.querySelector('.y-earned')?.remove(); fxLayer.append(gainEl);
+      setTimeout(() => gainEl.remove(), 1600);
+    }
     onNeeds(checkNeeds());
     save(); paintState();
+    if (!menu.hidden && (level() !== before || menuTab === 'lv' || picker)) refreshMenu();
     if (level() > before) {
-      const now_ = level(), got = REWARDS.filter(r => r.lv > before && r.lv <= now_);
-      setTimeout(() => {
-        notify(got.length ? rc().up(now_, got.map(r => `${r.icon} ${rc().name[r.id]}`).join('、')) : line('levelUp', {level: now_}), {pose: 'happy'});
-        puff('star', 5, 1.2); puff('heart', 2);
-        if (!menu.hidden) { renderMenu(); placeMenu(); }
-      }, 900);
+      const got = REWARDS.filter(r => r.lv > before && r.lv <= level());
+      clearTimeout(levelTimer);
+      levelTimer = setTimeout(() => {
+        const text = got.length ? rc().up(level(), got.map(r => r.icon + ' ' + rewardName(r)).join('、')) : line('levelUp', {level: level()});
+        if (!tucked) {
+          notify(text, {actions: [{label: rc().title, run: () => openPanel('lv')}]});
+          puff('star', 5, 1.2); puff('heart', 2);
+        }
+      }, 700);
     }
   }
   function moodKey() {
@@ -66,11 +113,12 @@
     return S.mood > 70 ? 'happy' : 'ok';
   }
 
-  /* ---------- levels: every level from 2 to 10 unlocks something ---------- */
+  /* ---------- levels: selectable activities and cosmetic unlocks ---------- */
   const REWARDS = [
     {lv: 2, id: 'dance', kind: 'perform', icon: '💃'}, {lv: 3, id: 'wand', kind: 'play', icon: '🪶'}, {lv: 4, id: 'piano', kind: 'perform', icon: '🎹'},
     {lv: 5, id: 'taiyaki', kind: 'food', icon: '🐟'}, {lv: 6, id: 'violin', kind: 'perform', icon: '🎻'}, {lv: 7, id: 'aura', kind: 'effect', icon: '✨'},
-    {lv: 8, id: 'cake', kind: 'food', icon: '🍰'}, {lv: 9, id: 'encore', kind: 'perform', icon: '🎶'}, {lv: 10, id: 'gold', kind: 'effect', icon: '👑'}];
+    {lv: 8, id: 'cake', kind: 'food', icon: '🍰'}, {lv: 9, id: 'encore', kind: 'perform', icon: '🎶'}, {lv: 10, id: 'gold', kind: 'effect', icon: '👑'},
+    {lv: 11, id: 'footprints', kind: 'effect', icon: '🐾'}, {lv: 12, id: 'sakura', kind: 'effect', icon: '🌸'}];
   const RC = {
     en: {title: 'Level rewards', next: 'Next', all: 'Everything unlocked!', at: n => `Lv ${n}`, xp: (a, b) => `${a} / ${b} xp`, sound: 'Performance music', up: (n, list) => `Level ${n}! Unlocked: ${list}`,
       name: {dance: 'Dance', wand: 'Feather wand', piano: 'Piano', taiyaki: 'Taiyaki', violin: 'Violin', aura: 'Happy sparkles', cake: 'Strawberry cake', encore: 'Encore medley', gold: 'Golden badge'},
@@ -87,13 +135,14 @@
   const rc = () => RC[app.locale()] || RC.en;
   const xpFor = n => 12 * (n - 1) * (n - 1);   // inverse of level()
   const unlocked = id => { const r = REWARDS.find(x => x.id === id); return !r || level() >= r.lv; };
-  const soundOn = () => app.store.get('yuki-sound', '0') === '1';   // off until the visitor turns it on
+  const soundOn = () => pref('sound', false);
+  const rewardName = r => rc().name[r.id] || (r.id === 'footprints' ? tr('Paw trail','走路腳印','行走脚印') : tr('Sakura shower','櫻花雨','樱花雨'));
   /* Lines for the new actions (the trained dialogue lives in yuki-lines.js; these are only for props). */
   const AL = {
     en: {fish: 'A fish snack! Nom nom…', taiyaki: 'Taiyaki! Still warm, with red bean inside ♡', cake: 'Strawberry cake?! Today is a good day.', yarn: 'Up, up… and catch!', wand: 'The feather! I’ll get it this time!', wandHint: 'Move your pointer near me to wave the feather.', desk: 'Just resting my head on the desk for a bit…', spin: 'Ta-da! A little spin.', dance: 'Music on! Let’s dance ♪', piano: 'A little tune on my toy piano ♪', violin: 'Listen… this one is Ode to Joy.', encore: 'Encore? Okay, one more!', caught: 'Got it! Hehe.', locked: (n, lv) => `${n} unlocks at Lv ${lv}. Keep me company a little longer!`},
     'zh-TW': {fish: '小魚乾！嚼嚼嚼……', taiyaki: '鯛魚燒！還熱熱的，紅豆餡的 ♡', cake: '草莓蛋糕？！今天是好日子。', yarn: '拋高高……接住！', wand: '羽毛！這次一定抓到！', wandHint: '把滑鼠移到我旁邊，就能揮動羽毛喔。', desk: '在課桌上趴一下下……', spin: '噹噹～轉個圈！', dance: '音樂下！一起跳舞 ♪', piano: '用玩具鋼琴彈一首小曲 ♪', violin: '聽好喔……這首是〈歡樂頌〉。', encore: '安可？好，再一首！', caught: '抓到了！嘿嘿。', locked: (n, lv) => `${n}要到 Lv ${lv} 才會喔！再多陪我一下吧～`},
     'zh-CN': {fish: '小鱼干！嚼嚼嚼……', taiyaki: '鲷鱼烧！还热热的，红豆馅的 ♡', cake: '草莓蛋糕？！今天是好日子。', yarn: '抛高高……接住！', wand: '羽毛！这次一定抓到！', wandHint: '把鼠标移到我旁边，就能挥动羽毛哦。', desk: '在课桌上趴一下下……', spin: '当当～转个圈！', dance: '音乐起！一起跳舞 ♪', piano: '用玩具钢琴弹一首小曲 ♪', violin: '听好哦……这首是《欢乐颂》。', encore: '安可？好，再一首！', caught: '抓到了！嘿嘿。', locked: (n, lv) => `${n}要到 Lv ${lv} 才会哦！再多陪我一下吧～`}};
-  const al = key => (AL[app.locale()] || AL.en)[key];
+  const al = key => key === 'guitar' ? tr('A little guitar serenade ♪','聽我彈一段吉他吧 ♪','听我弹一段吉他吧 ♪') : (AL[app.locale()] || AL.en)[key];
   // Asked for something still locked: say which level unlocks it instead of silently doing something else.
   const lockedLine = id => { const r = REWARDS.find(x => x.id === id); return r && !unlocked(id) ? (AL[app.locale()] || AL.en).locked(`${r.icon} ${rc().name[id]}`, r.lv) : ''; };
 
@@ -149,14 +198,17 @@
   }
   // What she refuses right now, as the line she says instead ('' when she is willing).
   function blocked(action) {
-    if (asleep && S.out.exhausted && ['play', 'trick', 'wake', 'feed', 'lie'].includes(action)) return action === 'wake' ? nl('tiredWake', {n: Math.round(S.energy)}) : nl('tiredNo');
+    if (S.out.exhausted && ['play', 'trick', 'wake', 'feed', 'lie'].includes(action)) return action === 'wake' ? nl('tiredWake', {n: Math.round(S.energy)}) : nl('tiredNo');
+    if (action === 'feed' && S.food > 92) return line('full');
     if (!['play', 'trick'].includes(action)) return '';
     if (S.out.exhausted) return nl('tiredNo');
     if (S.out.starving) return nl('hungryNo');
     if (S.out.sulky) return nl('sulkyNo');
+    if (action === 'play' && S.energy < 15) return line('tooSleepy');
     return '';
   }
   function refuse(text) {
+    if (busy) return text;
     if (asleep) puff('zzz', 1);
     else if (S.out.sulky) { setPose('annoyed', 0, 1300); retrigger('is-shaking'); puff('anger', 1, .2); turnAway(); }
     else { setPose('yawn', 3, 1200); puff('sweat', 1); }
@@ -173,13 +225,12 @@
     if (S.out.sulky) return nl('sulkyTip', {n: coax});
     return '';
   }
-  const suggestedAct = () => S.out.exhausted ? '' : S.out.starving ? 'feed' : S.out.sulky ? 'pat' : '';
+  const suggestedAct = () => S.out.exhausted ? '' : S.food < 30 ? 'feed' : S.mood < 40 ? 'pat' : S.energy < 25 && !asleep ? 'sleep' : '';
   function onNeeds(change) {
     if (!change) return;
-    if (change === 'exhausted') {
-      coax = 0; stopPlay(); clearProps(); busy = ''; walkTo = null;
-      notify(nl('tiredIn'), {pose: 'yawn'});
-      setTimeout(() => { if (S.out.exhausted && !asleep) sleep(); }, motion() ? 900 : 0);
+    if (S.out.exhausted && !asleep) {
+      coax = 0; sleep(true);
+      if (!tucked) notify(nl('tiredIn'), {pose: 'yawn'});
     } else if (change === 'starving') {
       notify(nl('hungryIn'), {pose: 'yawn', actions: [{label: t().petActions.feed, run: () => say(feed())}]});
       puff('sweat', 1);
@@ -187,7 +238,7 @@
       coax = 0;
       if (!asleep) { turnAway(); puff('anger', 1, .2); notify(nl('sulkyIn'), {pose: 'annoyed'}); }
     } else if (change === '-sulky') coax = 0;
-    if (!menu.hidden) { renderMenu(); placeMenu(); }
+    if (!menu.hidden) refreshMenu();
   }
 
   /* ---------- DOM ---------- */
@@ -196,14 +247,17 @@
   pet.innerHTML = `<div class="yuki-shadow"></div><div class="yuki-bed" aria-hidden="true">
       <svg class="bed-back" viewBox="0 0 200 62" preserveAspectRatio="none"><ellipse class="bed-rim" cx="100" cy="27" rx="98" ry="25"/><ellipse class="bed-hole" cx="100" cy="27" rx="84" ry="15"/></svg>
       <svg class="bed-front" viewBox="0 0 200 62" preserveAspectRatio="none"><defs><linearGradient id="yuki-bed-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="bed-front-top"/><stop offset="1" class="bed-front-bottom"/></linearGradient></defs><path fill="url(#yuki-bed-front)" d="M2 27A98 34 0 0 0 198 27L186 27A86 16 0 0 1 14 27Z"/><path class="bed-stitch" d="M22 40Q100 64 178 40"/></svg></div>
+    <div class="yuki-nap" aria-hidden="true"></div>
     <div class="yuki-tailbox" aria-hidden="true"><i class="yuki-tail"></i></div>
     <button type="button" class="yuki-hit" aria-haspopup="true" aria-expanded="false"><span class="yuki-figure"><span class="yuki-sprite"><i class="ys-body"></i><i class="ys-head"></i></span><span class="yuki-cat" aria-hidden="true"><span class="yuki-catwear"></span></span><span class="yuki-headbox"><span class="yuki-acc" aria-hidden="true" hidden></span><span class="yuki-headprops" aria-hidden="true"></span></span><span class="yuki-props" aria-hidden="true"></span></span></button>
     <div class="yuki-blanket" aria-hidden="true"></div><div class="yuki-bowl" aria-hidden="true"><i class="bowl-fish"></i><i class="bowl-dish"></i></div>
     <div class="yuki-fx" aria-hidden="true"></div><svg class="yuki-wand" aria-hidden="true" hidden><path class="wand-rod"/><path class="wand-string"/><g class="wand-tip"></g></svg>
     <div class="yuki-bubble" role="status" aria-live="polite" hidden><p></p><div class="bubble-actions"></div></div>
+    <span class="yuki-nameplate" aria-hidden="true" hidden>♛ Yuki</span>
     <span class="yuki-badge" aria-hidden="true" hidden></span>`;
   const menu = document.createElement('div');
-  menu.className = 'yuki-menu'; menu.hidden = true; menu.setAttribute('role', 'menu');
+  menu.className = 'yuki-menu'; menu.hidden = true; menu.id = 'yuki-controls';
+  menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-label', 'Yuki');
   const chat = document.createElement('section');
   chat.className = 'yuki-chat'; chat.hidden = true; chat.setAttribute('role', 'dialog'); chat.setAttribute('aria-labelledby', 'yuki-chat-title');
   const ball = document.createElement('div');
@@ -213,12 +267,14 @@
   document.body.append(pet, menu, chat, ball, fly);
   const $ = (sel, scope = pet) => scope.querySelector(sel);
   const hit = $('.yuki-hit'), bubble = $('.yuki-bubble'), fxLayer = $('.yuki-fx'), badge = $('.yuki-badge');
+  hit.setAttribute('aria-controls', menu.id);
+  hit.setAttribute('aria-haspopup', 'dialog');
 
   /* ---------- wardrobe: outfit sheets, head-anchored accessories, festivals ---------- */
   const accEl = $('.yuki-acc');
   let outfitToken = 0, cellRatio = 191 / 444, stride = 160;
   let anchors = [], outfitChoice = app.store.get('yuki-outfit', 'auto'), outfit = 'hoodie', accChoice = app.store.get('yuki-acc', 'auto'), wardrobeOpen = false;
-  let stay = app.store.get('yuki-stay', '0') === '1', menuTab = 'act';   // stay put: no wandering while the visitor reads
+  let stay = pref('stay', false), menuTab = 'act', picker = '', menuLine = '';
   /* Cat form (assets/js/yuki-cat.js): a button in her menu, or `meow`, turns her into a cat in a puff of smoke; the
      choice is remembered. The catgirl stays the default; the cat has her own frames and a few cat-only moves. */
   const Cat = () => window.YukiCat;
@@ -264,8 +320,8 @@
       pet.style.setProperty('--tail-img', `url('${o.sheet}tail.webp')`);
       girlHeads = `url('${o.sheet}heads.webp')`;
       if (form !== 'cat') document.documentElement.style.setProperty('--yuki-heads', girlHeads);
-      measure(); place(); setFrame(frame); showWhenReady();
-      if (!first && motion()) { pet.classList.remove('is-changing'); void pet.offsetWidth; pet.classList.add('is-changing'); puff('star', 4, .8); }
+      reground(); setFrame(frame); showWhenReady();
+      if (!first && motion() && !busy && !asleep) { pet.classList.remove('is-changing'); void pet.offsetWidth; pet.classList.add('is-changing'); puff('star', 4, .8); }
     }).catch(() => {});
   }
   function accessoryId() {
@@ -290,56 +346,83 @@
 
   /* ---------- geometry & motion state ---------- */
   let W = 67, H = 156, x = -999, y = 0, dir = -1, floorKind = 'command', grounded = true, vx = 0, vy = 0, dropFrom = 0;
+  let floor, ceiling = 0, speed = 0, slide = 0, accumulator = 0, swing = 0, stepDistance = 0;
+  let actionEpoch = 0, pendingSleep = 0;
+  const delayAction = (ms, fn) => {
+    const epoch = actionEpoch;
+    return setTimeout(() => { if (epoch === actionEpoch) fn(); }, ms);
+  };
   let pose = 'idle', frame = 0, asleep = false, tucked = false, dragging = false, busy = '', walkTo = null, raf = 0, last = 0;
-  let behaviourTimer, blinkTimer, poseTimer, bubbleTimer, rubTimer, lieTimer, munchTimer;
+  let behaviourTimer, blinkTimer, poseTimer, bubbleTimer, rubTimer, lieTimer;
   let down = null, rub = 0, rubHearts = 0, pokes = [], unread = 0, messages = [], lastInteract = now(), lastActive = now(), nudges = 0, hiddenAt = 0, titleBackup = '';
   let ballState = null, sleptAt = 0, walkPhase = 0;
   let gait = 'walk', look = 0, leaping = false, afterLand = null, bf = null, lastChatter = 0, danceTimer;
   const NECK = .195; // chin below the crown, as a fraction of the cell: the head layer pivots here
-  const WALK_STRIDE = 160; // cell pixels travelled per 8-frame cycle (two steps), measured from the baked frames
-
   let baseH = 156;
   function measure() {
-    const w = innerWidth, h = innerHeight;
-    H = baseH = w < 720 ? 108 : (h < 760 || w < 1100) ? 134 : 156;
+    const win = document.querySelector('.terminal-window');
+    const bar = win?.querySelector('.command-area')?.getBoundingClientRect();
+    const wr = win?.getBoundingClientRect();
+    const nav = document.querySelector('.phone-tabs')?.getBoundingClientRect();
+    const bottom = Math.min(innerHeight, nav?.height ? nav.top : innerHeight) - 4;
+    const command = bar?.height && bar.top > 90 && !win.classList.contains('is-minimized');
+    floor = command ? {kind: 'command', y: Math.min(bar.top - 2, bottom), left: Math.max(0, wr.left), right: Math.min(innerWidth, wr.right)}
+      : {kind: 'bottom', y: bottom, left: 0, right: innerWidth};
+    ceiling = Math.min(64, Math.max(4, floor.y - 140));
+    const size = innerWidth < 720 ? 108 : (innerHeight < 760 || innerWidth < 1100) ? 134 : 156;
+    H = baseH = Math.round(Math.max(42, Math.min(size, (floor.y - ceiling) * .78, innerWidth * .6)));
     W = Math.round(H * cellRatio);
     const L = form === 'cat' && Cat()?.layout();
     if (L) { H = Math.round(baseH * .5 / L.stand[1]); W = Math.round(H * L.cell[0] / L.cell[1]); }
     pet.style.setProperty('--h', `${H}px`); pet.style.setProperty('--w', `${W}px`);
   }
-  function floors() {
-    const list = [], win = document.querySelector('.terminal-window'), cmd = document.querySelector('.command-area');
-    const wr = win?.getBoundingClientRect();
-    if (cmd && wr && !win.classList.contains('is-minimized')) {
-      const r = cmd.getBoundingClientRect();
-      if (r.height > 0 && r.top > H * .6) list.push({kind: 'command', y: r.top + 1, left: wr.left, right: wr.right});
-    }
-    list.push({kind: 'bottom', y: innerHeight - 2, left: 0, right: innerWidth});
-    return list;
+  const floorOf = () => floor;
+  function bounds(f) {
+    const pad = Math.min((f.right - f.left) * .5, W * (form === 'cat' ? .68 : 1) + 4);
+    return [f.left + pad, f.right - pad];
   }
-  const floorOf = kind => floors().find(f => f.kind === kind) || floors().at(-1);
-  const bounds = f => [f.left + W * .7, f.right - W * .7];
+  function world(radius = 0) {
+    const [a,b] = bounds(floor);
+    return radius ? {left: floor.left + radius + 2, right: floor.right - radius - 2, top: ceiling + radius, bottom: floor.y - radius}
+      : {left: a, right: b, top: Math.min(floor.y, ceiling + H * 1.16), bottom: floor.y};
+  }
   function place() {
-    const tuckX = innerWidth - W * .3;
-    const px = tucked ? tuckX : x;
-    pet.style.transform = `translate3d(${Math.round(px - W / 2)}px,${Math.round(y - H)}px,0)`;
+    if (!floor) return;
+    pet.style.transform = `translate3d(${(x - W / 2).toFixed(2)}px,${(y - H).toFixed(2)}px,0)`;
+    if (asleep) {
+      const half = Math.min(H * .56, innerWidth/2 - 6);
+      pet.style.setProperty('--sleep-offset', (clamp(x,half+4,innerWidth-half-4)-x)+'px');
+    }
     pet.style.setProperty('--dir', dir);
     pet.style.setProperty('--look', `${(look * dir).toFixed(1)}deg`);
+    pet.style.setProperty('--swing', `${(swing * dir).toFixed(1)}deg`);
+    const height = Math.max(0, floor.y - y);
+    pet.style.setProperty('--lift', `${height.toFixed(2)}px`);
+    pet.style.setProperty('--shade', 1 / (1 + height / H));
     if (!menu.hidden) placeMenu();
-    if (!chat.hidden && !dragging) placeChat();
     if (!bubble.hidden) placeBubble();
   }
   function reground() {
     measure();
-    const f = floorOf(floorKind);
+    const f = floor, [a, b] = bounds(f);
     floorKind = f.kind;
-    const [a, b] = bounds(f);
-    if (x < -900) x = b - W * .6;
+    pet.style.setProperty('--bed-width', Math.min(H * 1.12, innerWidth - 12) + 'px');
+    if (x < -900) x = b - W * .35;
     x = clamp(x, a, b);
-    if (grounded && !dragging) y = f.y;
+    if (dragging && down?.moved) {
+      down.tx = clamp(down.tx ?? x, a, b);
+      down.ty = clamp(down.ty ?? y, world().top, f.y);
+    }
+    if (walkTo !== null) walkTo = clamp(walkTo, a, b);
+    y = grounded ? f.y : clamp(y, world().top, f.y);
+    if (ballState) {
+      const z = world(ballState.r);
+      ballState.x = clamp(ballState.x,z.left,z.right); ballState.y = clamp(ballState.y,z.top,z.bottom);
+    }
+    if (wandState) wandState.home = clamp(wandState.home, a, b);
     place();
+    if (!chat.hidden) placeChat();
   }
-
   /* ---------- poses ---------- */
   function setFrame(f) {
     frame = f; pet.dataset.frame = String(f); pet.style.setProperty('--f', f);
@@ -351,7 +434,7 @@
   let catShown = '', catTimer = 0;
   function paintCat() {
     if (form !== 'cat' || !Cat()?.layout()) return;
-    const name = Cat().frameFor(pose, frame, {juggling: pet.classList.contains('is-juggling')}), el = $('.yuki-cat');
+    const name = Cat().frameFor(pose === 'eat' ? 'crouch' : pose, frame), el = $('.yuki-cat');
     const [ax, ay, aw] = Cat().anchor(name);
     pet.style.setProperty('--ax', ax); pet.style.setProperty('--ay', ay); pet.style.setProperty('--aw', aw);
     if (name === catShown) return;
@@ -377,6 +460,7 @@
     clearTimeout(poseTimer);
     pose = next; pet.dataset.pose = next;
     setFrame(f ?? ({idle: 0, walk: 5, happy: 2, yawn: 3, pet: 4, lie: 0, sleep: 3, eat: 0, drag: 1, fall: 1, dizzy: 3, annoyed: 0, trick: 2, crouch: 0, jump: 2, cute: 2, dance: 0}[next] ?? 0));
+    if (next === 'sleep') place();
     if (ms) poseTimer = setTimeout(() => { if (pose === next) setPose(asleep ? 'sleep' : after); }, ms);
     paintState();
   }
@@ -384,7 +468,7 @@
   function blink() {
     clearTimeout(blinkTimer);
     blinkTimer = setTimeout(() => {
-      if ((pose === 'idle' || pose === 'lie') && frame === 0) {
+      if (motion() && !tucked && !document.hidden && !busy && ((pose === 'idle' || pose === 'lie') && frame === 0)) {
         setFrame(4);
         setTimeout(() => { if (frame === 4 && (pose === 'idle' || pose === 'lie')) setFrame(0); }, 140);
         if (Math.random() < .25) setTimeout(() => { if (frame === 0 && pose === 'idle') { setFrame(4); setTimeout(() => pose === 'idle' && setFrame(0), 120); } }, 300);
@@ -395,12 +479,14 @@
 
   /* ---------- particles ---------- */
   function puff(kind, count = 1, spread = 1) {
-    if (!motion()) return;
+    if (!motion() || tucked || document.hidden) return;
     for (let i = 0; i < count; i++) {
       const el = document.createElement('span');
       el.className = `pfx pfx-${kind}`;
       el.textContent = {note: pick(['♪', '♫']), zzz: 'z', anger: '', star: '', heart: '', crumb: '', sweat: '', dust: '', question: '?'}[kind] ?? '';
-      const ox = kind === 'zzz' ? W * .45 * -dir : rand(-W * .45, W * .45) * spread, oy = kind === 'zzz' ? -H * .48 : kind === 'crumb' ? -H * .12 : kind === 'dust' ? -rand(2, 7) : -H * rand(.62, .9);
+      const ox = kind === 'note' ? (i % 2 ? -1 : dir) * W * rand(.63,.81) : kind === 'zzz' ? (form === 'cat' ? W * .21 * dir : -H * .29)
+        : kind === 'crumb' && form === 'cat' ? W * .32 * dir : rand(-W * .45, W * .45) * spread;
+      const oy = kind === 'zzz' ? -H * .36 : kind === 'crumb' ? -H * (form === 'cat' ? .18 : .8) : kind === 'dust' ? -rand(2, 7) : -H * rand(.62, .9);
       el.style.left = `calc(50% + ${ox}px)`; el.style.top = `calc(100% + ${oy}px)`;
       fxLayer.append(el);
       const dy = kind === 'crumb' ? rand(8, 16) : kind === 'dust' ? -rand(4, 12) : -rand(28, 56), dx = kind === 'zzz' ? rand(10, 26) : kind === 'dust' ? -dir * rand(8, 22) : rand(-16, 16);
@@ -416,30 +502,65 @@
   const Props = window.YukiProps;
   const propsEl = $('.yuki-props'), headProps = $('.yuki-headprops'), wandSvg = $('.yuki-wand');
   let propTimers = [], song = null, wandState = null, handTimer = 0;
-  const PROP_CLASSES = ['is-biting', 'is-chewing', 'is-swipe', 'is-piano', 'is-violin', 'is-disco', 'is-juggling', 'bow-up'];
+  const PROP_CLASSES = ['is-swipe', 'is-disco'];
   const later = (ms, fn) => { const id = setTimeout(fn, motion() ? ms : 0); propTimers.push(id); return id; };
+  let stopStage = null;
+  function stage(kind, score, snack) {
+    stopStage?.();
+    const at = anchors[0] || [.5, .02, .37];
+    const mouth = outfit === 'hoodie' ? 80 : clamp(at[1]*444 + at[2]*cellRatio*444, 64, 83);
+    stopStage = window.YukiStage.start(pet, propsEl, kind, outfit, score, snack, mouth);
+  }
   function clearProps() {
+    stopStage?.(); stopStage = null;
     propTimers.forEach(clearTimeout); propTimers = []; song?.stop(); song = null;
     if (propsEl) propsEl.innerHTML = '';
     pet.classList.remove(...PROP_CLASSES);
     if (wandState) endWand(false);
   }
   const retrigger = cls => { pet.classList.remove(cls); void pet.offsetWidth; pet.classList.add(cls); };
+  // A new explicit action owns the pose and all delayed effects. In particular
+  // a cancelled yawn must never put her to sleep in the middle of another act.
+  function interrupt() {
+    ++actionEpoch;
+    clearTimeout(pendingSleep); pendingSleep = 0;
+    clearTimeout(lieTimer); clearInterval(danceTimer);
+    clearTimeout(poseTimer); clearTimeout(handTimer);
+    headProps.innerHTML = '';
+    stopPlay(); endButterfly(); clearProps();
+    walkTo = onArrive = afterLand = null;
+    busy = ''; leaping = false; slide = speed = look = 0;
+    setGait('walk');
+    pet.classList.remove('is-wiggling','is-patted','is-landing','is-spinning','is-hop','is-shaking','is-calling','is-stretching','is-changing','is-swipe');
+    if (!grounded && !dragging) { grounded = true; y = floor.y; vx = vy = swing = 0; }
+    restPose(); place();
+  }
+  pet.addEventListener('animationend', event => {
+    const cls = {'squash':'is-landing','hop':'is-hop','shake-x':'is-shaking','call-hop':'is-calling','swipe':'is-swipe',
+      'spin-flip':'is-spinning is-changing','stretch':'is-stretching','cat-flip':'is-flipping'}[event.animationName];
+    if (cls) pet.classList.remove(...cls.split(' '));
+  });
 
   /* ---------- speech bubble ---------- */
   function placeBubble() {
-    const box = pet.getBoundingClientRect(), bw = bubble.offsetWidth, bh = bubble.offsetHeight;
-    const top = tucked ? box.top + H * .2 : pose === 'sleep' ? box.top + H * .38 : pose === 'lie' ? box.top + H * .3 : box.top - 6;
-    let left = box.left + box.width / 2 - bw / 2;
-    left = clamp(left, 8, innerWidth - bw - 8);
-    bubble.style.setProperty('--bx', `${left - box.left}px`);
-    bubble.style.setProperty('--by', `${top - box.top - bh}px`);
-    bubble.style.setProperty('--tail', `${clamp(box.left + box.width / 2 - left, 16, bw - 16)}px`);
+    const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
+    const top = y - H * (pose === 'sleep' ? .62 : pose === 'lie' ? .7 : 1) - 12;
+    const left = clamp(x - bw / 2, 8, innerWidth - bw - 8);
+    const below = top - bh < 6 && y + bh + 14 < floor.y;
+    const by = below ? y + 10 : clamp(top - bh, 6, innerHeight - bh - 6);
+    bubble.classList.toggle('below', below);
+    bubble.style.setProperty('--bx', `${left - x + W / 2}px`);
+    bubble.style.setProperty('--by', `${by - y + H}px`);
+    bubble.style.setProperty('--tail', `${clamp(x - left, 16, bw - 16)}px`);
   }
   function say(text, {ms, actions = []} = {}) {
-    if (!text) return;
-    const said = !menu.hidden && menu.querySelector('.menu-say');   // only the actions tab has a line; elsewhere she uses her bubble
-    if (said) { said.textContent = text; said.classList.remove('is-in'); void said.offsetWidth; said.classList.add('is-in'); return; }
+    if (!text || tucked) return;
+    if (!menu.hidden) {
+      menuLine = text;
+      const said = menu.querySelector('.menu-say');
+      if (said) { said.textContent = text; said.hidden = false; }
+      return;
+    }
     const p = bubble.querySelector('p');
     p.textContent = text.length > 150 ? text.slice(0, 146).replace(/\s+\S*$/, '') + '…' : text;
     const box = bubble.querySelector('.bubble-actions');
@@ -459,46 +580,92 @@
 
   /* ---------- behaviour loop ---------- */
   function loop(ts) {
-    const dt = Math.min(.05, (ts - (last || ts)) / 1000); last = ts;
-    let active = false;
-    const f = floorOf(floorKind), [a, b] = bounds(f);
-    if (!grounded && !dragging) {
-      vy += 2400 * dt; x += vx * dt; y += vy * dt; vx *= .985;
-      if (x < a || x > b) { x = clamp(x, a, b); vx *= -.4; }
-      const target = floors().filter(fl => fl.y >= dropFrom - 1).sort((p, q) => p.y - q.y)[0] || floors().at(-1);
-      if (y >= target.y && vy >= 0) { y = target.y; floorKind = target.kind; land(); }
-      else active = true;
+    raf = 0;
+    if (document.hidden || tucked || !motion()) { last = accumulator = 0; return; }
+    const elapsed = last ? clamp((ts - last) / 1000, 0, .1) : 0;
+    last = ts;
+    accumulator += elapsed;
+    while (accumulator >= physics.tick) {
+      simulate(physics.tick); accumulator -= physics.tick;
     }
-    if (walkTo !== null && grounded && !dragging) {
-      // Eight baked walk frames cover two steps; moving exactly one stride per step keeps the feet planted.
-      const fps = busy === 'play' || gait === 'run' ? 18 : 10, speed = (stride * baseH / 444) * fps / 8;
-      const dx = walkTo - x;
-      if (Math.abs(dx) < 3) { walkTo = null; setGait('walk'); if (pose === 'walk') restPose(); onArrive?.(); }
-      else {
-        dir = dx > 0 ? 1 : -1; x += Math.sign(dx) * Math.min(Math.abs(dx), speed * dt); x = clamp(x, a, b);
-        if (pose !== 'walk') { setPose('walk'); walkPhase = 0; }
-        walkPhase += dt * fps; const step = 5 + Math.floor(walkPhase) % 8; if (step !== frame) setFrame(step);
-        if (gait === 'run' && Math.random() < dt * 5) puff('dust', 1);
-        active = true;
-      }
+    if (ballState) {
+      const s = ballState;
+      ball.style.transform = `translate3d(${s.x - s.r}px,${s.y - s.r}px,0) rotate(${s.spin}rad)`;
     }
-    if (ballState) active = stepBall(dt) || active;
-    if (wandState) active = stepWand(dt) || active;
-    if (bf) active = stepButterfly(dt) || active;
+    if (wandState) stepWand(elapsed);
+    if (bf) stepButterfly(elapsed);
     place();
-    raf = active ? requestAnimationFrame(loop) : 0;
-    if (!raf) last = 0;
+    if (dragging || !grounded || slide || walkTo !== null || ballState || wandState || bf || Math.abs(swing) > .1) kick();
+    else last = accumulator = 0;
   }
-  const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+  function simulate(dt) {
+    const [a, b] = bounds(floor);
+    if (dragging) {
+      const d = down;
+      if (!d) return;
+      const blend = 1 - Math.exp(-44 * dt);
+      if (!Number.isFinite(d.tx) || !Number.isFinite(d.ty)) return;
+      x += (d.tx - x) * blend; y += (d.ty - y) * blend;
+      const room = Math.max(0, Math.min(x - floor.left, floor.right - x) - W / 2 - 2);
+      const angle = Math.min(20, room / H * 55, Math.max(0, (floor.y - y) / W * 95));
+      swing = clamp(swing + (clamp((x - d.tx) * .65, -20, 20) - swing) * (1 - Math.exp(-15 * dt)), -angle, angle);
+      return;
+    }
+    swing *= Math.exp(-18 * dt);
+    if (Math.abs(swing) < .1) swing = 0;
+    if (!grounded) {
+      const step = physics.integrate({x, y, vx, vy}, world(), dt);
+      ({x,y,vx,vy} = step);
+      if (step.landed) land();
+    } else if (walkTo !== null) {
+      const run = busy === 'play' || gait === 'run';
+      const pace = (run ? 1.08 : .51) * baseH * (S.energy < 25 ? .78 : 1);
+      const next = physics.steer(x, speed, clamp(walkTo, a, b), pace, dt);
+      const delta = clamp(next.x, a, b) - x;
+      x += delta; speed = next.v; slide = 0;
+      if (next.done) {
+        const then = onArrive;
+        walkTo = onArrive = null; speed = 0; setGait('walk');
+        if (pose === 'walk') restPose();
+        then?.();
+      } else if (delta) {
+        dir = Math.sign(delta);
+        if (pose !== 'walk') { setPose('walk'); walkPhase = 0; }
+        const cycle = form === 'cat' ? W * .62 : stride * baseH / 444;
+        walkPhase += Math.abs(delta) * 8 / cycle;
+        const step = 5 + Math.floor(walkPhase) % 8;
+        if (step !== frame) setFrame(step);
+        stepDistance += Math.abs(delta);
+        if (stepDistance >= cycle / 2) {
+          stepDistance %= cycle / 2;
+          if (run) puff('dust', 1);
+          if (effectsOn('footprints')) footprint();
+        }
+      }
+    } else if (slide) {
+      x = clamp(x + slide * dt, a, b);
+      slide *= Math.exp(-10 * dt);
+      if (Math.abs(slide) < 2 || x <= a || x >= b) slide = 0;
+    }
+    if (ballState) stepBall(dt);
+  }
+  function footprint() {
+    const mark = document.createElement('span');
+    mark.className = 'yuki-print'; mark.textContent = '🐾';
+    mark.style.left = `${x - dir * W * .25 - 8}px`; mark.style.top = `${y - 13}px`;
+    document.body.append(mark);
+    setTimeout(() => mark.remove(), 950);
+  }
+  const kick = () => { if (!raf && !tucked && !document.hidden && motion()) raf = requestAnimationFrame(loop); };
   let onArrive = null;
   function walk(target, then) {
-    if (!motion()) { x = target; place(); then?.(); return; }
-    walkTo = target; onArrive = () => { onArrive = null; then?.(); }; kick();
+    if (!motion() || tucked || dragging || !grounded || !Number.isFinite(target)) return;
+    walkTo = clamp(target, ...bounds(floor)); onArrive = then; kick();
   }
   function schedule() {
     clearTimeout(behaviourTimer);
     behaviourTimer = setTimeout(() => {
-      if (!busy && walkTo === null && !asleep && !tucked && !dragging && grounded && !leaping && menu.hidden && motion() && !document.hidden) {
+      if (!down && !morphing && !slide && !busy && walkTo === null && !asleep && !tucked && !dragging && grounded && !leaping && menu.hidden && chat.hidden && motion() && !document.hidden) {
         const r = Math.random(), f = floorOf(floorKind), [a, b] = bounds(f);
         const near = pointer.t && now() - pointer.t < 8000 && pointer.y > f.y - H * 2.2;
         const late = daypart() === 'night', drowsy = S.energy < 35 || late;   // after 23:00 she is sleepy whatever her energy
@@ -532,13 +699,13 @@
         else if (r < .66) lookAround();
         else if (r < .7) stretch();
         else if (r < .76 && lively) hopHop(Math.random() < .5 ? 1 : 2);
-        else if (r < .8 && lively) dance();
+        else if (r < .8 && unlocked('dance') && lively) dance();
         else if (r < .84 && lively && innerWidth > 720) chaseButterfly();
-        else if (r < .87 && S.mood > 70) trick();
+        else if (r < .87 && S.mood > 70) stretch();
         else if (r < .92 && S.energy < 55) lieDown(14000);
         else if (form === 'cat' && r < .94) setPose('sit', 0, rand(5000, 9000));
         else if (form === 'cat' && r < .97 && Cat().has('groom')) setPose('groom', 0, rand(2500, 4000));
-        else if (form === 'cat' && lively && S.mood > 60) catRoll();
+        else if (form === 'cat' && lively && S.mood > 60) setPose('belly', 0, 3000);
       }
       schedule();
     }, rand(4500, 9500));
@@ -554,41 +721,43 @@
   const restart = cls => { pet.classList.remove(cls); void pet.offsetWidth; pet.classList.add(cls); };
   // Spontaneous lines stay rare: at most one every two minutes, and never while the chat or menu is open.
   function chatter(key, chance = .4) {
-    if (Math.random() > chance || now() - lastChatter < 120000 || !chat.hidden || !menu.hidden) return;
+    if (quiet() || Math.random() > chance || now() - lastChatter < 120000 || !chat.hidden || !menu.hidden) return;
     lastChatter = now(); say(line(key), {ms: 2600});
   }
   function setGait(g) { gait = g; pet.dataset.gait = g; }
-  function setLook(deg) { look = clamp(deg, -12, 12); place(); }
-  function dash(target) { setGait('run'); walk(target, () => { setGait('walk'); setPose('happy', 2, 700); }); }
+  function setLook(deg) { look = clamp(deg, -10, 10); if (!bf && !wandState) place(); }
+  function dash(target, done) { setGait('run'); walk(target, () => { setGait('walk'); setPose('happy', 2, 700); done?.(); }); }
   /* A real jump: crouch, launch under gravity (the same physics as a drop), land with a squash. */
   function jump(toX, power = rand(560, 680), then) {
     if (!grounded || dragging || leaping) return;
     if (!motion()) { then?.(); return; }
-    walkTo = null; onArrive = null; leaping = true;
+    walkTo = null; onArrive = null; leaping = true; slide = speed = 0;
+    const target = toX == null ? x : clamp(toX, ...bounds(floor));
+    power = Math.min(power, Math.sqrt(2 * physics.gravity * Math.max(0, y - world().top)));
     setPose('crouch', 0);
-    setTimeout(() => {
-      if (dragging || !grounded || !leaping) { leaping = false; return; }
-      const flight = 2 * power / 2400;
-      vx = toX == null ? 0 : clamp((toX - x) / flight, -560, 560);
+    delayAction(210, () => {
+      if (dragging || !grounded || !leaping || !motion()) { leaping = false; return; }
+      const flight = Math.max(.1, 2 * power / physics.gravity);
+      vx = clamp((target - x) / flight, -560, 560);
       if (Math.abs(vx) > 5) dir = vx > 0 ? 1 : -1;
       vy = -power; grounded = false; dropFrom = y; afterLand = then;
       setPose('jump', 2); kick();
     }, 230);
   }
-  function hopHop(n) {
-    jump(null, rand(380, 460), () => { puff('note', 1); if (n > 1) setTimeout(() => hopHop(n - 1), 260); });
+  function hopHop(n, done) {
+    jump(null, rand(380, 460), () => { puff('note', 1); if (n > 1) delayAction(260, () => hopHop(n - 1, done)); else done?.(); });
   }
   /* Cat pounce: crouch low, wiggle, then leap at the pointer. */
   function pounce() {
     const target = clamp(pointer.x, ...bounds(floorOf(floorKind)));
     dir = target > x ? 1 : -1; place();
     busy = 'pounce'; setPose('crouch', 0); restart('is-wiggling');
-    setTimeout(() => {
+    delayAction(620, () => {
       pet.classList.remove('is-wiggling');
       if (busy !== 'pounce') return;
       busy = '';
       jump(target, rand(520, 620), () => { puff('star', 2, .5); chatter('pounce', .35); });
-    }, 620);
+    });
   }
   /* Acting cute: come over, look up at you and rock side to side with a tilted head. */
   function beCute() {
@@ -607,14 +776,17 @@
     });
   }
   function dance() {
+    if (!unlocked('dance')) return;
     busy = 'dance'; setPose('dance', 0);
+    if (form !== 'cat') stage('dance');
     let n = 0;
     clearInterval(danceTimer);
     danceTimer = setInterval(() => {
       if (busy !== 'dance') { clearInterval(danceTimer); return; }
-      setFrame(n++ % 2 ? 2 : 0);
+      n++;
+      if (form === 'cat') setFrame(n % 2 ? 2 : 0);
       if (n % 2) puff('note', 1);
-      if (n > 9) { clearInterval(danceTimer); busy = ''; restPose(); }
+      if (n > 9) { clearInterval(danceTimer); clearProps(); busy = ''; restPose(); }
     }, 380);
   }
   function lookAround() {
@@ -622,11 +794,11 @@
     if (Math.random() < .5) setTimeout(() => pose === 'idle' && puff('question', 1, .3), 500);
   }
   /* A butterfly drifts by; she runs after it and jumps to catch it (it always gets away). */
-  function chaseButterfly() {
+  function chaseButterfly(done) {
     const f = floorOf(floorKind), [a, b] = bounds(f);
     const fromLeft = x > (a + b) / 2;
-    bf = {x: fromLeft ? a - 40 : b + 40, y: 0, base: f.y - H * rand(1, 1.25), t: 0, vx: (fromLeft ? 1 : -1) * rand(55, 80), tries: 0, cool: 0, flee: false};
-    fly.hidden = false; fly.classList.remove('is-out');
+    bf = {done, x: fromLeft ? a - 40 : b + 40, y: 0, base: f.y - H * rand(1, 1.25), t: 0, vx: (fromLeft ? 1 : -1) * rand(55, 80), tries: 0, cool: 0, flee: false};
+    fly.hidden = false; fly.style.transform = `translate(${bf.x}px,${bf.base}px)`; fly.classList.remove('is-out');
     busy = 'butterfly'; kick();
   }
   function stepButterfly(dt) {
@@ -652,18 +824,20 @@
         walkTo = clamp(s.x, a, b); onArrive = null;
       }
     }
-    if (s.x < -60 || s.x > innerWidth + 60 || s.y < -40 || s.t > 22) endButterfly();
+    if (s.x < -60 || s.x > innerWidth + 60 || s.y < -40 || s.t > 22) endButterfly(true);
     return !!bf;
   }
-  function endButterfly() {
+  function endButterfly(finished = false) {
     if (!bf) return;
-    bf = null; fly.classList.add('is-out'); setTimeout(() => { fly.hidden = true; }, 400);
+    const done = finished && bf.done;
+    bf = null; fly.classList.add('is-out'); setTimeout(() => { if (!bf) fly.hidden = true; }, 400);
     if (busy === 'butterfly') { busy = ''; walkTo = null; setGait('walk'); setLook(0); if (grounded) restPose(); }
+    if (done) done();
   }
   let lookFrame = 0;
   function followPointer() {
     lookFrame = 0;
-    if (busy || asleep || tucked || dragging || !(pose === 'idle' || pose === 'walk' || pose === 'happy')) return;
+    if (!motion() || down || !menu.hidden || !chat.hidden || busy || asleep || tucked || dragging || !(pose === 'idle' || pose === 'walk' || pose === 'happy')) return;
     const dx = pointer.x - x, dist = Math.hypot(dx, pointer.y - (y - H * .85));
     setLook(clamp(dx / 18, -1, 1) * 8 * clamp(1 - dist / 520, 0, 1));
   }
@@ -671,7 +845,7 @@
     pointer.x = event.clientX; pointer.y = event.clientY; pointer.t = now();
     if (!lookFrame && motion()) lookFrame = requestAnimationFrame(followPointer);
     // Wave when the pointer comes close (not while busy, asleep or being dragged).
-    if (dragging || busy || asleep || tucked || pose !== 'idle' || now() - lastWave < 25000 || !motion()) return;
+    if (down || !menu.hidden || dragging || busy || asleep || tucked || pose !== 'idle' || now() - lastWave < 25000 || !motion()) return;
     const box = pet.getBoundingClientRect();
     if (Math.hypot(event.clientX - (box.left + box.width / 2), event.clientY - (box.top + box.height * .3)) < 150 && !pet.contains(event.target)) {
       lastWave = now(); dir = event.clientX > box.left + box.width / 2 ? 1 : -1; place();
@@ -689,13 +863,13 @@
   /* ---------- actions ---------- */
   function interact() { lastInteract = now(); nudges = 0; }
   function land() {
-    grounded = true; vx = vy = 0;
+    grounded = true; slide = leaping ? 0 : clamp(vx * .55, -230, 230); vx = vy = swing = 0;
     const fell = y - dropFrom, leapt = leaping, then = afterLand;
     leaping = false; afterLand = null;
-    pet.classList.remove('is-landing'); void pet.offsetWidth; pet.classList.add('is-landing');
-    puff('dust', 2, .5);
+    if (fell > 10 || leapt) puff('dust', 2, .5);
     if (fell > 220 && motion()) { setPose('dizzy', 3, 1600); puff('star', 3, .6); say(line('dropHigh')); gain(0, -3); }
-    else { setPose('happy', 2, leapt ? 450 : 700); if (fell > 60 && !leapt) say(line('land'), {ms: 1800}); }
+    else { setPose('idle'); if (fell > 60 && !leapt) say(line('land'), {ms: 1800}); }
+    if (fell > 10 || leapt) retrigger('is-landing');
     then?.();
   }
   function patReact(fromRub) {
@@ -707,13 +881,15 @@
       coaxAt = now(); coax++;
       if (coax === 1) { refuse(''); return nl('sulkyPat1'); }
       if (coax === 2) { setPose('annoyed', 0, 1100); puff('heart', 1); gain(0, 4); if (!menu.hidden) paintMenu(); return nl('sulkyPat2'); }
-      coax = 0; gain(0, 22, 0, 4); setPose('pet', 4, 1600); puff('heart', 4);
+      coax = 0; gain(0, 22, 0, 4, 'pat'); setPose('pet', 4, 1600); puff('heart', 4);
       return nl('sulkyOut');
     }
-    gain(0, fromRub ? 2 : 6, 0, fromRub ? 1 : 2);
+    const credit = now() - patAt > 1200;
+    if (credit) patAt = now();
+    gain(0, fromRub ? 2 : 6, 0, credit ? fromRub ? 1 : 2 : 0, 'pat');
     puff('heart', fromRub ? 1 : 3);
     window.NIANSIA_FX?.react('happy');
-    if (!fromRub && motion() && headProps) {
+    if (!busy && !fromRub && motion() && headProps) {
       clearTimeout(handTimer); headProps.innerHTML = Props.hand(); retrigger('is-patted');
       handTimer = setTimeout(() => { headProps.innerHTML = ''; pet.classList.remove('is-patted'); }, 1650);
     }
@@ -724,55 +900,73 @@
   }
   function lieDown(ms = 26000) {
     if (asleep) wake(true);
-    stopPlay(); clearProps();
+    interrupt();
     busy = 'lie'; setPose('lie');
     if (form === 'cat') { clearTimeout(lieTimer); lieTimer = setTimeout(() => { if (busy === 'lie') { busy = ''; restPose(); } }, ms); return cl('sit'); }
-    if (propsEl) propsEl.innerHTML = Props.desk();
+    if (propsEl) propsEl.innerHTML = Props.desk() + window.YukiStage.rest(outfit);
+    later(1000, () => { if (busy === 'lie') setFrame(4); });
     clearTimeout(lieTimer); lieTimer = setTimeout(() => { if (busy === 'lie') { busy = ''; clearProps(); restPose(); } }, ms);
     return al('desk');
   }
-  function sleep() {
-    interact(); clearTimeout(lieTimer); stopPlay();
-    if (asleep) return line('pet_sleep');
-    busy = ''; clearProps(); setPose('yawn', 3);
-    setTimeout(() => { asleep = true; sleptAt = now(); setPose('sleep'); zzz(); paintState(); }, motion() ? 1100 : 0);
+  const napImage = new Image();
+  napImage.src = '/assets/lab/yuki/sleep.webp';
+  napImage.decode().then(() => pet.classList.add('nap-ready')).catch(() => {});
+  function chooseNap(alternate) {
+    const setting = app.store.get('yuki-nap','auto');
+    if (alternate) S.nap = S.nap === 'side' ? 'hug' : 'side';
+    pet.dataset.nap = setting === 'auto' ? (S.nap || 'side') : setting;
+  }
+  chooseNap(false);
+  function sleep(forced = false) {
+    interact();
+    if (asleep || pendingSleep) return line('pet_sleep');
+    interrupt(); setPose('yawn', 3); busy = 'sleep';
+    const settle = () => {
+      chooseNap(true); pendingSleep = 0; busy = ''; asleep = true; sleptAt = now();
+      setPose('sleep'); save(); zzz();
+    };
+    if (motion() && !tucked && !forced) pendingSleep = delayAction(850, settle);
+    else settle();
+    if (!menu.hidden) refreshMenu();
     return line('pet_sleep');
   }
   let zzzTimer;
-  function zzz() { clearInterval(zzzTimer); zzzTimer = setInterval(() => { if (asleep) puff('zzz', 1); else clearInterval(zzzTimer); }, 1500); }
-  function wake(quiet) {
-    if (!asleep) return;
+  function zzz() {
+    clearInterval(zzzTimer);
+    if (motion() && asleep && !tucked) zzzTimer = setInterval(() => puff('zzz', 1), 1800);
+  }
+  function wake(quietly) {
+    if (!asleep && !pendingSleep) return;
+    advance(now()); clearTimeout(pendingSleep); pendingSleep = 0;
     asleep = false; clearInterval(zzzTimer); busy = '';
-    setPose('happy', 2, 1200); paintState();
-    if (!quiet) say(line('pet_wake'));
+    if (motion() && !tucked) stretch(); else setPose('happy', 2, 1200);
+    save();
+    if (!quietly && !quiet()) say(line('pet_wake'));
   }
   // A meal for a starving Yuki brings her back (with a care bonus); one for a sulking Yuki wins her over.
   function eaten(big) {
     const starving = S.out.starving, sulky = S.out.sulky;
-    gain(35 * big, 4 * big + (sulky ? 18 : 0), 2, 3 + (starving ? 4 : 0));
+    gain(35 * big, 4 * big + (sulky ? 18 : 0), 2, 8 + (starving ? 4 : 0), 'feed');
     return starving && !S.out.starving ? nl('hungryOut') : sulky && !S.out.sulky ? nl('sulkyFood') : '';
   }
   function feed(want) {
     interact();
     if (lockedLine(want)) { setPose('annoyed', 0, 900); return lockedLine(want); }
     const no = blocked('feed'); if (no) return refuse(no);
-    if (asleep) wake(true);
-    if (S.food > 92) { setPose('annoyed', 0, 1200); return line('full'); }
-    stopPlay(); clearTimeout(lieTimer); clearProps(); clearInterval(munchTimer);
+    if (asleep || pendingSleep) wake(true);
+    interrupt();
     const menu_ = ['fish', ...['taiyaki', 'cake'].filter(unlocked)];
     const kind = menu_.includes(want) ? want : pick(menu_);
     busy = 'eat'; setPose('eat', 0);
-    if (!motion() || !propsEl) { busy = ''; const after = eaten(1); setPose('happy', 2, 900); return after ? `${al(kind)} ${after}` : al(kind); }
-    propsEl.innerHTML = Props.food(kind);
-    const food = propsEl.querySelector('.yp-food');
-    pet.classList.add('is-chewing');
-    [650, 1450, 2250].forEach((ms, i) => later(ms, () => {
-      retrigger('is-biting'); setFrame(4); Props.bite(food, i); puff('crumb', 2, .3);
-      later(300, () => { if (busy === 'eat') setFrame(0); });
+    const big = kind === 'cake' ? 1.4 : kind === 'taiyaki' ? 1.2 : 1;
+    if (!motion() || tucked || !propsEl) { busy = ''; const after = eaten(big); setPose('happy', 2, 900); return after ? `${al(kind)} ${after}` : al(kind); }
+    stage('eat', [], kind);
+    [450, 1400, 2350].forEach(ms => later(ms, () => {
+      setFrame(4); puff('crumb', 2, .3);
+      later(270, () => { if (busy === 'eat') setFrame(0); });
     }));
-    later(2750, () => {
-      if (propsEl) propsEl.innerHTML = ''; pet.classList.remove('is-chewing', 'is-biting'); busy = '';
-      const big = kind === 'cake' ? 1.4 : kind === 'taiyaki' ? 1.2 : 1;
+    later(3010, () => {
+      clearProps(); busy = '';
       const after = eaten(big); setPose('happy', 2, 1300); puff('heart', kind === 'fish' ? 2 : 4);
       if (after) { puff('star', 3, .8); say(after); }
     });
@@ -782,69 +976,66 @@
     interact();
     if (lockedLine(want)) { setPose('annoyed', 0, 900); return lockedLine(want); }
     const no = blocked('trick'); if (no) return refuse(no);
-    if (asleep) wake(true);
-    if (busy === 'lie') { busy = ''; clearTimeout(lieTimer); }
-    stopPlay(); clearProps(); clearInterval(danceTimer);
-    const list = ['spin', ...['dance', ...(form === 'cat' ? [] : ['piano', 'violin'])].filter(unlocked)];
-    const kind = list.includes(want) ? want : list.length > 1 ? pick(list.filter(k => k !== 'spin' || Math.random() < .3)) : 'spin';
-    const encore = unlocked('encore') && kind !== 'spin' && list.length > 2 && (want === 'encore' || (!want && Math.random() < .3));
-    performAct(kind, encore ? () => { say(al('encore')); later(600, () => performAct(pick(list.filter(k => k !== kind && k !== 'spin')))); } : null);
-    return al(kind);
+    if (form === 'cat' && ['piano','violin','guitar','encore'].includes(want)) return girlOnly();
+    if (asleep || pendingSleep) wake(true);
+    interrupt();
+    const list = ['spin', ...['dance', ...(form === 'cat' ? [] : ['guitar', 'piano', 'violin'])].filter(unlocked)];
+    const encore = want === 'encore' && unlocked('encore');
+    const kind = encore ? 'piano' : list.includes(want) ? want : pick(list);
+    performAct(kind, encore ? () => {
+      if (S.out.exhausted) return;
+      say(al('encore')); busy = 'perform'; later(500, () => performAct('violin'));
+    } : null);
+    return al(encore ? 'encore' : kind);
   }
   function performAct(kind, then) {
     const done = () => {
-      clearProps(); busy = ''; gain(0, 6, -3, 3); setPose('happy', 2, 1100); puff('heart', 2);
+      clearProps(); busy = ''; setPose('happy', 2, 1100); puff('heart', 2);
+      petals(); gain(0, 6, -3, 6, 'trick');
       then?.();
     };
-    if (kind === 'spin' || !motion() || !propsEl) {
-      setPose('trick', 2, 1300); retrigger('is-spinning'); puff('note', 3);
-      gain(0, 5, -3, 2); if (then) later(1400, then);
+    busy = 'perform';
+    if (!motion() || tucked || !propsEl) { done(); return; }
+    if (kind === 'spin') {
+      setPose('trick', 2); retrigger('is-spinning'); puff('note', 3);
+      later(950, done);
       return;
     }
-    busy = 'perform';
-    if (kind === 'dance') {
-      setPose('dance', 0); pet.classList.add('is-disco');
-      song = Props.sound.play('dance', {sound: soundOn(), onNote: (m, i) => {
-        if (busy !== 'perform') return;
-        if (i % 2 === 0) setFrame(frame === 2 ? 0 : 2);
-        if (i % 3 === 0) puff('note', 1);
-        if (i % 5 === 0) puff('star', 1, 1.2);
-      }});
-    } else if (kind === 'piano') {
-      setPose('idle', 0); propsEl.innerHTML = Props.piano(); pet.classList.add('is-piano');
-      const keys = [...propsEl.querySelectorAll('.yp-key')];
-      song = Props.sound.play('piano', {sound: soundOn(), onNote: m => {
-        if (busy !== 'perform') return;
-        const k = keys[Props.sound.pianoKey(m)]; keys.forEach(el => el.classList.remove('on')); k?.classList.add('on');
-        setFrame(frame === 4 ? 0 : 4); puff('note', 1);
-      }});
-    } else if (kind === 'violin') {
-      setPose('idle', 0); propsEl.innerHTML = Props.violin() + `<span class="yp-bowbox">${Props.bow()}</span>`; pet.classList.add('is-violin');
-      song = Props.sound.play('violin', {sound: soundOn(), onNote: (m, i) => {
-        if (busy !== 'perform') return;
-        pet.classList.toggle('bow-up', i % 2 === 0); if (i % 2) puff('note', 1);
-        if (i % 4 === 0) setFrame(4); else if (frame === 4) setFrame(0);
-      }});
-    }
+    const dancing = kind === 'dance';
+    setPose(dancing ? 'dance' : 'idle', 0);
+    if (dancing) pet.classList.add('is-disco');
+    song = Props.sound.play(kind, {sound: soundOn(), onNote: (_, i) => {
+      if (busy !== 'perform') return;
+      if (form === 'cat') setFrame(i%2 ? 2 : 0);
+      else if (i % 5 === 3) { setFrame(4); later(160, () => setFrame(0)); }
+      if (i % 2 === 0) puff('note', 1);
+      if (dancing && i % 4 === 0) puff('star', 1, 1.2);
+    }});
+    if (form !== 'cat') stage(kind, song.score);
     later(Math.max(1500, (song?.duration || 2) * 1000 + 450), done);
   }
   function poke() {
     interact();
     if (asleep && S.out.exhausted) { puff('zzz', 1); gain(0, -2); return nl('tiredPoke'); }
-    setPose('annoyed', 0, 1400);
+    if (asleep) wake(true);
+    interrupt(); setPose('annoyed', 0, 1400);
     pet.classList.remove('is-shaking'); void pet.offsetWidth; pet.classList.add('is-shaking');
     puff('anger', 1, .2); gain(0, -4);
     const text = line('poked'); say(text); return text;
   }
   function tuck(force) {
     interact();
-    tucked = force ?? !tucked;
+    const next = force ?? !tucked;
+    if (next === tucked) return line(next ? 'hide' : 'show');
+    advance(now()); releasePet(null, true); interrupt();
+    tucked = next; setPref('tucked', tucked); save();
     pet.classList.toggle('is-tucked', tucked);
-    closeMenu();
-    if (tucked) { busy = ''; stopPlay(); clearProps(); setPose('idle'); } else setPose('happy', 2, 900);
-    app.store.set('yuki-tucked', tucked ? '1' : '0');
-    paintState();
-    place();
+    closeMenu(); bubble.hidden = true; clearTimeout(levelTimer);
+    if (tucked) {
+      fxLayer.replaceChildren(); document.querySelectorAll('.yuki-print').forEach(el => el.remove());
+      cancelAnimationFrame(raf); raf = last = accumulator = 0;
+    } else if (!asleep) setPose('happy', 2, 900);
+    zzz(); reground(); paintState();
     return line(tucked ? 'hide' : 'show');
   }
 
@@ -860,7 +1051,7 @@
     later(3900, () => {
       if (busy !== 'play') return;
       propsEl?.querySelector('.yp-juggle')?.classList.add('is-caught');
-      busy = ''; gain(-4, 12, -8, 4); setPose('happy', 2, 1300); puff('heart', 3); say(al('caught'), {ms: 1800});
+      busy = ''; gain(-4, 12, -8, 8, 'play'); setPose('happy', 2, 1300); puff('heart', 3); say(al('caught'), {ms: 1800});
       later(900, () => { if (!busy && propsEl) propsEl.innerHTML = ''; });
     });
     return cl('roll');
@@ -876,14 +1067,16 @@
   // A puff of smoke, and at its thickest she changes; the smoke drifts off and she hops out as the other one.
   function setForm(next, line) {
     next = next === 'cat' ? 'cat' : 'girl';
-    if (!Cat() || morphing || next === form) return '';
-    if (asleep && S.out.exhausted) { say(refuse(nl('tiredNo'))); return ''; }
+    if (!Cat() || morphing || next === form || dragging) return '';
+    if (S.out.exhausted) { say(refuse(nl('tiredNo'))); return ''; }
     morphing = true; interact(); closeMenu();
     if (asleep) wake(true);
-    stopPlay(); clearProps(); endButterfly(); busy = ''; walkTo = null; headProps.innerHTML = '';
-    (next === 'cat' ? Cat().load() : Promise.resolve()).then(() => (motion() && !tucked ? Cat().smoke(pet) : null)).then(() => {
+    interrupt(); const epoch = actionEpoch;
+    (next === 'cat' ? Cat().load() : Promise.resolve()).then(() =>
+      (epoch === actionEpoch && motion() && !tucked ? Cat().smoke(pet) : null)).then(() => {
+      if (epoch !== actionEpoch) return;
       applyForm(next); app.store.set('yuki-form', next);
-      setPose('happy', 2, 1200); if (motion()) retrigger('is-hop');
+      setPose('happy', 2, 1200);
       puff('star', 3, .8); say(line || cl(next === 'cat' ? 'toCat' : 'toGirl'));
     }).catch(() => say(cl('missing'))).finally(() => { morphing = false; });
     return '';
@@ -894,27 +1087,37 @@
     interact();
     if (lockedLine(want)) { setPose('annoyed', 0, 900); return lockedLine(want); }
     const no = blocked('play'); if (no) return refuse(no);
-    if (asleep) wake(true);
-    if (S.energy < 15) { setPose('yawn', 3, 1200); return line('tooSleepy'); }
-    if (busy === 'lie') { busy = ''; clearTimeout(lieTimer); }
-    stopPlay(); clearProps(); endButterfly();
-    const modes = ['yarn', ...(unlocked('wand') ? ['wand'] : []), ...(!stay && innerWidth > 720 && motion() ? ['chase'] : []), ...(form === 'cat' && motion() ? ['roll'] : [])];
-    const kind = modes.includes(want) ? want : pick(modes);
-    if (kind === 'roll' || (form === 'cat' && kind === 'yarn')) return catRoll();
+    const canMove = !stay && motion() && !tucked;
+    if (want === 'roll' && form !== 'cat') return cl('toCatBtn');
+    if (['chase','butterfly','run','jump'].includes(want) && !canMove) return movementHint();
+    if (asleep || pendingSleep) wake(true);
+    interrupt();
+    const modes = ['yarn', ...(unlocked('wand') ? ['wand'] : []), ...(canMove ? ['chase'] : [])];
+    const kind = want || pick(modes);
     if (kind === 'chase') return startChase();
-    if (!motion() || !propsEl) { gain(-4, 12, -8, 4); setPose('happy', 2, 900); return al(kind); }
+    if (['butterfly','jump','run'].includes(kind)) {
+      const finish = () => gain(-3, 8, -5, 6, 'play');
+      if (kind === 'butterfly') chaseButterfly(finish);
+      else if (kind === 'jump') hopHop(2, finish);
+      else {
+        const [a,b] = bounds(floor);
+        dash(x < (a+b)/2 ? b : a, finish);
+      }
+      return choiceName(kind);
+    }
+    if (!motion() || tucked || !propsEl) {
+      gain(-4, 12, -8, 8, 'play'); setPose('happy', 2, 900); return al(kind) || choiceName(kind);
+    }
+    if (kind === 'roll' || (form === 'cat' && kind === 'yarn')) return catRoll();
     return kind === 'wand' ? startWand() : juggle();
   }
   function juggle() {
-    busy = 'play'; walkTo = null; setPose('happy', 2);
-    propsEl.innerHTML = `<span class="yp-juggle">${Props.yarn()}</span>`; pet.classList.add('is-juggling'); paintCat();
-    const period = 700;
-    for (let i = 0; i < 5; i++) later(i * period, () => { if (busy !== 'play') return; retrigger('is-hop'); setFrame(i % 2 ? 2 : 0); if (i % 2) puff('note', 1); });
-    later(5 * period, () => {
-      pet.classList.remove('is-juggling'); paintCat(); propsEl.querySelector('.yp-juggle')?.classList.add('is-caught');
-      setPose('pet', 4, 1400); puff('heart', 3); say(al('caught'), {ms: 1800});
-      gain(-4, 12, -8, 4);
-      later(1500, () => { clearProps(); busy = ''; restPose(); });
+    busy = 'play'; walkTo = null; setPose('idle', 0);
+    stage('juggle');
+    for (let i = 0; i < 5; i++) later(i * 700, () => puff('note', 1));
+    later(3500, () => {
+      clearProps(); busy = ''; setPose('pet', 4, 1200); puff('heart', 3); say(al('caught'), {ms: 1800});
+      gain(-4, 12, -8, 8, 'play');
     });
     return al('yarn');
   }
@@ -923,21 +1126,32 @@
      fifth try. Everything is in page coordinates so she can chase it along the floor; the rod is drawn in her own box. */
   function startWand() {
     busy = 'play'; walkTo = null; onArrive = null; setPose('idle', 0);
-    wandSvg.removeAttribute('hidden'); wandSvg.querySelector('.wand-tip').innerHTML = Props.feather();
+    wandSvg.removeAttribute('hidden'); wandSvg.querySelector('.wand-tip').innerHTML = '<circle class="wand-handle" r="23" fill="transparent"/>' + Props.feather();
     const f = floorOf(floorKind), [a, b] = bounds(f), side = x > (a + b) / 2 ? -1 : 1;
     const home = clamp(x + side * Math.min(240, (b - a) / 4), a, b);
     wandState = {t: 0, swipes: 0, cool: 1.2, until: now() + 13000, caught: 0, steered: false, side, home, range: Math.min(230, (b - a) / 3),
       tip: {x: x + side * W * 1.2, y: f.y - H * .5}, hand: {x: x + side * W * 3, y: f.y - H * 1.8}};
     kick();
-    setTimeout(() => { if (wandState && !wandState.steered && pointer.t < now() - 2000) say(al('wandHint'), {ms: 3200}); }, 2600);
+    const current = wandState;
+    delayAction(2500, () => { if (wandState === current && !current.steered) say(al('wandHint'), {ms: 3200}); });
     return al('wand');
+  }
+  let wandFinger = null;
+  wandSvg.addEventListener('pointerdown', e => {
+    if (!wandState || wandState.caught || e.button !== 0) return;
+    e.preventDefault(); wandFinger = e.pointerId;
+    wandSvg.setPointerCapture(wandFinger);
+    pointer.x = e.clientX; pointer.y = e.clientY; pointer.t = now();
+  });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    wandSvg.addEventListener(type, e => { if (e.pointerId === wandFinger) wandFinger = null; });
   }
   const headAt = () => ({x: x + dir * W * (form === 'cat' ? .26 : 0), y: y - H * (form === 'cat' ? .72 : .86)});
   function stepWand(dt) {
     const s = wandState; if (!s) return false;
     s.t += dt; s.cool -= dt;
     const f = floorOf(floorKind), [a, b] = bounds(f), head = headAt();
-    const steer = !s.caught && pointer.t > now() - 1200 && Math.hypot(pointer.x - head.x, pointer.y - head.y) < 320;
+    const steer = !s.caught && (wandFinger !== null || (pointer.t > now() - 1200 && Math.hypot(pointer.x - head.x, pointer.y - head.y) < 320));
     if (steer) s.steered = true;
     let tx, ty;
     if (s.caught) { tx = head.x + dir * W * .25; ty = y - H * .45; }
@@ -946,18 +1160,19 @@
       tx = clamp(s.home + Math.sin(s.t * .85) * s.range + Math.sin(s.t * 2.3) * 36, a - W * .3, b + W * .3);
       ty = f.y - H * .32 - Math.max(0, Math.sin(s.t * 1.6)) ** 8 * H * 1.15 + Math.sin(s.t * 3.4) * H * .07;
     }
-    const k = Math.min(1, dt * (s.caught ? 10 : 4));
+    tx = clamp(tx, f.left + 18, f.right - 18); ty = clamp(ty, ceiling + 16, f.y - 18);
+    const k = 1 - Math.exp(-dt * (s.caught ? 10 : 4));
     s.tip.x += (tx - s.tip.x) * k; s.tip.y += (ty - s.tip.y) * k;
-    s.hand.x += (s.tip.x + s.side * W * 1.8 - s.hand.x) * Math.min(1, dt * 1.4);   // the hand follows, so the rod never spans the page
-    s.hand.y = f.y - H * 1.8;
-    const box = pet.getBoundingClientRect(), base = {x: s.hand.x - box.left, y: s.hand.y - box.top}, tip = {x: s.tip.x - box.left, y: s.tip.y - box.top};
+    s.hand.x += (clamp(s.tip.x + s.side * W * 1.8, f.left, f.right) - s.hand.x) * (1 - Math.exp(-dt * 1.4));
+    s.hand.y = Math.max(ceiling, f.y - H * 1.8);
+    const box = {left: x - W / 2, top: y - H}, base = {x: s.hand.x - box.left, y: s.hand.y - box.top}, tip = {x: s.tip.x - box.left, y: s.tip.y - box.top};
     const rod = {x: base.x + (tip.x - base.x) * .5, y: base.y + (tip.y - base.y) * .45 - H * .08};
     wandSvg.querySelector('.wand-rod').setAttribute('d', `M${base.x},${base.y}L${rod.x},${rod.y}`);
     wandSvg.querySelector('.wand-string').setAttribute('d', `M${rod.x},${rod.y}Q${(rod.x + tip.x) / 2},${Math.max(rod.y, tip.y) + 14} ${tip.x},${tip.y}`);
     wandSvg.querySelector('.wand-tip').setAttribute('transform', `translate(${tip.x},${tip.y}) rotate(${clamp((tip.x - rod.x) * .4, -40, 40)})`);
     if (!s.caught && !dragging && grounded && !leaping) {
       const dx = s.tip.x - x, reach = W * (form === 'cat' ? .75 : .9);
-      if (Math.abs(dx) > reach) {   // run after it
+      if (!stay && Math.abs(dx) > reach) {   // run after it
         onArrive = null; walkTo = clamp(s.tip.x - Math.sign(dx) * W * .4, a, b); setGait(Math.abs(dx) > W * 2.5 ? 'run' : 'walk');
       } else {
         if (walkTo !== null) { walkTo = null; setGait('walk'); restPose(); }
@@ -965,7 +1180,7 @@
         setLook(clamp((s.tip.y - head.y) / -12, -10, 10));
         if (s.cool <= 0) {
           const high = s.tip.y < head.y - H * .3;
-          if (high) { s.cool = 1.3; s.swipes++; jump(clamp(s.tip.x, a, b), rand(520, 620)); }   // it flew up: jump for it
+          if (high && !stay) { s.cool = 1.3; s.swipes++; jump(clamp(s.tip.x, a, b), rand(520, 620)); }   // it flew up: jump for it
           else if (Math.hypot(dx, s.tip.y - head.y) < H * .95) {
             s.cool = .85; s.swipes++; retrigger('is-swipe'); puff('star', 1, .6);
             setPose(form === 'cat' ? 'swipe' : 'happy', form === 'cat' ? 0 : 2, 480);
@@ -974,103 +1189,111 @@
         }
       }
     }
-    if (!s.caught && now() > s.until) catchWand();
+    if (!s.caught && grounded && !leaping && s.t > 13) catchWand();
     return true;
   }
   function catchWand() {
-    const s = wandState; if (!s || s.caught) return;
+    const s = wandState; if (!s || s.caught || leaping || !grounded) return;
+    walkTo = onArrive = null; speed = 0; setGait('walk');
     s.caught = now(); setLook(0); setPose('pet', 4, 1500); puff('heart', 3); say(al('caught'), {ms: 1800});
-    gain(-5, 14, -8, 5);
+    gain(-5, 14, -8, 10, 'play');
     later(1500, () => endWand(true));
   }
   function endWand() {
     if (!wandState) return;
-    wandState = null; wandSvg.setAttribute('hidden', '');
+    wandState = null; wandFinger = null; wandSvg.setAttribute('hidden', ''); walkTo = null; speed = 0; setGait('walk');
     if (busy === 'play') { busy = ''; setLook(0); restPose(); }
   }
   function startChase() {
     const f = floorOf(floorKind), [a, b] = bounds(f);
     busy = 'play';
-    ballState = {x: clamp(x + (x > (a + b) / 2 ? -1 : 1) * rand(120, 200), a, b), y: f.y - 200, vx: 0, vy: 0, r: 11, kicks: 0, spin: 0, until: now() + 16000};
+    ballState = {x: clamp(x + (x > (a + b) / 2 ? -1 : 1) * rand(120, 200), a, b), y: Math.max(ceiling + 12, f.y - 200), vx: 0, vy: 0, r: 11, kicks: 0, spin: 0, t: 0, cool: 0};
+    ball.style.transform = `translate3d(${ballState.x-11}px,${ballState.y-11}px,0)`;
     ball.hidden = false; ball.classList.remove('is-out');
     chase(); kick();
     return line('pet_play');
   }
   function chase() {
     if (!ballState || busy !== 'play') return;
-    walkTo = ballState.x - (ballState.x > x ? 1 : -1) * W * .35;
+    walkTo = clamp(ballState.x - Math.sign(ballState.x - x) * W * .35, ...bounds(floor));
+    setGait('run');
     onArrive = null;
   }
   function stepBall(dt) {
-    const s = ballState, f = floorOf(floorKind), [a, b] = bounds(f);
-    if (!s.held) {
-      s.vy += 1900 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
-      if (s.y >= f.y - s.r) { s.y = f.y - s.r; s.vy = Math.abs(s.vy) > 80 ? -s.vy * .45 : 0; s.vx *= .97; }
-      if (s.x < a - W * .3 || s.x > b + W * .3) { s.x = clamp(s.x, a - W * .3, b + W * .3); s.vx *= -.6; }
-    }
+    const s = ballState;
+    if (s.held) return;
+    s.cool -= dt; s.t += dt;
+    const step = physics.integrate(s, world(s.r), dt, true);
+    s.x = step.x; s.y = step.y; s.vx = step.vx; s.vy = step.vy;
     s.spin += s.vx * dt / s.r;
-    ball.style.transform = `translate3d(${s.x - s.r}px,${s.y - s.r}px,0) rotate(${s.spin}rad)`;
-    if (busy === 'play' && !dragging && grounded) {
-      const gap = s.x - x;
-      if (Math.abs(gap) < W * .55 && s.y > f.y - s.r - 30 && !s.held) {
-        s.kicks++; dir = gap > 0 ? 1 : -1;
-        s.vx = dir * rand(260, 460); s.vy = -rand(380, 620);
-        setPose('happy', 2, 450, 'walk'); puff('note', 1);
-        if (s.kicks >= 4 || now() > s.until) { endPlay(true); return false; }
-      }
-      if (!s.held && Math.abs(walkTo === null ? 99 : walkTo - (s.x - Math.sign(s.x - x) * W * .35)) > 20) chase();
-      if (walkTo === null) chase();
+    if (s.t > 18) { endPlay(s.kicks > 0); return; }
+    if (busy !== 'play' || !grounded) return;
+    const gap = s.x - x;
+    const corner = Math.abs(x - clamp(s.x, ...bounds(floor))) < 2;
+    if (s.cool <= 0 && (Math.abs(gap) < W * .55 || corner) && s.y > floor.y - s.r - 26) {
+      s.kicks++; s.cool = .48;
+      dir = s.x < floor.left + W * 1.4 ? 1 : s.x > floor.right - W * 1.4 ? -1 : gap > 0 ? 1 : -1;
+      s.vx = dir * rand(240, 400); s.vy = -rand(350, 570);
+      retrigger('is-swipe'); puff('note', 1);
+      if (s.kicks >= 4) { endPlay(true); return; }
     }
-    return true;
+    if (Math.abs(gap) > W * .45 && !corner) chase();
+    else if (walkTo !== null) { walkTo = null; speed = 0; restPose(); }
   }
   function endPlay(won) {
     if (!ballState) return;
-    ballState = null; walkTo = null; busy = '';
-    ball.classList.add('is-out'); setTimeout(() => { ball.hidden = true; }, 400);
-    if (won) { gain(-6, 15, -12, 5); setPose('happy', 2, 1300); puff('heart', 3); say(line('caught')); }
+    ballState = null; walkTo = null; busy = ''; speed = 0; setGait('walk');
+    ball.classList.add('is-out'); setTimeout(() => { if (!ballState) ball.hidden = true; }, 360);
+    if (won) { gain(-6, 15, -12, 10, 'play'); setPose('happy', 2, 1300); puff('heart', 3); say(line('caught')); }
     else restPose();
   }
   function stopPlay() { if (ballState) endPlay(false); if (wandState) endWand(); }
-  ball.addEventListener('pointerdown', event => {
-    if (!ballState) return;
-    event.preventDefault(); ball.setPointerCapture(event.pointerId);
-    ballState.held = true; ballState.px = event.clientX; ballState.py = event.clientY; ballState.pt = performance.now();
+  ball.addEventListener('pointerdown', e => {
+    const s = ballState; if (!s || s.held || e.button !== 0) return;
+    e.preventDefault(); ball.setPointerCapture(e.pointerId);
+    s.held = true; s.id = e.pointerId; s.track = physics.tracker(e.clientX, e.clientY, e.timeStamp);
+    walkTo = null; speed = 0; restPose();
   });
-  ball.addEventListener('pointermove', event => {
-    const s = ballState; if (!s?.held) return;
-    const dt = Math.max(1, performance.now() - s.pt) / 1000;
-    s.vx = (event.clientX - s.px) / dt * .6; s.vy = (event.clientY - s.py) / dt * .6;
-    s.x = event.clientX; s.y = event.clientY; s.px = event.clientX; s.py = event.clientY; s.pt = performance.now();
-    kick();
+  ball.addEventListener('pointermove', e => {
+    const s = ballState; if (!s?.held || s.id !== e.pointerId) return;
+    const z = world(s.r);
+    s.x = clamp(e.clientX, z.left, z.right); s.y = clamp(e.clientY, z.top, z.bottom);
+    s.track(s.x, s.y, e.timeStamp);
   });
-  ball.addEventListener('pointerup', () => { if (ballState) { ballState.held = false; ballState.vx = clamp(ballState.vx, -900, 900); ballState.vy = clamp(ballState.vy, -900, 900); chase(); kick(); } });
+  function releaseBall(e) {
+    const s = ballState; if (!s?.held || s.id !== e.pointerId) return;
+    const v = s.track(s.x, s.y, e.timeStamp);
+    s.held = false; s.vx = e.type === 'pointerup' ? v.x * .6 : 0;
+    s.vy = e.type === 'pointerup' ? v.y * .6 : 0;
+    chase(); kick();
+  }
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) ball.addEventListener(type, releaseBall);
 
   /* ---------- pointer: click, drag, rub ---------- */
-  hit.addEventListener('pointerdown', event => {
-    if (event.button !== 0) return;
-    down = {x: event.clientX, y: event.clientY, ox: event.clientX - x, oy: event.clientY - y, t: performance.now(), moved: false, lx: event.clientX};
-    hit.setPointerCapture(event.pointerId);
+  hit.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || down || morphing) return;
+    down = {id: e.pointerId, x: e.clientX, y: e.clientY, ox: e.clientX - x, oy: e.clientY - y,
+      t: e.timeStamp, moved: false, track: physics.tracker(x, y, e.timeStamp)};
+    hit.setPointerCapture(e.pointerId);
   });
   hit.addEventListener('pointermove', event => {
     lastActive = now();
     if (down) {
-      if (!down.moved && Math.hypot(event.clientX - down.x, event.clientY - down.y) > 6 && !tucked && !(asleep && S.out.exhausted)) {   // passed out, she is too heavy to pick up (a click still pats her)
-        down.moved = true; dragging = true; grounded = false; walkTo = null; stopPlay(); endButterfly();
-        leaping = false; afterLand = null; setGait('walk'); setLook(0); pet.classList.remove('is-wiggling');
-        if (asleep) wake(true);
-        busy = ''; clearInterval(munchTimer); clearProps(); clearTimeout(lieTimer);
+      if (down.id !== event.pointerId) return;
+      if (!down.moved && Math.hypot(event.clientX - down.x, event.clientY - down.y) > 6 && !tucked && !S.out.exhausted) {
+        down.moved = true; dragging = true;
+        if (asleep || pendingSleep) wake(true);
+        interrupt(); grounded = false;
         closeMenu(); setPose('drag'); pet.classList.add('is-dragging');
-        say(line('drag'), {ms: 1600}); interact();
+        bubble.hidden = true; interact();
       }
       if (dragging) {
-        const swing = clamp((event.clientX - down.lx) * -2.2, -30, 30);
-        down.swing = (down.swing || 0) * .6 + swing * .4; down.lx = event.clientX;
-        pet.style.setProperty('--swing', `${down.swing}deg`);
-        down.vx = (event.clientX - (down.px ?? event.clientX)) / Math.max(1, performance.now() - (down.pt ?? performance.now())) * 1000;
-        down.vy = (event.clientY - (down.py ?? event.clientY)) / Math.max(1, performance.now() - (down.pt ?? performance.now())) * 1000;
-        down.px = event.clientX; down.py = event.clientY; down.pt = performance.now();
-        x = clamp(event.clientX - down.ox, W / 2, innerWidth - W / 2); y = clamp(event.clientY - down.oy, H, innerHeight);
-        place();
+        const z = world();
+        down.tx = clamp(event.clientX - down.ox, z.left, z.right);
+        down.ty = clamp(event.clientY - down.oy, z.top, z.bottom);
+        down.track(down.tx, down.ty, event.timeStamp);
+        if (motion()) kick();
+        else { x = down.tx; y = down.ty; place(); }
       }
       return;
     }
@@ -1088,29 +1311,30 @@
       }
     }
   });
-  hit.addEventListener('pointerup', event => {
-    if (!down) return;
-    const wasDrag = down.moved, d = down; down = null;
-    pet.classList.remove('is-dragging'); pet.style.setProperty('--swing', '0deg');
-    if (wasDrag) {
-      dragging = false; dropFrom = y;
-      vx = clamp(d.vx || 0, -900, 900) * .5; vy = clamp(d.vy || 0, -700, 700) * .4;
-      const below = floors().filter(fl => fl.y >= y - 1).sort((p, q) => p.y - q.y)[0];
-      if (!motion() || !below) { const target = below || floors().at(-1); y = target.y; floorKind = target.kind; grounded = true; x = clamp(x, ...bounds(target)); restPose(); place(); }
-      else { setPose('fall'); kick(); }
-      event.preventDefault();
+  function releasePet(e, cancelled = false) {
+    if (!down || (e && e.pointerId !== down.id)) return;
+    const d = down; down = null;
+    if (d.moved) {
+      dragging = false;
+      pet.classList.remove('is-dragging');
+      const v = cancelled ? {x:0,y:0} : d.track(d.tx,d.ty,e.timeStamp);
+      const z = world();
+      x = clamp(d.tx, z.left, z.right); y = dropFrom = clamp(d.ty, z.top, z.bottom);
+      vx = v.x * .48; vy = v.y * .36;
+      if (!motion() || cancelled) {
+        y = floor.y; grounded = true; vx = vy = swing = 0; restPose(); place();
+      } else { setPose('fall'); kick(); }
+      if (e?.cancelable) e.preventDefault();
       return;
     }
-    if (tucked) { say(tuck(false), {ms: 2000}); return; }
-    const stamp = now();
-    pokes = pokes.filter(p => stamp - p < 2500); pokes.push(stamp);
-    if (pokes.length >= 5) { pokes = []; poke(); return; }
-    if (d && performance.now() - d.t < 450) toggleMenu();
-    say(patReact(false), {ms: 2200});
-  });
-  hit.addEventListener('pointercancel', () => { down = null; dragging = false; pet.classList.remove('is-dragging'); grounded = false; dropFrom = y; kick(); });
-  hit.addEventListener('dblclick', event => { event.preventDefault(); closeMenu(); say(trick()); });
-  hit.addEventListener('contextmenu', event => { event.preventDefault(); toggleMenu(true); });
+    if (cancelled || !e) return;
+    if (e.timeStamp - d.t >= 450) say(patReact(false), {ms: 2200});
+    else toggleMenu();
+  }
+  hit.addEventListener('pointerup', e => releasePet(e));
+  for (const type of ['pointercancel','lostpointercapture']) hit.addEventListener(type, e => releasePet(e, true));
+  hit.addEventListener('dblclick', event => { event.preventDefault(); closeMenu(); say(act('trick')); });
+  hit.addEventListener('contextmenu', event => { event.preventDefault(); if (!dragging && !down) toggleMenu(true); });
   hit.addEventListener('click', event => { if (event.detail === 0) toggleMenu(); });
 
   /* ---------- action menu ---------- */
@@ -1133,17 +1357,11 @@
     menu.querySelectorAll('.menu-xp').forEach(el => { el.querySelector('.xp-bar b').style.width = `${into / span * 100}%`; el.querySelector('.xp-text').textContent = rc().xp(Math.round(into), span); });
   }
   function paintMenu() {
-    const sw = menu.querySelector('[data-pet-act="sleep"], [data-pet-act="wake"]');
-    if (sw && sw.dataset.petAct !== (asleep ? 'wake' : 'sleep')) {
-      const had = document.activeElement === sw;
-      renderMenu(); placeMenu();
-      if (had) menu.querySelector(`[data-pet-act="${asleep ? 'wake' : 'sleep'}"]`)?.focus({preventScroll: true});
-      return;
-    }
+    if (menu.dataset.state !== menuState()) { refreshMenu(); return; }
     const head = menu.querySelector('.menu-head small');
     if (head) head.textContent = t().moodWords[moodKey()];
     const alert = menu.querySelector('.menu-alert');
-    if (alert) alert.textContent = needAlert();
+    if (alert) alert.textContent = careTips();
     menu.querySelector('.menu-avatar')?.setAttribute('data-face', asleep ? 2 : S.mood > 70 ? 1 : 0);
     if (!menu.querySelector('[data-need], .menu-xp')) return;   // outfit / settings tabs keep `shown`, so the bars glide on the way back
     const from = {...(shown || S)}, ms = app.motion('ui') ? 700 : 0, t0 = performance.now();
@@ -1158,34 +1376,156 @@
   }
   /* The menu keeps one compact height: four tabs instead of sections that expand downwards. */
   const TABS = {en: {act: 'Play', lv: 'Levels', wear: 'Outfits', set: 'Settings'}, 'zh-TW': {act: '互動', lv: '等級', wear: '換裝', set: '設定'}, 'zh-CN': {act: '互动', lv: '等级', wear: '换装', set: '设置'}};
+  const choices = {
+    feed: ['fish', 'taiyaki', 'cake'],
+    play: ['yarn','chase','wand','jump','run','butterfly','roll'],
+    trick: ['spin','guitar','dance','piano','violin','encore']
+  };
+  const girlOnly = () => tr('Switch to catgirl for instruments.', '切換成貓娘就能演奏樂器。','切换成猫娘就能演奏乐器。');
+  const movementHint = () => tr('Enable motion and turn off Stay in settings.','請開啟角色動作，並關閉「待在原地」。','请开启动作，并关闭「待在原地」。');
+  function choiceName(id) {
+    const r = REWARDS.find(r => r.id === id);
+    if (r) return rewardName(r);
+    const names = {fish: ['Dried fish','小魚乾','小鱼干'], yarn: ['Yarn ball','毛線球','毛线球'], chase: ['Kick a ball','踢球','踢球'],
+      guitar: ['Guitar','彈吉他','弹吉他'], spin: ['Spin','轉圈','转圈'], jump: ['Double hop','連跳','连跳'], run: ['Sprint','短跑','短跑'], butterfly: ['Chase a butterfly','追蝴蝶','追蝴蝶'], roll: ['Roll over','翻肚肚','翻肚肚']};
+    return tr(...names[id]);
+  }
+  function available(id) {
+    if (['piano','violin','guitar','encore'].includes(id) && form === 'cat') return girlOnly();
+    if (id === 'roll' && form !== 'cat') return cl('toCatBtn');
+    if (['chase','butterfly','jump','run'].includes(id) && (stay || !motion())) return movementHint();
+    return '';
+  }
+  function favorite(group) {
+    const id = app.store.get('yuki-fav-' + group, '');
+    return choices[group]?.includes(id) && unlocked(id) && !available(id) ? id : '';
+  }
+  function rewardText(id) {
+    const detail = {
+      fish: '+35', taiyaki: '+42', cake: '+49',
+      dance: tr('Dance to the beat','跟著節拍跳舞','跟着节拍跳舞'),
+      wand: tr('Guide the feather with your pointer','用手指或滑鼠引導羽毛','用手指或鼠标引导羽毛'),
+      piano: tr('Play the toy piano','玩具鋼琴獨奏','玩具钢琴独奏'),
+      guitar: tr('Acoustic chords','木吉他和弦','木吉他和弦'),
+      violin: tr('Ode to Joy','演奏歡樂頌','演奏欢乐颂'),
+      encore: tr('Piano followed by violin','鋼琴與小提琴接力演出','钢琴与小提琴接力演出'),
+      aura: tr('Shimmer at 80+ mood','心情達 80 時閃耀','心情达到 80 时闪耀'),
+      gold: tr('Wear a golden nameplate','戴上專屬金色名牌','戴上专属金色名牌'),
+      footprints: tr('Leave tiny paws as you walk','走動時留下小腳印','走动时留下小脚印'),
+      sakura: tr('Petals after a performance','表演結束時飄落花瓣','表演结束时飘落花瓣')
+    };
+    if (choices.feed.includes(id)) return t().stats.food + ' ' + detail[id] + ' · +8 XP';
+    if (choices.trick.includes(id)) return id === 'encore' ? detail.encore + ' · +12 XP' : (detail[id] ? detail[id] + ' · ' : '') + '+6 XP';
+    if (['jump','run','butterfly'].includes(id)) return '+6 XP';
+    if (['roll','yarn','chase','wand'].includes(id)) return (detail[id] ? detail[id] + ' · ' : '') + (id === 'wand' || id === 'chase' ? '+10 XP' : '+8 XP');
+    return detail[id] || '';
+  }
+  const stars = () => tr('Pin as default','設為首選','设为首选');
+  const go = () => tr('Use','使用','使用');
+  function itemRow(id, group, levels = false) {
+    const r = REWARDS.find(x => x.id === id);
+    const locked = !unlocked(id), effect = r?.kind === 'effect';
+    const pinned = favorite(group) === id;
+    const symbols = {fish:'🐠', yarn:'🧶', spin:'🌀', guitar:'🎸', chase:'⚽', jump:'🐇', run:'💨', butterfly:'🦋', roll:'🐈'};
+    const info = locked ? `Lv ${r.lv}<br>${tr('Need ','差 ','差 ')}${xpFor(r.lv) - S.xp} XP` :
+      effect ? effectsOn(id) ? tr('On','開啟','开启') : tr('Off','關閉','关闭') :
+      available(id) ? tr('Setup','設定','设置') : go();
+    const favoriteBtn = levels || locked || available(id) ? '' :
+      `<button type="button" class="y-pin" data-favorite="${group}:${id}" aria-pressed="${pinned}" aria-label="${stars()} · ${esc(choiceName(id))}" title="${stars()}">${pinned ? '★' : '☆'}</button>`;
+    return `<div class="reward ${locked ? 'is-locked' : 'is-on'}${r?.lv === level()+1 ? ' is-next' : ''}">
+      <button type="button" class="y-use" data-use="${group}:${id}" ${locked ? 'disabled' : effect ? `aria-pressed="${effectsOn(id)}"` : ''}>
+        <span class="reward-icon" aria-hidden="true">${r?.icon || symbols[id]}</span>
+        <span><b>${esc(choiceName(id))}</b><small>${levels && !locked ? 'Lv '+r.lv+' · ' : ''}${esc(rewardText(id))}</small></span>
+        <em>${locked ? '🔒 ' : ''}${info}</em>
+      </button>${favoriteBtn}</div>`;
+  }
+  function careTips() {
+    const a = t().petActions;
+    if (needAlert()) return needAlert();
+    if (asleep) return tr('Resting · energy +9/min','睡眠中，每分鐘恢復 9 點體力','睡眠中，每分钟恢复 9 点体力');
+    if (busy === 'lie') return tr('Resting · energy +4/min','趴著休息，每分鐘恢復 4 點體力','趴着休息，每分钟恢复 4 点体力');
+    if (suggestedAct()) return tr('Try ','現在可以','现在可以') + a[suggestedAct()];
+    return '';
+  }
+  function menuState() {
+    return [!!(asleep || pendingSleep), level(), moodKey(), S.food > 92, S.energy < 15, busy,!!asleep, form, motion(), stay].join('/');
+  }
+  function refreshMenu(focus) {
+    if (menu.hidden) return;
+    const body = $('.menu-body',menu), scroll = body?.scrollTop || 0;
+    const i = [...menu.querySelectorAll('button')].indexOf(document.activeElement);
+    renderMenu(); placeMenu();
+    $('.menu-body',menu).scrollTop = scroll;
+    const current = focus ? menu.querySelector(focus) : menu.querySelectorAll('button')[i];
+    current?.focus({preventScroll:true});
+  }
+  function settings() {
+    const sw = (id, on, ic, text, locked = false) =>
+      `<button type="button" class="menu-wardrobe menu-stay" data-setting="${id}" aria-pressed="${on}" ${locked ? 'disabled' : ''}>${svg(ic)}<span>${esc(text)}</span><b class="stay-switch" aria-hidden="true"><i></i></b></button>`;
+    return `<div class="menu-settings">
+      ${sw('visible', !tucked, 'heart', tr('Show Yuki','顯示 Yuki','显示 Yuki'))}
+      ${sw('motion', motion(), 'yarn', tr('Character motion','角色動作','角色动作'), reduce.matches)}
+      ${reduce.matches ? `<small>${tr('Reduced motion is on in your system.','系統已開啟減少動態效果。','系统已开启减少动态效果。')}</small>` : ''}
+      ${sw('stay', stay, 'pin', t().petActions.stay)}
+      ${sw('reminders', pref('reminders'), 'chat', tr('Care reminders','照顧提醒','照顾提醒'))}
+      ${sw('sound', soundOn(), 'note', rc().sound)}
+      <label class="y-nap-choice">${tr('Sleeping pose','睡姿','睡姿')}
+        <select data-nap>${[['auto',tr('Alternate','輪流切換','轮流切换')],['side',tr('Side sleeper','側躺','侧躺')],['hug',tr('Hug a plushie','抱玩偶','抱玩偶')]].map(([id,name]) => `<option value="${id}" ${id===app.store.get('yuki-nap','auto') ? 'selected' : ''}>${name}</option>`).join('')}</select>
+      </label>
+      <label class="y-color">${tr('Color saturation','色彩飽和度','色彩饱和度')} <output>${saturation}%</output>
+      <input type="range" min="0" max="150" step="5" value="${saturation}" data-saturation></label>
+      <button class="y-reset" type="button" data-reset>${tr('Reset display and controls','還原顯示與操作設定','还原显示与操作设置')}</button>
+    </div>`;
+  }
+  let saturation = clamp(Number(app.store.get('yuki-saturation','100')) || 0, 0, 150);
+  const colorize = () => pet.style.setProperty('--y-color', saturation / 100);
+  colorize();
+  function choicesPanel() {
+    return `<div class="y-picker"><button type="button" data-tab="act">← ${t().petActions[picker]}</button>
+      <small>${tr('☆ sets the default','☆ 設為首選','☆ 设为首选')}</small></div>
+      <div class="menu-rewards">${choices[picker].filter(id => id !== 'roll' || form === 'cat').map(id => itemRow(id, picker)).join('')}</div>`;
+  }
+  function dailyPanel() {
+    const a = t().petActions;
+    return `<section class="y-daily"><b>${tr('Daily care','每日陪伴','每日陪伴')}</b> · ${tr('First of each +8 XP','每項首次 +8 XP','每项首次 +8 XP')}
+      <div>${['pat','feed','play','trick'].map(key => `<span class="${daily().includes(key)?'earned':''}">${daily().includes(key) ? '✓' : '○'} ${a[key]}</span>`).join('')}</div></section>`;
+  }
   function renderMenu() {
     const a = t().petActions, tabs = TABS[app.locale()] || TABS.en;
-    const acts = [['pat', 'heart', a.pat], ['feed', 'fish', a.feed], ['play', 'yarn', a.play], ['lie', 'bed', a.lie],
-      [asleep ? 'wake' : 'sleep', asleep ? 'sun' : 'moon', asleep ? a.wake : a.sleep], ['trick', 'star', a.trick], ['chat', 'chat', a.chat], ['hide', 'hide', a.hide]];
+    const sleeping = asleep || pendingSleep;
+    const acts = [['pat','heart'], ['feed','fish'], ['play','yarn'], ['trick','star'], ['lie','bed'],
+      sleeping ? ['wake','sun'] : ['sleep','moon'], ['chat','chat'], ['hide','hide']];
     const lv = level(), r = rc(), next = REWARDS.find(x => x.lv > lv), tier = lv >= 10 ? 'gold' : lv >= 7 ? 3 : lv >= 4 ? 2 : 1;
     const {span, into} = xpParts(shownOf('xp'));
-    const xp = `<button type="button" class="menu-xp" data-tab="lv"><span class="xp-bar"><b style="width:${(into / span * 100).toFixed(1)}%"></b></span><span class="xp-text">${esc(r.xp(Math.round(into), span))}</span><span class="xp-next">${next ? `${esc(r.next)} ${next.icon} ${esc(r.name[next.id])} · ${r.at(next.lv)}` : esc(r.all)}</span></button>`;
-    const sw = (attr, on, ic, label) => `<button type="button" class="menu-wardrobe menu-stay" ${attr} aria-pressed="${on}">${svg(ic)}<span>${label}</span><b class="stay-switch" aria-hidden="true"><i></i></b></button>`;
-    // Refused actions stay clickable (she says why) but look faded; the care that would help is highlighted.
-    const actBtn = ([key, ic, label]) => {
-      const no = blocked(key), hint = key === suggestedAct();
-      return `<button type="button" role="menuitem" data-pet-act="${key}"${no ? ` class="is-blocked" aria-disabled="true" title="${esc(no)}"` : hint ? ' class="is-suggested"' : ''}>${svg(ic)}<span>${label}</span>${key === 'chat' && unread ? `<em>${unread}</em>` : ''}</button>`;
+    const xp = `<button type="button" class="menu-xp" data-tab="lv"><span class="xp-bar"><b style="width:${(into / span * 100).toFixed(1)}%"></b></span><span class="xp-text">${esc(r.xp(Math.round(into), span))}</span><span class="xp-next">${next ? `${esc(r.next)} ${next.icon} ${esc(rewardName(next))} · Lv ${next.lv}` : esc(r.all)}</span></button>`;
+    const actBtn = ([key, ic]) => {
+      const no = blocked(key), hint = key === suggestedAct(), fav = favorite(key);
+      return `<button type="button" data-pet-act="${key}"${no ? ` class="is-blocked" title="${esc(no)}"` : hint ? ' class="is-suggested"' : ''}>${svg(ic)}<span>${a[key]}${choices[key] ? ' ›' : ''}</span>${fav ? '<em>★</em>' : key === 'chat' && unread ? `<em>${unread}</em>` : ''}</button>`;
     };
-    const tip = needAlert();
-    const body = {
-      act: `<p class="menu-say" aria-live="polite">${esc(bubble.hidden ? line('pet_pat') : bubble.querySelector('p').textContent)}</p>
+    const tip = careTips();
+    const quick = Object.keys(choices).flatMap(key => {
+      const id = favorite(key);
+      return id ? [`<button type="button" data-quick="${key}:${id}">★ ${esc(choiceName(id))}</button>`] : [];
+    });
+    if (busy && !sleeping) quick.unshift(`<button type="button" data-stop>■ ${tr('Stop','停止動作','停止动作')}</button>`);
+    let body;
+    if (menuTab === 'act') {
+      body = picker ? choicesPanel() : `
+        <div class="menu-stats">${statBar('food','is-food')}${statBar('mood','is-mood')}${statBar('energy','is-energy')}${xp}</div>
         ${tip ? `<p class="menu-alert" role="status">${esc(tip)}</p>` : ''}
-        <div class="menu-stats">${statBar('food', 'is-food')}${statBar('mood', 'is-mood')}${statBar('energy', 'is-energy')}${xp}</div>
-        <div class="menu-actions">${acts.map(actBtn).join('')}</div>`,
-      lv: `<div class="menu-stats menu-lvbox"><div class="lv-big"><b>Lv ${lv}</b><span>${esc(r.title)}</span></div>${xp}</div>
-        <div class="menu-rewards">${REWARDS.map(x => `<div class="reward${lv >= x.lv ? ' is-on' : ''}${next === x ? ' is-next' : ''}"><span class="reward-icon">${lv >= x.lv ? x.icon : '🔒'}</span><span><b>${esc(r.name[x.id])}</b><small>${esc(r.desc[x.id])}</small></span><em>${r.at(x.lv)}</em></div>`).join('')}</div>`,
-      wear: renderWardrobe(),
-      set: `<div class="menu-settings">${sw('data-stay', stay, 'pin', a.stay)}${sw('data-sound', soundOn(), 'note', esc(r.sound))}</div>`,
-    }[menuTab];
-    menu.innerHTML = `<div class="menu-head"><span class="menu-avatar" data-face="${asleep ? 2 : S.mood > 70 ? 1 : 0}"></span><div><strong>Yuki${unlocked('gold') ? `<i class="menu-title">${esc(r.best)}</i>` : ''}</strong><small>${t().moodWords[moodKey()]}</small></div><button type="button" class="menu-level tier-${tier}" data-tab="lv" title="${esc(r.title)}">♡ ${t().stats.level} ${lv}</button></div>
+        ${quick.length ? `<div class="y-quick">${quick.join('')}</div>` : ''}
+        <div class="menu-actions">${acts.map(actBtn).join('')}</div>`;
+    } else if (menuTab === 'lv') {
+      body = `<div class="menu-stats menu-lvbox"><div class="lv-big"><b>Lv ${lv}</b><span>${REWARDS.filter(x=>unlocked(x.id)).length} / ${REWARDS.length} · ${esc(r.title)}</span></div>${xp}</div>
+        ${dailyPanel()}<div class="menu-rewards">${REWARDS.map(x => itemRow(x.id, ({food:'feed',perform:'trick'})[x.kind] || x.kind, true)).join('')}</div>`;
+    } else body = menuTab === 'wear' ? renderWardrobe() : settings();
+    menu.dataset.state = menuState();
+    menu.innerHTML = `<div class="menu-head"><span class="menu-avatar" data-face="${asleep ? 2 : S.mood > 70 ? 1 : 0}"></span><div><strong>Yuki${effectsOn('gold') ? `<i class="menu-title">${esc(r.best)}</i>` : ''}</strong><small>${t().moodWords[moodKey()]}</small></div><button type="button" class="menu-level tier-${tier}" data-tab="lv" title="${esc(r.title)}">♡ Lv ${lv}</button>
+      <button type="button" data-close-menu aria-label="${tr('Close','關閉','关闭')}">${svg('close')}</button></div>
       ${Cat() ? `<button type="button" class="menu-form" data-form-toggle>${form === 'cat' ? '✨' : '🐾'}<span>${esc(cl(form === 'cat' ? 'toGirlBtn' : 'toCatBtn'))}</span></button>` : ''}
-      <div class="menu-tabs" role="tablist">${Object.entries(tabs).map(([k, label]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === menuTab}">${esc(label)}${k === 'act' && unread ? '<i></i>' : ''}</button>`).join('')}</div>
-      <div class="menu-body" data-body="${menuTab}">${body}</div>`;
+      <div class="menu-tabs" role="tablist">${Object.entries(tabs).map(([k, label]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === menuTab}" aria-controls="yuki-page">${esc(label)}${k === 'act' && unread ? '<i></i>' : ''}</button>`).join('')}</div>
+      <p class="menu-say" role="status" ${menuLine ? '' : 'hidden'}>${esc(menuLine)}</p>
+      <div class="menu-body" role="tabpanel" id="yuki-page" aria-label="${tabs[menuTab]}" data-body="${menuTab}">${body}</div>`;
     paintMenu();
   }
   // Two wardrobes, one per form. The panel opens on the current form's; picking from the other one makes her change
@@ -1219,54 +1559,123 @@
       </div>`;
   }
   function placeMenu() {
-    const box = pet.getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight;
-    let left = box.left - mw - 10;
-    if (left < 8) left = box.right + 10;
-    if (left + mw > innerWidth - 8) left = clamp(box.left + box.width / 2 - mw / 2, 8, innerWidth - mw - 8);
-    const top = clamp(box.bottom - mh, 8, innerHeight - mh - 8);
+    const mw = menu.offsetWidth, mh = menu.offsetHeight;
+    const side = W * .7 + 16;
+    let left = x - side - mw;
+    if (left < 8) left = x + side;
+    if (left + mw > innerWidth - 8) left = (innerWidth - mw) / 2;
+    const room = floor.y - H - mh - 15;
+    const above = Math.abs(left + mw / 2 - x) < mw / 2 + W / 2 && room > 8;
+    const top = clamp(above ? room : floor.y - mh, 8, innerHeight - mh - 8);
     menu.style.transform = `translate3d(${Math.round(left)}px,${Math.round(top)}px,0)`;
   }
-  function toggleMenu(force) {
-    const open = force ?? menu.hidden;
-    if (!open) { closeMenu(); return; }
-    menuTab = 'act'; wearView = ''; renderMenu(); menu.hidden = false; bubble.hidden = true; hit.setAttribute('aria-expanded', 'true');
-    menu.classList.remove('is-in'); void menu.offsetWidth; menu.classList.add('is-in');
-    placeMenu();
-    menu.querySelector('button')?.focus({preventScroll: true});
+  function openPanel(tab = 'act') {
+    if (tucked) tuck(false);
+    closeChat(); interact();
+    if (walkTo !== null || bf || ballState || wandState || leaping || !grounded) interrupt();
+    menuTab = tab; wearView = ''; picker = ''; menuLine = '';
+    renderMenu(); menu.hidden = false; bubble.hidden = true; hit.setAttribute('aria-expanded', 'true');
+    retriggerMenu();
   }
-  function closeMenu(refocus) { if (menu.hidden) return; menu.hidden = true; hit.setAttribute('aria-expanded', 'false'); if (refocus) hit.focus({preventScroll: true}); }
+  function retriggerMenu() {
+    placeMenu();
+    menu.querySelector(`.menu-tabs [data-tab="${menuTab}"]`)?.focus({preventScroll: true});
+  }
+  function toggleMenu(force) {
+    if (force ?? menu.hidden) openPanel(); else closeMenu();
+  }
+  function closeMenu(refocus) {
+    if (menu.hidden) return;
+    menu.hidden = true; picker = ''; cancelAnimationFrame(glide); hit.setAttribute('aria-expanded', 'false');
+    if (refocus) (tucked ? document.querySelector('.desk-pet') : hit)?.focus({preventScroll: true});
+  }
+  menu.addEventListener('change', event => {
+    if (!event.target.matches('[data-nap]')) return;
+    app.store.set('yuki-nap', event.target.value); chooseNap(false);
+  });
+  menu.addEventListener('input', event => {
+    if (!event.target.matches('[data-saturation]')) return;
+    saturation = event.target.valueAsNumber; colorize();
+    menu.querySelector('output').textContent = saturation + '%';
+    app.store.set('yuki-saturation', String(saturation));
+  });
   menu.addEventListener('click', event => {
-    const tab = event.target.closest('[data-tab]');
-    if (tab) { menuTab = tab.dataset.tab; renderMenu(); placeMenu(); menu.querySelector(`.menu-tabs [data-tab="${menuTab}"]`)?.focus({preventScroll: true}); return; }
-    if (event.target.closest('[data-sound]')) { app.store.set('yuki-sound', soundOn() ? '0' : '1'); if (!soundOn()) song?.stop(); renderMenu(); placeMenu(); menu.querySelector('[data-sound]')?.focus({preventScroll: true}); return; }
-    if (event.target.closest('[data-form-toggle]')) { setForm(form === 'cat' ? 'girl' : 'cat'); return; }
-    if (event.target.closest('[data-stay]')) { const text = setStay(!stay); renderMenu(); placeMenu(); say(text); menu.querySelector('[data-stay]')?.focus({preventScroll: true}); return; }
+    interact();
+    const button = event.target.closest('button'); if (!button) return;
+    const {setting, tab, use, favorite: fav} = button.dataset;
+    if (button.hasAttribute('data-stop')) { interrupt(); closeMenu(true); return; }
+    if (button.hasAttribute('data-close-menu')) { closeMenu(true); return; }
+    if (tab) { menuTab = tab; picker = ''; menuLine = ''; renderMenu(); retriggerMenu(); return; }
+    if (button.hasAttribute('data-form-toggle')) { setForm(form === 'cat' ? 'girl' : 'cat'); return; }
+    if (button.hasAttribute('data-reset')) {
+      setStay(false); setPref('sound', false); setPref('reminders', true);
+      app.store.set('yuki-nap', 'auto'); chooseNap(false);
+      saturation = 100; colorize(); app.store.set('yuki-saturation', '100');
+      for (const r of REWARDS.filter(r => r.kind === 'effect')) setPref(r.id, true);
+      for (const key of Object.keys(choices)) app.store.set('yuki-fav-' + key, '');
+      interrupt(); app.setMotion(true, 'yuki'); refreshMenu('[data-reset]'); return;
+    }
+    if (setting) {
+      if (setting === 'visible') { tuck(true); return; }
+      if (setting === 'stay') setStay(!stay);
+      if (setting === 'motion' && !reduce.matches) app.setMotion(!motion(), 'yuki');
+      if (setting === 'reminders') setPref('reminders', !pref('reminders'));
+      if (setting === 'sound') { setPref('sound', !soundOn()); if (!soundOn()) song?.mute?.(); }
+      refreshMenu(`[data-setting="${setting}"]`); return;
+    }
+    if (fav) {
+      const [group,id] = fav.split(':');
+      if (!unlocked(id)) return;
+      app.store.set('yuki-fav-' + group, favorite(group) === id ? '' : id);
+      refreshMenu(`[data-favorite="${fav}"]`); return;
+    }
+    if (use || button.dataset.quick) {
+      const selected = use || button.dataset.quick;
+      const [group, id] = selected.split(':');
+      if (!unlocked(id)) return;
+      if (group === 'effect') {
+        setPref(id, !effectsOn(id)); paintState();
+        if (effectsOn(id)) { if (id === 'sakura') petals(); else puff('star',3); }
+        refreshMenu(`[data-use="${use}"]`); return;
+      }
+      if (available(id)) {
+        if (['piano','violin','guitar','encore'].includes(id)) { say(girlOnly()); return; }
+        menuTab = 'set'; picker = ''; menuLine = movementHint(); renderMenu(); retriggerMenu(); return;
+      }
+      if (blocked(group)) { say(blocked(group)); return; }
+      closeMenu(true); say(act(selected)); return;
+    }
     const wv = event.target.closest('[data-wear-view]');
     if (wv) { wearView = wv.dataset.wearView; renderMenu(); placeMenu(); menu.querySelector(`[data-wear-view="${wearView}"]`)?.focus({preventScroll: true}); return; }
     const cw = event.target.closest('[data-cat-look],[data-cat-head],[data-cat-neck]');
     if (cw) { pickCatWear(cw); return; }
     const o = event.target.closest('[data-outfit]');
     if (o && form === 'cat') { outfitChoice = o.dataset.outfit; app.store.set('yuki-outfit', outfitChoice); loadOutfit(outfitChoice); setForm('girl', t().outfitChanged); return; }
-    if (o) { setOutfit(o.dataset.outfit); renderMenu(); say(t().outfitChanged); return; }
+    if (o) { setOutfit(o.dataset.outfit); refreshMenu(); say(t().outfitChanged); return; }
     const a = event.target.closest('[data-acc]');
     if (a && form === 'cat') { accChoice = a.dataset.acc; app.store.set('yuki-acc', accChoice); paintAccessory(); setForm('girl'); return; }
-    if (a) { setAccessory(a.dataset.acc); renderMenu(); menu.querySelector(`[data-acc="${a.dataset.acc}"]`)?.focus({preventScroll: true}); return; }
+    if (a) { setAccessory(a.dataset.acc); refreshMenu(); menu.querySelector(`[data-acc="${a.dataset.acc}"]`)?.focus({preventScroll: true}); return; }
     const b = event.target.closest('[data-pet-act]'); if (!b) return;
     const key = b.dataset.petAct;
     if (key === 'chat') { closeMenu(); openChat(); return; }
+    if (choices[key]) {
+      picker = key; menuLine = ''; renderMenu(); placeMenu();
+      menu.querySelector('.y-picker button')?.focus({preventScroll:true}); return;
+    }
     const text = act(key);
-    if (key !== 'hide') renderMenu(); else closeMenu();
-    if (text) say(text);
-    // She only falls asleep after her yawn, so the sleep button may not have turned into wake yet.
-    (menu.querySelector(`[data-pet-act="${key === 'sleep' ? 'wake' : key === 'wake' ? 'sleep' : key}"]`) || menu.querySelector(`[data-pet-act="${key}"]`))?.focus({preventScroll: true});
+    if (key !== 'hide') { refreshMenu(); if (text) say(text); }
   });
   menu.addEventListener('keydown', event => {
+    if (event.target.matches('input,select')) return;
     const items = [...menu.querySelectorAll('button')], i = items.indexOf(document.activeElement);
     const step = {ArrowRight: 1, ArrowLeft: -1, ArrowDown: 4, ArrowUp: -4}[event.key];
     if (step) { event.preventDefault(); items[(i + step + items.length) % items.length]?.focus(); }
   });
   function setOutfit(id) {
+    if (dragging || morphing) return;
+    interrupt();
     outfitChoice = id; loadOutfit(id); app.store.set('yuki-outfit', id);
+    if (asleep || !motion()) return;
     setPose('trick', 2, 1100); pet.classList.remove('is-spinning'); void pet.offsetWidth; pet.classList.add('is-spinning'); puff('star', 3, .6);
   }
   // A themed look sets both pieces; auto / none set both to that. Picked from the catgirl, she turns into the cat to wear it.
@@ -1277,7 +1686,7 @@
     const text = look ? look.line[L] || look.line.en : ids.head || ids.neck ? cl('wearLine') : '';
     if (form !== 'cat') { wearView = ''; setForm('cat', text); return; }
     renderMenu(); placeMenu(); menu.querySelector(attr)?.focus({preventScroll: true});
-    if (ids.head || ids.neck) { setPose('happy', 2, 900); puff('heart', 2); }
+    if (!busy && !asleep && (ids.head || ids.neck)) { setPose('happy', 2, 900); puff('heart', 2); }
     if (text) say(text);
   }
   function setCatWear(head, neck) {
@@ -1288,11 +1697,19 @@
   }
   function setAccessory(id) {
     accChoice = id; app.store.set('yuki-acc', id); paintAccessory();
-    if (accessoryId()) { setPose('happy', 2, 900); puff('heart', 2); }
+    if (accessoryId() && !asleep && !busy) { setPose('happy', 2, 900); puff('heart', 2); }
   }
   function act(full) {
     interact();
-    const [name, arg] = String(full).split(':');
+    let [name, arg] = String(full).split(':');
+    if (name === 'pet') name = 'pat';
+    if (dragging || morphing) return tr('One moment…', '稍等一下喔。','稍等一下哦。');
+    if (Object.hasOwn(choices,name)) {
+      if (!arg) arg = favorite(name);
+      if (arg && !choices[name].includes(arg)) return choices[name].join(' / ');
+      if (lockedLine(arg)) return lockedLine(arg);
+      if (arg && available(arg)) return available(arg);
+    }
     const no = ['wake', 'lie'].includes(name) && blocked(name);
     if (no) return refuse(no);
     switch (name) {
@@ -1301,9 +1718,10 @@
       case 'play': return startPlay(arg);
       case 'lie': return lieDown();
       case 'sleep': return sleep();
-      case 'wake': if (asleep) { wake(true); return line('pet_wake'); } setPose('happy', 2, 900); return line('pet_wake');
+      case 'wake': if (asleep || pendingSleep) wake(true); else if (!busy) setPose('happy', 2, 900); return line('pet_wake');
       case 'trick': return trick(arg);
       case 'hide': return tuck();
+      case 'off': return tuck(true);
       case 'show': return tuck(false);
       case 'poke': return poke();
       default: return '';
@@ -1509,6 +1927,7 @@
   }
   function openChat(prefill) {
     interact(); closeMenu();
+    if (walkTo !== null || ballState || wandState || bf || leaping) interrupt();
     if (chat.hidden) {
       renderChatShell();
       if (!messages.length) pushMessage({who: 'yuki', text: t().hello});
@@ -1522,7 +1941,7 @@
     renderChips();
     const input = chat.querySelector('input');
     if (prefill) send(prefill); else input.focus({preventScroll: true});
-    if (!asleep) setPose('happy', 2, 900);
+    if (!asleep && !busy && grounded) setPose('happy', 2, 900);
   }
   function placeChat() {
     if (chat.hidden || innerWidth < 720) { chat.style.right = chat.style.bottom = ''; return; }
@@ -1540,11 +1959,34 @@
     if (!on && typingEl) { typingEl.remove(); typingEl = null; }
     pet.classList.toggle('is-thinking', on);
   }
+  // Explicit requests for named activities should work identically in
+  // every chat mode, even before a language model has loaded.
+  function requestActivity(text) {
+    const q = text.toLowerCase().trim().replace(/[。！？!?.~～]+$/u, '')
+      .replace(/^(?:yuki[,， ]*|請|请|可以|幫我|帮我|我想聽|我想听|please |can you )+/u, '')
+      .replace(/(?:吧|嗎|吗|好嗎|好吗|一下| please)$/u, '');
+    const choice = [
+      [/^(?:彈|弹|演奏|來一首|来一首)?(?:木)?吉他$|^play (?:the )?(?:acoustic )?guitar$/, 'trick:guitar'],
+      [/^(?:彈|弹|演奏|來一首|来一首)?(?:鋼琴|钢琴)(?:曲)?$|^play (?:the )?piano$/, 'trick:piano'],
+      [/^(?:拉|演奏)?小提琴$|^play (?:the )?violin$/, 'trick:violin'],
+      [/^(?:安可|encore)$/, 'trick:encore'],
+      [/^(?:跳(?:個|个)?舞|dance)$/, 'trick:dance'],
+      [/^(?:吃|來個|来个)?(?:草莓)?蛋糕$|^eat (?:the )?cake$/, 'feed:cake'],
+      [/^(?:吃|來個|来个)?(?:鯛魚燒|鲷鱼烧)$|^eat (?:the )?taiyaki$/, 'feed:taiyaki'],
+      [/^(?:吃)?(?:小魚乾|小鱼干)$|^eat (?:the )?fish$/, 'feed:fish'],
+      [/^(?:玩|拋|抛)?(?:毛線球|毛线球)$|^play with yarn$/, 'play:yarn']
+    ].find(([match]) => match.test(q));
+    if (!choice) return '';
+    if (tucked) tuck(false);
+    return act(choice[1]);
+  }
   async function send(text) {
     text = String(text || '').trim().slice(0, 400);
     if (!text) return;
     pushMessage({who: 'you', text});
     gain(0, 2, 0, 1);
+    const activity = requestActivity(text);
+    if (activity) { pushMessage({who:'yuki', text:activity}); renderChips(); return; }
     typing(true);
     if (chatModel === 'llm' && LLM()?.ready() && !(await quickIntent(text)) && await sendLLM(text)) { renderChips(); return; }
     const started = performance.now();
@@ -1611,7 +2053,7 @@
     if (a.models) MODES.filter(k => k !== chatModel).forEach(k => links.push({label: `${mc()[k]} ↺`, run: () => setModel(k)}));
     if (a.styles) links.push({label: mc().styles, run: () => app.openStyles?.()});
     if (a.open) { const item = byId(a.open); if (item) openProject(item); }
-    if (a.intent.startsWith('p_') && pose !== 'sleep') setPose('happy', 2, 900);
+    if (a.intent.startsWith('p_') && !asleep && !busy && !dragging && grounded) setPose('happy', 2, 900);
     return {text: tone(a.text, a.intent), links, meta: `${mc().pro} · ${a.intent} · ${Math.round(a.confidence * 100)}%`};
   }
   async function think(raw) {
@@ -1733,8 +2175,8 @@
       }
       case 'nav_home': app.navigate('home', '', {quiet: true}); return out('nav_home');
       case 'compliment': case 'love':
-        if (S.out.sulky) { coax = 0; gain(0, 22, 0, 4); setPose('pet', 4, 1600); puff('heart', 4); return {text: nl('sulkyOut')}; }   // a kind word wins her over
-        gain(0, 6, 0, 3); setPose('happy', 2, 1200); puff('heart', 4); return out(intent);
+        if (S.out.sulky) { coax = 0; gain(0, 22, 0, 4); if (!busy && !asleep) setPose('pet', 4, 1600); puff('heart', 4); return {text: nl('sulkyOut')}; }   // a kind word wins her over
+        gain(0, 6, 0, 3); if (!busy && !asleep) setPose('happy', 2, 1200); puff('heart', 4); return out(intent);
       case 'happy': trick(); return out('happy');
       case 'insult': poke(); return out('insult');
       case 'comfort': puff('heart', 2); gain(0, 2); return out('comfort');
@@ -1744,6 +2186,11 @@
   }
   async function ask(text, {source} = {}) {
     interact();
+    const activity = requestActivity(text);
+    if (activity) {
+      if (source === 'terminal') messages.push({who:'you', text}, {who:'yuki', text:activity});
+      return {text: activity, links: []};
+    }
     if (LLM()?.ready() && !(await quickIntent(text))) {
       try {
         const r = await LLM().reply({text, history: llmHistory, now: llmNow()});
@@ -1766,11 +2213,11 @@
 
   /* ---------- notifications & neglect ---------- */
   function notify(text, {pose: p = 'happy', actions} = {}) {
-    if (!text) return;
-    if (!asleep) setPose(p, p === 'happy' ? 2 : undefined, 1200);
+    if (!text || tucked) return;
+    if (!asleep && !busy && !dragging && grounded && !leaping && walkTo === null) setPose(p, p === 'happy' ? 2 : undefined, 1200);
     say(text, {actions, ms: 8000});
     pushMessage({who: 'yuki', text, unread: chat.hidden});
-    if (chat.hidden) { pet.classList.remove('is-calling'); void pet.offsetWidth; pet.classList.add('is-calling'); }
+    if (chat.hidden && !busy && grounded && !asleep && !dragging) { pet.classList.remove('is-calling'); void pet.offsetWidth; pet.classList.add('is-calling'); }
   }
   function nudge() {
     nudges++;
@@ -1784,10 +2231,8 @@
   }
   setInterval(() => {
     const stamp = now();
-    S.food = clamp(S.food - (asleep ? .15 : .3), 0, 100);
-    S.energy = clamp(S.energy + (asleep ? (S.out.exhausted ? 3.2 : 1.6) : -.15), 0, 100);   // passed out, she recovers twice as fast
-    if (stamp - lastInteract > 120000) S.mood = clamp(S.mood - .2, 0, 100);
-    if (S.out.starving) S.mood = clamp(S.mood - .3, 0, 100);   // hunger makes her grumpy: left unfed, she ends up sulking too
+    if (document.hidden || tucked || dragging) return;
+    advance(stamp);
     if (asleep && S.energy >= 100 && stamp - sleptAt > 120000 && stamp - lastActive < 60000) { wake(false); }
     onNeeds(checkNeeds());
     save(); paintState();
@@ -1795,27 +2240,51 @@
     if (!asleep && !busy && stamp - lastActive > 360000) { sleep(); return; }
     // Only speak up after about five minutes without attention, then back off further each time.
     const gap = 300000 * Math.pow(1.6, nudges);
-    if (!asleep && !tucked && chat.hidden && stamp - lastInteract > gap && stamp - lastActive < 60000) nudge();
-  }, 15000);
-  setInterval(() => { if (unlocked('aura') && S.mood > 80 && !asleep && !tucked && !dragging && !document.hidden && motion()) puff('star', 1, 1.3); }, 6500);
+    if (!asleep && !busy && !quiet() && chat.hidden && menu.hidden && stamp - lastInteract > gap && stamp - lastActive < 60000) nudge();
+  }, 5000);
+  function petals() {
+    if (!motion() || tucked || !effectsOn('sakura')) return;
+    for (let i = 0; i < 10; i++) {
+      const p = document.createElement('i');
+      p.className = 'y-petal';
+      p.style.left = rand(-25,125) + '%';
+      p.style.setProperty('--dx', rand(-32,32) + 'px');
+      p.style.animationDelay = i * 75 + 'ms';
+      fxLayer.append(p); setTimeout(() => p.remove(), 2600);
+    }
+  }
+  setInterval(() => { if (effectsOn('aura') && S.mood >= 80 && !busy && !asleep && !dragging) puff('star', 1, 1.3); }, 4500);
   ['pointermove', 'keydown', 'scroll', 'wheel', 'touchstart'].forEach(type => window.addEventListener(type, () => { lastActive = now(); }, {passive: true, capture: true}));
   let titleTimer;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      hiddenAt = now();
-      titleTimer = setTimeout(() => { titleBackup = document.title; document.title = `(${unread + 1}) ♡ ${line('titleNudge')}`; }, 300000);
+      hiddenAt = now(); releasePet(null, true);
+      if (song) interrupt();
+      if (ballState?.held) ballState.held = false;
+      cancelAnimationFrame(raf); last = raf = accumulator = 0;
+      if (!tucked) { advance(hiddenAt); save(); }
+      if (!quiet()) titleTimer = setTimeout(() => { titleBackup = document.title; document.title = `(${unread + 1}) ♡ ${line('titleNudge')}`; }, 300000);
     } else {
       clearTimeout(titleTimer);
       if (titleBackup) { document.title = titleBackup; titleBackup = ''; }
       const minutes = Math.round((now() - hiddenAt) / 60000);
-      if (hiddenAt && minutes >= 5 && !S.out.exhausted) { if (asleep) wake(true); notify(line('welcomeBack', {minutes})); }
+      advance(now(), true); onNeeds(checkNeeds()); save(); paintState(); reground(); kick();
+      if (!quiet() && hiddenAt && minutes >= 5 && !asleep && !S.out.exhausted) notify(line('welcomeBack', {minutes}));
       hiddenAt = 0;
     }
   });
 
   /* ---------- state painting & app events ---------- */
   function paintState() {
-    document.querySelectorAll('[data-action="companion"]').forEach(el=>el.setAttribute('aria-pressed',String(!tucked)));
+    document.querySelectorAll('[data-action="companion"]').forEach(el => {
+      const label = 'Yuki · ' + (tucked ? t().petActions.show : t().petActions.hide);
+      el.setAttribute('aria-pressed', String(!tucked));
+      el.setAttribute('aria-label',label); el.title = label;
+    });
+    const tag = $('.yuki-nameplate');
+    tag.hidden = !effectsOn('gold');
+    tag.textContent = '♛ Yuki · ' + level();
+    pet.classList.toggle('is-radiant', effectsOn('aura') && S.mood >= 80 && !asleep);
     const key = moodKey(), word = t().moodWords?.[key] || key;
     pet.dataset.mood = key;
     hit.setAttribute('aria-label', `${t().petLabel} ${word}.`);
@@ -1850,7 +2319,7 @@
     const {view, id, quiet} = event.detail;
     renderChips();
     if (id) markSeen(id);
-    if (quiet || asleep || tucked || busy === 'eat') return;
+    if (quiet || asleep || tucked || busy || dragging || !grounded || !menu.hidden) return;
     interact();
     say(pageLine(view, byId(id)));
     dir = -1; place();
@@ -1862,7 +2331,7 @@
   window.addEventListener('niansia:showcase', event => {
     const {id, key, vars = {}, mood} = event.detail || {}, name = `sc-${id}-${key}`, seen = name + JSON.stringify(vars);
     const text = line(name, vars);
-    if (!text || saidMoments.has(seen) || now() - lastMoment < 5000 || asleep || tucked || busy === 'eat' || !chat.hidden || !menu.hidden) return;
+    if (!text || saidMoments.has(seen) || now() - lastMoment < 5000 || asleep || tucked || busy || dragging || !grounded || !chat.hidden || !menu.hidden) return;
     saidMoments.add(seen); lastMoment = now(); interact();
     say(text);
     if (mood === 'bad') { if (motion()) restart('is-hop'); puff('sweat', 1); }
@@ -1873,19 +2342,34 @@
     let done = '1'; try { done = sessionStorage.getItem('niansia-yuki-night'); } catch {}
     if (done || daypart() !== 'night') return;
     setTimeout(() => {
-      if (daypart() !== 'night' || asleep || tucked || !chat.hidden || !menu.hidden) return;
+      if (daypart() !== 'night' || busy || asleep || quiet() || !chat.hidden || !menu.hidden) return;
       try { sessionStorage.setItem('niansia-yuki-night', '1'); } catch {}
       say(line('lateNight')); setPose('yawn', 3, 1500); puff('zzz', 1);
     }, delay);
   }
   window.addEventListener('niansia:daypart', () => nightNudge(4000));
-  window.addEventListener('niansia:theme', () => { if (!asleep) { setPose('happy', 2, 900); puff('star', 2, .5); } });
+  window.addEventListener('niansia:theme', () => { if (!asleep && !busy && !dragging && grounded && !tucked) { setPose('happy', 2, 900); puff('star', 2, .5); } });
   window.addEventListener('niansia:locale', () => { if (!chat.hidden) renderChatShell(); if (!menu.hidden) renderMenu(); paintState(); });
   window.addEventListener('niansia:festival', () => { loadOutfit(outfitChoice); paintAccessory(); paintCatWear(); if (!menu.hidden) renderMenu(); const l = festivalLine(); if (l) say(l); });
-  window.addEventListener('niansia:shell', () => requestAnimationFrame(() => { reground(); paintState(); }));
+  const layoutObserver = new ResizeObserver(() => reground());
+  function observeLayout() {
+    layoutObserver.disconnect();
+    document.querySelectorAll('.terminal-window,.command-area').forEach(el => layoutObserver.observe(el));
+    reground();
+  }
+  window.addEventListener('niansia:shell', () => requestAnimationFrame(() => { observeLayout(); paintState(); }));
   window.addEventListener('niansia:layout', () => requestAnimationFrame(reground));
-  window.addEventListener('niansia:motion', () => { if (!motion()) { walkTo = null; stopPlay(); } });
+  window.addEventListener('niansia:motion', () => {
+    if (!motion()) {
+      releasePet(null,true); interrupt();
+      cancelAnimationFrame(raf); raf = last = accumulator = 0;
+      fxLayer.replaceChildren(); document.querySelectorAll('.yuki-print,.cat-smoke').forEach(el => el.remove());
+    }
+    zzz();
+    if (!menu.hidden) refreshMenu();
+  });
   window.addEventListener('resize', reground);
+  window.addEventListener('pagehide', () => { if (!document.hidden) { advance(now()); save(); } });
   window.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     if (!menu.hidden) { event.preventDefault(); event.stopImmediatePropagation(); closeMenu(true); }
@@ -1895,21 +2379,26 @@
 
   function setStay(on) {
     stay = !!on; app.store.set('yuki-stay', stay ? '1' : '0'); pet.classList.toggle('is-staying', stay);
-    if (stay && walkTo !== null) { walkTo = null; onArrive = null; setGait('walk'); restPose(); }
+    if (stay && (walkTo !== null || leaping || ballState || bf || wandState || slide)) interrupt();
+    if (!menu.hidden) refreshMenu();
     return stay ? t().stayOn : t().stayOff;
   }
   pet.classList.toggle('is-staying', stay);
-  // Local testing only (scratchpad yuki_needs_test.py): set her needs directly, since a reload lifts fullness to 20 at least.
+  // Only on a local preview. Exercise real transitions and inspect the physical bounds.
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.YUKI_TEST = {
-    needs: patch => { Object.assign(S, patch); onNeeds(checkNeeds()); save(); paintState(); return {...S, out: {...S.out}}; },
-    state: () => ({...S, out: {...S.out}, asleep, mood: moodKey(), coax})
+    needs: patch => { Object.assign(S, patch); lastCare = now(); onNeeds(checkNeeds()); save(); paintState(); return {...S, out: {...S.out}}; },
+    state: () => ({...S, out: {...S.out}, asleep, mood: moodKey(), happiness: S.mood, coax,
+      x,y,W,H,vx,vy,slide,grounded,dragging,walkTo,leaping,pose,busy,world:world(),swing,form,tucked,speed,
+      ball: ballState && {x: ballState.x, y: ballState.y, held: !!ballState.held, ...world(ballState.r)}})
   };
 
   window.YUKI = {
+    openPanel, visible: () => !tucked,
     stay: on => on === undefined ? stay : setStay(on),
-    walkTo: target => walk(clamp(target, ...bounds(floorOf(floorKind)))), stretch,
+    walkTo: target => { if (!busy && !asleep && !stay && !leaping) walk(target); },
+    stretch: () => { if (!busy && !asleep && !dragging && grounded) stretch(); },
     move(name) {
-      if (asleep && S.out.exhausted) return false;
+      if (!motion() || blocked('play') || !unlocked(name) || (stay && ['run','jump','butterfly','cute','pounce'].includes(name))) return false;
       if (asleep) wake(true);
       if (busy || dragging || tucked || !grounded || leaping) return false;
       walkTo = null; onArrive = null; setGait('walk');
@@ -1920,7 +2409,7 @@
     setOutfit, setAccessory, festivalLine, outfit: () => outfitChoice, accessory: () => accChoice,
     catWear: () => ({head: catHead, neck: catNeck, worn: catWearIds()}), setCatWear,
     form: () => form, setForm, meow: () => setForm(form === 'cat' ? 'girl' : 'cat'),
-    level, rewards: () => REWARDS.map(r => ({...r, unlocked: level() >= r.lv, name: rc().name[r.id]})),
+    level, rewards: () => REWARDS.map(r => ({...r, unlocked: level() >= r.lv, name: rewardName(r)})),
     offer: (text, actions) => { if (tucked || asleep) { pushMessage({who: 'yuki', text, links: actions}); return; } say(text, {ms: 12000, actions}); pushMessage({who: 'yuki', text, links: actions}); },
     act, ask, say: (text, kind) => { if (kind === 'poke') poke(); say(text); pushMessage({who: 'yuki', text}); }, openChat, closeChat,
     asleep: () => asleep, dragging: () => dragging,
@@ -1945,19 +2434,23 @@
   pet.dataset.pose = 'idle'; setFrame(0);
   tucked = app.store.get('yuki-tucked', '1') === '1';
   pet.classList.toggle('is-tucked', tucked);
-  checkNeeds();   // a need that recovered while she was away ends quietly; one still empty carries on
+  asleep = !!S.sleeping || !!S.out.exhausted;
+  advance(now(), true);
+  checkNeeds();
+  asleep = S.out.exhausted || (asleep && S.energy < 100);
+  if (asleep) { sleptAt = now(); setPose('sleep'); zzz(); }
+  observeLayout();
   requestAnimationFrame(() => {
     reground();
     setTimeout(showWhenReady, 3000); // loadOutfit (or the cat's sheet) shows her once the look has loaded
     blink(); schedule(); paintState();
-    if (S.out.exhausted) setTimeout(() => { if (!asleep) sleep(); }, 2600);   // still worn out: back to sleep after saying hello
     const fest = festival(), greetedKey = app.store.get('yuki-fest-greeted', '');
     const part = daypart();
     let greet = S.visits === 1 ? line('firstVisit')
       : line(part === 'night' ? 'returningNight' : part === 'dawn' || part === 'morning' ? 'returningMorning' : 'returning', {visits: S.visits});
     nightNudge(45000);
     if (fest && greetedKey !== fest.key + app.locale()) { greet = festivalLine(fest); app.store.set('yuki-fest-greeted', fest.key + app.locale()); }
-    setTimeout(() => { if (!tucked) say(greet, {ms: 6000}); pushMessage({who: 'yuki', text: greet}); }, 1400);
+    setTimeout(() => { if (!quiet() && menu.hidden && !busy && !asleep && grounded) { say(greet, {ms: 6000}); pushMessage({who: 'yuki', text: greet}); } }, 1400);
   });
   save();
   // Warm the chat model (~80 KB) once the page has finished loading, so it never competes with the first paint; with
