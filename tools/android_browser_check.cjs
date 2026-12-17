@@ -57,9 +57,8 @@ async function checkPage(page) {
   await page.evaluate(() => window.NIANSIA_APP.setMotion(false));
 
   const menu = page.locator('[data-language-menu]');
-  const select = page.locator('.locale-option [data-locale-select]');
   const label = page.locator('.locale-option span').first();
-  const custom = await menu.isVisible();
+  await menu.waitFor();
   const languages = [['zh-TW','繁','首頁'], ['zh-CN','简','首页'], ['en','EN','Home']];
   for (const [theme, skin] of [['dark','off'], ['glass-night','halloween'],
     ['glass-night','christmas'], ['dark','nye'], ['dark','newyear'], ['dark','off']]) {
@@ -73,26 +72,19 @@ async function checkPage(page) {
     }, [theme, skin]);
     let worst = Infinity;
     for (const [lang,abbr,home] of languages) {
-      if (custom) await menu.tap();
-      const options = custom ? page.locator('[data-language-option]:visible') : select.locator('option');
-      if (custom) {
-        await options.first().waitFor();
-        assert.ok(await options.evaluateAll(items => items.every(item => {
-          const box = item.getBoundingClientRect();
-          return box.left >= -1 && box.right <= innerWidth + 1 &&
-            box.top >= -1 && box.bottom <= innerHeight + 1 &&
-            item.scrollWidth <= item.clientWidth + 1;
-        })), 'Language choices must fit the screen');
-      }
+      await menu.tap();
+      const options = page.locator('[data-language-option]:visible');
+      await options.first().waitFor();
+      assert.ok(await options.evaluateAll(items => items.every(item => {
+        const box = item.getBoundingClientRect();
+        return box.left >= -1 && box.right <= innerWidth + 1 &&
+          box.top >= -1 && box.bottom <= innerHeight + 1 &&
+          item.scrollWidth <= item.clientWidth + 1;
+      })), 'Language choices must fit the screen');
       const ratios = await options.evaluateAll(contrast);
       assert.equal(ratios.length, languages.length, 'Missing language choices');
-      if (custom) {
-        await page.locator('[data-language-option="' + lang + '"]').tap();
-        await options.first().waitFor({state:'hidden'});
-      } else {
-        await select.selectOption(lang);
-        assert.equal(await select.inputValue(), lang);
-      }
+      await page.locator('[data-language-option="' + lang + '"]').tap();
+      await options.first().waitFor({state:'hidden'});
       await page.waitForFunction(lang => document.documentElement.lang === lang, lang);
       await label.waitFor();
       assert.equal((await label.innerText()).trim(), abbr);
@@ -110,7 +102,7 @@ async function checkPage(page) {
       });
       assert.deepEqual(state, {theme,skin,lang,scheme:['christmas','newyear'].includes(skin) ? 'light' : 'dark', overflow:false});
     }
-    console.log({theme, skin, custom, locales:languages.length, minContrast:worst.toFixed(2)});
+    console.log({theme, skin, locales:languages.length, minContrast:worst.toFixed(2)});
   }
   assert.deepEqual(errors, []);
 }

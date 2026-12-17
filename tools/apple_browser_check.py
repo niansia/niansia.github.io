@@ -5,6 +5,7 @@ import json
 import queue
 import re
 import subprocess
+import time
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -23,9 +24,17 @@ window.addEventListener('DOMContentLoaded', async () => {
   };
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
   const check = (ok, message) => { if (!ok) throw new Error(message); };
-  const ctx = document.createElement('canvas').getContext('2d');
-  function luminance() {
-    const [r,g,b] = Array.from(ctx.getImageData(0,0,1,1).data, x => {
+  // Composite CSS sRGB layers directly. Reading a canvas backing store may
+  // fail in Safari when a CI runner has no accelerated display.
+  function over(base, color) {
+    const srgb = color.startsWith('color(srgb ');
+    check(srgb || /^rgba?\(/.test(color), 'Unsupported color ' + color);
+    const channels = color.match(/[\d.]+(?:e-?\d+)?/g).map(Number);
+    const a = channels[3] ?? 1;
+    return base.map((x,i) => x*(1-a) + a*channels[i]*(srgb ? 255 : 1));
+  }
+  function luminance(rgb) {
+    const [r,g,b] = rgb.map(x => {
       const v = x / 255;
       return v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4;
     });
@@ -41,16 +50,11 @@ window.addEventListener('DOMContentLoaded', async () => {
       check(style.visibility === 'visible' && Number(style.opacity) > 0, 'Hidden text');
       layers.unshift(style.backgroundColor);
     }
-    // Safari may serialize computed styles as color(srgb ...) or rgba(...).
-    for (const color of ['white', ...layers]) {
-      ctx.fillStyle = color;
-      ctx.fillRect(0,0,1,1);
-    }
-    const bg = luminance();
+    const background = layers.reduce(over, [255,255,255]);
     const style = getComputedStyle(node);
-    ctx.fillStyle = style.webkitTextFillColor || style.color;
-    ctx.fillRect(0,0,1,1);
-    const fg = luminance(), ratio = (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+    const bg = luminance(background);
+    const fg = luminance(over(background, style.webkitTextFillColor || style.color));
+    const ratio = (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
     result.minContrast = Math.min(result.minContrast, ratio);
     check(ratio >= 4.5, 'Low contrast on ' + node.textContent.trim() + ': ' + ratio.toFixed(2));
   }
@@ -95,7 +99,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     delete result.current;
     result.ok = true;
   } catch (err) {
-    result.error = String(err);
+    result.error = String(err) + ' ' + String(err.stack).slice(0,600);
   }
   await fetch('/__probe', {method:'POST', body:JSON.stringify(result)});
 });
@@ -172,7 +176,21 @@ def run(browser):
                     # CoreSimulator can stall here even with a responsive SpringBoard.
                     print("Boot status timed out; checking the simulator directly", flush=True)
                 simctl("ui", device, "appearance", "dark")
-                simctl("openurl", device, url)
+                # SpringBoard can still be indexing apps after bootstatus.
+                # Warm up MobileSafari before forwarding the URL, retrying
+                # LaunchServices timeouts only during this startup period.
+                for attempt in range(3):
+                    try:
+                        simctl("launch", device, "com.apple.mobilesafari")
+                        time.sleep(6)
+                        simctl("openurl", device, url)
+                        break
+                    except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
+                        if not server.results.empty():
+                            break
+                        if attempt == 2:
+                            raise
+                        time.sleep(8)
             else:
                 subprocess.run(["open", "-a", "Safari", url], check=True, timeout=30)
             try:

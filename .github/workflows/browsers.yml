@@ -44,8 +44,14 @@ jobs:
           sudo chown "$USER" /dev/kvm
           image='system-images;android-35;google_apis;x86_64'
           sdkmanager "$image" >"$RUNNER_TEMP/sdk.log"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd --name niansia --package "$image" --device pixel_6 --force
+          emulator -list-avds | grep -Fx niansia
           emulator -avd niansia -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect -port 5554 >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator_pid=$!
+          sleep 4
+          kill -0 "$emulator_pid"
           python3 -m http.server 4719 --bind 127.0.0.1 --directory _site >"$RUNNER_TEMP/http.log" 2>&1 &
           node tools/android_browser_check.cjs
       - name: Emulator diagnostics

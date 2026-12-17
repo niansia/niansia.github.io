@@ -1306,6 +1306,37 @@ button.brain-badge:disabled{cursor:default;transform:none;border-color:var(--lin
 .palette-count{margin-left:auto;font-family:var(--mono);}
 @media(max-width:720px){.palette{padding:10px 8px;}.palette-box{max-height:calc(100dvh - 20px);border-radius:16px;}.palette-foot span:not(.palette-count):nth-child(n+3){display:none;}.palette-hint{display:none;}}
 
+/* A fixed panel can extend behind the on-screen keyboard even when the desk has resized. */
+@media(any-pointer:coarse){
+  .chat-form input,:root .gb-field :is(input,textarea){font-size:16px;}
+}
+:root[data-keyboard] .palette{padding-block:10px;}
+:root[data-keyboard] .palette-box{max-height:min(620px,calc(var(--desk-height) - 20px));}
+@media(max-height:500px){
+  :root[data-keyboard] .palette-foot{display:none;}
+  :root[data-keyboard] .palette-input{padding-block:8px;}
+}
+.yuki-chat{container:yuki-panel / size;}
+.yuki-chat .llm-card{max-height:40%;overflow-y:auto;}
+:root[data-keyboard] .yuki-chat{
+  /* The top inset takes precedence over Yuki's usual bottom anchor. */
+  top:max(8px,calc(var(--desk-height) - 568px));
+  height:min(560px,calc(var(--desk-height) - 16px));
+}
+@container yuki-panel (max-height:380px){
+  .chat-foot,.yuki-chat:has(.llm-card:not([hidden])) .chat-chips{display:none;}
+  .yuki-chat .llm-card{max-height:30%;margin-top:2px;}
+  .yuki-chat :is(header,.chat-log,.chat-form){padding-block:5px;}
+}
+@container yuki-panel (max-height:320px){
+  :root[data-keyboard] .yuki-chat :is(.chat-chips,.llm-card){display:none;}
+}
+@container yuki-panel (max-height:160px){
+  .yuki-chat header{position:absolute;right:6px;bottom:12px;padding:0;border:0;background:none;}
+  .yuki-chat header > :not(.chat-close){display:none;}
+  .yuki-chat .chat-form{padding-right:44px;}
+}
+
 /* ============ Yuki's guided tour ============ */
 .tour{position:fixed;inset:0;z-index:1150;pointer-events:none;}
 .tour[hidden]{display:none;}

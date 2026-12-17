@@ -194,7 +194,10 @@
   function fitKeyboard() {
     const vp=window.visualViewport;
     if (!vp) return;
-    const typing=vp.scale===1 && document.activeElement?.matches('input,textarea') && vp.height < innerHeight-100;
+    // Tapping Send blurs the field before click. Keep its position until the
+    // keyboard actually retracts, including on landscape phones and tablets.
+    const typing=vp.scale===1 && vp.height<innerHeight-100 &&
+      (document.documentElement.hasAttribute('data-keyboard') || document.activeElement?.matches('input,textarea'));
     document.documentElement.toggleAttribute('data-keyboard',!!typing);
     if(typing) document.documentElement.style.setProperty('--desk-height',vp.height+'px');
     else document.documentElement.style.removeProperty('--desk-height');
@@ -237,6 +240,7 @@
     const swatches = `<div class="style-groups">${themeGroups.map(([group, list]) => `<section class="style-block"><h3 class="style-group">${c.themeGroups[group]}</h3><div class="style-grid">` + list.map(name => `<button type="button" class="style-option" data-theme-pick="${name}" aria-pressed="${name===theme}" aria-label="${esc(c.themeNames[name])} · ${darkThemes.includes(name)?sc.dark:sc.light}">${thumb(name)}<span class="style-name">${c.themeNames[name]}<small>${darkThemes.includes(name)?'☾ '+sc.dark:'☀ '+sc.light}</small></span></button>`).join('') + `</div></section>`).join('')}</div>`;
     const d=c.desk;
     const languages=[['en','EN','English'],['zh-TW','繁','繁體中文'],['zh-CN','简','简体中文']];
+    const [,abbr,currentLanguage]=languages.find(([l])=>l===locale);
     const nav=paths.map((path,i)=>`<a class="file-item" href="${route(path)}" data-view="${path}" data-nav-index="${i}" title="${shortLabel(path)} · ${files[i]}" aria-label="${shortLabel(path)} (${files[i]})">
       <span class="file-symbol">${icon(NAV_ICONS[path])}</span><span class="file-name">${shortLabel(path)}</span>
       ${path==='projects'?`<em>${projects().length}</em>`:path==='cv'&&cvState()==='locked'?`<em class="nav-lock" title="${esc(cvCopy().lockedTag)}">${icon('lock')}</em>`:''}</a>`).join('');
@@ -249,7 +253,7 @@
         <button type="button" class="bar-pill bar-search" data-action="palette" aria-label="${esc(d.search)}" aria-keyshortcuts="Control+K Meta+K" title="${esc(d.search)} (${modKey} K)">${icon('search')}<span>${esc(d.search)}</span><kbd translate="no">${modKey} K</kbd></button>
         <div class="desktop-controls">
           <div class="language-menu" translate="no">
-            <button type="button" class="locale-option" data-language-menu aria-label="${c.language} · ${languages.find(([l])=>l===locale)[2]}" aria-expanded="false" aria-controls="language-options">${icon('globe')}<span>${languages.find(([l])=>l===locale)[1]}</span>${icon('chevDown')}</button>
+            <button type="button" class="locale-option" data-language-menu aria-label="${c.language} · ${currentLanguage}" aria-expanded="false" aria-controls="language-options">${icon('globe')}<span>${abbr}</span>${icon('chevDown')}</button>
             <div class="language-options" id="language-options" role="group" aria-label="${c.language}" hidden>
               ${languages.map(([key,,label])=>`<button type="button" lang="${key}" data-language-option="${key}" aria-pressed="${key===locale}">${label}</button>`).join('')}
             </div>
@@ -1321,9 +1325,9 @@
     }
   }
   function dismissMenus(event) {
-    if(!event.target.closest('.language-menu'))toggleLanguages(false);
-    if(!event.target.closest('.style-menu'))toggleStyles(false);
-    if(!event.target.closest('.motion-menu'))toggleMotionMenu(false);
+    if(!$('.language-options')?.hidden&&!event.target.closest('.language-menu'))toggleLanguages(false);
+    if(!$('.style-popover')?.hidden&&!event.target.closest('.style-menu'))toggleStyles(false);
+    if(!$('.motion-popover')?.hidden&&!event.target.closest('.motion-menu'))toggleMotionMenu(false);
   }
   document.addEventListener('pointerdown',dismissMenus);
   document.addEventListener('focusin',dismissMenus);

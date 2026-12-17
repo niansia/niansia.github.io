@@ -40,6 +40,9 @@ async function visit(browser,mobile) {
   await page.evaluate(()=>window.NIANSIA_APP.runCommand('activity'));
   await page.locator('input[data-day]').waitFor();
   await menu.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  assert.ok(await menu.evaluate(el=>document.activeElement===el));
   assert.equal(await page.locator('.locale-option').evaluate(el=>getComputedStyle(el).outlineStyle),'solid');
   await menu.click();
   await page.locator('.language-options').waitFor();
