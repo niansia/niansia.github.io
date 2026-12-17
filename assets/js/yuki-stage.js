@@ -16,40 +16,42 @@
     '#f8f7ff','#362f42','#322e43','#ddc5b3','#afbfe9','#ac3047','#333654','#c8b8ef','#bebbec',
     '#f8f4ff','#bcaed7','#fff0db','#e8aeb6','#292745','#b3d3c3','#fff9ef'];
   const make = (n, render) => Array.from({length:n},(_,i)=>render(i)).join('');
-  const skin = '#ffdfcd';
+  const bareArm = n => [3,4,7,10,17,20,23].includes(n);
+  const flowing = n => n===5 || n===6 || n===21;
   // Landmarks on the actual left sleeve of each wardrobe sheet, in its
   // native 444px coordinates. Distances are from the vertical centreline.
-  // Shoulder, elbow, wrist, elbow Y, wrist Y, widths at each seam, skirt.
+  // Shoulder, elbow, wrist, elbow Y, wrist Y, widths at each seam.
   const cuts = [
-    [26,30,17,161,217,13,14,13,45], // hoodie
-    [26,32,54,160,209,10,10,10,47], // blazer
-    [26,33,55,159,209,10,10,11,47], // sailor
-    [26,35,53,156,211,14,8,5,43],
-    [26,35,55,156,210,15,7,5,60],
-    [29,37,56,157,208,11,13,24,56], // flared yukata
-    [28,36,56,157,208,11,15,24,60],
-    [27,34,55,157,210,11,7,5,36],
-    [27,34,54,156,209,10,10,10,53],
-    [28,36,55,158,209,12,11,11,49],
-    [26,33,54,156,210,14,7,5,64],
-    [28,34,55,157,209,11,11,11,57],
-    [28,35,55,157,210,11,10,12,50],
-    [27,34,54,157,208,10,10,15,55],
-    [26,33,54,158,210,13,10,11,63],
-    [29,39,61,154,204,12,13,12,46],
-    [29,36,56,158,211,12,10,12,42],
-    [29,36,57,157,209,11,7,5,63],
-    [29,36,55,157,209,10,10,10,46],
-    [27,34,54,157,209,11,11,10,47],
-    [26,33,53,158,210,14,7,5,60],
-    [29,37,56,157,208,12,14,24,50],
-    [29,39,61,155,207,14,13,13,40],
-    [28,35,54,156,210,14,7,6,63]
+    [26,30,17,161,217,13,14,13], // hoodie
+    [26,32,54,160,209,10,10,10], // blazer
+    [26,33,55,159,209,10,10,11], // sailor
+    [26,35,53,156,211,14,8,5],
+    [26,35,55,156,210,15,7,5],
+    [29,37,56,157,208,11,13,24], // flared yukata
+    [28,36,56,157,208,11,15,24],
+    [27,34,55,157,210,11,7,5],
+    [27,34,54,156,209,10,10,10],
+    [28,36,55,158,209,12,11,11],
+    [26,33,54,156,210,14,7,5],
+    [28,34,55,157,209,11,11,11],
+    [28,35,55,157,210,11,10,12],
+    [27,34,54,157,208,10,10,15],
+    [26,33,54,158,210,13,10,11],
+    [29,39,61,154,204,12,13,12],
+    [29,36,56,158,211,12,10,12],
+    [29,36,57,157,209,11,7,5],
+    [29,36,55,157,209,10,10,10],
+    [27,34,54,157,209,11,11,10],
+    [26,33,53,158,210,14,7,5],
+    [29,37,56,157,208,12,14,24],
+    [29,39,61,155,207,14,13,13],
+    [28,35,54,156,210,14,7,6]
   ];
   function sleeves(outfit) {
-    const n = parseInt(outfit,10) || 0;
-    const [sx,ex,wx,ey,wy,sw,ew,ww,hem] = cuts[n] || cuts[0];
-    return {sx,ex,wx,ey,wy,sw,ew,ww,hem,n, fabric:palette[n] || palette[0]};
+    const idx = parseInt(outfit,10);
+    const n = cuts[idx] ? idx : 0;
+    const [sx,ex,wx,ey,wy,sw,ew,ww] = cuts[n] || cuts[0];
+    return {sx,ex,wx,ey,wy,sw,ew,ww,n, fabric:palette[n] || palette[0]};
   }
   function cloth(sheet) {
     return `<image id="ys-cloth" x="${-sheet.width/2}" y="0" width="${sheet.width*13}" height="444" href="${sheet.url}"/>`;
@@ -58,15 +60,15 @@
   // at the elbow hides the seam when the forearm turns through a large arc.
   function panels(style, sheet) {
     const {sx,ex,wx,ey,wy,sw,ew,ww,n} = style;
-    const outer = n===0 ? 45 : sx+sw+4;
+    const outer = n===0 ? 45 : sx+sw+2;
     const inside = n===0 ? -15 : -sx+sw;
     const elbowInside = -ex+ew;
-    const shortSleeve = [3,4,7,10,17,20,23].includes(n);
+    const shortSleeve = bareArm(n);
     const wristInner = -wx+ww;
     const shoulderY = n ? 93 : 100;
     const upper = `M${-outer} ${shoulderY+8} Q${-sx} ${shoulderY-10} ${inside} ${shoulderY+10}
       L${-sx+sw} 128 L${elbowInside} ${ey+2} Q${-ex} ${ey+ew*1.65} ${-ex-ew-2} ${ey+2}
-      L${-outer-6} ${ey-9}Z`;
+      L${-outer-3} ${ey-10}Z`;
     const fore = `M${-ex-ew} ${ey+2} Q${-ex} ${ey-ew*1.65} ${elbowInside} ${ey}
       L${-ex+ew-4} ${ey+12} L${wristInner} ${wy-5}
       Q${-wx} ${wy+3} ${-wx-ww-3} ${wy+5} L${-wx-ww-4} ${wy-13} Z`;
@@ -78,12 +80,27 @@
       <linearGradient id="ys-hand"><stop stop-color="#f4b8a4"/><stop offset=".45" stop-color="#ffe9d9"/><stop offset="1" stop-color="#ffd3bd"/></linearGradient>
       <radialGradient id="ys-fold"><stop stop-color="${shortSleeve ? '#ffe2d3' : style.fabric}"/><stop offset="1" stop-color="${shortSleeve ? '#dfaa99' : style.fabric}"/></radialGradient>`;
   }
+  // Loose tails hang from the inside of a wide cuff. The section of the
+  // sheet below the elbow is all fabric, unlike the painted hand beyond it.
+  function looseSleeves({n,fabric}) {
+    if (!flowing(n)) return '';
+    return `<defs>
+      <clipPath id="ys-fold-edge"><path d="M-12 -3Q-17 27 -7 54Q-4 60 0 58Q16 44 12 -2Z"/></clipPath>
+      <g id="ys-hanging" clip-path="url(#ys-fold-edge)">
+        <rect x="-17" y="-4" width="34" height="66" fill="${fabric}"/>
+        <use href="#ys-cloth" x="44" y="-150"/>
+        <path d="M-10 1Q-1 19 -6 56Q1 46 4 14L12 1" fill="#3e2756" opacity=".16"/>
+        <path d="M-10 48Q-6 56 -1 55Q6 51 9 38" fill="none" stroke="${n===21?'#f7d493':'#fff5ee'}" opacity=".8" stroke-width="1.4"/>
+      </g>
+    </defs>
+    <use data-fold="-1" href="#ys-hanging"/><use data-fold="1" href="#ys-hanging"/>`;
+  }
   function armArt(side,style) {
-    const bare = [3,4,7,10,17,20,23].includes(style.n);
+    const bare = bareArm(style.n);
     return `<g data-arm="${side}">
       <path class="inner-arm" stroke="${bare ? '#ffdfcd' : style.fabric}" stroke-linecap="round" fill="none" stroke-width="${bare ? 10 : style.ew*1.31}"/>
       <use class="upper" href="#ys-upper"/>
-      <circle class="seam" r="${style.ew*.96}" fill="url(#ys-fold)"/>
+      <circle class="seam" r="${style.ew*(bare ? .76:.86)}" fill="url(#ys-fold)"/>
       <circle class="wrist" r="5" fill="#ffdecc" stroke="#b8877e" stroke-width=".8"/>
       <use class="fore" href="#ys-fore"/>
     </g>`;
@@ -94,6 +111,13 @@
       <path d="M0 20L0 13M3 19L3 12" fill="none"/>
     </g></g>`;
     // The index reaches a key. A curved thumb closes over a pick or bow.
+    if (side===1 && (kind==='guitar' || kind==='violin')) {
+      // The arm goes behind the fingerboard, with the curled tips on top.
+      return `<g data-hand="1"><g fill="url(#ys-hand)" stroke="#ae736b" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M-5 0Q-10 4 -10 11L-8 17Q-6 20 -4 18L-3 19Q-1 21 1 18Q4 20 5 17L7 9L5 0Z"/>
+        <path d="M-4 18L-6 11M1 18L0 10M5 16L5 11" fill="none"/>
+      </g></g>`;
+    }
     const press = kind==='piano', open = ['reach','dance','juggle'].includes(kind);
     const shape = press ? 'M-5 0Q-9 4 -7 13Q-5 16 -4 13L-3 9L-2 19Q0 22 1 19L1 9L3 15Q5 17 6 13L7 11Q10 9 6 3L5 0'
       : open ? 'M-5 0Q-6 4 -10 8Q-11 12 -8 10L-5 8L-6 15Q-6 19 -4 17L-2 11L-2 19Q0 22 1 19L2 11L3 17Q6 19 6 15L6 10Q10 17 9 11L5 0'
@@ -107,6 +131,7 @@
     const arm = root.querySelector(`[data-arm="${side}"]`), hand = root.querySelector(`[data-hand="${side}"]`);
     const seam = arm.querySelector('.seam'), jointCap = arm.querySelector('.wrist');
     const lining = arm.querySelector('.inner-arm');
+    const fold = flowing(n) && root.querySelector(`[data-fold="${side}"]`);
     function joint(which,x0,y0,x1,y1) {
       const part = arm.querySelector(which);
       const base = Math.atan2(x0-x1,y1-y0)*180/PI, len = Math.hypot(x1-x0,y1-y0);
@@ -138,11 +163,21 @@
       const bend = Math.sqrt((extension+Math.hypot(extension,340))*.5);
       const out = bend*(.46+.38*Math.hypot(dy,8)/d);
       const down = bend*(.19+.58*(1-ease((dy+8)/67))+.22*dx*dx/(d*d));
-      const elbow = point(mix(side*ex,shoulder.x+dx*.5+side*38*Math.tanh(out/38),weight),
+      const elbow = point(mix(side*ex,shoulder.x+dx*.5+side*34*Math.tanh(out/38),weight),
                           mix(ey+drop,shoulder.y+dy*.5+down,weight));
       if (plant) {
         elbow.x = mix(elbow.x,side*57,plant);
         elbow.y = mix(elbow.y,side===1?282:296,plant);
+      }
+      if (fold) {
+        // A lifted wrist lets the sleeve unfold. When the forearm rests
+        // on a desk, gather the cloth above the top instead of passing through.
+        const lift = ease((elbow.y-wrist.y+58)/85);
+        const x = mix(elbow.x,wrist.x,.56), y = mix(elbow.y,wrist.y,.56);
+        const length = (n===6 ? 1.4:1.08)*(1-.27*lift)*(1-.87*plant);
+        const roll = (elbow.x-wrist.x)*.19-side*5;
+        const along = (wrist.x-elbow.x)*.10;
+        svg(fold,'transform',`translate(${x+along} ${y}) rotate(${roll}) scale(${-side*(1+.27*lift)} ${length})`);
       }
       svg(lining,'d',`M${elbow.x} ${elbow.y}L${wrist.x} ${wrist.y}`);
       upper(shoulder,elbow); fore(elbow,wrist);
@@ -203,6 +238,7 @@
       </defs>
       ${kind==='desk' ? `<clipPath id="ys-edge"><rect x="-100" width="200" height="315"/></clipPath>
         <g clip-path="url(#ys-edge)"><g class="desk-torso">${coat}</g></g>` : coat}
+      ${looseSleeves(style)}
       ${kind==='piano' ? prop : ''}
       ${armArt(1,style)}
       ${kind==='guitar' ? prop : ''}
@@ -214,33 +250,96 @@
       ${handArt(-1,kind)}${handArt(1,kind)}
     </svg>`;
   }
-  function fit(pet,style) {
-    // The hanfu's painted sleeve hangs below the hand, further on the
-    // right than on the tail side. Follow the fabric down to the seam.
-    if (style.n===6) {
-      pet.style.setProperty('--cut-left','55.5%');
-      pet.style.setProperty('--cut-right','56%');
-      pet.style.setProperty('--panel-end','62%');
-    }
-    pet.style.setProperty('--hem',(style.n===0 ? 57:style.hem) / 444);
-    const waist = [51,45,50,41,52,46,51,37,52,48,58,55,50,55,57,46,42,54,46,48,57,48,40,56][style.n] || 46;
-    pet.style.setProperty('--skirt',waist/444);
-    pet.style.setProperty('--locks',[14,15,17,19,20,21,23].includes(style.n) ? '39' : '21');
+  // Silhouettes on the native sheets. The body and remaining skirt meet
+  // under the painted hands. Right and left outlines need not be mirrors.
+  // A pair at a sample means [left,right], measured from the centre line.
+  const levels = [102,128,158,184,204,219,232,243,264,284];
+  const profiles = [
+    [40,34,32,36,39,40,44,58,75,90], // hoodie
+    [34,26,25,30,39,44,50,56,65,90],
+    [34,27,26,36,43,48,54,61,75,90],
+    [38,31,31,38,45,49,46,52,64,86],
+    [34,24,24,34,44,50,55,66,80,96],
+    [36,28,27,31,36,37,36,34,33,38],
+    [36,27,28,34,39,43,46,49,52,56],
+    [30,21,21,32,39,42,44,46,56,74],
+    [35,26,26,31,38,44,52,61,76,91],
+    [35,26,25,30,36,42,49,60,72,89],
+    [36,25,23,34,45,51,59,73,88,93],
+    [34,27,28,34,41,46,54,60,64,89],
+    [36,29,29,35,41,49,55,63,72,94],
+    [37,27,26,35,42,49,56,68,83,96],
+    [36,26,23,34,44,50,57,66,80,95],
+    [34,28,26,33,42,48,55,60,74,95],
+    [34,27,29,35,43,49,52,57,67,90],
+    [34,26,25,36,44,49,55,68,83,95],
+    [32,27,26,[32,36],[36,43],[39,47],[42,51],[46,55],[52,63],[59,73]],
+    [34,27,26,34,41,46,52,61,73,90],
+    [32,23,23,32,43,49,55,68,88,98],
+    [35,27,27,29,32,33,32,31,32,38],
+    [34,28,30,36,43,47,50,57,65,86],
+    [34,23,22,33,43,49,55,68,85,99]
+  ];
+  // Follow the outside of the old sleeve back up to the shoulder,
+  // retaining each loose lock without retaining the painted forearm.
+  const locks = {
+    14:[209,73,54,49], 15:[141,56,55,46], 16:[175,62,52,45],
+    17:[189,62,47,45], 18:[161,54,50,44], 19:[189,60,50,46],
+    20:[188,56,46,44], 22:[183,64,55,47], 23:[162,54,48,47]
+  };
+  function silhouette(n,width) {
+    const line = profiles[n] || profiles[0];
+    const point = (x,y) => `${(50+x*100/width).toFixed(2)}% ${(y/4.44).toFixed(2)}%`;
+    const edge = side => {
+      const path=[], hair = n===18 && side<0 ? null : locks[n];
+      if (hair) {
+        const [tip, end, mid, root] = hair;
+        path.push(point(side*width/2,tip-12),point(side*(end+10),tip),
+          point(side*end,tip-5),point(side*mid,Math.min(154,tip-16)),point(side*root,110));
+      } else path.push(point(side*width/2,95),point(side*48,95));
+      line.forEach((v,i)=>{
+        // On the long sleeves the finger tips, trailing silk and curled
+        // tail overlap in height. Trace through the gap above the tail.
+        if (side<0 && flowing(n) && levels[i]>=264) {
+          if (levels[i]===264) {
+            const notch = n===6
+              ? [[-49,264],[-59,264],[-59,259],[-66,252],[-80,245]]
+              : [[-29,265],[-51,265],[-51,242]];
+            for (const [x,y] of notch) path.push(point(x,y));
+            path.push(point(-width/2,242));
+          }
+          return;
+        }
+        if (side<0 && levels[i]>=243 && !flowing(n)) {
+          // The tail tip can start just below her fingers.
+          if (levels[i]===243) path.push(point(-width/2,238));
+          return;
+        }
+        path.push(point(side*(Array.isArray(v) ? v[Number(side>0)] : v),levels[i]));
+      });
+      if (n===6 && side>0) path.push(point(61,300));
+      path.push(point(side*width/2,310));
+      return path;
+    };
+    return 'polygon('+['0 0','100% 0',...edge(1),'100% 100%','0 100%',...edge(-1).reverse()].join(',')+')';
+  }
+  function fit(pet,style,sheet) {
+    pet.style.setProperty('--stage-contour',silhouette(style.n,sheet.width));
   }
   function unfit(pet) {
     delete pet.dataset.stage;
-    for (const prop of ['--stage-look','--stage-nod','--bite-lift','--hem','--skirt','--locks','--cut-left','--cut-right','--panel-end','--dance-sway','--dance-lift'])
+    for (const prop of ['--stage-look','--stage-nod','--bite-lift','--stage-contour','--dance-sway','--dance-lift'])
       pet.style.removeProperty(prop);
   }
   const bites = [1.12,2.61,4.2];
-  const mealEnd = 5.35, tossPeriod = 1.14, tossLead = .53, tossEnd = tossLead + 4*tossPeriod + .63;
+  const mealEnd = 5.35, tossPeriod = 1.43, tossLead = .53, tossEnd = tossLead + 4*tossPeriod + .63;
   const danceEnd = 5.85;
   function start(pet, root, kind, outfit, sheet, score = [], snack, mouth = 80, cues = {}) {
     const cat = pet.dataset.form === 'cat';
     pet.dataset.stage = kind;
     const style = sleeves(outfit);
     if (!cat) {
-      fit(pet,style);
+      fit(pet,style,sheet);
       root.innerHTML = scene(kind,outfit,sheet);
     }
     const left = !cat && rig(root,-1,style), right = !cat && rig(root,1,style);
@@ -339,18 +438,25 @@
         } else {
           const finish = gentle((t-4.42)/.82);
           const grip = gentle(t/.44)*(1-finish);
-          const fx = mix(-21-advance*4,-4-advance*13,lift)+arc*6;
-          const fy = mix(151+advance*4,mouth+(snack==='cake'?-1:7),lift);
-          const roll = mix(-8,2,lift)+arc*4;
+          // Fold the tip towards the moving lower lip, keeping the tall
+          // side of cake and the tail of the fish away from the eyes.
+          const cake = snack==='cake';
+          const roll = mix(-8,cake ? 32 : snack==='taiyaki' ? 24 : 18,lift)+arc*4;
           const r = roll*PI/180;
-          pos(lips,-1,mouth+dip);
+          const lipX = (style.n===22 ? -1 : style.n ? 4 : 5) + (style.n ? 16:11)*sin(tilt*PI/180);
+          const lipY = mouth+dip;
+          const edge = (cake ? 6:4)+advance*13;
+          const tip = cake ? 9-advance*4.5:0;
+          const fx = mix(-21-advance*4,lipX-edge*cos(r)+tip*sin(r),lift)+arc*6;
+          const fy = mix(151+advance*4,lipY-edge*sin(r)-tip*cos(r),lift);
+          pos(lips,lipX,lipY);
           svg(lips,'ry',(4*open+.7*chew).toFixed(2));
           const tail = point(fx+43*cos(r)-6*sin(r),fy+43*sin(r)+6*cos(r));
           const hand = right(tail.x,tail.y,134+11*lift+4*arc,grip);
           pos(snackEl,fx+hand.x-tail.x,fy+hand.y-tail.y,roll);
           svg(snackEl,'opacity',ease((t-.22)/.2));
-          const support = 12+advance*6;
-          left(fx+support*cos(r)-12*sin(r),fy+support*sin(r)+12*cos(r),-117-18*lift+4*arc,grip);
+          const support = 11+advance*9, under = cake ? 16:11;
+          left(fx+support*cos(r)-under*sin(r),fy+support*sin(r)+under*cos(r),-117-18*lift+4*arc,grip);
           shift = .07*arc+.065*lift;
         }
       } else if (kind === 'piano') {
@@ -409,7 +515,7 @@
         const wave = gentle((time-2.52)/.70)*(1-gentle((time-3.76)/.78));
         for (const side of [-1,1]) {
           const trail = sin((time-.07*side)*PI/.8);
-          const reach = mix(mix(83-12*side*trail,13,close),44-side*trail*19,wave);
+          const reach = mix(mix(83-12*side*trail,13,close),69-side*trail*12,wave);
           const height = mix(mix(124-44*side*trail,142+5*beat,close),44+8*beat,wave);
           const gesture = mix(mix(-104*side+trail*23,-202*side,close),-170*side+15*beat,wave);
           (side<0 ? left : right)(side*reach,height,gesture,weight);
@@ -421,7 +527,7 @@
       } else if (kind === 'juggle') {
         // A single curve joins each catch to the following release. Match
         // both components of the ball velocity at the ends of the parabola.
-        const hold=.46, flight=tossPeriod-hold, radius=44, height=86, level=143;
+        const hold=.46, flight=tossPeriod-hold, radius=60, height=134, level=143;
         const clock = Math.max(hold/2,t-tossLead+hold/2);
         const index = Math.min(4,Math.floor(clock/tossPeriod));
         const u = Math.min(index===4 ? hold/2:tossPeriod,clock-index*tossPeriod);
@@ -483,7 +589,7 @@
   // crop follows the front edge of the desk throughout the seated motion.
   function rest(pet,root,outfit,sheet) {
     const style = sleeves(outfit);
-    fit(pet,style);
+    fit(pet,style,sheet);
     pet.dataset.stage='desk';
     root.innerHTML=scene('desk',outfit,sheet);
     // Keep the tabletop behind her chin, the sleeves above it, and
@@ -554,7 +660,7 @@
     sprite.style.clipPath = `polygon(0 0,100% 0,100% ${knee/444*100}%,${edge},0 100%)`;
     const outline = line.map(([x,y]) => `${x} ${y}`).join('L');
     const style = sleeves(outfit);
-    fit(pet,style);
+    fit(pet,style,sheet);
     root.innerHTML = scene('kick',outfit,sheet);
     pet.dataset.stage = 'kick';
     const left = rig(root,-1,style), right = rig(root,1,style);

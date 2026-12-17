@@ -317,6 +317,14 @@
       function dress() {
         if (token !== outfitToken) return;
         outfit = o.id;
+        const face=pet.querySelector('.ys-head');
+        face.replaceChildren();
+        if (outfit==='14-halloween-witch') {
+          const lid = '<ellipse rx="8.4" ry="6.6" fill="#ffe3d2"/><path d="M-6 0Q0 4 6 0" fill="none" stroke="#59425f" stroke-width="1.8" stroke-linecap="round"/>';
+          face.innerHTML = `<svg class="ys-eyes" aria-hidden="true" viewBox="-111 0 222 444">
+            <g transform="translate(-9.8 64) rotate(-8)">${lid}</g>
+            <g transform="translate(10.6 58) rotate(-13)">${lid}</g></svg>`;
+        }
         cloth.change(outfit,sheet);
         artSheet = {url:sheet.src, width:l.cell?.[0] || 191};
         anchors = l.anchors || [];
@@ -341,14 +349,20 @@
     if (accChoice === 'auto') return festival()?.primary.accessory || '';
     return accChoice === 'none' ? '' : accChoice;
   }
+  const headbox = $('.yuki-headbox');
+  let accessory = null;
+  function fitAccessory() {
+    if (form==='cat' || !anchors[frame]) return;
+    const vars = window.YukiHeadwear.fit(pet.dataset.headwear, outfit, accessory, frame, anchors[frame], artSheet.width);
+    Object.entries(vars).forEach(([k,v]) => headbox.style.setProperty(k,v));
+  }
   function paintAccessory() {
-    const id = accessoryId(), item = wardrobe()?.render(id);
-    if (form!=='cat') pet.dataset.headwear = item ? id : '';
-    accEl.hidden = !item;
-    accEl.innerHTML = item ? item.html : '';
-    if (!item) return;
-    const vars = {'--aws': item.w, '--aax': item.ax, '--aay': item.ay, '--adx': item.dx || 0, '--ady': item.dy || 0, '--arot': `${item.rot || 0}deg`};
-    Object.entries(vars).forEach(([k, v]) => accEl.style.setProperty(k, v));
+    const id = accessoryId();
+    accessory = wardrobe()?.render(id);
+    if (form!=='cat') pet.dataset.headwear = accessory ? id : '';
+    accEl.hidden = !accessory;
+    accEl.innerHTML = accessory ? accessory.html : '';
+    fitAccessory();
   }
   function festivalLine(f = festival()) {
     if (!f) return '';
@@ -439,10 +453,14 @@
     if (!chat.hidden) placeChat();
   }
   /* ---------- poses ---------- */
+  function artworkFrame(f) {
+    return outfit==='14-halloween-witch' && f>=2 && f<=4 ? 0 : f;
+  }
   function setFrame(f) {
-    frame = f; pet.dataset.frame = String(f); pet.style.setProperty('--f', f);
+    frame = f; pet.dataset.frame = String(f); pet.style.setProperty('--f', artworkFrame(f));
     const a = form === 'cat' ? null : anchors[f];
     if (a) { pet.style.setProperty('--ax', a[0]); pet.style.setProperty('--ay', a[1]); pet.style.setProperty('--aw', a[2]); pet.style.setProperty('--acy', a[3] ?? a[1]); pet.style.setProperty('--neck', `${((a[1] + NECK) * 100).toFixed(1)}%`); }
+    if (a) fitAccessory();
     paintCat();
   }
   // Rolling onto her back (or back onto her paws) is a quick squash-and-flip, with the frame swapped halfway.
@@ -535,8 +553,8 @@
   let stopStage = null, stageSway = 0;
   function stage(kind, score, snack) {
     stopStage?.();
-    const at = anchors[0] || [.5, .02, .37];
-    const mouth = outfit === 'hoodie' ? 80 : clamp(at[1]*444 + at[2]*cellRatio*444, 64, 83);
+    // The eye line and lips are painted independently of hairstyle width.
+    const mouth = outfit === 'hoodie' ? 81 : outfit.startsWith('15-') ? 70 : 73;
     stopStage = window.YukiStage.start(pet, propsEl, kind, outfit, artSheet, score, snack, mouth, {
       start: song?.startedAt,
       bite() {
@@ -653,7 +671,7 @@
     }
     if (wandState) drawWand(wandState);
     const dressed = form!=='cat' && pose!=='lie' && pose!=='sleep';
-    if (dressed) cloth.paint(frame,dir,!!stopStage,ballState?.swing ? window.YukiStage.legShape(outfit).knee:444);
+    if (dressed) cloth.paint(artworkFrame(frame),dir,!!stopStage,ballState?.swing ? window.YukiStage.legShape(outfit).knee:444);
     if (bf) fly.style.transform = `translate3d(${bf.x-9}px,${bf.y-7}px,0) rotate(${Math.sin(bf.t*5)*12}deg)`;
     place();
     if (dragging || !grounded || slide || walkTo !== null || ballState || wandState || bf || Math.abs(swing) > .1 ||

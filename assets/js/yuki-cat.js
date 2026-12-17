@@ -32,35 +32,70 @@
     return has(name) ? name : FALLBACK[name] || 'stand';
   }
   const index = name => Math.max(0, layout ? layout.frames.indexOf(name) : 0);
-  const anchor = name => layout?.anchors?.[name] || [.75, .2, .4];
   // Where her wardrobe (yuki-wardrobe.js `cat`) sits on each frame, in cell pixels of the current sheets (350x306;
   // re-measure if tools/build_cat.py is rerun with new art). head: [x, y, head width, tilt°] on the crown between the
-  // ears, tilted with the head; neck: [x, y, tilt°] at the throat under the chin, or null where it is tucked away.
+  // ears, tilted with the head; neck: [x, y, tilt°, optional foreshortening] under the chin.
+  // In the curled and grooming poses her chin rests directly on the paws, concealing the collar.
+  const [ART_WIDTH, ART_HEIGHT] = [350,306];
   const WEAR = {
     stand: {head: [271, 82, 86, 0], neck: [274, 156, 0]}, walkA: {head: [281, 96, 84, 5], neck: [283, 170, 3]},
-    walkB: {head: [273, 91, 82, -1], neck: [283, 164, 0]}, leap: {head: [278, 156, 78, -5], neck: [287, 225, 0]},
-    sit: {head: [222, 71, 78, -2], neck: [227, 141, 0]}, belly: {head: [306, 234, 72, 119], neck: [228, 190, 119]},
-    curl: {head: [249, 166, 80, 18], neck: null}, happy: {head: [243, 84, 86, -3], neck: [251, 163, 0]},
-    stretch: {head: [232, 200, 84, -12], neck: [222, 262, 50]}, crouch: {head: [258, 195, 74, -3], neck: [268, 270, 0]},
-    lie: {head: [234, 140, 76, -5], neck: [244, 213, 0]}, swipe: {head: [198, 31, 66, -25], neck: [219, 92, -25]},
+    walkB: {head: [273, 91, 82, -1], neck: [277, 164, -1]}, leap: {head: [278, 158, 78, -5], neck: [267, 222, 28, .88]},
+    sit: {head: [222, 71, 78, -2], neck: [227, 141, 0]}, belly: {head: [306, 234, 72, 119], neck: [228, 200, 106, .86]},
+    curl: {head: [238, 178, 80, 24], neck: null}, happy: {head: [243, 84, 86, -3], neck: [251, 163, 0]},
+    stretch: {head: [232, 200, 84, -12], neck: [207, 256, 48, .85]}, crouch: {head: [258, 198, 78, -3], neck: [246, 269, 16, .83]},
+    lie: {head: [234, 142, 76, -5], neck: [241, 214, -4]}, swipe: {head: [198, 36, 66, -25], neck: [216, 94, -22, .93]},
     groom: {head: [242, 97, 74, 7], neck: null}
   };
+  // The raw sprite bounds include the tail and raised paws in several poses.
+  // Put both the touch target and the palm on the same measured crown as the hat.
+  function anchor(name) {
+    if (!WEAR[name]) return layout?.anchors?.[name] || [.75, .2, .4];
+    const [x,y,w] = WEAR[name].head;
+    return [x / ART_WIDTH, (y - .22 * w) / ART_HEIGHT, w / ART_WIDTH];
+  }
+  // Visible part of the chest, in the same source coordinates as the anchors.
+  // Mask only the neck layer so that an outstretched paw can pass over a scarf
+  // without cutting through a hat when she rolls over.
+  const CHEST = {
+    crouch: [[190,220],[290,220],[290,278],[272,275],[265,277],[258,283],[249,279],[238,276],[217,268],[190,264]],
+    stretch: [[150,209],[270,209],[270,280],[247,277],[229,269],[208,267],[190,270],[176,277],[150,280]],
+    swipe: [[173,60],[248,60],[248,108],[236,114],[227,111],[217,113],[208,119],[195,123],[173,125]],
+    leap: [[200,165],[305,165],[305,236],[290,237],[274,244],[252,245],[233,249],[200,250]],
+    belly: [[200,185],[218,186],[223,181],[229,174],[232,160],[274,160],[274,250],[223,250],[220,226],[212,221],[197,221],[202,210],[201,200]]
+  };
+  const masks = Object.fromEntries(Object.entries(CHEST).map(([name,points]) => [name,
+    'polygon(' + points.map(([x,y]) =>
+      `${(100*x/ART_WIDTH).toFixed(2)}% ${(100*y/ART_HEIGHT).toFixed(2)}%`).join(',') + ')'
+  ]));
   // As fractions of the cell (x, y; w of the cell width), plus the cell's width / height for vertical offsets.
   function wear(name) {
-    const w = WEAR[name] || WEAR.stand, [cw, ch] = layout?.cell || [350, 306];
-    const at = ([x, y, s, rot]) => ({x: x / cw, y: y / ch, w: s / cw, rot});
-    return {head: at(w.head), neck: w.neck && at([w.neck[0], w.neck[1], w.head[2], w.neck[2]]), ratio: cw / ch};
+    const w = WEAR[name] || WEAR.stand;
+    const at = ([x, y, s, rot]) => ({x: x / ART_WIDTH, y: y / ART_HEIGHT, w: s / ART_WIDTH, rot});
+    const neck = w.neck && at([w.neck[0], w.neck[1], w.head[2] * (w.neck[3] ?? 1), w.neck[2]]);
+    return {head: at(w.head), neck, ratio: ART_WIDTH / ART_HEIGHT};
   }
   // Put the pieces ({head, neck}: {id, svg, w, ax, ay, dx, dy, rot} or null) on frame `name` inside `box`, which covers
   // the cat's cell. A piece's dx/dy (in head widths) turn with the head, so a pin stays by her ear when she tilts it.
   function dress(box, name, pieces) {
+    // During a roll the paint swap happens halfway through the flip.
+    // A wardrobe change in the meantime must follow the still-visible frame.
+    name = box.parentElement?.dataset.cat || name;
     const at = wear(name);
     for (const slot of ['neck', 'head']) {
       let el = box.querySelector(`.ycw-${slot}`);
-      if (!el) { el = document.createElement('i'); el.className = `ycw ycw-${slot}`; box.append(el); }
+      if (!el) {
+        el = document.createElement('i');
+        el.className = `ycw ycw-${slot}`;
+        if (slot === 'neck') {
+          const chest = document.createElement('i');
+          chest.className = 'ycw-chest';
+          chest.append(el); box.append(chest);
+        } else box.append(el);
+      }
       const item = pieces[slot], p = at[slot];
       el.hidden = !item || !p;
-      if (el.hidden) { el.dataset.id = ''; continue; }
+      if (el.hidden) continue;
+      if (slot === 'neck') el.parentElement.style.clipPath = masks[name] || 'none';
       if (el.dataset.id !== item.id) { el.innerHTML = item.svg; el.dataset.id = item.id; }
       const t = p.rot * Math.PI / 180, dx = item.dx || 0, dy = item.dy || 0;
       const x = p.x + (dx * Math.cos(t) - dy * Math.sin(t)) * p.w, y = p.y + (dx * Math.sin(t) + dy * Math.cos(t)) * p.w * at.ratio;
@@ -124,10 +159,29 @@
 .yuki[data-form='cat'] .yuki-blanket{display:none;}
 .yuki[data-form='cat'] .yuki-headbox{translate:none;rotate:0deg;animation:none;}   /* the catgirl's head moves (desk doze, tilt) are not the cat's */
 .yuki[data-form='cat'][data-pose='lie'] .yuki-shadow{width:calc(var(--w) * .9);}
-.yuki[data-form='cat'] .yp-hand{width:calc(var(--aw) * var(--w) * 1.25);top:calc(var(--ay) * var(--h) - var(--aw) * var(--w) * .78);}   /* the palm rests on her crown, not over her face */
+/* The hand and hat follow the same pivot when a resting cat leans into a pat. */
+:root .yuki[data-form='cat'][data-stroking] .yuki-headbox{
+  transform-origin:50% 100%;translate:none;rotate:calc(var(--pat-lean,0deg) * .4);
+  scale:1 calc(var(--rest-fold,1) * var(--pat-press,1));animation:none;transition:none;
+}
+:root .yuki[data-form='cat'][data-stroking] .yp-hand{
+  width:calc(var(--aw) * var(--w) * 1.17);left:calc(var(--ax) * var(--w));
+  top:calc(var(--ay) * var(--h) + var(--aw) * var(--w) * .22);
+}
+.yuki[data-form='cat']:is([data-headwear='santahat'],[data-headwear='gradcap'],[data-headwear='tophat']) .yp-hand{translate:33% -38%;rotate:-15deg;}
+.yuki[data-form='cat']:is([data-headwear='witchhat'],[data-headwear='partyhat'],[data-headwear='bunnyears']) .yp-hand{translate:48% -42%;rotate:-24deg;}
+.yuki[data-form='cat']:is([data-headwear='crown'],[data-headwear='flowercrown']) .yp-hand{translate:18% -24%;rotate:-7deg;}
+/* Keep rewards on the tail side. The cat's shorter cell leaves less room
+   between a resting head and a speech bubble than the standing figure. */
+:root .yuki[data-form='cat'] .yuki-fx .y-earned{
+  left:calc(50% - var(--dir) * var(--w) * .31);top:9%;
+  padding:3px 5px;font-size:11px;animation-name:cat-xp;
+}
+.yuki[data-form='cat']:has(.y-earned) .yuki-nameplate{display:none;}
+@keyframes cat-xp{from{opacity:0;transform:translate(-50%,0);}20%,62%{opacity:1;}to{opacity:0;transform:translate(-50%,-15px);}}
 .yuki[data-form='cat'] .yp-juggle.yp-bat{width:calc(var(--w) * .15);left:calc(var(--w) * .37);top:calc(var(--h) * .2);}   /* the yarn over her paws while she lies on her back */
 .yuki[data-form='cat'] .yuki-shadow{width:calc(var(--w) * .8);}
-.yuki-catwear{position:absolute;inset:0;pointer-events:none;}
+.yuki-catwear,.ycw-chest{position:absolute;inset:0;pointer-events:none;}
 .ycw{position:absolute;display:block;transform-origin:var(--ox,50%) var(--oy,50%);transform:translate(calc(var(--ox,50%) * -1),calc(var(--oy,50%) * -1)) rotate(var(--r,0deg));filter:drop-shadow(0 1px 1px #0002);animation:ycw-in .4s ease-out;}
 .ycw[hidden]{display:none;}.ycw svg{display:block;width:100%;height:auto;overflow:visible;}
 @keyframes cat-breathe{50%{transform:scale(1.01,1.022);}}

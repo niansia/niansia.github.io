@@ -75,7 +75,7 @@
       const nod=pressure*(.74+.26*Math.cos((elapsed-360)*.0108));
       const offset=follow*18*pressure;
       hand.style.opacity=ease(elapsed/225)*ease((until-ts)/245);
-      hand.style.transform=`translate(${-53+offset+24*(1-pressure)}%,${-85-48*(1-pressure)+nod*4}%) rotate(${follow*6-9*(1-pressure)}deg)`;
+      hand.style.transform=`translate(calc(${-53+24*(1-pressure)}% + var(--pat-sweep,1)*${offset}%),${-85-48*(1-pressure)+nod*4}%) rotate(${follow*6-9*(1-pressure)}deg)`;
       pet.style.setProperty('--pat-lean',(pressure*(follow*5-2))+'deg');
       pet.style.setProperty('--pat-dip',(nod*1.28)+'%');
       pet.style.setProperty('--pat-press',1-nod*.045);

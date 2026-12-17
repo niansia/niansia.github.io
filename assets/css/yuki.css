@@ -141,18 +141,7 @@
    the original sleeves only while the articulated arms are visible. */
 :root .yuki[data-stage]:not([data-form=cat]) .yuki-sprite{
   animation:none;
-  --hair-end:calc(var(--locks,21)*1%);
-  --skirt-edge:calc(var(--h)*var(--skirt,.119));
-  --hip:calc(var(--h)*var(--hem,.12));
-  clip-path:polygon(
-    0 0,100% 0,100% var(--hair-end),calc(50% + var(--h)*.135) var(--hair-end),
-    calc(50% + var(--h)*.098) 21%,calc(50% + var(--h)*.08) 23%,calc(50% + var(--h)*.068) 36%,
-    calc(50% + var(--skirt-edge)) 53%,calc(50% + var(--hip)) var(--cut-right,53.8%),
-    calc(50% + var(--h)*.192) var(--panel-end,53.8%),100% var(--panel-end,53.8%),
-    100% 100%,0 100%,0 var(--cut-left,53.8%),
-    calc(50% - var(--hip)) var(--cut-left,53.8%),calc(50% - var(--skirt-edge)) 53%,calc(50% - var(--h)*.068) 36%,
-    calc(50% - var(--h)*.08) 23%,calc(50% - var(--h)*.098) 21%,
-    calc(50% - var(--h)*.135) var(--hair-end),0 var(--hair-end))
+  clip-path:var(--stage-contour,none)
 }
 :root .yuki[data-stage] :is(.ys-head,.yuki-headbox){
   animation:none;rotate:var(--stage-look);translate:0 var(--stage-nod);transition:none
@@ -214,7 +203,9 @@
 :root .yuki[data-rest=resting] .yuki-cat{animation:cat-breathe 4.8s ease-in-out infinite}
 :root .yuki[data-rest] .yuki-headbox{translate:0 var(--desk-drop,0%);rotate:var(--stage-look,0deg);transition:none}
 :root .yuki[data-rest] .yuki-hit{border-radius:0}
-:root .yuki[data-stroking] .yuki-headbox{z-index:5}
+:root .yuki[data-stroking] .yuki-headbox{z-index:2}
+:root .yuki[data-stage] .yuki-acc{animation:none}
+.yuki[data-form=cat] .yuki-headprops{--pat-scale:1;--pat-sweep:1}
 :root .yuki[data-stroking][data-pose=pet] .yuki-figure{
   transform:scaleX(var(--dir)) rotate(calc(var(--pat-lean,0deg)*.23))
 }
@@ -229,17 +220,23 @@
   scale:1 calc(var(--rest-fold,1)*var(--pat-press,1))
 }
 :root .yuki[data-stroking] .yp-hand{
-  width:calc(var(--aw,.37)*var(--w)*1.45);left:calc(var(--ax,.5)*var(--w));
+  width:calc(var(--aw,.37)*var(--w)*1.45*var(--pat-scale,1));left:calc(var(--ax,.5)*var(--w));
   top:calc(var(--ay,.02)*var(--h) + var(--aw,.37)*var(--w)*.36);
   transform-origin:50% 86%;filter:drop-shadow(0 1px 1px #351d4026);
   animation:none;max-width:none
 }
 :root .yuki[data-stroking][data-form=cat] .yp-hand{top:calc(var(--ay,.2)*var(--h) + var(--aw,.3)*var(--w)*.22)}
 :root .yuki[data-stroking] .yuki-headprops{display:block;z-index:2}
-/* Stroke the side of a tall hat. Keep fingertips clear of the brim. */
-.yuki:is([data-headwear=santahat],[data-headwear=gradcap]) .yp-hand{translate:23% -40%;rotate:-15deg}
-.yuki:is([data-headwear=witchhat],[data-headwear=partyhat],[data-headwear=bunnyears]) .yp-hand{translate:31% -46%;rotate:-21deg}
-.yuki:is([data-headwear=crown],[data-headwear=flowercrown]) .yp-hand{translate:10% -24%;rotate:-6deg}
+.yuki:not([data-form=cat]) .yp-hand{
+  translate:var(--pat-x,0%) var(--pat-y,0%);rotate:var(--pat-angle,0deg)
+}
+.yuki .yuki-acc{transform-origin:calc(var(--aax,.5)*100%) calc(var(--aay,.9)*100%)}
 :root .yuki[data-stroking] .y-earned{top:53%;left:calc(50% + var(--dir)*var(--h)*.39)}
 :root .yuki[data-stroking] .yuki-nameplate{display:none}
 :root .yuki[data-stroking][data-rest] .y-earned{top:89%}
+
+/* This costume's baked blink picked out purple shoulder trim. Keep the
+   original face and drive its eyelids from the same expression clock. */
+.ys-eyes{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.yuki:is([data-frame="2"],[data-frame="3"],[data-frame="4"]) .ys-eyes{display:block}
+.yuki[data-frame="2"] .ys-eyes path{transform:scaleY(-1)}
