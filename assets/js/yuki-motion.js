@@ -55,5 +55,24 @@
     return {x, y, vx, vy, landed};
   }
 
-  window.YukiMotion = Object.freeze({gravity, tick, tracker, steer, integrate});
+  // Sweep the relative motion of two moving points. This still catches a
+  // fast throw that passed the foot between two successive simulation ticks.
+  function touches(a,b,r) {
+    const dx = b.x-a.x, dy = b.y-a.y;
+    const t = clamp(-(a.x*dx+a.y*dy) / (dx*dx+dy*dy || 1),0,1);
+    return Math.hypot(a.x+dx*t,a.y+dy*t) <= r;
+  }
+  // Critically damped target tracking for the feather. The velocity survives
+  // a sudden change in direction and the tip cannot overshoot a wall.
+  function follow(s,goal,rate,dt,lo,hi) {
+    const x = s.x-goal, a = s.v+rate*x, decay = Math.exp(-rate*dt);
+    s.x = clamp(goal+(x+a*dt)*decay,lo,hi);
+    s.v = (s.x===lo || s.x===hi) ? 0 : (s.v-rate*a*dt)*decay;
+  }
+  function smooth(t) { t = clamp(t,0,1); return t*t*(3-2*t); }
+  // Start with the foot behind the ball, extend, follow through and plant.
+  function strike(t) {
+    return -5*smooth(t/.12) + 34*smooth((t-.12)/.16) - 29*smooth((t-.29)/.23);
+  }
+  window.YukiMotion = Object.freeze({gravity, tick, tracker, steer, integrate, touches, follow, smooth, strike});
 })();

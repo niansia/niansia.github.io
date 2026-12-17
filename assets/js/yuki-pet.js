@@ -272,6 +272,7 @@
 
   /* ---------- wardrobe: outfit sheets, head-anchored accessories, festivals ---------- */
   const accEl = $('.yuki-acc');
+  let artSheet = {width:191, url:'/assets/lab/yuki/pet.webp'};
   let outfitToken = 0, cellRatio = 191 / 444, stride = 160;
   let anchors = [], outfitChoice = app.store.get('yuki-outfit', 'auto'), outfit = 'hoodie', accChoice = app.store.get('yuki-acc', 'auto'), wardrobeOpen = false;
   let stay = pref('stay', false), menuTab = 'act', picker = '', menuLine = '';
@@ -305,13 +306,14 @@
       id = (fest && fest.ids.map(fid => list.find(o => (o.festival || []).includes(fid))).find(Boolean)?.id) || 'hoodie';
     }
     const o = list.find(x => x.id === id) || list[0] || {id: 'hoodie', sheet: '/assets/lab/yuki/'};
-    outfit = o.id;
     const token = ++outfitToken, first = !pet.style.getPropertyValue('--sheet');
     // Preload the sheet and its layout, then swap everything in one go (no half-drawn frame).
     const sheet = new Image();
     sheet.src = `${o.sheet}pet.webp`;
     Promise.all([fetch(o.sheet + 'layout.json').then(r => r.json()), sheet.decode().catch(() => {})]).then(([l]) => {
       if (token !== outfitToken) return;
+      outfit = o.id;
+      artSheet = {url:sheet.src, width:l.cell?.[0] || 191};
       anchors = l.anchors || [];
       cellRatio = l.cell ? l.cell[0] / l.cell[1] : 191 / 444;
       stride = l.tail === null ? 120 : 160;
@@ -389,7 +391,7 @@
   function place() {
     if (!floor) return;
     pet.style.transform = `translate3d(${(x - W / 2).toFixed(2)}px,${(y - H).toFixed(2)}px,0)`;
-    if (asleep) {
+    if (pose === 'sleep') {
       const half = Math.min(H * .56, innerWidth/2 - 6);
       pet.style.setProperty('--sleep-offset', (clamp(x,half+4,innerWidth-half-4)-x)+'px');
     }
@@ -420,6 +422,7 @@
       ballState.x = clamp(ballState.x,z.left,z.right); ballState.y = clamp(ballState.y,z.top,z.bottom);
     }
     if (wandState) wandState.home = clamp(wandState.home, a, b);
+    if (ballState) ballState.range = kickRange();
     place();
     if (!chat.hidden) placeChat();
   }
@@ -509,7 +512,7 @@
     stopStage?.();
     const at = anchors[0] || [.5, .02, .37];
     const mouth = outfit === 'hoodie' ? 80 : clamp(at[1]*444 + at[2]*cellRatio*444, 64, 83);
-    stopStage = window.YukiStage.start(pet, propsEl, kind, outfit, score, snack, mouth);
+    stopStage = window.YukiStage.start(pet, propsEl, kind, outfit, artSheet, score, snack, mouth);
   }
   function clearProps() {
     stopStage?.(); stopStage = null;
@@ -523,6 +526,7 @@
   // a cancelled yawn must never put her to sleep in the middle of another act.
   function interrupt() {
     ++actionEpoch;
+    if (busy === 'rise') nap.stop();
     clearTimeout(pendingSleep); pendingSleep = 0;
     clearTimeout(lieTimer); clearInterval(danceTimer);
     clearTimeout(poseTimer); clearTimeout(handTimer);
@@ -544,7 +548,10 @@
   /* ---------- speech bubble ---------- */
   function placeBubble() {
     const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
-    const top = y - H * (pose === 'sleep' ? .62 : pose === 'lie' ? .7 : 1) - 12;
+    const sleeping = pose === 'sleep' && form !== 'cat';
+    const ratio = Number(pet.style.getPropertyValue('--nap-ratio')) || 3;
+    const occupied = sleeping ? Math.max(.45,1.12/ratio) : pose === 'sleep' ? .62 : pose === 'lie' ? .7 : 1;
+    const top = y - H*occupied - 12;
     const left = clamp(x - bw / 2, 8, innerWidth - bw - 8);
     const below = top - bh < 6 && y + bh + 14 < floor.y;
     const by = below ? y + 10 : clamp(top - bh, 6, innerHeight - bh - 6);
@@ -592,8 +599,8 @@
       const s = ballState;
       ball.style.transform = `translate3d(${s.x - s.r}px,${s.y - s.r}px,0) rotate(${s.spin}rad)`;
     }
-    if (wandState) stepWand(elapsed);
-    if (bf) stepButterfly(elapsed);
+    if (wandState) drawWand(wandState);
+    if (bf) fly.style.transform = `translate3d(${bf.x-9}px,${bf.y-7}px,0) rotate(${Math.sin(bf.t*5)*12}deg)`;
     place();
     if (dragging || !grounded || slide || walkTo !== null || ballState || wandState || bf || Math.abs(swing) > .1) kick();
     else last = accumulator = 0;
@@ -618,7 +625,7 @@
       ({x,y,vx,vy} = step);
       if (step.landed) land();
     } else if (walkTo !== null) {
-      const run = busy === 'play' || gait === 'run';
+      const run = gait === 'run';
       const pace = (run ? 1.08 : .51) * baseH * (S.energy < 25 ? .78 : 1);
       const next = physics.steer(x, speed, clamp(walkTo, a, b), pace, dt);
       const delta = clamp(next.x, a, b) - x;
@@ -648,6 +655,8 @@
       if (Math.abs(slide) < 2 || x <= a || x >= b) slide = 0;
     }
     if (ballState) stepBall(dt);
+    if (wandState) stepWand(dt);
+    if (bf) stepButterfly(dt);
   }
   function footprint() {
     const mark = document.createElement('span');
@@ -807,19 +816,30 @@
     if (s.flee) { s.vx *= 1 + dt; s.base -= 90 * dt; }
     s.x += s.vx * dt + Math.sin(s.t * 1.3) * 26 * dt;
     s.y = s.base + Math.sin(s.t * 2.6) * 16;
-    fly.style.transform = `translate3d(${s.x - 9}px,${s.y - 7}px,0) rotate(${Math.sin(s.t * 5) * 12}deg)`;
+    if (!grounded && leaping && !s.flee && !s.dodged) {
+      const palmX = x + dir*W*(form === 'cat' ? .45 : -.21);
+      const palmY = y - H*(form === 'cat' ? .20 : .77);
+      if (Math.hypot(s.x-palmX,s.y-palmY)<H*.34) {
+        // Dodge the reaching hand at the apex, not after landing.
+        s.dodged = true;
+        s.vx = (s.x>(a+b)/2 ? -1:1) * (85+18*s.tries);
+        s.base -= 14;
+        puff('star',1,.55);
+        if (s.tries>=2) { s.flee = true; chatter('butterfly',.5); }
+      }
+    }
     if (busy === 'butterfly' && !dragging && grounded && !leaping) {
       setLook(clamp((s.x - x) / 30, -10, 10));
       const gap = s.x - x;
       if (s.tries < 3 && !s.flee && Math.abs(gap) < W * .5 && s.cool <= 0) {
-        s.tries++; s.cool = 1.4;
-        const rise = Math.max(60, y - H * .9 - s.y);
-        jump(s.x + s.vx * .4, clamp(Math.sqrt(2 * 2400 * rise), 420, 820), () => {
-          if (!bf) return;
-          if (bf.tries >= 3 || Math.random() < .35) { bf.flee = true; bf.vx = Math.sign(bf.vx || 1) * 140; chatter('butterfly', .5); }
-        });
-        s.vx += Math.sign(s.vx || 1) * 20; s.base -= 12;
-      } else if (!s.flee) {
+        s.tries++; s.cool = 1.35; s.dodged = false;
+        const rise = Math.max(24, y - H*(form === 'cat' ? .20 : .77) - s.y);
+        const power = clamp(Math.sqrt(2*physics.gravity*rise),310,810);
+        const lead = .21+power/physics.gravity;
+        const palm = W*(form === 'cat' ? .45 : -.21);
+        jump(s.x + s.vx*lead - Math.sign(s.vx)*palm,power);
+      } else if (!s.flee && s.tries>=3) { s.flee=true; }
+      else if (!s.flee) {
         setGait(Math.abs(gap) > 140 ? 'run' : 'walk');
         walkTo = clamp(s.x, a, b); onArrive = null;
       }
@@ -829,7 +849,7 @@
   }
   function endButterfly(finished = false) {
     if (!bf) return;
-    const done = finished && bf.done;
+    const done = finished && bf.tries && bf.done;
     bf = null; fly.classList.add('is-out'); setTimeout(() => { if (!bf) fly.hidden = true; }, 400);
     if (busy === 'butterfly') { busy = ''; walkTo = null; setGait('walk'); setLook(0); if (grounded) restPose(); }
     if (done) done();
@@ -842,6 +862,7 @@
     setLook(clamp(dx / 18, -1, 1) * 8 * clamp(1 - dist / 520, 0, 1));
   }
   document.addEventListener('pointermove', event => {
+    if (wandFinger !== null && event.pointerId !== wandFinger) return;
     pointer.x = event.clientX; pointer.y = event.clientY; pointer.t = now();
     if (!lookFrame && motion()) lookFrame = requestAnimationFrame(followPointer);
     // Wave when the pointer comes close (not while busy, asleep or being dragged).
@@ -903,7 +924,7 @@
     interrupt();
     busy = 'lie'; setPose('lie');
     if (form === 'cat') { clearTimeout(lieTimer); lieTimer = setTimeout(() => { if (busy === 'lie') { busy = ''; restPose(); } }, ms); return cl('sit'); }
-    if (propsEl) propsEl.innerHTML = Props.desk() + window.YukiStage.rest(outfit);
+    if (propsEl) propsEl.innerHTML = Props.desk() + window.YukiStage.rest(outfit,artSheet);
     later(1000, () => { if (busy === 'lie') setFrame(4); });
     clearTimeout(lieTimer); lieTimer = setTimeout(() => { if (busy === 'lie') { busy = ''; clearProps(); restPose(); } }, ms);
     return al('desk');
@@ -911,21 +932,34 @@
   const napImage = new Image();
   napImage.src = '/assets/lab/yuki/sleep.webp';
   napImage.decode().then(() => pet.classList.add('nap-ready')).catch(() => {});
+  const nap = window.YukiNap.create(pet,
+    () => motion() && !tucked && !document.hidden && form !== 'cat',
+    () => app.store.get('yuki-nap','auto') === 'auto',
+    next => { pet.dataset.nap = S.nap = next; save(); },
+    () => { if (!bubble.hidden) placeBubble(); });
   function chooseNap(alternate) {
     const setting = app.store.get('yuki-nap','auto');
     if (alternate) S.nap = S.nap === 'side' ? 'hug' : 'side';
     pet.dataset.nap = setting === 'auto' ? (S.nap || 'side') : setting;
+    if (asleep && !alternate) nap.turn(pet.dataset.nap);
   }
   chooseNap(false);
   function sleep(forced = false) {
     interact();
     if (asleep || pendingSleep) return line('pet_sleep');
-    interrupt(); setPose('yawn', 3); busy = 'sleep';
+    interrupt(); busy = 'sleep'; setPose('yawn', 3);
+    if (form !== 'cat' && motion() && !tucked) nap.preload();
     const settle = () => {
       chooseNap(true); pendingSleep = 0; busy = ''; asleep = true; sleptAt = now();
-      setPose('sleep'); save(); zzz();
+      setPose('sleep'); save(); zzz(); nap.enter(pet.dataset.nap, true);
     };
-    if (motion() && !tucked && !forced) pendingSleep = delayAction(850, settle);
+    if (motion() && !tucked && !forced) {
+      if (form === 'cat') {
+        delayAction(370, () => { if (pendingSleep) setPose('crouch',0); });
+        delayAction(630, () => { if (pendingSleep) setPose('lie',0); });
+      }
+      pendingSleep = delayAction(form === 'cat' ? 930 : 520, settle);
+    }
     else settle();
     if (!menu.hidden) refreshMenu();
     return line('pet_sleep');
@@ -933,13 +967,18 @@
   let zzzTimer;
   function zzz() {
     clearInterval(zzzTimer);
-    if (motion() && asleep && !tucked) zzzTimer = setInterval(() => puff('zzz', 1), 1800);
+    if (motion() && asleep && !tucked) zzzTimer = setInterval(() => { if (asleep) puff('zzz', 1); }, 2200);
   }
   function wake(quietly) {
     if (!asleep && !pendingSleep) return;
     advance(now()); clearTimeout(pendingSleep); pendingSleep = 0;
-    asleep = false; clearInterval(zzzTimer); busy = '';
-    if (motion() && !tucked) stretch(); else setPose('happy', 2, 1200);
+    asleep = false; clearInterval(zzzTimer); busy = 'rise';
+    paintState();
+    nap.wake(() => {
+      busy = '';
+      if (motion() && !tucked && form === 'cat') { setPose('lie',0); delayAction(240,stretch); }
+      else setPose('idle', 0);
+    });
     save();
     if (!quietly && !quiet()) say(line('pet_wake'));
   }
@@ -1035,26 +1074,46 @@
       fxLayer.replaceChildren(); document.querySelectorAll('.yuki-print').forEach(el => el.remove());
       cancelAnimationFrame(raf); raf = last = accumulator = 0;
     } else if (!asleep) setPose('happy', 2, 900);
+    if (tucked) nap.stop();
+    else if (asleep) nap.enter(pet.dataset.nap, false);
+    else if (motion()) nap.preload();
     zzz(); reground(); paintState();
     return line(tucked ? 'hide' : 'show');
   }
 
   // Cat only: crouch, roll onto her back and kick her paws in the air, then roll back with a happy face.
-  function catRoll() {
+  function catRoll(withYarn) {
     stopPlay(); clearProps();
     busy = 'play'; walkTo = null; setPose('crouch', 0);
     later(320, () => {
       if (busy !== 'play') return;
       setPose('belly', 0); puff('heart', 1);
-      if (propsEl && motion()) propsEl.innerHTML = `<span class="yp-juggle yp-bat">${Props.yarn()}</span>`;   // batting the yarn above her paws
+      if (withYarn) later(215, () => {
+        propsEl.innerHTML = `<span class="yp-juggle yp-bat">${Props.yarn()}</span>`;
+        const toy = propsEl.firstElementChild;
+        const begin = performance.now();
+        let frameId;
+        const bat = stamp => {
+          const u = clamp((stamp-begin)/800,0,4);
+          const turn = Math.min(3,Math.floor(u)), t = u-turn;
+          const drift = turn%2 ? 1-t : t;
+          // Paw pads on the belly cel are at (142,120) and (215,150).
+          const left = W*(.406+.208*drift);
+          const top = H*(.39+.10*drift-1.36*t*(1-t))-.065*W;
+          toy.style.transform = `translate(${left-W*.075}px,${top-W*.075}px) rotate(${u*300}deg)`;
+          if (u<4) frameId=requestAnimationFrame(bat);
+        };
+        frameId=requestAnimationFrame(bat);
+        stopStage=()=>{ cancelAnimationFrame(frameId); toy.remove(); };
+      });
     });
     later(3900, () => {
       if (busy !== 'play') return;
-      propsEl?.querySelector('.yp-juggle')?.classList.add('is-caught');
+      releaseRig();
       busy = ''; gain(-4, 12, -8, 8, 'play'); setPose('happy', 2, 1300); puff('heart', 3); say(al('caught'), {ms: 1800});
-      later(900, () => { if (!busy && propsEl) propsEl.innerHTML = ''; });
+
     });
-    return cl('roll');
+    return withYarn ? al('yarn') : cl('roll');
   }
   function showWhenReady() { if (form !== 'cat' || Cat()?.layout()) pet.classList.add('is-ready'); }
   function applyForm(next) {
@@ -1108,13 +1167,13 @@
     if (!motion() || tucked || !propsEl) {
       gain(-4, 12, -8, 8, 'play'); setPose('happy', 2, 900); return al(kind) || choiceName(kind);
     }
-    if (kind === 'roll' || (form === 'cat' && kind === 'yarn')) return catRoll();
+    if (kind === 'roll' || (form === 'cat' && kind === 'yarn')) return catRoll(kind === 'yarn');
     return kind === 'wand' ? startWand() : juggle();
   }
   function juggle() {
     busy = 'play'; walkTo = null; setPose('idle', 0);
     stage('juggle');
-    for (let i = 0; i < 5; i++) later(i * 700, () => puff('note', 1));
+    for (let i = 0; i < 5; i++) later(i * 830, () => puff('note', 1));
     later(3500, () => {
       clearProps(); busy = ''; setPose('pet', 4, 1200); puff('heart', 3); say(al('caught'), {ms: 1800});
       gain(-4, 12, -8, 8, 'play');
@@ -1129,16 +1188,19 @@
     wandSvg.removeAttribute('hidden'); wandSvg.querySelector('.wand-tip').innerHTML = '<circle class="wand-handle" r="23" fill="transparent"/>' + Props.feather();
     const f = floorOf(floorKind), [a, b] = bounds(f), side = x > (a + b) / 2 ? -1 : 1;
     const home = clamp(x + side * Math.min(240, (b - a) / 4), a, b);
-    wandState = {t: 0, swipes: 0, cool: 1.2, until: now() + 13000, caught: 0, steered: false, side, home, range: Math.min(230, (b - a) / 3),
+    wandState = {t: 0, swipes: 0, cool: .5, caught: 0, steered: false, side, home, range: Math.min(230, (b - a) / 3),
       tip: {x: x + side * W * 1.2, y: f.y - H * .5}, hand: {x: x + side * W * 3, y: f.y - H * 1.8}};
     kick();
+    wandState.horizontal = {x:wandState.tip.x,v:0};
+    wandState.vertical = {x:wandState.tip.y,v:0};
+    drawWand(wandState);
     const current = wandState;
     delayAction(2500, () => { if (wandState === current && !current.steered) say(al('wandHint'), {ms: 3200}); });
     return al('wand');
   }
   let wandFinger = null;
   wandSvg.addEventListener('pointerdown', e => {
-    if (!wandState || wandState.caught || e.button !== 0) return;
+    if (!wandState || wandState.caught || wandFinger !== null || e.button !== 0) return;
     e.preventDefault(); wandFinger = e.pointerId;
     wandSvg.setPointerCapture(wandFinger);
     pointer.x = e.clientX; pointer.y = e.clientY; pointer.t = now();
@@ -1148,100 +1210,206 @@
   }
   const headAt = () => ({x: x + dir * W * (form === 'cat' ? .26 : 0), y: y - H * (form === 'cat' ? .72 : .86)});
   function stepWand(dt) {
-    const s = wandState; if (!s) return false;
+    const s = wandState;
+    const f = floor, head = headAt(), cat = form === 'cat';
     s.t += dt; s.cool -= dt;
-    const f = floorOf(floorKind), [a, b] = bounds(f), head = headAt();
-    const steer = !s.caught && (wandFinger !== null || (pointer.t > now() - 1200 && Math.hypot(pointer.x - head.x, pointer.y - head.y) < 320));
+    const steer = !s.caught && (wandFinger !== null ||
+      (pointer.t > now()-1200 && Math.hypot(pointer.x-head.x,pointer.y-head.y)<320));
     if (steer) s.steered = true;
-    let tx, ty;
-    if (s.caught) { tx = head.x + dir * W * .25; ty = y - H * .45; }
+    const invite = stay || s.t>9 || s.swipes>=2;
+    const side = x<(f.left+f.right)/2 ? 1 : -1;
+    let tx,ty;
+    if (s.caught) { tx = s.grip.x; ty = s.grip.y; }
     else if (steer) { tx = pointer.x; ty = pointer.y; }
-    else {   // swoops along the floor, and flicks up now and then
-      tx = clamp(s.home + Math.sin(s.t * .85) * s.range + Math.sin(s.t * 2.3) * 36, a - W * .3, b + W * .3);
-      ty = f.y - H * .32 - Math.max(0, Math.sin(s.t * 1.6)) ** 8 * H * 1.15 + Math.sin(s.t * 3.4) * H * .07;
+    else if (invite) {
+      // Offer the feather within reach. Even after a long chase the catch
+      // still needs a real touch, including when Stay is enabled.
+      tx = x+side*(cat ? W*.30 : H*.196);
+      ty = y-H*(cat ? .93 : .69)-12+Math.sin(s.t*3)*H*.045;
+    } else {
+      tx = s.home + Math.sin(s.t*.85)*s.range + Math.sin(s.t*2.3)*35;
+      ty = f.y-H*(.59+.12*Math.sin(s.t*3.2)+.68*Math.max(0,Math.sin(s.t*1.8))**6)-12;
     }
-    tx = clamp(tx, f.left + 18, f.right - 18); ty = clamp(ty, ceiling + 16, f.y - 18);
-    const k = 1 - Math.exp(-dt * (s.caught ? 10 : 4));
-    s.tip.x += (tx - s.tip.x) * k; s.tip.y += (ty - s.tip.y) * k;
-    s.hand.x += (clamp(s.tip.x + s.side * W * 1.8, f.left, f.right) - s.hand.x) * (1 - Math.exp(-dt * 1.4));
-    s.hand.y = Math.max(ceiling, f.y - H * 1.8);
-    const box = {left: x - W / 2, top: y - H}, base = {x: s.hand.x - box.left, y: s.hand.y - box.top}, tip = {x: s.tip.x - box.left, y: s.tip.y - box.top};
-    const rod = {x: base.x + (tip.x - base.x) * .5, y: base.y + (tip.y - base.y) * .45 - H * .08};
-    wandSvg.querySelector('.wand-rod').setAttribute('d', `M${base.x},${base.y}L${rod.x},${rod.y}`);
-    wandSvg.querySelector('.wand-string').setAttribute('d', `M${rod.x},${rod.y}Q${(rod.x + tip.x) / 2},${Math.max(rod.y, tip.y) + 14} ${tip.x},${tip.y}`);
-    wandSvg.querySelector('.wand-tip').setAttribute('transform', `translate(${tip.x},${tip.y}) rotate(${clamp((tip.x - rod.x) * .4, -40, 40)})`);
-    if (!s.caught && !dragging && grounded && !leaping) {
-      const dx = s.tip.x - x, reach = W * (form === 'cat' ? .75 : .9);
-      if (!stay && Math.abs(dx) > reach) {   // run after it
-        onArrive = null; walkTo = clamp(s.tip.x - Math.sign(dx) * W * .4, a, b); setGait(Math.abs(dx) > W * 2.5 ? 'run' : 'walk');
-      } else {
-        if (walkTo !== null) { walkTo = null; setGait('walk'); restPose(); }
-        if (dir !== (dx >= 0 ? 1 : -1)) { dir = dx >= 0 ? 1 : -1; place(); }
-        setLook(clamp((s.tip.y - head.y) / -12, -10, 10));
-        if (s.cool <= 0) {
-          const high = s.tip.y < head.y - H * .3;
-          if (high && !stay) { s.cool = 1.3; s.swipes++; jump(clamp(s.tip.x, a, b), rand(520, 620)); }   // it flew up: jump for it
-          else if (Math.hypot(dx, s.tip.y - head.y) < H * .95) {
-            s.cool = .85; s.swipes++; retrigger('is-swipe'); puff('star', 1, .6);
-            setPose(form === 'cat' ? 'swipe' : 'happy', form === 'cat' ? 0 : 2, 480);
-          }
-          if ((s.swipes >= 3 && Math.random() < .45) || s.swipes >= 5) catchWand();
-        }
+    const rate = steer ? 29 : s.caught ? 24 : 11;
+    physics.follow(s.horizontal,tx,rate,dt,f.left+16,f.right-16);
+    physics.follow(s.vertical,ty,rate,dt,ceiling+8,f.y-27);
+    s.tip.x = s.horizontal.x; s.tip.y = s.vertical.x;
+    s.hand.x += (clamp(s.tip.x+s.side*W*1.8,f.left,f.right)-s.hand.x)*(1-Math.exp(-dt*3.7));
+    s.hand.y = Math.max(ceiling,f.y-H*1.8);
+    s.tilt = clamp((s.tip.x-s.hand.x)*.12+s.horizontal.v*.052,-44,44);
+    if (s.caught) return;
+    const dx = s.tip.x-x-Math.sin(s.tilt*Math.PI/180)*13;
+    const tyContact = s.tip.y+Math.cos(s.tilt*Math.PI/180)*13;
+    const height = (tyContact-y+H)/H;
+    const distance = Math.abs(dx);
+    if (!s.reach && grounded && !leaping) {
+      look = dir*clamp((tyContact-head.y)*.12,-10,10);
+      const far = distance>(cat ? W*.41 : H*.29);
+      if (!stay && far) {
+        walkTo = clamp(x+dx-Math.sign(dx)*(cat ? W*.23 : H*.17),...bounds(f));
+        onArrive = null; setGait(distance>H*.65 ? 'run':'walk');
+        return;
       }
+      plant(); faceToy(dx);
+      if (s.cool>0 || far) return;
+      if (height<(cat ? -.08 : .04) && !stay) {
+        s.cool=.85;
+        jump(x+dx*.45,clamp(Math.sqrt(2*physics.gravity*H*(.18-height)),310,710));
+        return;
+      }
+      if (height<-.035 || height>(cat ? .26 : .565)) return;
+      s.reach = {time:0}; setPose(cat ? 'swipe':'idle',0);
+      if (!cat) stage('reach');
     }
-    if (!s.caught && grounded && !leaping && s.t > 13) catchWand();
-    return true;
+    let touched = false;
+    if (s.reach) {
+      const hand = s.reach;
+      hand.time += dt;
+      const weight = physics.smooth(hand.time/.17)*(1-physics.smooth((hand.time-.24)/.21));
+      const tx = dx*dir*444/H, ty = height*444;
+      const length = Math.max(1,Math.hypot(tx-28,ty-108));
+      const factor = Math.min(1,128/length);
+      const localX = 28+(tx-28)*factor, localY = 108+(ty-108)*factor;
+      if (!cat) stopStage.point(localX,localY,weight);
+      const actualX = cat ? W*.3 : (44+(localX-44)*weight)*H/444;
+      const actualY = cat ? H*.07 : (204+(localY-204)*weight)*H/444;
+      const offset = {x:dx*dir-actualX,y:height*H-actualY};
+      touched = !hand.hit && hand.time>=.12 && hand.time<=.25 &&
+        physics.touches(hand.previous || offset,offset,cat ? W*.155 : 7);
+      hand.previous = offset;
+      if (touched) hand.hit = true;
+      if (hand.time>.45) {
+        s.reach = null; releaseRig(); restPose(); s.cool=.18;
+      }
+    } else if (!grounded && leaping && s.cool<.62 && !s.airHit) {
+      touched = Math.hypot(dx+dir*W*.2,tyContact-head.y)<H*.155;
+      if (touched) s.airHit = true;
+    } else if (grounded) s.airHit = false;
+    if (!touched) return;
+    s.swipes++;
+    if (s.swipes>=3 && grounded && !leaping && wandFinger===null) {
+      s.grip = {...s.tip}; catchWand(); return;
+    }
+    // A physical hit deflects the feather before tension pulls it back.
+    s.horizontal.v += dir*H*3.1; s.vertical.v -= H*4.4;
+    puff('star',1,.6);
+  }
+  function drawWand(s) {
+    const left=x-W/2, top=y-H;
+    const bx=s.hand.x-left, by=s.hand.y-top, tx=s.tip.x-left, ty=s.tip.y-top;
+    const rx=(bx+tx)/2, ry=by+(ty-by)*.45-H*.08;
+    wandSvg.querySelector('.wand-rod').setAttribute('d',`M${bx},${by}L${rx},${ry}`);
+    wandSvg.querySelector('.wand-string').setAttribute('d',`M${rx},${ry}Q${(rx+tx)/2},${Math.max(ry,ty)+14} ${tx},${ty}`);
+    wandSvg.querySelector('.wand-tip').setAttribute('transform',`translate(${tx},${ty}) rotate(${s.tilt || 0})`);
   }
   function catchWand() {
     const s = wandState; if (!s || s.caught || leaping || !grounded) return;
     walkTo = onArrive = null; speed = 0; setGait('walk');
-    s.caught = now(); setLook(0); setPose('pet', 4, 1500); puff('heart', 3); say(al('caught'), {ms: 1800});
+    s.caught = now(); setLook(0); setFrame(4); puff('heart', 3); say(al('caught'), {ms: 1800});
     gain(-5, 14, -8, 10, 'play');
     later(1500, () => endWand(true));
   }
   function endWand() {
     if (!wandState) return;
-    wandState = null; wandFinger = null; wandSvg.setAttribute('hidden', ''); walkTo = null; speed = 0; setGait('walk');
+    releaseRig(); wandState = null; wandFinger = null; wandSvg.setAttribute('hidden', ''); walkTo = null; speed = 0; setGait('walk');
     if (busy === 'play') { busy = ''; setLook(0); restPose(); }
+  }
+  function kickRange() {
+    return form === 'cat' ? W*.365 : H * window.YukiStage.legShape(outfit).reach;
   }
   function startChase() {
     const f = floorOf(floorKind), [a, b] = bounds(f);
     busy = 'play';
-    ballState = {x: clamp(x + (x > (a + b) / 2 ? -1 : 1) * rand(120, 200), a, b), y: Math.max(ceiling + 12, f.y - 200), vx: 0, vy: 0, r: 11, kicks: 0, spin: 0, t: 0, cool: 0};
+    ballState = {range:kickRange(), x: clamp(x + (x > (a + b) / 2 ? -1 : 1) * rand(120, 200), a, b), y: Math.max(ceiling + 12, f.y - 200), vx: 0, vy: 0, r: 11, kicks: 0, spin: 0, t: 0, cool: 0};
     ball.style.transform = `translate3d(${ballState.x-11}px,${ballState.y-11}px,0)`;
     ball.hidden = false; ball.classList.remove('is-out');
     chase(); kick();
     return line('pet_play');
   }
+  function releaseRig() {
+    stopStage?.(); stopStage = null;
+  }
+  function faceToy(dx) {
+    if (Math.abs(dx) > W*.14) dir = Math.sign(dx);
+  }
+  function plant() {
+    walkTo = onArrive = null; speed = 0; setGait('walk');
+    if (pose === 'walk') restPose();
+  }
   function chase() {
-    if (!ballState || busy !== 'play') return;
-    walkTo = clamp(ballState.x - Math.sign(ballState.x - x) * W * .35, ...bounds(floor));
-    setGait('run');
-    onArrive = null;
+    const s = ballState;
+    if (!s || s.held || s.swing || busy !== 'play') return;
+    // Aim ahead while it rolls, then slow down to one foot's reach.
+    const predict = clamp(s.vx*.12,-H*.33,H*.33);
+    const side = Math.sign(s.x-x) || dir;
+    const goal = clamp(s.x+predict-side*(s.range+s.r*.8), ...bounds(floor));
+    if (Math.abs(goal-x) < 2) {
+      plant(); faceToy(s.x-x); return;
+    }
+    walkTo = goal; onArrive = null;
+    setGait(Math.abs(goal-x)>W*.68 ? 'run' : 'walk');
   }
   function stepBall(dt) {
     const s = ballState;
-    if (s.held) return;
+    if (s.held) {
+      faceToy(s.x-x);
+      look = clamp((s.y-headAt().y)*.09,-10,10)*dir;
+      return;
+    }
     s.cool -= dt; s.t += dt;
     const step = physics.integrate(s, world(s.r), dt, true);
     s.x = step.x; s.y = step.y; s.vx = step.vx; s.vy = step.vy;
     s.spin += s.vx * dt / s.r;
-    if (s.t > 18) { endPlay(s.kicks > 0); return; }
+    if (s.t > 24 && !s.swing) { endPlay(false); return; }
     if (busy !== 'play' || !grounded) return;
-    const gap = s.x - x;
-    const corner = Math.abs(x - clamp(s.x, ...bounds(floor))) < 2;
-    if (s.cool <= 0 && (Math.abs(gap) < W * .55 || corner) && s.y > floor.y - s.r - 26) {
-      s.kicks++; s.cool = .48;
-      dir = s.x < floor.left + W * 1.4 ? 1 : s.x > floor.right - W * 1.4 ? -1 : gap > 0 ? 1 : -1;
-      s.vx = dir * rand(240, 400); s.vy = -rand(350, 570);
-      retrigger('is-swipe'); puff('note', 1);
-      if (s.kicks >= 4) { endPlay(true); return; }
+    const gap = s.x-x, cat = form === 'cat';
+    const [a,b] = bounds(floor);
+    if (!s.swing) {
+      // Keep the resting ball accessible in the corners. A held ball is
+      // always free to reach the edges, including on a viewport resize.
+      const pad = s.range + s.r;
+      if ((s.x < a-pad || s.x > b+pad) && Math.abs(s.vx)<95 && s.y>y-2*s.r) {
+        s.vx = (s.x<a ? 1 : -1)*105;
+      }
+      chase();
+      look = dir*clamp(5+9*(s.y-y+H)/H,0,10);
+      if (s.cool>0 || s.y<y-s.r-12 || Math.abs(s.vx)>90 ||
+          Math.abs(Math.abs(gap)-s.range-s.r*.8)>Math.max(3,H*.018)) return;
+      plant(); faceToy(gap);
+      s.swing = {time:0, hit:false};
+      setPose(cat ? 'crouch' : 'idle',0);
+      if (!cat) stopStage = window.YukiStage.kick(pet,propsEl,artSheet,outfit);
     }
-    if (Math.abs(gap) > W * .45 && !corner) chase();
-    else if (walkTo !== null) { walkTo = null; speed = 0; restPose(); }
+    const swing = s.swing;
+    swing.time += dt;
+    const angle = physics.strike(swing.time);
+    const point = cat
+      ? {x: x+dir*W*(.31+angle*.004), y:y-H*.08}
+      : stopStage.point(angle);
+    const delta = cat ? {x:s.x-point.x,y:s.y-point.y} :
+      {x:s.x-(x+dir*H*point.x/444),y:s.y-(y-H+H*point.y/444)};
+    // Relative segment against a disc, so a fast ball cannot tunnel
+    // through the foot between two simulation ticks.
+    if (!swing.hit && swing.time>=.12 && swing.time<=.30 &&
+        physics.touches(swing.previous || delta,delta,s.r+H*(cat ? .055 : .027))) {
+      swing.hit = true; s.kicks++;
+      s.vx = dir*(clamp(innerWidth*.44,205,355)+angle*1.5);
+      s.vy = -clamp(H*2.65+angle*3,295,520);
+      s.cool = .63;
+      puff('dust',2,.6); puff('note',1);
+      if (cat) setPose('jump',1);
+    }
+    swing.previous = delta;
+    if (swing.time >= .52) {
+      if (!swing.hit) s.cool = .22;
+      releaseRig(); s.swing = null; restPose();
+      if (s.kicks >= 4) { endPlay(true); return; }
+      chase();
+    }
   }
   function endPlay(won) {
     if (!ballState) return;
+    releaseRig(); look = 0;
     ballState = null; walkTo = null; busy = ''; speed = 0; setGait('walk');
     ball.classList.add('is-out'); setTimeout(() => { if (!ballState) ball.hidden = true; }, 360);
     if (won) { gain(-6, 15, -12, 10, 'play'); setPose('happy', 2, 1300); puff('heart', 3); say(line('caught')); }
@@ -1251,13 +1419,16 @@
   ball.addEventListener('pointerdown', e => {
     const s = ballState; if (!s || s.held || e.button !== 0) return;
     e.preventDefault(); ball.setPointerCapture(e.pointerId);
+    releaseRig(); s.swing = null;
     s.held = true; s.id = e.pointerId; s.track = physics.tracker(e.clientX, e.clientY, e.timeStamp);
     walkTo = null; speed = 0; restPose();
   });
   ball.addEventListener('pointermove', e => {
     const s = ballState; if (!s?.held || s.id !== e.pointerId) return;
     const z = world(s.r);
-    s.x = clamp(e.clientX, z.left, z.right); s.y = clamp(e.clientY, z.top, z.bottom);
+    const next = clamp(e.clientX,z.left,z.right);
+    s.spin += (next-s.x)/s.r;
+    s.x = next; s.y = clamp(e.clientY,z.top,z.bottom);
     s.track(s.x, s.y, e.timeStamp);
   });
   function releaseBall(e) {
@@ -2259,8 +2430,11 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       hiddenAt = now(); releasePet(null, true);
+      if (busy === 'rise') interrupt();
+      nap.stop();
       if (song) interrupt();
-      if (ballState?.held) ballState.held = false;
+      if (ballState?.held) { ballState.held = false; ballState.vx = ballState.vy = 0; }
+      wandFinger = null;
       cancelAnimationFrame(raf); last = raf = accumulator = 0;
       if (!tucked) { advance(hiddenAt); save(); }
       if (!quiet()) titleTimer = setTimeout(() => { titleBackup = document.title; document.title = `(${unread + 1}) ♡ ${line('titleNudge')}`; }, 300000);
@@ -2269,6 +2443,7 @@
       if (titleBackup) { document.title = titleBackup; titleBackup = ''; }
       const minutes = Math.round((now() - hiddenAt) / 60000);
       advance(now(), true); onNeeds(checkNeeds()); save(); paintState(); reground(); kick();
+      if (asleep) nap.enter(pet.dataset.nap, false);
       if (!quiet() && hiddenAt && minutes >= 5 && !asleep && !S.out.exhausted) notify(line('welcomeBack', {minutes}));
       hiddenAt = 0;
     }
@@ -2365,6 +2540,7 @@
       cancelAnimationFrame(raf); raf = last = accumulator = 0;
       fxLayer.replaceChildren(); document.querySelectorAll('.yuki-print,.cat-smoke').forEach(el => el.remove());
     }
+    if (asleep) nap.enter(pet.dataset.nap, false);
     zzz();
     if (!menu.hidden) refreshMenu();
   });
@@ -2389,7 +2565,8 @@
     needs: patch => { Object.assign(S, patch); lastCare = now(); onNeeds(checkNeeds()); save(); paintState(); return {...S, out: {...S.out}}; },
     state: () => ({...S, out: {...S.out}, asleep, mood: moodKey(), happiness: S.mood, coax,
       x,y,W,H,vx,vy,slide,grounded,dragging,walkTo,leaping,pose,busy,world:world(),swing,form,tucked,speed,
-      ball: ballState && {x: ballState.x, y: ballState.y, held: !!ballState.held, ...world(ballState.r)}})
+      wand: wandState && {...wandState.tip, hits:wandState.swipes,caught:!!wandState.caught},
+      ball: ballState && {hits:ballState.kicks, swinging:!!ballState.swing,x: ballState.x, y: ballState.y, held: !!ballState.held, ...world(ballState.r)}})
   };
 
   window.YUKI = {
@@ -2399,7 +2576,7 @@
     stretch: () => { if (!busy && !asleep && !dragging && grounded) stretch(); },
     move(name) {
       if (!motion() || blocked('play') || !unlocked(name) || (stay && ['run','jump','butterfly','cute','pounce'].includes(name))) return false;
-      if (asleep) wake(true);
+      if (asleep) { wake(true); interrupt(); }
       if (busy || dragging || tucked || !grounded || leaping) return false;
       walkTo = null; onArrive = null; setGait('walk');
       const [a, b] = bounds(floorOf(floorKind)), far = x < (a + b) / 2 ? b - 40 : a + 40;
@@ -2438,7 +2615,8 @@
   advance(now(), true);
   checkNeeds();
   asleep = S.out.exhausted || (asleep && S.energy < 100);
-  if (asleep) { sleptAt = now(); setPose('sleep'); zzz(); }
+  if (asleep) { sleptAt = now(); setPose('sleep'); zzz(); nap.enter(pet.dataset.nap,false); }
+  else if (!tucked && motion()) nap.preload();
   observeLayout();
   requestAnimationFrame(() => {
     reground();

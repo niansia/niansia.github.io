@@ -15,68 +15,122 @@
     '#f8f4ff','#bcaed7','#fff0db','#e8aeb6','#292745','#b3d3c3','#fff9ef'];
   const make = (n, render) => Array.from({length:n},(_,i)=>render(i)).join('');
   const skin = '#ffdfcd';
+  // Landmarks on the actual left sleeve of each wardrobe sheet, in its
+  // native 444px coordinates. Distances are from the vertical centreline.
+  // Shoulder, elbow, wrist, elbow Y, wrist Y, widths at each seam, skirt.
+  const cuts = [
+    [26,30,17,161,217,13,14,13,45], // hoodie
+    [26,32,54,160,209,10,10,10,47], // blazer
+    [26,33,55,159,209,10,10,11,47], // sailor
+    [26,35,53,156,211,14,8,5,43],
+    [26,35,55,156,210,15,7,5,60],
+    [29,37,56,157,208,11,13,24,56], // flared yukata
+    [28,36,56,157,208,11,15,24,60],
+    [27,34,55,157,210,11,7,5,36],
+    [27,34,54,156,209,10,10,10,53],
+    [28,36,55,158,209,12,11,11,49],
+    [26,33,54,156,210,14,7,5,64],
+    [28,34,55,157,209,11,11,11,57],
+    [28,35,55,157,210,11,10,12,50],
+    [27,34,54,157,208,10,10,15,55],
+    [26,33,54,158,210,13,10,11,63],
+    [29,39,61,154,204,12,13,12,46],
+    [29,36,56,158,211,12,10,12,42],
+    [29,36,57,157,209,11,7,5,63],
+    [29,36,55,157,209,10,10,10,46],
+    [27,34,54,157,209,11,11,10,47],
+    [26,33,53,158,210,14,7,5,60],
+    [29,37,56,157,208,12,14,24,50],
+    [29,39,61,155,207,14,13,13,40],
+    [28,35,54,156,210,14,7,6,63]
+  ];
   function sleeves(outfit) {
-    const num = parseInt(outfit,10) || 0;
-    return {fabric:palette[num] || palette[0], width: num ? 22 : 34, bare:[3,4,7,10,17,20,23].includes(num)};
+    const n = parseInt(outfit,10) || 0;
+    const [sx,ex,wx,ey,wy,sw,ew,ww,hem] = cuts[n] || cuts[0];
+    return {sx,ex,wx,ey,wy,sw,ew,ww,hem,n, fabric:palette[n] || palette[0]};
   }
-  function armArt(side, style) {
-    const segment = fore => {
-      const uncovered = style.bare && fore;
-      const w = uncovered ? 14 : style.width;
-      return `<g class="limb" stroke-linecap="round" fill="none">
-        <path stroke="#655171" stroke-width="${w+3}"/>
-        <path stroke="${uncovered ? skin : style.fabric}" stroke-width="${w}"/>
-        <path stroke="url(#ys-shading)" stroke-width="${w}"/>
-        <path stroke="#fff" stroke-opacity=".14" stroke-width="${w*.31}"/>
-      </g>`;
-    };
-    return `<g data-arm="${side}">${segment(false)}${segment(true)}
-      <g class="y-elbow" fill="none" stroke="#3a2a5a" stroke-width="1.5" stroke-opacity=".23">
-        ${style.bare ? '' : '<path d="M-9 -2Q-5 -6 8 -4M-3 2Q4 -1 9 2"/>'}
-      </g>
-      <g class="y-cuff" stroke="#514566" stroke-opacity=".62" stroke-width="1.4">
-        ${style.bare ? '' : `<rect x="-12" y="-7" width="24" height="11" rx="4" fill="${style.fabric}"/><path d="M-9 -5h18" stroke="#fff" stroke-opacity=".35" fill="none"/>`}
-      </g></g>`;
+  function cloth(sheet) {
+    return `<image id="ys-cloth" x="${-sheet.width/2}" y="0" width="${sheet.width*13}" height="444" href="${sheet.url}"/>`;
   }
-  function handArt(side) {
-    return `<g data-hand="${side}" fill="${skin}" stroke="#aa7168" stroke-width="1.4" stroke-linejoin="round">
-      <path d="M-8 1Q-10 6 -8 13Q-5 18 5 15Q11 13 9 5L7 0Z"/>
-      ${make(4,i=>`<rect x="${i*4-8}" y="9" width="4.8" height="${i===1?13:i===3?7:10}" rx="2.35"/>`)}
-      <path d="M-6 3Q-13 4 -12 11Q-11 14 -8 11L-4 8" />
+  // Use the actual painted fabric, lapel, piping and cuffs. Rounded overlap
+  // at the elbow hides the seam when the forearm turns through a large arc.
+  function panels(style, sheet) {
+    const {sx,ex,wx,ey,wy,sw,ew,ww,n} = style;
+    const outer = n===0 ? 45 : sx+sw+4;
+    const inside = n===0 ? -15 : -sx+sw;
+    const elbowInside = -ex+ew;
+    const shortSleeve = [3,4,7,10,17,20,23].includes(n);
+    const wristInner = -wx+ww;
+    const shoulderY = n ? 93 : 100;
+    const upper = `M${-outer} ${shoulderY+8} Q${-sx} ${shoulderY-10} ${inside} ${shoulderY+10}
+      L${-sx+sw} 128 L${elbowInside} ${ey+2} Q${-ex} ${ey+ew*1.65} ${-ex-ew-2} ${ey+2}
+      L${-outer-6} ${ey-9}Z`;
+    const fore = `M${-ex-ew} ${ey+2} Q${-ex} ${ey-ew*1.65} ${elbowInside} ${ey}
+      L${-ex+ew-4} ${ey+12} L${wristInner} ${wy-5}
+      Q${-wx} ${wy+3} ${-wx-ww-3} ${wy+5} L${-wx-ww-4} ${wy-13} Z`;
+    return `${cloth(sheet)}
+      <clipPath id="ys-up"><path d="${upper}"/></clipPath>
+      <clipPath id="ys-low"><path d="${fore}"/></clipPath>
+      <g id="ys-upper" clip-path="url(#ys-up)"><use href="#ys-cloth"/></g>
+      <g id="ys-fore" clip-path="url(#ys-low)"><use href="#ys-cloth"/></g>
+      <linearGradient id="ys-hand"><stop stop-color="#f4b8a4"/><stop offset=".45" stop-color="#ffe9d9"/><stop offset="1" stop-color="#ffd3bd"/></linearGradient>
+      <radialGradient id="ys-fold"><stop stop-color="${shortSleeve ? '#ffe2d3' : style.fabric}"/><stop offset="1" stop-color="${shortSleeve ? '#dfaa99' : style.fabric}"/></radialGradient>`;
+  }
+  function armArt(side,style) {
+    const bare = [3,4,7,10,17,20,23].includes(style.n);
+    return `<g data-arm="${side}">
+      <path class="inner-arm" stroke="${bare ? '#ffdfcd' : style.fabric}" stroke-linecap="round" fill="none" stroke-width="${bare ? 10 : style.ew*1.31}"/>
+      <use class="upper" href="#ys-upper"/>
+      <circle class="seam" r="${style.ew*.96}" fill="url(#ys-fold)"/>
+      <circle class="wrist" r="5" fill="#ffdecc" stroke="#b8877e" stroke-width=".8"/>
+      <use class="fore" href="#ys-fore"/>
     </g>`;
   }
-  function rig(root, side) {
+  function handArt(side,kind) {
+    // The index reaches a key. A curved thumb closes over a pick or bow.
+    const press = kind==='piano', open = ['reach','dance','juggle'].includes(kind);
+    const shape = press ? 'M-5 0Q-9 4 -7 13Q-5 16 -4 13L-3 9L-2 19Q0 22 1 19L1 9L3 15Q5 17 6 13L7 11Q10 9 6 3L5 0'
+      : open ? 'M-5 0Q-6 4 -10 8Q-11 12 -8 10L-5 8L-6 15Q-6 19 -4 17L-2 11L-2 19Q0 22 1 19L2 11L3 17Q6 19 6 15L6 10Q10 17 9 11L5 0'
+      : 'M-5 0L-7 8Q-10 13 -6 16Q-3 19 -1 17Q2 20 4 17Q8 17 7 12Q11 10 7 6L5 0';
+    return `<g data-hand="${side}"><g transform="scale(${-side} 1)" stroke="#ae736b" stroke-width=".95" fill="url(#ys-hand)" stroke-linejoin="round" stroke-linecap="round">
+      <path d="${shape}Z"/>${open || press ? '' : '<path d="M-5 15L-4 10M-1 17L0 11M4 17L4 11M-6 6Q-2 6 1 10Q0 13 -5 10" fill="none"/>'}
+    </g></g>`;
+  }
+  function rig(root, side, style) {
+    const {sx,ex,wx,ey,wy,n} = style;
     const arm = root.querySelector(`[data-arm="${side}"]`), hand = root.querySelector(`[data-hand="${side}"]`);
-    const [upper,fore] = [...arm.querySelectorAll('.limb')].map(g => [...g.children]);
-    const cuff = arm.querySelector('.y-cuff'), fold = arm.querySelector('.y-elbow');
-    function segment(layers,a,b) {
-      const d = `M${a.x} ${a.y} L${b.x} ${b.y}`;
-      for (const el of layers) svg(el,'d',d);
+    const seam = arm.querySelector('.seam'), jointCap = arm.querySelector('.wrist');
+    const lining = arm.querySelector('.inner-arm');
+    function joint(which,x0,y0,x1,y1) {
+      const part = arm.querySelector(which);
+      const base = Math.atan2(x0-x1,y1-y0)*180/PI, len = Math.hypot(x1-x0,y1-y0);
+      return (a,b) => {
+        const dx = b.x-a.x, dy = b.y-a.y;
+        const angle = Math.atan2(-dx,dy)*180/PI;
+        const projection = Math.max(.18,Math.hypot(dx,dy)/len);
+        svg(part,'transform',`translate(${a.x} ${a.y}) rotate(${angle}) scale(${-side} ${projection}) rotate(${-base}) translate(${-x0} ${-y0})`);
+      };
     }
-    return (tx,ty,angle,shoulderY=118) => {
-      // Subtract the finger length first. Solve the projected two-link arm
-      // with foreshortening when the wrist comes up in front of the chest.
-      const r = angle*PI/180;
-      const wrist = point(tx+sin(r)*19,ty-cos(r)*19);
-      const shoulder = point(side*32, shoulderY);
-      const dx = wrist.x-shoulder.x, dy = wrist.y-shoulder.y, d = Math.max(.1, Math.hypot(dx,dy));
-      const bend = Math.sqrt(Math.max(0, 65*65-d*d/4));
-      const elbow = point(shoulder.x+dx*.5+side*Math.min(28,bend*(.45+.55*Math.abs(dy)/d)),
-        shoulder.y+dy*.5+bend*Math.max(mix(.8,.18,ease((dy-4)/30)),Math.abs(dx)/d));
-      segment(upper, shoulder, elbow); segment(fore, elbow, wrist);
-      const rotation = Math.atan2(elbow.x-wrist.x,wrist.y-elbow.y)*180/PI;
-      pos(cuff, wrist.x, wrist.y, rotation);
-      pos(fold, elbow.x, elbow.y, rotation);
-      pos(hand, wrist.x, wrist.y, angle);
-
+    const upper = joint('.upper',-sx,106,-ex,ey);
+    const fore = joint('.fore',-ex,ey,-wx,wy);
+    const shoulder = point(side*(n ? 27 : 26),n ? 105 : 109);
+    return (tx,ty,angle) => {
+      const r = angle*PI/180, reach = 16;
+      const wrist = point(tx+sin(r)*reach,ty-cos(r)*reach);
+      const dx = wrist.x-shoulder.x, dy = wrist.y-shoulder.y;
+      const d = Math.max(1, Math.hypot(dx,dy));
+      const bend = Math.sqrt(Math.max(0, 63*63-d*d/4));
+      const elbow = point(shoulder.x+dx*.5+side*Math.min(32,bend*(.39+.56*Math.abs(dy)/d)),
+        shoulder.y+dy*.5+bend*Math.max(mix(.85,.2,ease((dy-5)/38)),Math.abs(dx)/d));
+      svg(lining,'d',`M${elbow.x} ${elbow.y}L${wrist.x} ${wrist.y}`);
+      upper(shoulder,elbow); fore(elbow,wrist);
+      pos(seam,elbow.x,elbow.y); pos(jointCap,wrist.x,wrist.y); pos(hand,wrist.x,wrist.y,angle);
     };
   }
-  const torso = `<g stroke="#807292" stroke-width="1.6">
-    <path d="M-35 105 Q-15 98 0 113 Q20 103 34 104 L38 147 Q30 184 44 222 Q6 244 -45 222 Q-34 181 -40 146Z" fill="url(#ys-lilac)"/>
-    <path d="M-26 106 L0 132 L26 106 Q0 118 -26 106Z" fill="#fff8fe"/>
-    <path d="M0 132V232M-15 122L-18 157M14 122L16 153M-36 186L-17 168M35 186L17 168M-39 212Q-4 229 39 212M-33 203l15 7M32 203l-12 6" fill="none"/>
-    <path d="M19 142l4-8 3 8 6 2-6 3-3 7-4-7-6-3Z" fill="#797096"/>
-  </g>`;
+  // The alternate hoodie frame exposes the front zipper under the folded hands.
+  const torso = width => `<clipPath id="ys-coat"><path d="M-34 100Q0 115 33 101L38 142L42 221Q4 238 -44 224L-40 172Z"/></clipPath>
+    <g clip-path="url(#ys-coat)"><use href="#ys-cloth" x="${-3-width}" y="1"/>
+    <path d="M-42 217Q-7 222 43 213L45 225Q0 236 -45 225Z" fill="url(#ys-lilac)" stroke="#9685ad" stroke-width="1.4"/></g>`;
   function piano() {
     return `<g class="keys">
       <path d="M-94 240L-83 440H-68L-62 256H62L68 440H83L94 240Z" fill="#44344b"/>
@@ -113,18 +167,16 @@
       ${make(4,i=>`<path d="M-39 ${i*3-5}h178" stroke="#ffe1be" stroke-width="1"/>`)}
     </g>`;
   }
-  function scene(kind, outfit) {
+  function scene(kind, outfit, sheet) {
     const style = sleeves(outfit);
     const prop = kind === 'piano' ? piano() : kind === 'violin' ? violin : kind === 'guitar' ? guitar() : '';
     return `<svg class="y-stage" viewBox="-222 0 444 444" aria-hidden="true">
       <defs>
-        <linearGradient id="ys-shading" gradientUnits="userSpaceOnUse" x1="-75" y1="120" x2="70" y2="170">
-          <stop stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#685477" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/>
-        </linearGradient>
+        ${panels(style,sheet)}
         <linearGradient id="ys-lilac"><stop stop-color="#ac9dc9"/><stop offset=".55" stop-color="#e3d7f3"/><stop offset="1" stop-color="#b5a8cd"/></linearGradient>
         <linearGradient id="ys-wood" x2="0" y2="1"><stop stop-color="#ffca74"/><stop offset=".67" stop-color="#ca6639"/><stop offset="1" stop-color="#964135"/></linearGradient>
       </defs>
-      ${outfit==='hoodie' ? torso : ''}
+      ${outfit==='hoodie' ? torso(sheet.width) : ''}
       ${kind==='piano' ? prop : ''}
       ${armArt(1,style)}
       ${kind==='guitar' ? prop : ''}
@@ -133,14 +185,21 @@
       ${kind==='violin' ? bow : ''}
       ${kind==='eat' ? '<ellipse class="y-mouth" rx="4" fill="#9b545f"/>' : ''}
       <g class="y-snack"></g>
-      ${handArt(-1)}${handArt(1)}
+      ${handArt(-1,kind)}${handArt(1,kind)}
     </svg>`;
   }
-  function start(pet, root, kind, outfit, score = [], snack, mouth = 80) {
+  function start(pet, root, kind, outfit, sheet, score = [], snack, mouth = 80) {
     const cat = pet.dataset.form === 'cat';
     pet.dataset.stage = kind;
-    if (!cat) root.innerHTML = scene(kind,outfit);
-    const left = !cat && rig(root,-1), right = !cat && rig(root,1);
+    const style = sleeves(outfit);
+    if (!cat) {
+      pet.style.setProperty('--hem',style.hem / 444);
+      const waist = [44,45,50,41,52,46,51,37,52,48,58,55,50,55,57,46,42,54,46,48,57,48,40,56][style.n] || 46;
+      pet.style.setProperty('--skirt',waist/444);
+      pet.style.setProperty('--locks',[14,15,17,19,20,21,23].includes(style.n) ? '39' : '21');
+      root.innerHTML = scene(kind,outfit,sheet);
+    }
+    const left = !cat && rig(root,-1,style), right = !cat && rig(root,1,style);
     const keys = root.querySelectorAll('.yp-key');
     const bowEl = root.querySelector('.y-bow');
     const food = snack && window.YukiProps.food(snack);
@@ -255,12 +314,23 @@
         }
         tilt = beat*5;
       } else if (kind === 'juggle') {
-        const u = (t%.7)/.7, up = 4*u*(1-u);
-        const catchAt = ease(Math.max(0,t-3.2)/.3);
-        const hand = 155+15*(1-up)-18*catchAt;
-        left(-15,hand,-126); right(15,hand,126);
-        pos(yarn,18*sin(t*PI/.7)*(1-catchAt),hand-12-183*up*(1-catchAt),t*420);
-        tilt = 4*sin(t*PI/.7);
+        // The held phase absorbs the catch and winds up the next throw.
+        // The ball leaves the palm only during the free-flight parabola.
+        const index = Math.min(3,Math.floor(t/.83)), u = Math.min(.83,t-index*.83);
+        const side = index%2 ? 1 : -1;
+        const air = clamp((u-.2)/.53), arc = 4*air*(1-air);
+        const receive = ease((u-.73)/.10), release = ease(u/.20);
+        const finish = ease((t-3.22)/.26);
+        const from = mix(194,142,release)+ease((u-.21)/.42)*52;
+        const to = 194-52*ease((u-.36)/.36)*(1-receive);
+        for (const s of [-1,1]) {
+          const handY = mix(s===side ? from : to,177,finish);
+          (s<0 ? left : right)(s*mix(52,13,finish),handY,-s*128);
+        }
+        const ballX = mix(side*52*(1-2*air),0,finish);
+        const ballY = air===0 ? from : air===1 ? to : 142-165*arc;
+        pos(yarn,ballX,mix(ballY,177,finish)-12,(index+air)*280);
+        tilt = ballX*.105; dip = 4-8*arc;
       }
       if (note && !upcoming) {
         const bow = ease((t-note.time-note.duration+.1)/.28);
@@ -271,26 +341,79 @@
       pet.style.setProperty('--stage-nod', (dip/444*100).toFixed(2)+'%');
       frame = requestAnimationFrame(draw);
     }
-    draw(begin);
-    return () => {
+    if (kind !== 'reach') draw(begin);
+    const stop = () => {
       cancelAnimationFrame(frame); delete pet.dataset.stage;
       for (const prop of ['--stage-look','--stage-nod','--bite-lift']) pet.style.removeProperty(prop);
-      root.replaceChildren();
+      root.replaceChildren(); pet.style.removeProperty('--hem'); pet.style.removeProperty('--skirt'); pet.style.removeProperty('--locks');
     };
+    if (kind === 'reach') stop.point = (x,y,weight) => {
+      left(-34,208,16);
+      const angle = -90-Math.atan2(115-y,x-32)*180/PI;
+      right(mix(44,x,weight),mix(204,y,weight),mix(-20,angle,weight));
+      pet.style.setProperty('--stage-look',(y-110)*.045+'deg');
+      pet.style.setProperty('--stage-nod',Math.max(0,(y-165)*.025)+'%');
+    };
+    return stop;
   }
   // Rest both forearms on the near edge of the desk, under her chin.
-  function rest(outfit) {
+  function rest(outfit,sheet) {
     const style = sleeves(outfit);
-    const cloth = style.bare ? skin : style.fabric;
-    return `<svg class="y-folded" viewBox="0 0 144 44" aria-hidden="true">
-      <g fill="${cloth}" stroke="#655171" stroke-width="1.6">
-        <path d="M31 5Q8 6 6 22Q2 36 20 36L116 29Q131 18 111 10L43 19Z"/>
-        <path d="M111 6Q136 6 138 23Q139 37 123 37L41 36Q33 30 42 17L105 20Z"/>
-      </g>
-      <path d="M40 19C14 19 14 28 28 29Q9 36 33 34L40 33Z" fill="${skin}" stroke="#99696a" stroke-width="1.6"/>
-      <path d="M42 17Q37 26 41 36M47 18Q42 26 46 36M111 21L119 16M114 24L128 22" stroke="#635079" opacity=".5" stroke-width="2" fill="none"/>
-      <path d="M52 23L103 25M16 14L26 10" stroke="white" opacity=".28" stroke-width="4" stroke-linecap="round"/>
+    const {wx,ex,wy,ey} = style;
+    const angle = Math.atan2(wy-ey,ex-wx)*180/PI;
+    const fore = (x,y,d) => `<g transform="translate(${x} ${y}) scale(${d} 1) rotate(${-angle}) translate(${ex} ${-ey})"><use href="#ys-fore"/></g>`;
+    return `<svg class="y-folded" viewBox="-75 0 150 44" aria-hidden="true">
+      <defs>${panels(style,sheet)}</defs>
+      ${fore(-40,15,1.37)}${fore(42,26,-1.38)}
+      <path d="M-39 20C-59 17 -60 25 -50 26Q-65 35 -47 33L-36 31Z" fill="${skin}" stroke="#99696a" stroke-width="1.25"/>
     </svg>`;
   }
-  window.YukiStage = {start, rest};
+  // The shin pivots at the knee, or just under the hem for longer skirts.
+  // The return value is the same shoe tip used by the contact solver.
+  function legShape(outfit) {
+    const n = parseInt(outfit,10) || 0;
+    const highHem = {4:399,5:403,6:401,11:344,18:337,21:400};
+    const ankle = [3,12,12,11,13,12,8,13,11,19,13,12,20,12,15,12,18,11,4,14,16,12,9,13][n] ?? 10;
+    const knee = highHem[n] || 310;
+    const seamTop = n===0 ? -4 : n===17 ? 5 : ankle - (n===15 || knee>360 ? 0 : 4);
+    const pivot = seamTop+14;
+    const toe = [6,13,14,12,13,12,9,15,12,20,14,13,22,12,18,13,18,11,-10,16,21,12,9,16][n] ?? ankle;
+    // Follow the gap between the two shoes all the way to the sole.
+    const line = [[seamTop,knee],[ankle,Math.max(375,knee+5)]];
+    if (n===18) line.push([0,402],[-2,411],[-9,423]);
+    else if (n===0) line.push([0,399],[4,412]);
+    else line.push([ankle,410]);
+    line.push([toe,433],[toe,444]);
+    return {line,knee,pivot,reach:(pivot+(425-knee)*.24+9)/444};
+  }
+  function kick(pet,root,sheet,outfit) {
+    const {line,knee,pivot} = legShape(outfit);
+    const sprite = pet.querySelector('.ys-body');
+    const edge = line.map(([x,y]) => `calc(50% + var(--h)*${x/444}) ${y/444*100}%`).join(',');
+    sprite.style.clipPath = `polygon(0 0,100% 0,100% ${knee/444*100}%,${edge},0 100%)`;
+    const outline = line.map(([x,y]) => `${x} ${y}`).join('L');
+    const style = sleeves(outfit);
+    root.innerHTML = scene('kick',outfit,sheet);
+    pet.dataset.stage = 'kick';
+    const left = rig(root,-1,style), right = rig(root,1,style);
+    root.querySelector('svg').insertAdjacentHTML('beforeend',`
+      <clipPath id="ys-shin"><path d="M${outline}H${pivot+31}V${knee-3}Z"/></clipPath>
+      <g class="y-leg"><g clip-path="url(#ys-shin)"><use href="#ys-cloth"/></g></g>`);
+    const leg = root.querySelector('.y-leg');
+    pet.classList.add('y-kicking');
+    const stop = () => {
+      pet.classList.remove('y-kicking'); sprite.style.removeProperty('clip-path'); root.replaceChildren();
+      delete pet.dataset.stage; pet.style.removeProperty('--stage-look');
+    };
+    stop.point = angle => {
+      svg(leg,'transform',`rotate(${-angle} ${pivot} ${knee})`);
+      const r = angle*PI/180, length = 425-knee;
+      left(-57-angle*1.8,214-angle*1.6,15+angle);
+      right(64+angle*.6,208-angle,-17-angle*.35);
+      pet.style.setProperty('--stage-look',(5+angle*.22)+'deg');
+      return {x:pivot+length*sin(r)+9*cos(r),y:knee+length*cos(r)-9*sin(r)};
+    };
+    return stop;
+  }
+  window.YukiStage = {start, rest, kick, legShape};
 })();

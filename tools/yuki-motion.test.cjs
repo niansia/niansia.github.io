@@ -64,3 +64,25 @@ test('throws cannot cross the walls or floor, and a ball comes to rest', () => {
     }
   }
 });
+
+test('moving contacts require intersection even between frames', () => {
+  const {touches} = window.YukiMotion;
+  assert.ok(touches({x:12,y:2},{x:-12,y:2},4));
+  assert.ok(!touches({x:12,y:6},{x:-12,y:6},4));
+  assert.ok(!touches({x:8,y:0},{x:8,y:0},4));
+  assert.ok(touches({x:0,y:0},{x:0,y:0},4));
+});
+
+test('a moving toy brakes on reversal and the kick returns to rest', () => {
+  const {follow,strike} = window.YukiMotion;
+  const tip = {x:0, v:0};
+  for (let i=0; i<8; i++) follow(tip,100,14,tick,-100,100);
+  const speed = tip.v;
+  follow(tip,-100,14,tick,-100,100);
+  assert.ok(tip.v>0 && tip.v<speed);
+  for (let i=0; i<100; i++) follow(tip,-100,14,tick,-100,100);
+  assert.ok(Math.abs(tip.x+100)<.1);
+  assert.equal(strike(0),0);
+  assert.ok(strike(.12)<0 && strike(.28)>0);
+  assert.equal(strike(.52),0);
+});

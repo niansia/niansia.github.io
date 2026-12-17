@@ -142,9 +142,16 @@
    the original sleeves only while the articulated arms are visible. */
 :root .yuki[data-stage]:not([data-form=cat]) .yuki-sprite{
   animation:none;
-  clip-path:polygon(0 0,100% 0,100% 21%,calc(50% + var(--h)*.08) 24%,calc(50% + var(--h)*.068) 39%,
-    calc(50% + var(--h)*.127) 54.5%,100% 54.5%,100% 100%,0 100%,0 54.5%,calc(50% - var(--h)*.127) 54.5%,
-    calc(50% - var(--h)*.068) 39%,calc(50% - var(--h)*.08) 24%,0 21%)
+  --hair-end:calc(var(--locks,21)*1%);
+  --skirt-edge:calc(var(--h)*var(--skirt,.119));
+  --hip:calc(var(--h)*var(--hem,.12));
+  clip-path:polygon(
+    0 0,100% 0,100% var(--hair-end),calc(50% + var(--h)*.135) var(--hair-end),
+    calc(50% + var(--h)*.098) 21%,calc(50% + var(--h)*.08) 23%,calc(50% + var(--h)*.068) 36%,
+    calc(50% + var(--skirt-edge)) 53%,calc(50% + var(--hip)) 53.8%,100% 53.8%,100% 100%,0 100%,0 53.8%,
+    calc(50% - var(--hip)) 53.8%,calc(50% - var(--skirt-edge)) 53%,calc(50% - var(--h)*.068) 36%,
+    calc(50% - var(--h)*.08) 23%,calc(50% - var(--h)*.098) 21%,
+    calc(50% - var(--h)*.135) var(--hair-end),0 var(--hair-end))
 }
 :root .yuki[data-stage] :is(.ys-head,.yuki-headbox){
   animation:none;rotate:var(--stage-look);translate:0 var(--stage-nod);transition:none
@@ -161,7 +168,7 @@
 :root .yuki.nap-ready:not([data-form=cat])[data-pose=sleep] :is(.yuki-bed,.yuki-tailbox,.yuki-figure,.yuki-blanket){visibility:hidden}
 :root .yuki.nap-ready:not([data-form=cat])[data-pose=sleep] :is(.yuki-hit,.yuki-nap){
   position:absolute;display:block;left:calc(50% + var(--sleep-offset,0px));top:auto;bottom:0;
-  width:var(--bed-width);height:auto;aspect-ratio:3;transform:translateX(-50%)
+  width:var(--bed-width);height:auto;aspect-ratio:var(--nap-ratio,3);transform:translateX(-50%)
 }
 .yuki-nap{
   filter:saturate(var(--y-color,1));background:url('../lab/yuki/sleep.webp') left top / 100% 200% no-repeat
@@ -185,3 +192,10 @@
 
 .yuki[data-stage=juggle] .yuki-nameplate{display:none}
 .yuki-menu [data-stop]{font-weight:700}
+
+:root .yuki.y-kicking .yuki-sprite{animation:none}
+.yuki.y-kicking .ys-head{rotate:7deg}
+.yuki .yuki-nap[data-cel]{background-repeat:no-repeat}
+
+:root .yuki[data-form=cat] .yp-juggle.yp-bat{left:0;top:0;animation:none;will-change:transform}
+:root .yuki[data-form=cat] .yuki-cat[data-cat=belly]{animation-duration:.4s}
