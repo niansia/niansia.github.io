@@ -104,6 +104,21 @@ async function checkPage(page) {
     }
     console.log({theme, skin, locales:languages.length, minContrast:worst.toFixed(2)});
   }
+  for (const mode of ['readable','theme']) {
+    await page.locator('[data-action=styles]').tap();
+    await page.locator('[data-type-mode-pick="'+mode+'"]').tap();
+    assert.equal(await page.locator('html').getAttribute('data-type-mode'),mode);
+    await page.locator('[data-action=styles]').tap();
+  }
+  const fonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].map(f => [f.family.replace(/["']/g,''), f.status]);
+  });
+  console.log('Typography',fonts);
+  assert.ok(!fonts.some(([,state])=>state==='error'));
+  for (const family of ['Nunito','JetBrains','Niansia Round','Niansia Round SC']) {
+    assert.ok(fonts.some(([name,state])=>name===family && state==='loaded'),family);
+  }
   assert.deepEqual(errors, []);
 }
 

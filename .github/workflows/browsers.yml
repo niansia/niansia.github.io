@@ -3,7 +3,7 @@ name: Mobile and Safari checks
 on:
   workflow_dispatch:
   push:
-    branches: [codex/browser-compat]
+    branches: [codex/browser-compat, codex/type-system]
 
 permissions:
   contents: read
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   apple:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0

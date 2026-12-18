@@ -1,0 +1,152 @@
+/* The desk has a signature, short labels, continuous reading and code.
+   Keep the controls in the same face when a style preview is in flight. */
+:root[data-theme]{
+  --sans:var(--type-ui);
+  --mono:var(--type-controls);
+  --headline:var(--type-hand);
+  --headline-weight:720;
+  --headline-space:-.03em;
+  --title-ink:var(--accent);
+  --greeting:var(--type-hand);
+  --greeting-weight:720;
+  --signature-line:1;
+  --pen-angle:-1.5deg;
+  font-variant-numeric:lining-nums;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%
+}
+/* Porcelain, glass and blue inks share the precise rounded cut. */
+:root:is([data-theme=light],[data-theme=dark],[data-theme=aizome],[data-theme=asagi],[data-theme=glass],[data-theme=glass-night]):not([data-fskin]){
+  --headline:var(--type-title);--headline-weight:890;
+  --headline-space:-.035em;--signature-line:0;--pen-angle:0deg
+}
+:root:is([data-theme=fuji],[data-theme=matcha],[data-theme=momiji],[data-theme=washi]):not([data-fskin]){
+  --headline-weight:650;--headline-space:-.012em;--pen-angle:-2deg
+}
+:root[data-theme=retro]:not([data-fskin]):not([data-type-mode=readable]){
+  --headline:var(--type-controls);--headline-weight:780;--pen-angle:0deg;
+  --headline-space:-.035em;--signature-line:0
+}
+:root[data-theme=retro]:not([data-fskin]):not([data-type-mode=readable]) :is(.desk-heading h2,.directory-heading h1,.ins-heading h1){
+  font-family:var(--type-controls)
+}
+/* Occasion styles use the active skin, never the retained base theme. */
+:root:is([data-fskin=peace],[data-fskin=teachers],[data-fskin=labor],[data-fskin=national],[data-fskin=retrocession]){
+  --greeting:var(--type-title);--greeting-weight:820;
+  --headline:var(--type-title);--headline-weight:870;--signature-line:0;--pen-angle:0deg
+}
+:root:is([data-fskin=halloween],[data-fskin=christmas],[data-fskin=children],[data-fskin=lantern],[data-fskin=dragonboat]){
+  --greeting:var(--type-yuki);--greeting-weight:600;--headline-space:-.02em
+}
+:root:is([data-fskin=valentine],[data-fskin=qixi],[data-fskin=midautumn],[data-fskin=lunarnewyear]){
+  --greeting:var(--type-hand);--headline-space:-.015em;--pen-angle:-2deg
+}
+:root:is([data-fskin=nye],[data-fskin=newyear]){
+  --greeting:var(--type-title);--greeting-weight:900;--pen-angle:-1deg
+}
+:root[data-theme][data-type-mode=readable]{
+  --headline:var(--type-prose);--headline-weight:820;--headline-space:0;
+  --signature-line:0;--pen-angle:0deg;--greeting:var(--type-prose);--greeting-weight:800
+}
+:root .terminal-output .welcome-copy h1{
+  font-family:var(--headline);font-weight:var(--headline-weight);
+  line-height:1.28;letter-spacing:var(--headline-space);text-wrap:balance;
+  margin-block:4px 16px;font-kerning:normal
+}
+:root .terminal-output .welcome-copy h1 span{
+  position:relative;display:inline-block;color:var(--title-ink);
+  transform:rotate(var(--pen-angle));transform-origin:35% 73%
+}
+:root[data-theme=sakura]:not([data-fskin]) .welcome-copy h1 span{color:#c03368}
+:root .terminal-output .welcome-copy h1 span::after{
+  content:"";position:absolute;inset:auto -1% -.065em 0;height:.18em;
+  opacity:var(--signature-line);background:currentColor;pointer-events:none;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 14' preserveAspectRatio='none'%3E%3Cpath fill-opacity='.53' d='M3 8Q91 -6 198 5C209 6 219 7 226 10Q230 12 224 12Q131 1 6 13C0 14 -2 10 3 8Z'/%3E%3Cpath d='M130 10Q159 7 201 12Q168 10 131 13Z'/%3E%3C/svg%3E") center/100% 100% no-repeat
+}
+:root .terminal-output .welcome-copy h1:lang(zh){letter-spacing:.01em}
+:root .terminal-output .welcome-copy h1:lang(zh) span{letter-spacing:var(--headline-space)}
+:root .terminal-output .welcome-copy p{font-family:var(--type-prose);line-height:1.66;font-weight:530;text-wrap:pretty}
+:root .terminal-output .welcome-copy p:lang(zh){line-height:1.75;letter-spacing:.018em;line-break:strict}
+:root .terminal-output :is(h1,h2,h3):where(:not(.welcome-copy h1)),:root .cover-link strong{
+  font-family:var(--type-title);text-wrap:balance;font-kerning:normal
+}
+:root .terminal-output :is(h1,h2,h3):lang(zh){letter-spacing:.008em}
+:root .terminal-output :is(p,li,dd){text-wrap:pretty}
+:root .terminal-output :is(.screen-intro,.project-description,.project-detail>p:not(.detail-meta),.project-dive p,.pub-card p,.blog-main p,.research-card p){
+  font-family:var(--type-prose);font-weight:490;line-height:1.72;letter-spacing:normal;
+  max-width:72ch;overflow-wrap:anywhere
+}
+:root .terminal-output :is(.screen-intro,.project-detail>p:not(.detail-meta),.project-dive p,.pub-card p,.blog-main p,.research-card p):lang(zh){
+  line-height:1.85;line-break:strict;max-width:40em
+}
+:root .terminal-output .project-dive h3{line-height:1.5;letter-spacing:0}
+:root .desk-feed .desk-heading h2{letter-spacing:-.015em;line-height:1.36}
+:root .desk-feed .desk-heading h2:lang(zh){letter-spacing:.025em}
+:root .desk-row :is(strong,small),:root .cover-link strong{line-height:1.43}
+:root :is(.phone-tabs,.explorer,.intro-links,.language-options,.style-name,.ins-switch,.word-sky button){font-family:var(--type-ui);letter-spacing:normal}
+:root .explorer .file-item:lang(zh){letter-spacing:.025em}
+:root :is(.phone-tabs a,.phone-tabs button){line-height:1.22}
+:root :is(.command-entry pre,code,kbd,pre,samp){font-family:var(--type-code);font-variant-ligatures:none}
+:root :is(.window-clock,.fest-countdown,.heat-foot,.level-num,.insights time,.insights input[type=date]){
+  font-variant-numeric:tabular-nums
+}
+:root .fest-copy>strong{
+  font-family:var(--greeting);font-weight:var(--greeting-weight);letter-spacing:-.012em;
+  line-height:1.33;text-wrap:balance;font-size:clamp(19px,2.55cqw,28px)
+}
+:root .fest-copy>strong:lang(zh){letter-spacing:.04em}
+:root .fest-copy>span:last-child{font-family:var(--type-prose);line-height:1.55}
+:root .fest-countdown{font-family:var(--type-code);letter-spacing:0}
+:root .window-peek{font-family:var(--type-ui);font-weight:750}
+:root .style-head p,:root .style-group{font-size:12px;letter-spacing:.055em}
+:root .style-head span{font:600 12px/1.4 var(--type-ui)}
+:root .style-name{font:750 13px/1.35 var(--type-ui);overflow-wrap:anywhere}
+:root .style-name small{font-size:11px}
+.type-choices{
+  display:flex;align-items:center;gap:5px;padding:0 2px 10px;
+  border-bottom:1px solid var(--line);margin:0 0 12px
+}
+.type-choices strong{margin-right:auto;font:760 13px/1.35 var(--type-ui)}
+.type-choices button{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  padding:6px 10px;border-radius:9px;color:var(--ink);font:700 13px/1.35 var(--type-ui);
+  border:1px solid var(--line);background:var(--popup-bg,var(--surface))
+}
+.type-choices button span{font:800 18px/1 var(--type-prose)}
+.type-choices button:first-of-type span{font:720 17px/1 "Niansia Display",var(--type-prose)}
+.type-choices button[aria-pressed=true]{border-color:var(--accent);background:var(--wash)}
+.type-choices button:hover{border-color:var(--accent)}
+:root[data-type-mode=readable] .type-choices button:first-of-type span{font-family:var(--type-prose)}
+@container workspace (max-width:680px){
+  :root .desk-intro .welcome-copy h1{margin-block:2px 12px;font-size:clamp(32px,9.75cqw,49px)}
+  :root .fest-copy>strong{font-size:18px}
+  :root .terminal-output .welcome-copy p{font-size:16px;line-height:1.65}
+}
+@media(max-width:450px){
+  .type-choices{gap:5px;padding-inline:0}
+  .type-choices strong{font-size:12px}
+  .type-choices button{gap:4px;font-size:12.5px;padding-inline:6px;flex:1;white-space:nowrap}
+  :root .style-head{gap:6px;align-items:center}
+  :root .style-head p{font-size:11.5px}
+  :root .style-head span{font-size:11px;text-align:right}
+  :root .style-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:365px){
+  .type-choices button span{display:none}
+  :root .style-name{font-size:12px}
+}
+
+/* A language choice keeps its own regional glyphs in any surrounding locale. */
+:root .language-options button:lang(zh-TW){font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif}
+:root .language-options button:lang(zh-CN){font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+:root .terminal-output .welcome-copy p:lang(zh){text-wrap:balance}
+.type-choices button{font-synthesis-weight:none}
+:root .type-choices button[aria-pressed=true]::before{
+  content:"";width:9px;height:5px;border:solid var(--accent);border-width:0 0 2px 2px;
+  transform:rotate(-45deg) translateY(-1px);margin-right:1px
+}
+@media(max-width:410px){
+  .type-choices button span{display:none}
+}
+@media(max-width:350px){
+  :root .type-choices button{font-size:12px;letter-spacing:-.01em}
+}

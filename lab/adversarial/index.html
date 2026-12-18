@@ -15,13 +15,13 @@
 <meta name="theme-color" content="#07080b">
 <script src="/assets/js/page-transition.js?v=3"></script>
 <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
 <style>
 :root{--bg:#07080b;--panel:#0e1117;--panel2:#141821;--line:#ffffff17;--ink:#eef1f5;--dim:#8b93a1;--blue:#7cc4ff;--amber:#ffb454;--ok:#6fdc98;--bad:#ff7a8a;--violet:#c3a6ff;
-  --mono:'JetBrains Mono','Noto Sans TC',ui-monospace,monospace;--ease:cubic-bezier(.22,1,.36,1);}
+  --mono:var(--type-code);--ease:cubic-bezier(.22,1,.36,1);}
 *{box-sizing:border-box;}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,'Noto Sans TC',system-ui,sans-serif;}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--type-prose);}
 body{min-height:100vh;background:radial-gradient(1100px 560px at 85% -12%,#3a1a2855,transparent 60%),radial-gradient(900px 500px at -10% 10%,#16223a55,transparent 60%),var(--bg);}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 a{color:var(--blue);text-decoration:none;}a:hover{text-decoration:underline;}
@@ -35,7 +35,7 @@ button{font:inherit;color:inherit;}
 .btn.primary:hover{transform:translateY(-1px);}
 .btn:disabled{opacity:.45;cursor:default;transform:none;}
 .btn kbd{font:10px var(--mono);padding:1px 5px;border-radius:5px;background:#0006;border:1px solid #0003;}
-h1{margin:34px 0 8px;font:800 clamp(28px,4.2vw,50px)/1.08 Inter,'Noto Sans TC',sans-serif;letter-spacing:-.025em;}
+h1{margin:34px 0 8px;font:800 clamp(28px,4.2vw,50px)/1.08 var(--type-prose);letter-spacing:-.025em;}
 h1 em{font-style:normal;background:linear-gradient(90deg,var(--bad),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent;}
 .lede{max-width:780px;color:var(--dim);font-size:15px;line-height:1.75;margin:0 0 22px;}
 .lede b{color:var(--ink);font-weight:600;}
@@ -141,7 +141,7 @@ input[type=range]{width:100%;accent-color:var(--bad);}
 .explain{margin:10px 0 0;font-size:12.5px;line-height:1.7;color:var(--dim);}
 .explain b{color:var(--ink);font-weight:600;}
 #curves{width:100%;height:auto;display:block;}
-#curves text{font:500 10.5px 'JetBrains Mono',monospace;fill:var(--dim);}
+#curves text{font:500 10.5px var(--type-code);fill:var(--dim);}
 .ctable{margin-top:10px;width:100%;border-collapse:collapse;font:500 11.5px var(--mono);}
 .ctable th,.ctable td{padding:5px 6px;text-align:right;border-bottom:1px dashed var(--line);}
 .ctable th:first-child,.ctable td:first-child{text-align:left;color:var(--dim);}

@@ -50,10 +50,10 @@ S_FIX = {"缺省": "默认", "杂凑": "哈希", "笔电": "笔记本电脑", "�
 EMAIL = "niansia930202@gmail.com"
 MEDIA = ROOT / "assets" / "media"
 MD = lambda t: markdown.markdown(t, extensions=["tables", "fenced_code", "sane_lists"])
-# Static pages only load their own scripts, Google Fonts and the Firebase SDK used by the visitor counter.
+# Styles and fonts are local. The visitor counter uses the Firebase SDK.
 CSP = ("default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; "
        "connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; "
-       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+       "style-src 'self' 'unsafe-inline'; font-src 'self'; "
        "frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'")
 
 UI = {
@@ -144,78 +144,7 @@ def read_minutes(body: str, loc: str) -> int:
 
 
 # ------------------------------------------------------------------------------------------------ html shell
-CSS = """
-:root{--bg:#fbf6ee;--paper:#fffdf9;--ink:#2a2230;--muted:#766b73;--line:#2a22301a;--accent:#c0673a;--accent2:#8f6bb3;--code:#f3ece2;}
-@media(prefers-color-scheme:dark){:root{--bg:#15142a;--paper:#1c1a36;--ink:#f1ebe2;--muted:#aaa3bd;--line:#ffffff1a;--accent:#f0a878;--accent2:#b69ae6;--code:#26234a;}}
-*{box-sizing:border-box;}html{-webkit-text-size-adjust:100%;}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 Inter,'Noto Sans TC','Noto Sans SC',system-ui,sans-serif;}
-a{color:var(--accent);text-underline-offset:3px;}
-.top{max-width:1080px;margin:0 auto;padding:18px 20px;display:flex;align-items:center;gap:10px;font:500 13px 'JetBrains Mono',monospace;color:var(--muted);}
-.top a{color:var(--muted);text-decoration:none;}.top a:hover{color:var(--accent);}
-.top b{color:var(--ink);font-weight:500;}.top .sp{flex:1;}
-.langs a{padding:4px 9px;border-radius:99px;border:1px solid var(--line);margin-left:4px;}.langs a[aria-current]{color:var(--ink);border-color:var(--accent);}
-main{max-width:760px;margin:0 auto;padding:10px 20px 70px;}
-.kicker{font:500 12px 'JetBrains Mono',monospace;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;margin:24px 0 8px;}
-h1{font-size:clamp(28px,4.4vw,42px);line-height:1.2;letter-spacing:-.02em;margin:0 0 14px;}
-.lede{font-size:18px;color:var(--muted);margin:0 0 16px;line-height:1.7;}
-.meta{display:flex;flex-wrap:wrap;gap:8px 14px;font:500 12.5px 'JetBrains Mono','Noto Sans TC','Noto Sans SC',monospace;color:var(--muted);padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:10px;}
-.meta span.tag{padding:2px 9px;border-radius:99px;background:var(--code);}
-article h2{font-size:23px;margin:40px 0 10px;letter-spacing:-.01em;}
-article h3{font-size:18px;margin:28px 0 8px;}
-article p,article li{color:var(--ink);}
-article code{font:14px 'JetBrains Mono',monospace;background:var(--code);padding:1px 6px;border-radius:6px;}
-article table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;display:block;overflow-x:auto;}
-article th,article td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;}
-article th{font-weight:600;color:var(--muted);font-size:13px;}
-article td:not(:first-child),article th:not(:first-child){text-align:right;}
-article td[style*="left"],article th[style*="left"]{white-space:normal;min-width:6.5em;}   /* text tables (|:---|) wrap instead of scrolling */
-article strong{color:var(--ink);}
-article blockquote{margin:18px 0;padding:4px 18px;border-left:3px solid var(--accent);color:var(--muted);}
-.card{display:block;padding:18px 20px;margin:12px 0;border-radius:16px;background:var(--paper);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .25s,border-color .25s;}
-.card:hover{transform:translateY(-2px);border-color:var(--accent);}
-.card b{display:block;font-size:18px;line-height:1.4;margin-bottom:4px;}.card small{display:block;color:var(--muted);font-size:14px;line-height:1.6;}
-.card i{display:block;font:normal 500 12px 'JetBrains Mono','Noto Sans TC','Noto Sans SC',monospace;color:var(--accent);margin-top:8px;}
-.hero{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block;margin:6px 0 18px;}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;}.chips span{font:500 12px 'JetBrains Mono','Noto Sans TC','Noto Sans SC',monospace;padding:4px 11px;border-radius:99px;background:var(--code);}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0;}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;}
-.btn.primary{background:var(--accent);border-color:transparent;color:var(--paper);}
-.btn:hover{border-color:var(--accent);}
-.note{font-size:13.5px;color:var(--muted);}
-.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34c38f;box-shadow:0 0 0 3px #34c38f33;vertical-align:1px;}footer b{color:var(--ink);font-weight:600;}
-figure.fig{margin:24px 0;}figure.fig a{display:block;border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:zoom-in;background:var(--code);}
-figure.fig img{display:block;width:100%;height:auto;transition:transform .4s;}figure.fig a:hover img{transform:scale(1.015);}
-figure.fig figcaption{margin-top:8px;font-size:13.5px;color:var(--muted);line-height:1.6;}
-.lb{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:#0d0b16ee;}
-.lb.on{display:flex;}.lb img{max-width:100%;max-height:84vh;border-radius:10px;box-shadow:0 30px 80px #000a;}
-.lb p{margin:0;color:#e9e4f2;font-size:14px;text-align:center;max-width:760px;}
-.lb-x{position:absolute;top:14px;right:18px;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff44;background:transparent;color:#fff;font-size:24px;cursor:pointer;}
-.log-entry{position:relative;padding:0 0 34px 26px;border-left:2px solid var(--line);}
-.log-entry:before{content:'';position:absolute;left:-7px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);}
-.log-entry time{font:500 12.5px 'JetBrains Mono',monospace;color:var(--accent);}
-.log-entry h2{margin:4px 0 6px!important;font-size:21px!important;}
-.log-entry h2 a{color:var(--ink);text-decoration:none;}
-.statement-link{display:flex;justify-content:space-between;align-items:center;}
-.top a.me{display:inline-flex;align-items:center;gap:8px;padding:3px 12px 3px 3px;border:1px solid var(--line);border-radius:99px;transition:border-color .2s;}.top a.me:hover{border-color:var(--accent);}.top a.me img{width:24px;height:24px;border-radius:50%;display:block;}
-.author{max-width:720px;margin:44px auto 0;padding:18px 20px;display:flex;align-items:center;gap:16px;border-radius:18px;background:var(--code);border:1px solid var(--line);}
-.author{box-sizing:border-box;}.author>*{flex:none;}
-.author .an-face img{display:block;width:56px;height:56px;border-radius:50%;border:2px solid var(--accent);}
-.author .an-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
-.author .an-text b{font-size:15px;}.author .an-text small{font-size:13px;line-height:1.6;color:var(--muted);}
-.author .an-note{color:var(--ink)!important;}
-.author .an-go{margin:0;white-space:nowrap;}
-@media (max-width:760px){.author{margin:40px 16px 0;}}@media (max-width:600px){.author{flex-wrap:wrap;padding:16px;}.author .an-text{flex-basis:calc(100% - 72px);}.author .an-go{flex:1 1 100%;justify-content:center;text-align:center;}}
-footer{max-width:760px;margin:0 auto;padding:26px 20px 50px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);}
-"""
-FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500'
-         '&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">')
-# A page asks only for its own script's CJK font: the Google Fonts stylesheet for Noto Sans TC or SC lists every
-# unicode-range slice and weighs ~100 KB gzipped each, and it blocks rendering. English pages need neither (the
-# language switch's 繁 / 简 fall back to the system font).
-FONTS_BY_LOC = {loc: FONTS.replace({"en": "&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700",
-                                    "zh-TW": "&family=Noto+Sans+SC:wght@400;500;700", "zh-CN": "&family=Noto+Sans+TC:wght@400;500;700"}[loc], "")
-                for loc in ("en", "zh-TW", "zh-CN")}
+TYPEFACES = "css/typefaces.css?v=1"
 
 
 AUTHOR_UI = {
@@ -245,7 +174,7 @@ def shell(*, loc: str, title: str, desc: str, url: str, og: str, alternates: dic
     if "en" in alternates:
         alt += f'<link rel="alternate" hreflang="x-default" href="{SITE}{alternates["en"]}">'
     short, cur = {"en": "EN", "zh-TW": "繁", "zh-CN": "简"}, ' aria-current="page"'
-    langs = "".join(f'<a href="{u}"{cur if l == loc else ""} hreflang="{HTML_LANG[l]}">{short[l]}</a>' for l, u in alternates.items())
+    langs = "".join(f'<a href="{u}"{cur if l == loc else ""} hreflang="{HTML_LANG[l]}" lang="{HTML_LANG[l]}">{short[l]}</a>' for l, u in alternates.items())
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
     return f"""<!doctype html>
 <html lang="{HTML_LANG[loc]}">
@@ -266,16 +195,19 @@ def shell(*, loc: str, title: str, desc: str, url: str, og: str, alternates: dic
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
-<script src="/assets/js/page-transition.js?v=3"></script>
-{FONTS_BY_LOC[loc]}
-<style>{CSS}{extra_css}</style>
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/{TYPEFACES}">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+{f'<style>{extra_css}</style>' if extra_css else ''}
 {head_extra}{ld}
 <script defer src="/assets/js/site-stats.js?v=3"></script>
 <script defer src="/assets/js/lightbox.js"></script>
 {"".join(f'<script defer src="{x}"></script>' for x in scripts)}
 </head>
 <body>
-<header class="top"><a class="me" href="{HOME[loc]}" title="{e(AUTHOR_UI[loc]["home"])}" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a>{crumbs}<span class="sp"></span><span class="langs">{langs}</span>{top_extra}</header>
+<header class="top"><a class="me" href="{HOME[loc]}" title="{e(AUTHOR_UI[loc]["home"])}" aria-label="{e(AUTHOR_UI[loc]["home"])}" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs">{crumbs}</span><span class="langs">{langs}</span>{top_extra}</header>
 {body}
 {author_card(loc, author_note) if author else ""}
 <footer>{e(UI[loc]['contact'])} <a href="mailto:{EMAIL}">{EMAIL}</a> · <a href="{HOME[loc]}">{HOST}</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> {e(UI[loc]['online'])} · <b data-stat="total">–</b> {e(UI[loc]['visits'])}</span></footer>
@@ -417,21 +349,21 @@ BLOG_UI = {
 BLOG_UI["zh-CN"] = {k: (T2S.convert(v) if isinstance(v, str) else {a: T2S.convert(b) for a, b in v.items()}) for k, v in BLOG_UI["zh-TW"].items()}
 BLOG_CSS = """
 .paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
-.paper-box .pv{font:600 12px 'JetBrains Mono',monospace;color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
 .paper-box b{display:block;font-size:17px;line-height:1.45;}
 .paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
 .paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
-.paper-box .pl a{font:600 12.5px 'JetBrains Mono',monospace;padding:5px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
 .paper-box .pl a:hover{border-color:var(--accent);}
-.type{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--accent);color:#fff;font:600 11.5px 'JetBrains Mono','Noto Sans TC','Noto Sans SC',monospace;}
-.type.paper{background:var(--accent2);}.type.qa{background:#3f9f86;}.type.post{background:var(--muted);}
-.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 11.5px 'JetBrains Mono',monospace;color:var(--muted);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
 .now-card{border-left:4px solid var(--accent);}
 .qa{padding:20px 0;border-bottom:1px solid var(--line);}
 .qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
 .qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
-.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:#fff;}.qa .qa-a article>:first-child{margin-top:0;}
-.qa time{display:block;margin:6px 0 0 40px;font:500 12px 'JetBrains Mono',monospace;color:var(--muted);}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
 .ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
 .ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
 .ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
@@ -640,7 +572,7 @@ EXAM_CSS = """
 @media (prefers-color-scheme:dark){.cm-n{color:#5fe39a;}}
 .cm-text small{font-size:12.5px;line-height:1.55;color:var(--muted);}
 .cm-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
-.cm-role{padding:1px 9px;border-radius:99px;font:600 10.5px 'JetBrains Mono','Noto Sans TC','Noto Sans SC',monospace;font-style:normal;color:#058a3e;background:color-mix(in srgb,#06c755 16%,transparent);}
+.cm-role{padding:1px 9px;border-radius:99px;font:700 .75rem/1.45 var(--ui);font-style:normal;color:#058a3e;background:color-mix(in srgb,#06c755 16%,transparent);}
 .cm-go{padding:6px 13px;border-radius:99px;background:#058a3e;color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap;}
 .cm:hover .cm-go{background:#04753a;}
 @media (prefers-color-scheme:dark){.cm-role{color:#5fe39a;}}
@@ -660,13 +592,13 @@ EXAM_CSS = """
 .ex .exb{display:flex;flex-direction:column;min-width:0;}
 .ex .exh{display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .ex .exh b{font-size:15.5px;line-height:1.4;}
-.ex .ai{flex:none;padding:2px 9px;border-radius:99px;font:600 11.5px 'JetBrains Mono',monospace;}
+.ex .ai{flex:none;padding:2px 9px;border-radius:99px;font:600 11.5px var(--mono);}
 .ex .ai.chatgpt{color:#0e8f6f;background:color-mix(in srgb,#10a37f 15%,transparent);}
 .ex .ai.claude{color:#b85c3c;background:color-mix(in srgb,#d97757 16%,transparent);}
 .ex .ai.gemini{color:#3b6fd8;background:color-mix(in srgb,#4285f4 15%,transparent);}
 .ex .ai.other{color:var(--muted);background:var(--code);}
 @media (prefers-color-scheme:dark){.ex .ai.chatgpt{color:#5fd4b1;}.ex .ai.claude{color:#f0a07e;}.ex .ai.gemini{color:#8ab4f8;}}
-.ex .exm{margin:3px 0 8px;font:500 12px 'JetBrains Mono','Noto Sans TC','Noto Sans SC',monospace;color:var(--muted);}
+.ex .exm{margin:3px 0 8px;font:500 12px var(--mono);color:var(--muted);}
 .ex .act{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line);}
 .ex .act .al{flex:1;min-width:0;font-weight:600;font-size:13.5px;}
 .ex .act .al small{margin-left:6px;font-weight:400;font-size:12px;color:var(--muted);}
@@ -688,8 +620,8 @@ EXAM_CSS = """
 .exf-search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .2s;}
 .exf-search:focus-within{border-color:var(--accent);}
 .exf-search svg{flex:none;width:17px;height:17px;color:var(--muted);}
-.exf-search input{flex:1;min-width:0;padding:9px 0;border:0;outline:0;background:transparent;color:var(--ink);font-family:inherit;font-size:14px;line-height:1.4;}
-.exf-top select{flex:none;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:13.5px;cursor:pointer;}
+.exf-search input{flex:1;min-width:0;padding:9px 0;border:0;outline:0;background:transparent;color:var(--ink);font:500 max(16px,1rem)/1.4 var(--prose);}
+.exf-top select{flex:none;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 max(16px,1rem)/1.4 var(--ui);cursor:pointer;}
 .exfilter .subjects{margin:0;}
 .exf-ai{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
 .exf-ai button{padding:5px 13px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--ink);font-family:inherit;font-size:13.5px;cursor:pointer;}
@@ -701,6 +633,9 @@ EXAM_CSS = """
 .exf-empty{margin:22px 0 0;padding:26px 16px;border:1px dashed var(--line);border-radius:16px;text-align:center;color:var(--muted);}
 .exf-empty button{margin-left:10px;padding:6px 14px;border-radius:99px;border:1px solid var(--accent);background:none;color:var(--accent);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;}
 @media (max-width:520px){.exfilter{position:static;}.exf-top select{padding:9px 8px;}}
+@media (max-width:440px){.exf-top{flex-direction:column;}.ex .act{flex-wrap:wrap;}.ex .act .al{flex-basis:100%;}}
+:root .sb,:root .sb button{font-family:var(--ui)}
+:root .sb :is(.sb-chip,.sb-clock,.sb-xclock,.sb-grace-n,.sb-count,.sb-subjects small){font-family:var(--mono)}
 """
 
 
@@ -831,7 +766,7 @@ def build_exams(data: dict) -> list[str]:
         out.write_text(shell(loc=loc, title=f'{U["title"]} · Niansia', desc=U["lede"], url=f"/exams/{seg}/", og=f"/assets/og/exams-{seg}.jpg",
                              alternates={l: f"/exams/{s}/" for s, l in segs.items()}, body=body, jsonld=ld, crumbs=" / exams", og_type="website",
                              extra_css=EXAM_CSS, author_note=U["author_note"],
-                             scripts=("/assets/js/exam-filter.js?v=1", "/assets/js/yuki-cat.js?v=4", "/assets/js/study-buddy.js?v=6")), encoding="utf-8")
+                             scripts=("/assets/js/exam-filter.js?v=1", "/assets/js/yuki-cat.js?v=4", "/assets/js/study-buddy.js?v=7")), encoding="utf-8")
         urls.append(f"/exams/{seg}/")
     (ROOT / "exams" / "index.html").write_text(
         '<!doctype html><html><head><meta charset="utf-8"><title>Taiwan Exam · Niansia</title><link rel="canonical" href="' + SITE + '/exams/zh-tw/">'
@@ -908,12 +843,12 @@ BRIEF_UI["zh-CN"] = {k: ([s_fix(x) for x in v] if isinstance(v, list) else s_fix
 
 BRIEF_CSS = """
 main.brief{max-width:900px;}
-.b-actions{display:flex;gap:8px;margin-left:10px;}
-.b-actions a,.b-actions button{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:500 12px 'JetBrains Mono','Noto Sans TC','Noto Sans SC',monospace;text-decoration:none;cursor:pointer;}
+.b-actions{display:flex;gap:8px;}
+.b-actions a,.b-actions button{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:700 .875rem/1.4 var(--ui);min-width:44px;min-height:44px;justify-content:center;text-decoration:none;cursor:pointer;}
 .b-actions a:hover,.b-actions button:hover{border-color:var(--accent);color:var(--accent);}
 .i{width:15px;height:15px;flex:none;vertical-align:-2px;}
 .b-hero{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:28px;align-items:end;padding:18px 0 26px;border-bottom:1px solid var(--line);}
-.b-hero h1{font-size:clamp(40px,7vw,64px);margin:0;line-height:1;letter-spacing:-.035em;view-transition-name:brief-name;}
+.b-hero h1{font:720 clamp(2.8rem,7vw,4.5rem)/1.15 var(--type-hand,var(--title));margin:0;letter-spacing:0;view-transition-name:brief-name;}
 .b-role{font-size:18px;font-weight:600;margin:12px 0 4px;}
 .b-sub{color:var(--muted);margin:0 0 14px;font-size:15px;}
 .b-contact{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;}
@@ -921,27 +856,27 @@ main.brief{max-width:900px;}
 .b-contact a:hover{text-decoration:underline;}
 .b-stats{display:grid;gap:8px;}
 .b-stats div{display:flex;align-items:baseline;gap:10px;padding:10px 14px;border-radius:14px;background:var(--paper);border:1px solid var(--line);}
-.b-stats b{font:700 26px/1 'JetBrains Mono',monospace;color:var(--accent);min-width:34px;}
+.b-stats b{font:700 26px/1 var(--mono);color:var(--accent);min-width:34px;}
 .b-stats span{font-size:13px;color:var(--muted);line-height:1.3;}
-.brief h2{display:flex;align-items:center;gap:10px;font:600 12.5px 'JetBrains Mono','Noto Sans TC','Noto Sans SC',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:34px 0 12px;}
+.brief h2{display:flex;align-items:center;gap:10px;font:730 .99rem/1.5 var(--title);letter-spacing:.02em;color:var(--accent);margin:34px 0 12px;}
 .brief h2:after{content:'';flex:1;height:1px;background:var(--line);}
 .b-glance{margin:0;padding:0;list-style:none;display:grid;gap:8px;}
 .b-glance li{position:relative;padding-left:22px;line-height:1.7;}
 .b-glance li:before{content:'';position:absolute;left:4px;top:.72em;width:8px;height:8px;border-radius:2px;background:var(--accent);transform:rotate(45deg);}
 .b-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 .b-q{padding:16px 18px;border-radius:16px;background:var(--paper);border:1px solid var(--line);}
-.b-q b{display:block;margin-bottom:4px;}.b-q p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.7;}
+.b-q b{display:block;margin-bottom:4px;font:760 1.07rem/1.5 var(--title);}.b-q p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.7;}
 .b-demos{margin:12px 0 0;font-size:14px;color:var(--muted);}.b-demos a{font-weight:600;}
 .b-pub{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px dashed var(--line);}
 .b-pub:last-child{border-bottom:0;}
-.b-venue{font:600 12.5px 'JetBrains Mono',monospace;padding:2px 9px;border-radius:8px;background:var(--code);align-self:start;white-space:nowrap;}
+.b-venue{font:600 12.5px var(--mono);padding:2px 9px;border-radius:8px;background:var(--code);align-self:start;white-space:nowrap;}
 .b-pub b{font-size:15.5px;}.b-pub small{grid-column:2;color:var(--muted);font-size:13.5px;}
 .b-pub .muted{color:var(--muted);font-style:italic;font-weight:500;}
 .b-none{margin:0 0 6px;color:var(--muted);font-size:14.5px;}
-.b-proj{display:grid;grid-template-columns:1fr;gap:12px;}
+.b-proj{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
 .b-card{padding:16px 18px;border-radius:16px;background:var(--paper);border:1px solid var(--line);break-inside:avoid;}
 .b-card header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:4px;}
-.b-card header b{font-size:17px;}.b-card header span{font:500 12px 'JetBrains Mono','Noto Sans TC','Noto Sans SC',monospace;color:var(--muted);}
+.b-card header b{font:760 1.12rem/1.4 var(--title);}.b-card header span{font:500 .8rem/1.6 var(--mono);color:var(--muted);}
 .b-card p{margin:0 0 6px;font-size:14.5px;line-height:1.7;}
 .b-card .ev{color:var(--muted);font-size:13.5px;}.b-card .ev b{color:var(--ink);font-weight:600;}
 .b-links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:6px;}
@@ -951,14 +886,19 @@ main.brief{max-width:900px;}
 .b-more a{font-weight:600;text-decoration:none;}.b-more span{color:var(--muted);font-size:12.5px;display:block;}
 .b-edu{margin:0;padding:0;list-style:none;display:grid;gap:8px;}
 .b-edu li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;}.b-edu b{font-size:15px;}.b-edu span{color:var(--muted);font-size:14px;}.b-edu em{font-style:normal;font-size:13px;color:var(--accent);}
-.b-skills{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:14px;}
-.b-skills dt{font:600 12.5px 'JetBrains Mono','Noto Sans TC','Noto Sans SC',monospace;color:var(--muted);padding-top:2px;}.b-skills dd{margin:0;}
+.b-skills{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);gap:6px 16px;margin:0;font-size:14px;}
+.b-skills dt{font:600 12.5px var(--mono);color:var(--muted);padding-top:2px;}.b-skills dd{margin:0;}
 .b-write{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
 .b-write a{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--paper);text-decoration:none;color:var(--ink);font-size:14px;line-height:1.5;}
 .b-write a:hover{border-color:var(--accent);}.b-write small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;}
 .b-end{margin-top:34px;padding:20px 22px;border-radius:18px;background:linear-gradient(120deg,var(--paper),var(--code));border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;}
 .b-end p{margin:0;max-width:520px;}
-@media(max-width:720px){.b-hero{grid-template-columns:1fr;}.b-two,.b-write{grid-template-columns:1fr;}.b-more{columns:1;}.b-actions span{display:none;}}
+@media(max-width:720px){.b-hero{grid-template-columns:1fr;}.b-two,.b-write{grid-template-columns:1fr;}.b-more{columns:1;}.b-actions span{display:none;}.b-end{padding:16px;}}
+@media(max-width:500px){
+  .top .b-actions{display:grid;grid-template-columns:1fr 1fr;flex-basis:100%}
+  .b-actions span{display:inline}
+  .b-actions a,.b-actions button{font-size:.8125rem;padding-inline:8px}
+}
 @media print{
   @page{margin:13mm 14mm;}
   :root{--bg:#fff;--paper:#fff;--ink:#111;--muted:#555;--line:#0002;--code:#f3f3f3;--accent:#8a3f14;}
@@ -966,7 +906,7 @@ main.brief{max-width:900px;}
   .top,.no-print,footer,.b-actions{display:none!important;}
   main.brief{max-width:none;padding:0;}
   .b-hero{padding-top:0;grid-template-columns:1fr 200px;}
-  .b-hero h1{font-size:34pt;}
+  .b-hero h1{font:800 34pt/1.15 var(--title);}
   .brief h2{margin:16pt 0 6pt;break-after:avoid;}
   .b-card,.b-q,.b-pub,.b-stats div{break-inside:avoid;box-shadow:none;}
   .b-card{padding:8pt 10pt;}
@@ -1043,8 +983,8 @@ def build_brief(projects: dict, notes: dict, copy: dict, cv: dict, subs: dict, p
         writing = (f'<a href="/statement/{seg}/">{e(U["statement"])}<small>{e(st_title)}</small></a>'
                    + (f'<a href="/notes/{seg}/">{e(U["notes"])}<small>{e(latest["title"])}</small></a>' if latest else "")
                    + f'<a href="/log/{seg}/">{e(U["log"])}<small>{e(UI[loc]["log_lede"])}</small></a>')
-        actions = (f'<span class="b-actions no-print"><button type="button" data-print>{svg("print")}<span>{e(U["print"])}</span></button>'
-                   f'<a href="{HOME[loc]}">{svg("arrow")}<span>{e(U["full"])}</span></a></span>')
+        actions = (f'<span class="b-actions no-print"><button type="button" data-print aria-label="{e(U["print"])}">{svg("print")}<span>{e(U["print"])}</span></button>'
+                   f'<a href="{HOME[loc]}" aria-label="{e(U["full"])}">{svg("arrow")}<span>{e(U["full"])}</span></a></span>')
         body = f"""<main class="brief">
 <section class="b-hero"><div><p class="kicker">~/niansia/brief · {e(U["updated"])} {today}</p><h1>Niansia</h1>
 <p class="b-role">{e(C["role"])} · {e(C["leave"])}</p><p class="b-sub">{e(C["interests"])}</p>
@@ -1101,14 +1041,14 @@ PAPER_UI["zh-CN"]["status"]["accepted"] = "已接收"
 PAPER_CSS = """
 main.paper{max-width:980px;}
 .i{width:16px;height:16px;flex:none;}
-.p-banner{display:flex;gap:10px;align-items:flex-start;margin:6px 0 10px;padding:10px 14px;border-radius:12px;border:1px dashed var(--accent);color:var(--accent);font:500 13px/1.6 'JetBrains Mono','Noto Sans TC','Noto Sans SC',monospace;}
+.p-banner{display:flex;gap:10px;align-items:flex-start;margin:6px 0 10px;padding:10px 14px;border-radius:12px;border:1px dashed var(--accent);color:var(--accent);font:500 13px/1.6 var(--mono);}
 .p-hero{text-align:center;padding:26px 0 8px;}
-.p-venue{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:99px;background:var(--code);font:600 13px 'JetBrains Mono',monospace;}
+.p-venue{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:99px;background:var(--code);font:600 13px var(--mono);}
 .p-venue i{width:7px;height:7px;border-radius:50%;background:var(--accent2);}
 .p-venue[data-status=published] i,.p-venue[data-status=accepted] i{background:#34a36b;}
-.p-hero h1{font-size:clamp(28px,4.6vw,46px);line-height:1.15;letter-spacing:-.025em;margin:18px auto 16px;max-width:860px;view-transition-name:paper-title;}
+.p-hero h1{font-size:clamp(1.7rem,4.6vw,2.75rem);margin:18px auto 16px;max-width:860px;view-transition-name:paper-title;}
 .p-hero h1.blind{color:var(--muted);font-style:italic;}
-.p-authors{font-size:18px;margin:0 0 4px;}.p-authors span{white-space:nowrap;}.p-authors sup{color:var(--muted);font-size:11px;margin-left:1px;}
+.p-authors{font-size:18px;margin:0 0 4px;}.p-authors span{display:inline-block;max-width:100%;}.p-authors sup{color:var(--muted);font-size:11px;margin-left:1px;}
 .p-authors .me{font-weight:700;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px;}
 .p-affil{color:var(--muted);font-size:14.5px;margin:0 0 20px;}.p-affil sup{margin-right:2px;}
 .p-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 26px;}
@@ -1119,24 +1059,24 @@ main.paper{max-width:980px;}
 .p-fig img,.p-fig video{display:block;width:100%;border-radius:18px;border:1px solid var(--line);background:var(--paper);}
 .p-fig figcaption{margin-top:10px;text-align:center;color:var(--muted);font-size:14px;}
 .p-tldr{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;margin:0 auto 26px;max-width:820px;padding:16px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);}
-.p-tldr b{font:700 12px 'JetBrains Mono',monospace;color:var(--accent);padding-top:5px;letter-spacing:.06em;}.p-tldr p{margin:0;font-size:17px;line-height:1.65;}
+.p-tldr b{font:700 12px var(--mono);color:var(--accent);padding-top:5px;letter-spacing:.06em;}.p-tldr p{margin:0;font-size:17px;line-height:1.65;}
 .p-hl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;max-width:820px;margin:0 auto 30px;}
 .p-hl div{padding:14px 16px;border-radius:14px;background:var(--paper);border:1px solid var(--line);text-align:center;}
-.p-hl b{display:block;font:700 26px 'JetBrains Mono',monospace;color:var(--accent);}.p-hl span{font-size:13px;color:var(--muted);}
+.p-hl b{display:block;font:700 26px var(--mono);color:var(--accent);}.p-hl span{font-size:13px;color:var(--muted);}
 .p-sec{max-width:820px;margin:0 auto;}
 .p-sec>h2,.p-sec article h2{font-size:24px;margin:38px 0 12px;text-align:left;}
-.p-abstract p{font-size:16.5px;line-height:1.85;text-align:justify;hyphens:auto;}
+.p-abstract p{font-size:1.06rem;line-height:inherit;text-align:start;hyphens:auto;}
 .p-cmp{position:relative;margin:18px 0 8px;border-radius:16px;overflow:hidden;border:1px solid var(--line);aspect-ratio:3/2;background:var(--paper);user-select:none;--x:50%;}
 .p-cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;}
 .p-cmp .p-before{clip-path:inset(0 calc(100% - var(--x)) 0 0);}
 .p-cmp .p-line{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 12px #0006;pointer-events:none;}
 .p-cmp .p-line:after{content:'⇆';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:#fff;color:#2a2230;display:grid;place-items:center;font-size:18px;box-shadow:0 4px 14px #0005;}
 .p-cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;}
-.p-cmp .p-tag{position:absolute;top:12px;padding:4px 10px;border-radius:99px;background:#000a;color:#fff;font:600 12px 'JetBrains Mono',monospace;pointer-events:none;}
+.p-cmp .p-tag{position:absolute;top:12px;padding:4px 10px;border-radius:99px;background:#000a;color:#fff;font:600 12px var(--mono);pointer-events:none;}
 .p-cmp .p-l{left:12px;}.p-cmp .p-r{right:12px;}
 .p-bib{position:relative;}
-.p-bib pre{margin:0;padding:18px 20px;border-radius:14px;background:var(--code);font:13px/1.7 'JetBrains Mono',monospace;overflow-x:auto;}
-.p-bib button{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:500 12px 'JetBrains Mono',monospace;cursor:pointer;}
+.p-bib pre{margin:0;padding:18px 20px;border-radius:14px;background:var(--code);font:13px/1.7 var(--type-code,monospace);overflow-x:auto;}
+.p-bib button{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:500 12px var(--mono);cursor:pointer;}
 .p-bib button:hover{border-color:var(--accent);color:var(--accent);}
 .p-blind{max-width:640px;margin:10px auto 30px;padding:22px 24px;border-radius:18px;border:1.5px dashed var(--line);text-align:center;color:var(--muted);}
 @media(max-width:720px){.p-authors{font-size:16px;}.p-tldr{grid-template-columns:1fr;gap:4px;}.p-abstract p{text-align:left;}}
@@ -1262,7 +1202,6 @@ SHOW_UI = {
 }
 SHOW_UI["zh-CN"] = {k: s_fix(v) for k, v in SHOW_UI["zh-TW"].items()}
 SHOW_CSS = """
-.show pre{font:13px/1.6 'JetBrains Mono',monospace;background:var(--code);padding:12px 14px;border-radius:12px;overflow-x:auto;white-space:pre;}
 .show li{margin:6px 0;}
 .show table.wrap td,.show table.wrap th{white-space:normal;text-align:left;min-width:7em;}
 .show .x-cta{margin:14px 0 22px;}
@@ -1270,7 +1209,6 @@ SHOW_CSS = """
 .show .x-cta a:hover{background:var(--code);}
 .full-note{margin:34px 0 0;padding:18px 20px;border-radius:16px;background:var(--code);border:1px solid var(--line);}
 .full-note p{margin:0 0 12px;}.full-note .btns{margin:0;}
-main>h2{font-size:23px;margin:40px 0 12px;letter-spacing:-.01em;}
 .more-p{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;}
 .more-p .card{margin:0;padding:14px 16px;}.more-p .card b{font-size:16px;}
 """
@@ -1361,18 +1299,18 @@ def build_share(projects: dict) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------ open-graph images
-OG_CSS = """*{box-sizing:border-box;margin:0}html,body{width:1200px;height:630px;overflow:hidden}
-body{font-family:Inter,'Noto Sans TC','Noto Sans SC',sans-serif;color:#2a2230;background:radial-gradient(800px 500px at 90% 20%,#f2c9a688,transparent 65%),linear-gradient(120deg,#fbf6ee 40%,#f1e6d8);position:relative}
+OG_CSS = """:root{--mono:var(--type-code,monospace)}*{box-sizing:border-box;margin:0}html,body{width:1200px;height:630px;overflow:hidden}
+body{font-family:var(--type-prose,system-ui,sans-serif);color:#2a2230;background:radial-gradient(800px 500px at 90% 20%,#f2c9a688,transparent 65%),linear-gradient(120deg,#fbf6ee 40%,#f1e6d8);position:relative}
 body:before{content:'';position:absolute;inset:0;background-image:radial-gradient(#2a22301c 1.2px,transparent 1.4px);background-size:22px 22px;mask-image:linear-gradient(90deg,#000,#0000 60%)}
-.k{position:absolute;left:64px;top:54px;font:500 20px 'JetBrains Mono',monospace;color:#8b7d84}.k b{color:#c0673a;font-weight:500}
-.t{position:absolute;left:64px;top:104px;width:560px;font-weight:800;font-size:64px;line-height:1.05;letter-spacing:-.03em}
+.k{position:absolute;left:64px;top:54px;font:500 20px var(--mono);color:#8b7d84}.k b{color:#c0673a;font-weight:500}
+.t{font-family:var(--type-title,system-ui,sans-serif);position:absolute;left:64px;top:104px;width:560px;font-weight:800;font-size:64px;line-height:1.05;letter-spacing:-.03em}
 .t.small{font-size:44px;line-height:1.18;letter-spacing:-.02em}
-.c{position:absolute;left:64px;display:flex;flex-wrap:wrap;gap:10px}.c span{font:600 18px 'JetBrains Mono','Noto Sans TC','Noto Sans SC',monospace;padding:7px 14px;border-radius:99px;background:#fffdf9;box-shadow:0 0 0 1px #2a223018}
+.c{position:absolute;left:64px;display:flex;flex-wrap:wrap;gap:10px}.c span{font:600 18px var(--mono);padding:7px 14px;border-radius:99px;background:#fffdf9;box-shadow:0 0 0 1px #2a223018}
 .d{position:absolute;left:64px;width:540px;font-size:22px;line-height:1.55;color:#5e5359;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.f{position:absolute;left:64px;bottom:48px;font:500 18px 'JetBrains Mono',monospace;color:#8b7d84}.f b{color:#2a2230;font-weight:500}
+.f{position:absolute;left:64px;bottom:48px;font:500 18px var(--mono);color:#8b7d84}.f b{color:#2a2230;font-weight:500}
 .img{position:absolute;right:48px;top:84px;width:500px;height:430px;border-radius:22px;background:#fffdf9 center/contain no-repeat;box-shadow:0 30px 60px -30px #2a223066,0 0 0 1px #2a223014}
 .img.cover{background-size:cover}
-.pat{position:absolute;right:48px;top:84px;width:500px;height:430px;border-radius:22px;background:linear-gradient(135deg,#2a2230,#5b4568);color:#fff;display:grid;place-items:center;font:800 120px Inter,sans-serif;letter-spacing:-.04em}
+.pat{position:absolute;right:48px;top:84px;width:500px;height:430px;border-radius:22px;background:linear-gradient(135deg,#2a2230,#5b4568);color:#fff;display:grid;place-items:center;font:800 120px var(--type-title,system-ui,sans-serif);letter-spacing:-.04em}
 .yuki{position:absolute;right:120px;top:26px;height:640px}
 .halo{position:absolute;right:40px;top:40px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,#f2c9a6,transparent 68%)}
 .play{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:#fffffff0;display:grid;place-items:center;box-shadow:0 20px 40px -12px #0008}
@@ -1380,7 +1318,8 @@ body:before{content:'';position:absolute;inset:0;background-image:radial-gradien
 
 
 def og_page(kind: str, **k) -> str:
-    fonts = FONTS
+    # The Open Graph renderer loads assets/og/_render.html from disk.
+    fonts = f'<link rel="stylesheet" href="../{TYPEFACES}">'
     if kind == "project":
         img = (f'<div class="img{" cover" if k.get("cover") else ""}" style="background-image:url({k["img"]})"></div>' if k.get("img")
                else f'<div class="pat">{e(k["title"].split(" - ")[0][:4])}</div>')
@@ -1403,7 +1342,7 @@ def og_page(kind: str, **k) -> str:
                 + ('<div class="play"></div>' if kind == "film" else "") +
                 f'<div class="t small" style="top:auto;bottom:92px;width:1080px;color:#fff">{e(k["title"])}</div>'
                 f'<div class="f" style="color:#ddd;bottom:48px"><b style="color:#fff">{HOST}</b> · {e(k["sub"])}</div>')
-    return f'<!doctype html><html><head><meta charset="utf-8">{fonts}<style>{OG_CSS}</style></head><body>{body}</body></html>'
+    return f'<!doctype html><html lang="{HTML_LANG[k.get("loc", "en")]}"><head><meta charset="utf-8">{fonts}<style>{OG_CSS}</style></head><body>{body}</body></html>'
 
 
 async def render_og(jobs: list[tuple[str, str]]) -> None:
@@ -1435,19 +1374,19 @@ def og_jobs(projects: dict, notes: dict, pubs: dict | None = None) -> list[tuple
     for seg, loc in LANGS.items():
         for slug, by in notes.items():
             n = by[loc]
-            jobs.append((f"note-{slug}-{seg}", og_page("note", title=n["title"], desc=n["description"], date=n["date"], label=UI[loc]["notes"])))
-        jobs.append((f"notes-{seg}", og_page("note", title=UI[loc]["notes"], desc=UI[loc]["notes_lede"], date=str(date.today()), label=HOST)))
-        jobs.append((f"log-{seg}", og_page("note", title=UI[loc]["log"], desc=UI[loc]["log_lede"], date=str(date.today()), label=HOST)))
+            jobs.append((f"note-{slug}-{seg}", og_page("note", loc=loc, title=n["title"], desc=n["description"], date=n["date"], label=UI[loc]["notes"])))
+        jobs.append((f"notes-{seg}", og_page("note", loc=loc, title=UI[loc]["notes"], desc=UI[loc]["notes_lede"], date=str(date.today()), label=HOST)))
+        jobs.append((f"log-{seg}", og_page("note", loc=loc, title=UI[loc]["log"], desc=UI[loc]["log_lede"], date=str(date.today()), label=HOST)))
         st = parse_note(ROOT / "statement_src" / ("statement.en.md" if loc == "en" else "statement.zh-TW.md"))
-        jobs.append((f"statement-{seg}", og_page("note", title=s_fix(st["title"]) if loc == "zh-CN" else st["title"],
+        jobs.append((f"statement-{seg}", og_page("note", loc=loc, title=s_fix(st["title"]) if loc == "zh-CN" else st["title"],
                                                   desc=s_fix(st["description"]) if loc == "zh-CN" else st["description"], date=st["date"], label=UI[loc]["statement"])))
     roles = {"en": ("M.S. student in Computer Science · NYCU", ["AI Security", "Computer Vision", "VLMs"], "An interactive terminal portfolio: research tools, a browser-run CV model, films and notes."),
              "zh-tw": ("陽明交大資工碩士生", ["AI 安全", "電腦視覺", "視覺語言模型"], "互動式終端作品集：研究工具、在瀏覽器執行的電腦視覺模型、動畫與研究筆記。"),
              "zh-cn": ("阳明交大资工硕士生", ["AI 安全", "计算机视觉", "视觉语言模型"], "互动式终端作品集：研究工具、在浏览器运行的计算机视觉模型、动画与研究笔记。")}
     for seg, (role, chips, desc) in roles.items():
-        jobs.append((f"site-{seg}", og_page("home", role=role, chips=chips, desc=desc, yuki=uri("/assets/og/yuki-researcher.png"))))
+        jobs.append((f"site-{seg}", og_page("home", loc=LANGS[seg], role=role, chips=chips, desc=desc, yuki=uri("/assets/og/yuki-researcher.png"))))
     for seg, loc in LANGS.items():
-        jobs.append((f"brief-{seg}", og_page("note", title=f'Niansia · {BRIEF_UI[loc]["title"]}', desc=BRIEF_UI[loc]["desc"], date=str(date.today()), label=f"{HOST}/brief")))
+        jobs.append((f"brief-{seg}", og_page("note", loc=loc, title=f'Niansia · {BRIEF_UI[loc]["title"]}', desc=BRIEF_UI[loc]["desc"], date=str(date.today()), label=f"{HOST}/brief")))
     for p in (pubs or {}).get("papers", []):
         if p.get("page"):
             hidden = is_hidden(p)
@@ -1457,14 +1396,14 @@ def og_jobs(projects: dict, notes: dict, pubs: dict | None = None) -> list[tuple
                                                   desc=PAPER_UI["en"]["blindBody"] if hidden else pick(p.get("tldr"), "en"),
                                                   img=uri(teaser) if teaser and not hidden else None, cover=True)))
     for seg, loc in (("zh-tw", "zh-TW"), ("zh-cn", "zh-CN")):
-        jobs.append((f"exams-{seg}", og_page("note", title=EXAM_UI[loc]["title"], desc=EXAM_UI[loc]["lede"], date=str(date.today()), label=f"{HOST}/exams", path="exams")))
+        jobs.append((f"exams-{seg}", og_page("note", loc=loc, title=EXAM_UI[loc]["title"], desc=EXAM_UI[loc]["lede"], date=str(date.today()), label=f"{HOST}/exams", path="exams")))
     blog_posts, _ = load_blog()
     for seg, loc in LANGS.items():
-        jobs.append((f"blog-{seg}", og_page("note", title=f'Niansia · {BLOG_UI[loc]["blog"]}', desc=BLOG_UI[loc]["lede"], date=str(date.today()), label=f"{HOST}/blog", path="blog")))
+        jobs.append((f"blog-{seg}", og_page("note", loc=loc, title=f'Niansia · {BLOG_UI[loc]["blog"]}', desc=BLOG_UI[loc]["lede"], date=str(date.today()), label=f"{HOST}/blog", path="blog")))
         for slug, by in blog_posts.items():
             n = by.get(loc)
             if n and n["type"] != "qa":
-                jobs.append((f"blog-{slug}-{seg}", og_page("note", title=n["title"], desc=n.get("description", ""), date=n["date"], label=BLOG_UI[loc]["types"][n["type"]], path="blog")))
+                jobs.append((f"blog-{slug}-{seg}", og_page("note", loc=loc, title=n["title"], desc=n.get("description", ""), date=n["date"], label=BLOG_UI[loc]["types"][n["type"]], path="blog")))
     jobs.append(("lumigrid-demo", og_page("demo", img=uri("/assets/work/cards/lumigrid.jpg"), title="Try LumiGrid in your browser", sub="low-light enhancement · runs on your device")))
     jobs.append(("film-lumigrid", og_page("film", img=uri("/assets/lumigrid/teaser-poster.jpg"), title="LumiGrid · one continuous take", sub="computer vision film")))
     jobs.append(("film-taiwan-exam", og_page("film", img=uri("/assets/taiwan-exam/teaser-poster.jpg"), title="Taiwan Exam · the film", sub="an Agent Skill for GSAT practice exams")))

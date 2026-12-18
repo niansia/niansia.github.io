@@ -1,0 +1,50 @@
+{
+  "huninn.ttf": {
+    "url": "https://github.com/justfont/open-huninn-font/releases/download/v2.1/jf-openhuninn-2.1.ttf",
+    "sha256": "9d5bf4932d31fe94c18cd8cfddc98bc1b14ce10f4e354c682179db290a99c825"
+  },
+  "huninn.txt": {
+    "url": "https://raw.githubusercontent.com/justfont/open-huninn-font/v2.1/LICENSE",
+    "sha256": "5df6de36ba2fe26119ac161edbed97c62a9da3c1493f6930b9d9af7f5c93004b"
+  },
+  "wenkai-sc.ttf": {
+    "url": "https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Medium.ttf",
+    "sha256": "f4b8a34d1f838fe411540cb7c97b1c384ac9738a876c4104500bc42508b2312a"
+  },
+  "wenkai-sc.txt": {
+    "url": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/v1.530/OFL.txt",
+    "sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0"
+  },
+  "wenkai-tc.ttf": {
+    "url": "https://github.com/lxgw/LxgwWenKaiTC/releases/download/v1.530/LXGWWenKaiTC-Medium.ttf",
+    "sha256": "649efd8516f42d36eacc05480d5dbd2713fb28fbd2bbee8ea76fc40875045c49"
+  },
+  "wenkai-tc.txt": {
+    "url": "https://raw.githubusercontent.com/lxgw/LxgwWenKaiTC/v1.530/OFL.txt",
+    "sha256": "1a13783bf4337242834b60309cdcdbeb566ae3f923576fdbba8b78db9d174def"
+  },
+  "playpensans.txt": {
+    "url": "https://raw.githubusercontent.com/google/fonts/ff5f6bca9517e1875f133deba6cc680c1212a936/ofl/playpensans/OFL.txt",
+    "sha256": "59440310cc2c539b53c835306f74ac8c01f1ece58bf4c65e556fca275b80a730"
+  },
+  "playpensans.ttf": {
+    "url": "https://raw.githubusercontent.com/google/fonts/ff5f6bca9517e1875f133deba6cc680c1212a936/ofl/playpensans/PlaypenSans%5Bwght%5D.ttf",
+    "sha256": "e083f9da8be210e08ea982ab510894641aab37590e70620d6db73f8de881ec4a"
+  },
+  "dynapuff.ttf": {
+    "url": "https://raw.githubusercontent.com/google/fonts/ff5f6bca9517e1875f133deba6cc680c1212a936/ofl/dynapuff/DynaPuff%5Bwdth%2Cwght%5D.ttf",
+    "sha256": "c3752fc6dd8aaa46a88637f061a9a4e6ab44c02c5f0afd65528b91ae8ff6f948"
+  },
+  "dynapuff.txt": {
+    "url": "https://raw.githubusercontent.com/google/fonts/ff5f6bca9517e1875f133deba6cc680c1212a936/ofl/dynapuff/OFL.txt",
+    "sha256": "ad0bc2ae83f6dbf6f3edde26752324260c2fbaf9cc021748d363a879dd5b749c"
+  },
+  "chillround.ttf": {
+    "url": "https://raw.githubusercontent.com/Warren2060/ChillRound/46dda1602729b58de96e3fdee9f918d7aaa64727/ChillRoundF%20v3.0.ttf",
+    "sha256": "7dae804b344f7bc1a1c8426b9515e9b54d7baac3e123263d0bae94d0a305a732"
+  },
+  "chillround.txt": {
+    "url": "https://raw.githubusercontent.com/Warren2060/ChillRound/46dda1602729b58de96e3fdee9f918d7aaa64727/LICENSE",
+    "sha256": "d45891f8adfd21368c98e803603df1f575ff3fc4a6ec713ba7ccf0e3cba15b28"
+  }
+}

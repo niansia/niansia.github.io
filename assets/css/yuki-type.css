@@ -1,0 +1,121 @@
+/* Yuki writes the little notes. Dense replies and controls stay in the
+   site's reading and UI faces, even when a theme dresses up its headings. */
+:root :is(.yuki-menu,.yuki-chat,.yuki-bubble,.tour-card){
+  --sans:var(--type-ui);
+  --mono:var(--type-controls);
+  font-family:var(--type-ui);
+  letter-spacing:normal;
+}
+/* A chat can sit over the bright illustration or a shadowed part of the
+   window. Keep the frosted edge, with a reliable surface under the text. */
+:root[data-theme=glass]:not([data-fskin]) :is(.yuki-menu,.yuki-chat,.yuki-bubble,.tour-card){
+  --surface:rgb(255 255 255 / .92);--accent:#0859ad;--muted:#515463
+}
+:root[data-theme=glass-night]:not([data-fskin]) :is(.yuki-menu,.yuki-chat,.yuki-bubble,.tour-card){
+  --surface:rgb(29 30 51 / .94);--accent:#91caff;--on-accent:#111c30;--muted:#c3c6da
+}
+:root[data-theme=asagi]:not([data-fskin]) :is(.yuki-menu,.yuki-chat,.yuki-bubble,.tour-card){--accent:#136c70}
+.y-signature{display:inline-block;position:relative;vertical-align:middle}
+.y-signature svg{display:none}
+:root:not([data-type-mode=readable]) .y-signature>span{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}
+:root:not([data-type-mode=readable]) .y-signature svg{
+  display:block;width:58px;height:27px;color:var(--ink)
+}
+.y-sign-paw{color:var(--accent);transform-box:fill-box;transform-origin:50% 100%}
+@media(prefers-reduced-motion:no-preference){
+  :root[data-fx-yuki=on] .yuki-chat:has(.chat-log>.from-yuki.is-new:last-child) .y-sign-paw{
+    animation:ink-paw .44s ease-out
+  }
+}
+@keyframes ink-paw{
+  35%{transform:translateY(-2px) rotate(12deg)}
+  68%{transform:rotate(-5deg)}
+}
+.yuki-menu .menu-head strong{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px}
+.yuki-menu .menu-head small,.yuki-chat .chat-status{display:block;font-weight:650;line-height:1.4}
+.yuki-menu .menu-title{margin:0}
+.yuki-menu .menu-head>div,.yuki-menu .y-use{min-width:0}
+.yuki-menu [data-close-menu],.yuki-chat .chat-close{flex:none}
+.yuki-chat header{gap:8px}
+.yuki-chat .chat-title strong{font:800 14px/1.3 var(--type-ui)}
+.yuki-chat .chat-status{font-size:11px}
+.yuki-chat .chat-models button{font-size:12px;font-weight:750;min-height:30px;padding-inline:8px}
+.yuki-chat .chat-models button[aria-checked=true]{
+  color:var(--on-accent);background:var(--accent)
+}
+.yuki-chat .chat-models button[aria-checked=false]{color:var(--ink)}
+.yuki-chat .chat-close{color:var(--ink)}
+.yuki-chat .msg-body p{font:500 14px/1.65 var(--type-prose)}
+:root .yuki-bubble p,:root .yuki-menu .menu-say,.yuki-chat .y-note .msg-body p{
+  font:600 15px/1.55 var(--type-yuki);
+  font-synthesis:none;
+  letter-spacing:.01em;
+  text-wrap:pretty
+}
+:root:lang(zh) :is(.yuki-bubble p,.yuki-menu .menu-say,.yuki-chat .y-note .msg-body p){
+  font-size:16px;line-height:1.6
+}
+.yuki-bubble{max-width:min(272px,80vw)}
+.yuki-bubble p{max-height:55dvh;overflow:auto}
+.yuki .yuki-nameplate{font:600 12px/1.6 var(--type-yuki)}
+.yuki :is(.pfx-zzz,.pfx-question){font:700 15px/1 var(--type-yuki)}
+.yuki-chat .chat-form input{font:500 16px/1.4 var(--type-prose)}
+.yuki-chat .msg-links button,.yuki-chat .chat-chips button,.bubble-actions button{
+  min-height:32px;font-size:12px;font-weight:700
+}
+.yuki-chat .msg-meta{opacity:1;font-size:11px;overflow-wrap:anywhere}
+.yuki-chat .chat-foot{font-size:11px;line-height:1.45}
+.yuki-chat .llm-card p{font:500 13px/1.55 var(--type-prose)}
+.yuki-chat .chat-foot .yicon{flex:none}
+.yuki-chat .chat-log{padding-block:12px}
+.yuki-menu .menu-say{padding-block:6px}
+.yuki-menu .menu-level,.yuki-menu .stat em,.yuki .y-earned,.yuki .yuki-badge{
+  font-family:var(--type-code);font-variant-numeric:tabular-nums
+}
+.yuki-menu .menu-level.tier-1{color:color-mix(in srgb,var(--ink) 65%,var(--accent-2))}
+.yuki-menu .lv-big span,.yuki-menu .reward small,.yuki-menu .menu-alert{font-size:12px;line-height:1.45}
+.yuki-menu .reward .y-use{grid-template-columns:26px minmax(0,1fr) auto}
+.yuki-menu .reward .y-use>span{overflow-wrap:anywhere}
+.yuki-menu .menu-actions button{font-size:13px}
+.yuki-menu .menu-actions,.yuki-menu .menu-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.yuki-menu .wardrobe p{font-size:13px;font-weight:750}
+.yuki-menu .wardrobe-looks button,.yuki-menu .wardrobe-accs button{font-size:12px}
+.yuki-menu .wardrobe-accs button{height:auto;min-height:46px;line-height:1.25}
+.yuki-menu .wardrobe-looks,.yuki-menu .wardrobe-outfits{grid-template-columns:repeat(3,minmax(0,1fr))}
+.yuki-menu .wardrobe :is(button,button span){overflow-wrap:anywhere}
+.yuki-menu .wardrobe-outfits span{display:block;overflow:visible}
+.yuki-menu .y-nap-choice select{font:600 16px/1.3 var(--type-ui)}
+.tour-head b{font:700 14px/1.4 var(--type-yuki)}
+.tour-card h2{font:600 20px/1.4 var(--type-yuki);font-synthesis:none}
+.tour-card .tour-body{font:500 14px/1.65 var(--type-prose)}
+@container yuki-panel (max-width:358px){
+  .yuki-chat header{gap:6px;padding-inline:10px}
+  .yuki-chat .chat-models button{padding-inline:6px}
+  .yuki-chat .chat-status{display:none}
+  .yuki-chat .chat-title strong{font-size:13px}
+}
+@container yuki-panel (max-width:320px){
+  .yuki-chat header{gap:4px;padding-inline:7px}
+  .yuki-chat .chat-avatar{width:30px;height:30px}
+  .yuki-chat .chat-models button{padding-inline:5px}
+  .yuki-chat .chat-models button .yicon{display:none}
+  :root:not([data-type-mode=readable]) .chat-title .y-signature svg{width:50px;height:auto}
+}
+@media(max-width:355px){
+  .yuki-menu .menu-head{gap:6px}
+  .yuki-menu .menu-level{padding-inline:7px}
+  .yuki-menu .menu-actions button{font-size:12px}
+  .yuki-menu .menu-tabs button{font-size:12px}
+  .yuki-menu .menu-head:has(.menu-title) .menu-avatar{display:none}
+}
+@media(max-height:565px){
+  .yuki-menu .menu-head{height:auto;flex:none}
+  .yuki-menu .menu-head small{line-height:1.25}
+  .yuki-menu .menu-say{padding-block:5px}
+}
+@container yuki-panel (max-height:320px){
+  .yuki-chat .chat-status{display:none}
+  .yuki-chat .chat-chips{display:none}
+}

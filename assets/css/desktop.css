@@ -1,15 +1,10 @@
 /* Shared viewport for the desktop and phone terminals. */
-@font-face{font-family:Nunito;src:url('../fonts/nunito.woff2') format('woff2');font-weight:200 1000;font-display:swap}
-@font-face{font-family:JetBrains;src:url('../fonts/jetbrains-mono.woff2') format('woff2');font-weight:100 800;font-display:swap}
 :root:lang(en),:root:lang(zh-TW),:root:lang(zh-CN){
-  --sans:Nunito,"PingFang TC","Microsoft JhengHei","Microsoft YaHei",system-ui,sans-serif;
-  --mono:JetBrains,"PingFang TC","Microsoft JhengHei","Microsoft YaHei",monospace;
   --rail-w:clamp(200px,16vw,248px);
   --gutter:clamp(28px,3.35vw,64px);
   --scene:url('../desk/day-880.webp');
   --rose:var(--accent);
 }
-:root:lang(zh-CN){--sans:Nunito,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
 :root[data-theme='sakura']:not([data-fskin]){
   --ink:#29283c;--muted:#686476;--surface:#fffefe;--rail:#fcf8fa;
   --line:#ede4e9;--wash:#fce5ee;--accent:#b93769;--rose:#dc5485;--on-accent:#fffafa;
@@ -20,7 +15,6 @@
   :root:lang(en),:root:lang(zh-TW),:root:lang(zh-CN){--scene:url('../desk/day-1600.webp')}
   :root:is([data-theme='dark'],[data-theme='yozakura'],[data-theme='glass-night'],[data-theme='retro']){--scene:url('../desk/night-1600.webp')}
 }
-:root[data-theme='retro']:not([data-fskin]):is(:lang(en),:lang(zh)){--sans:var(--mono)}
 :root .desktop{padding:clamp(12px,2.6vh,30px) clamp(14px,2.05vw,44px);min-height:0}
 :root .desktop .terminal-window{background:var(--surface);border-radius:19px;border-color:color-mix(in srgb,var(--accent) 18%,var(--surface));box-shadow:0 14px 54px #76355a17}
 :root[data-max='on'] .desktop .terminal-window{border-radius:0}

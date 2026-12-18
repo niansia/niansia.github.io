@@ -52,20 +52,23 @@ format:
       - file: includes/site-jsonld.html
       - text: |
           <meta name="theme-color" content="#fbeff4">
-          <script src="/assets/js/page-transition.js?v=3"></script>
+          <script src="/assets/js/page-transition.js?v=4"></script>
           <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
           <link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" sizes="32x32">
           <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
           <meta name="google" content="notranslate">
           <link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
           <link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-          <link rel="stylesheet" href="/assets/css/desktop.css?v=3">
+          <link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+          <link rel="stylesheet" href="/assets/css/desktop.css?v=4">
           <link rel="stylesheet" href="/assets/css/project-dive.css?v=1">
           <link rel="stylesheet" href="/assets/css/seasons.css?v=2">
           <link rel="stylesheet" href="/assets/css/engineer-eggs.css?v=1">
           <link rel="stylesheet" href="/assets/css/insights.css?v=2">
           <link rel="stylesheet" href="/assets/css/yuki.css?v=nap-1">
-          <script>try{var s=localStorage;if(s.getItem("niansia-style-v")!=="2"){s.removeItem("niansia-theme");s.setItem("niansia-style-v","2");}document.documentElement.dataset.theme=s.getItem("niansia-theme")||"sakura";}catch(e){document.documentElement.dataset.theme="sakura";}</script>
+          <link rel="stylesheet" href="/assets/css/typography.css?v=1">
+          <link rel="stylesheet" href="/assets/css/yuki-type.css?v=1">
+          <script>try{var s=localStorage;document.documentElement.dataset.typeMode=s.getItem("niansia-type-mode")==="readable"?"readable":"theme";if(s.getItem("niansia-style-v")!=="2"){s.removeItem("niansia-theme");s.setItem("niansia-style-v","2");}document.documentElement.dataset.theme=s.getItem("niansia-theme")||"sakura";}catch(e){document.documentElement.dataset.theme="sakura";}</script>
           <script src="/assets/js/portfolio-data.js" defer></script>
           <script src="/assets/js/notes-data.js" defer></script>
           <script src="/assets/js/blog-data.js" defer></script>
@@ -103,7 +106,7 @@ format:
           <script src="/assets/js/yuki-nap-rig.js?v=nap-1" defer></script>
           <script src="/assets/js/yuki-nap.js?v=nap-1" defer></script>
           <script src="/assets/js/yuki-comfort.js?v=wardrobe-1" defer></script>
-          <script src="/assets/js/yuki-pet.js?v=nap-1" defer></script>
+          <script src="/assets/js/yuki-pet.js?v=type-1" defer></script>
           <script src="/assets/js/command-palette.js?v=insights-1" defer></script>
           <script src="/assets/js/yuki-tour.js?v=desk-1" defer></script>
 

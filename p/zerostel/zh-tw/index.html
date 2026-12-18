@@ -14,75 +14,15 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/p-zerostel.jpg">
 
 <meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
-<script src="/assets/js/page-transition.js?v=3"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
 <style>
-:root{--bg:#fbf6ee;--paper:#fffdf9;--ink:#2a2230;--muted:#766b73;--line:#2a22301a;--accent:#c0673a;--accent2:#8f6bb3;--code:#f3ece2;}
-@media(prefers-color-scheme:dark){:root{--bg:#15142a;--paper:#1c1a36;--ink:#f1ebe2;--muted:#aaa3bd;--line:#ffffff1a;--accent:#f0a878;--accent2:#b69ae6;--code:#26234a;}}
-*{box-sizing:border-box;}html{-webkit-text-size-adjust:100%;}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 Inter,'Noto Sans TC','Noto Sans SC',system-ui,sans-serif;}
-a{color:var(--accent);text-underline-offset:3px;}
-.top{max-width:1080px;margin:0 auto;padding:18px 20px;display:flex;align-items:center;gap:10px;font:500 13px 'JetBrains Mono',monospace;color:var(--muted);}
-.top a{color:var(--muted);text-decoration:none;}.top a:hover{color:var(--accent);}
-.top b{color:var(--ink);font-weight:500;}.top .sp{flex:1;}
-.langs a{padding:4px 9px;border-radius:99px;border:1px solid var(--line);margin-left:4px;}.langs a[aria-current]{color:var(--ink);border-color:var(--accent);}
-main{max-width:760px;margin:0 auto;padding:10px 20px 70px;}
-.kicker{font:500 12px 'JetBrains Mono',monospace;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;margin:24px 0 8px;}
-h1{font-size:clamp(28px,4.4vw,42px);line-height:1.2;letter-spacing:-.02em;margin:0 0 14px;}
-.lede{font-size:18px;color:var(--muted);margin:0 0 16px;line-height:1.7;}
-.meta{display:flex;flex-wrap:wrap;gap:8px 14px;font:500 12.5px 'JetBrains Mono','Noto Sans TC','Noto Sans SC',monospace;color:var(--muted);padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:10px;}
-.meta span.tag{padding:2px 9px;border-radius:99px;background:var(--code);}
-article h2{font-size:23px;margin:40px 0 10px;letter-spacing:-.01em;}
-article h3{font-size:18px;margin:28px 0 8px;}
-article p,article li{color:var(--ink);}
-article code{font:14px 'JetBrains Mono',monospace;background:var(--code);padding:1px 6px;border-radius:6px;}
-article table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;display:block;overflow-x:auto;}
-article th,article td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;}
-article th{font-weight:600;color:var(--muted);font-size:13px;}
-article td:not(:first-child),article th:not(:first-child){text-align:right;}
-article td[style*="left"],article th[style*="left"]{white-space:normal;min-width:6.5em;}   /* text tables (|:---|) wrap instead of scrolling */
-article strong{color:var(--ink);}
-article blockquote{margin:18px 0;padding:4px 18px;border-left:3px solid var(--accent);color:var(--muted);}
-.card{display:block;padding:18px 20px;margin:12px 0;border-radius:16px;background:var(--paper);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .25s,border-color .25s;}
-.card:hover{transform:translateY(-2px);border-color:var(--accent);}
-.card b{display:block;font-size:18px;line-height:1.4;margin-bottom:4px;}.card small{display:block;color:var(--muted);font-size:14px;line-height:1.6;}
-.card i{display:block;font:normal 500 12px 'JetBrains Mono','Noto Sans TC','Noto Sans SC',monospace;color:var(--accent);margin-top:8px;}
-.hero{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block;margin:6px 0 18px;}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;}.chips span{font:500 12px 'JetBrains Mono','Noto Sans TC','Noto Sans SC',monospace;padding:4px 11px;border-radius:99px;background:var(--code);}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0;}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;}
-.btn.primary{background:var(--accent);border-color:transparent;color:var(--paper);}
-.btn:hover{border-color:var(--accent);}
-.note{font-size:13.5px;color:var(--muted);}
-.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34c38f;box-shadow:0 0 0 3px #34c38f33;vertical-align:1px;}footer b{color:var(--ink);font-weight:600;}
-figure.fig{margin:24px 0;}figure.fig a{display:block;border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:zoom-in;background:var(--code);}
-figure.fig img{display:block;width:100%;height:auto;transition:transform .4s;}figure.fig a:hover img{transform:scale(1.015);}
-figure.fig figcaption{margin-top:8px;font-size:13.5px;color:var(--muted);line-height:1.6;}
-.lb{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:#0d0b16ee;}
-.lb.on{display:flex;}.lb img{max-width:100%;max-height:84vh;border-radius:10px;box-shadow:0 30px 80px #000a;}
-.lb p{margin:0;color:#e9e4f2;font-size:14px;text-align:center;max-width:760px;}
-.lb-x{position:absolute;top:14px;right:18px;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff44;background:transparent;color:#fff;font-size:24px;cursor:pointer;}
-.log-entry{position:relative;padding:0 0 34px 26px;border-left:2px solid var(--line);}
-.log-entry:before{content:'';position:absolute;left:-7px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);}
-.log-entry time{font:500 12.5px 'JetBrains Mono',monospace;color:var(--accent);}
-.log-entry h2{margin:4px 0 6px!important;font-size:21px!important;}
-.log-entry h2 a{color:var(--ink);text-decoration:none;}
-.statement-link{display:flex;justify-content:space-between;align-items:center;}
-.top a.me{display:inline-flex;align-items:center;gap:8px;padding:3px 12px 3px 3px;border:1px solid var(--line);border-radius:99px;transition:border-color .2s;}.top a.me:hover{border-color:var(--accent);}.top a.me img{width:24px;height:24px;border-radius:50%;display:block;}
-.author{max-width:720px;margin:44px auto 0;padding:18px 20px;display:flex;align-items:center;gap:16px;border-radius:18px;background:var(--code);border:1px solid var(--line);}
-.author{box-sizing:border-box;}.author>*{flex:none;}
-.author .an-face img{display:block;width:56px;height:56px;border-radius:50%;border:2px solid var(--accent);}
-.author .an-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
-.author .an-text b{font-size:15px;}.author .an-text small{font-size:13px;line-height:1.6;color:var(--muted);}
-.author .an-note{color:var(--ink)!important;}
-.author .an-go{margin:0;white-space:nowrap;}
-@media (max-width:760px){.author{margin:40px 16px 0;}}@media (max-width:600px){.author{flex-wrap:wrap;padding:16px;}.author .an-text{flex-basis:calc(100% - 72px);}.author .an-go{flex:1 1 100%;justify-content:center;text-align:center;}}
-footer{max-width:760px;margin:0 auto;padding:26px 20px 50px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);}
-
-.show pre{font:13px/1.6 'JetBrains Mono',monospace;background:var(--code);padding:12px 14px;border-radius:12px;overflow-x:auto;white-space:pre;}
 .show li{margin:6px 0;}
 .show table.wrap td,.show table.wrap th{white-space:normal;text-align:left;min-width:7em;}
 .show .x-cta{margin:14px 0 22px;}
@@ -90,7 +30,6 @@ footer{max-width:760px;margin:0 auto;padding:26px 20px 50px;border-top:1px solid
 .show .x-cta a:hover{background:var(--code);}
 .full-note{margin:34px 0 0;padding:18px 20px;border-radius:16px;background:var(--code);border:1px solid var(--line);}
 .full-note p{margin:0 0 12px;}.full-note .btns{margin:0;}
-main>h2{font-size:23px;margin:40px 0 12px;letter-spacing:-.01em;}
 .more-p{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;}
 .more-p .card{margin:0;padding:14px 16px;}.more-p .card b{font-size:16px;}
 </style>
@@ -100,7 +39,7 @@ main>h2{font-size:23px;margin:40px 0 12px;letter-spacing:-.01em;}
 
 </head>
 <body>
-<header class="top"><a class="me" href="/zh-tw/" title="回到 Niansia 的個人網站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a> / <a href="/zh-tw/#projects">projects</a><span class="sp"></span><span class="langs"><a href="/p/zerostel/" hreflang="en">EN</a><a href="/p/zerostel/zh-tw/" aria-current="page" hreflang="zh-Hant">繁</a><a href="/p/zerostel/zh-cn/" hreflang="zh-Hans">简</a></span></header>
+<header class="top"><a class="me" href="/zh-tw/" title="回到 Niansia 的個人網站" aria-label="回到 Niansia 的個人網站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/zh-tw/#projects">projects</a></span><span class="langs"><a href="/p/zerostel/" hreflang="en" lang="en">EN</a><a href="/p/zerostel/zh-tw/" aria-current="page" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/p/zerostel/zh-cn/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
 <main><p class="kicker">projects/zerostel</p><h1>Zerostel</h1><div class="chips"><span>AI agent</span><span>已發布 · v0.1.1</span></div><section id="deep-dive" class="project-description project-dive" aria-labelledby="dive-title"><div class="dive-caption"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h6v10h-6zM11 1h4m-3 12v2h2v-2M10 7a7 7 0 0 0 1 14h9M4 21h16m-10-4h9"/></svg>作品技術解析</div><h2 id="dive-title">AI 是在哪一步把資料夾刪掉的？</h2><p class="dive-story">請 AI 幫忙整理程式，剛才還跑得過的測試突然失敗了。仔細一看，整個資料夾都不見了。偏偏你在交給 AI 之前，自己也改了幾行，還沒存進 Git。整個專案一口氣還原到上一次提交，自己的進度也可能跟著消失。</p><ol><li><b aria-hidden="true">01</b><h3>找出時間點</h3><p>在 Zerostel 的示範裡，同一個測試前一次通過，下一次就失敗了。兩次之間，AI 只動手改了一輪。</p></li><li><b aria-hidden="true">02</b><h3>對照檔案</h3><p>沿著時間軸往回看，會發現有一行指令刪了 src/legacy。對照執行前後的快照，就能看出少了哪些檔案。</p></li><li><b aria-hidden="true">03</b><h3>退回一輪</h3><p>用 zerostel undo 回到這一輪開始前，再跑一次原本的測試，看看問題是不是出在那個資料夾。</p></li></ol><details><summary>技術細節<span aria-hidden="true"></span></summary><p>凡是可能改到檔案的工具，Zerostel 都會在呼叫前後各拍一次快照，連 shell 指令也算。快照存在本機另一個 Git 儲存庫，相同內容只存一份，專案原本的暫存區也保持原樣。每筆事件都和上一筆的驗證碼一起計算 HMAC，執行 zerostel verify 就能逐筆檢查紀錄有沒有被改過。</p><p><strong>專案摘要</strong>給 AI 寫程式工具用的行車紀錄器和時光機。Claude Code、Codex 這類 agent 的每個提示、工具呼叫、指令、檔案變更、耗時和 token 都記在同一條時間軸上；每次可能改到檔案的工具呼叫前後都替專案拍快照，一個指令就能把檔案復原，透過 shell 造成的變化也包含在內。全部在本機執行，不碰專案自己的 .git，每個支援的 agent 都用同一套方式記錄。</p></details><p class="dive-limit"><strong>使用限制</strong>快照只看得到指令執行前後的狀態。假如同一道指令建立了暫存檔，又在結束前刪掉，兩張快照裡都看不到它。</p></section><img class="hero" src="/assets/work/cards/hero-zerostel.webp" alt="Zerostel" width="1560" height="860" fetchpriority="high"><div class="btns"><a class="btn primary" href="/zh-tw/#projects/zerostel">打開互動式作品集 →</a><a class="btn" href="https://zerostel.com">官方網站</a><a class="btn" href="https://github.com/zerostel/zerostel">原始碼 ↗</a><a class="btn" href="https://github.com/zerostel/zerostel#zero-trust-in-practice">零信任的實際做法 ↗</a></div><article><h2>佐證</h2><p>hooks 已在 Claude Code、Codex、Cursor CLI、Copilot CLI、opencode 的真實工作階段測試，Gemini CLI 和 Antigravity 做過端到端測試。紀錄以帶金鑰的雜湊鏈串起來，可用 `zerostel verify` 檢查；可在 policy.json 自訂防護規則、匯出工作報告；執行時零相依套件，支援 Windows、macOS、Linux，另有附建置證明的單一執行檔。</p></article><div class="full-note"><p>這一頁的終端版有互動的部分：可以一步步播放的重播、滑桿和動畫。</p><div class="btns"><a class="btn primary" href="/zh-tw/#projects/zerostel">打開互動式作品集 →</a></div></div><h2>其他作品</h2><nav class="more-p" aria-label="其他作品"><a class="card" href="/p/adversarial-lab/zh-tw/"><b>Adversarial Lab</b><small>AI 安全</small></a><a class="card" href="/p/lumigrid/zh-tw/"><b>LumiGrid</b><small>電腦視覺</small></a><a class="card" href="/p/taiwan-exam/zh-tw/"><b>Taiwan Exam</b><small>Agent Skill</small></a><a class="card" href="/p/kcrashlab/zh-tw/"><b>KCrashLab</b><small>系統可靠性</small></a><a class="card" href="/p/contextsec/zh-tw/"><b>ContextSec</b><small>AI 安全</small></a><a class="card" href="/p/merriv/zh-tw/"><b>Merriv</b><small>模型發布</small></a><a class="card" href="/p/ai-repo-gardener/zh-tw/"><b>AI Repo Gardener</b><small>儲存庫分析</small></a><a class="card" href="/p/psg/zh-tw/"><b>PSG - Project State Graph</b><small>代理治理</small></a><a class="card" href="/p/noveltyaudit/zh-tw/"><b>NoveltyAudit</b><small>學術推理</small></a><a class="card" href="/p/research-meeting-coach/zh-tw/"><b>Research Meeting Coach</b><small>研究工作流程</small></a><a class="card" href="/p/chromarecover/zh-tw/"><b>ChromaRecover</b><small>電腦視覺</small></a></nav></main>
 <aside class="author" aria-label="由 Niansia 製作"><a class="an-face" href="/zh-tw/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 製作</b><small>陽明交大資工碩士生，研究 AI 安全、電腦視覺與視覺語言模型。</small></div><a class="btn primary an-go" href="/zh-tw/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
 <footer>有問題或想法？寫信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-tw/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在線 · <b data-stat="total">–</b> 次造訪</span></footer>

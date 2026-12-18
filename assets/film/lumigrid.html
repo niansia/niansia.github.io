@@ -7,20 +7,20 @@
 <meta name="description" content="LumiGrid, visualised end to end on one real image: the pixels, the encoder, the bilateral curve grid, trilinear slicing and tiled refinement.">
 <meta name="theme-color" content="#050507">
 <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
 <style>
 :root{--bg:#050507;--ink:#f2f4f7;--dim:#8a8f99;--line:#ffffff26;--blue:#7cc4ff;--amber:#ffb454;}
 *{box-sizing:border-box;}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,'Noto Sans TC',system-ui,sans-serif;overflow:hidden;}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--type-prose);overflow:hidden;}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;}
 .ui{position:fixed;inset:0;pointer-events:none;}
-.brand{position:absolute;top:18px;left:22px;font:500 12px/1.4 'JetBrains Mono',monospace;color:var(--dim);letter-spacing:.04em;transition:opacity .5s;}
+.brand{position:absolute;top:18px;left:22px;font:500 12px/1.4 var(--type-code);color:var(--dim);letter-spacing:.04em;transition:opacity .5s;}
 .brand b{color:var(--ink);font-weight:500;}
 .top{position:absolute;top:14px;right:16px;display:flex;gap:8px;transition:opacity .5s;}
-.btn{pointer-events:auto;font:500 11px 'JetBrains Mono',monospace;color:var(--dim);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 11px;cursor:pointer;text-decoration:none;}
+.btn{pointer-events:auto;font:500 11px var(--type-code);color:var(--dim);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 11px;cursor:pointer;text-decoration:none;}
 .btn:hover{color:var(--ink);border-color:#ffffff66;}
-.lab{position:absolute;left:0;top:0;transform:translate(0,-100%);white-space:nowrap;font:500 12px/1.5 'JetBrains Mono','Noto Sans TC',monospace;color:#e9edf3;opacity:0;transition:opacity .4s;pointer-events:none;padding:4px 10px;border-left:1px solid var(--blue);background:linear-gradient(90deg,#0a0d12d9,#0a0d1200);}
+.lab{position:absolute;left:0;top:0;transform:translate(0,-100%);white-space:nowrap;font:500 12px/1.5 var(--type-code);color:#e9edf3;opacity:0;transition:opacity .4s;pointer-events:none;padding:4px 10px;border-left:1px solid var(--blue);background:linear-gradient(90deg,#0a0d12d9,#0a0d1200);}
 .lab i{font-family:'Times New Roman',serif;font-size:14px;color:#fff;}
 .lab small{display:block;color:var(--dim);font-size:11px;}
 .lab.on{opacity:1;}
@@ -29,21 +29,21 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 #curve.on{opacity:1;}
 .title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;opacity:0;transition:opacity 1.2s;pointer-events:none;}
 .title.on{opacity:1;}
-.title h1{margin:0;font:600 clamp(34px,5vw,64px)/1 Inter,sans-serif;letter-spacing:-.02em;text-shadow:0 2px 30px #000c;}
-.title p{margin:14px 0 0;font:400 13px 'JetBrains Mono','Noto Sans TC',monospace;color:#dfe4ea;text-shadow:0 2px 12px #000;}
+.title h1{margin:0;font:600 clamp(34px,5vw,64px)/1 var(--type-title);letter-spacing:-.02em;text-shadow:0 2px 30px #000c;}
+.title p{margin:14px 0 0;font:400 13px var(--type-code);color:#dfe4ea;text-shadow:0 2px 12px #000;}
 .bar{position:absolute;left:0;right:0;bottom:0;padding:0 22px 18px;display:flex;align-items:center;gap:14px;transition:opacity .5s;}
 .bar .play{pointer-events:auto;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none;}
 .bar svg{width:12px;height:12px;fill:currentColor;}
 .track{position:relative;flex:1;height:18px;cursor:pointer;pointer-events:auto;}
 .track:before{content:'';position:absolute;left:0;right:0;top:8px;height:2px;background:#ffffff1c;}
 .fill{position:absolute;left:0;top:8px;height:2px;background:var(--ink);}
-.time{font:400 11px 'JetBrains Mono',monospace;color:var(--dim);min-width:84px;text-align:right;}
+.time{font:400 11px var(--type-code);color:var(--dim);min-width:84px;text-align:right;}
 .start{position:absolute;inset:0;display:grid;place-items:center;background:#050507e6;pointer-events:auto;transition:opacity .6s;}
 .start.off{opacity:0;pointer-events:none;}
-.start button{background:none;border:0;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:14px;font:500 13px Inter,'Noto Sans TC',sans-serif;}
+.start button{background:none;border:0;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:14px;font:500 13px var(--type-prose);}
 .start .ring{width:74px;height:74px;border-radius:50%;border:1px solid #ffffff55;display:grid;place-items:center;}
 .start .ring svg{width:22px;height:22px;fill:#fff;margin-left:3px;}
-.start small{color:var(--dim);font-family:'JetBrains Mono','Noto Sans TC',monospace;font-size:11px;}
+.start small{color:var(--dim);font-family:var(--type-code);font-size:11px;}
 .idle .bar,.idle .top,.idle .brand{opacity:0;}
 .mini .brand,.mini .top,.mini .bar,.mini .lab,.mini #curve,.mini .start,.mini .title{display:none;}
 .embed #back{display:none;}
@@ -355,7 +355,7 @@ function drawCurve(k) {
   const xi = probe.lum, cc = CURV[1], j = Math.min(31, Math.floor(xi * 32)), f = xi * 32 - j, yi = cc[j] * (1 - f) + cc[j + 1] * f, yk = lerp(xi, yi, k);
   g.strokeStyle = '#ffb45499'; g.beginPath(); g.moveTo(X(xi), Y(0)); g.lineTo(X(xi), Y(yk)); g.lineTo(X(0), Y(yk)); g.stroke();
   g.fillStyle = '#ffb454'; g.beginPath(); g.arc(X(xi), Y(yk), 3.5, 0, 7); g.fill();
-  g.fillStyle = '#cfd5de'; g.font = '10px "JetBrains Mono", "Noto Sans TC", monospace'; g.fillText(C.curve, 8, 13);
+  g.fillStyle = '#cfd5de'; g.font = '10px JetBrains, system-ui, monospace'; g.fillText(C.curve, 8, 13);
   g.fillStyle = '#ffb454'; g.fillText(`${xi.toFixed(3)} → ${yk.toFixed(3)}`, 96, 144);
 }
 

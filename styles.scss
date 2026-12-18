@@ -4,7 +4,7 @@
   --accent:#5854b8; --accent-2:#c9578b; --on-accent:#fff; --wash:#edecfb; --line:#dce0ec; --green:#387b68;
   --fx-1:#ff8fbf; --fx-2:#9b8cff; --fx-3:#ffd36e; --blob-1:#c9c5ff66; --blob-2:#ffc9de55; --dot:#c9cede;
   --shadow:0 24px 70px #30395814,0 2px 8px #30395808; --shadow-lg:0 22px 60px #2a2f5226,0 3px 10px #2a2f5212;
-  --mono:'M PLUS 1 Code','Huninn','SFMono-Regular',Consolas,monospace; --sans:'Quicksand','Huninn','Microsoft JhengHei',system-ui,sans-serif;
+  --mono:var(--type-controls,monospace); --sans:var(--type-ui,system-ui);
   --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.56,.64,1);
   color-scheme:light;
 }
@@ -93,10 +93,6 @@
 /* ============ Base ============ */
 html,body{height:100%;margin:0;background:var(--desk);color:var(--ink);font-size:15px;}
 body{background:transparent;} /* html carries the desk colour, so each style's body:before decoration shows through */
-/* Rounded, Japanese-flavoured type: Quicksand for Latin, jf open huninn for Traditional Chinese.
-   Huninn has no Simplified glyphs, so zh-CN pairs Quicksand with the system font to avoid mixed glyphs. */
-:root:lang(zh-CN){--sans:'Quicksand','PingFang SC','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif;--mono:'M PLUS 1 Code','PingFang SC','Microsoft YaHei',monospace;}
-:root[data-theme='retro']:lang(zh-CN){--sans:var(--mono);}
 body{overflow:hidden;font-family:var(--sans);font-weight:500;letter-spacing:.01em;transition:background-color .4s var(--ease),color .4s var(--ease);}
 body:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
   background:radial-gradient(900px 500px at 12% -10%,var(--blob-1),transparent 70%),radial-gradient(800px 520px at 100% 110%,var(--blob-2),transparent 70%),radial-gradient(circle,var(--dot) 1px,transparent 1.4px) 0 0/22px 22px;}
@@ -1111,8 +1107,7 @@ button.brain-badge:disabled{cursor:default;transform:none;border-color:var(--lin
 
 /* ============ Festival skins: the whole page changes clothes for the holiday ============ */
 /* token sets override any chosen style while a festival skin is on (appended last, so they win) */
-:root[data-fskin]{--green:#28624b;--fx-1:#ff8fbf;--fx-2:#9b8cff;--fx-3:#ffd36e;--sans:'Quicksand','Huninn','Microsoft JhengHei',system-ui,sans-serif;--shadow:0 24px 70px #1b153a22,0 2px 8px #1b153a10;--shadow-lg:0 22px 60px #1b153a33,0 3px 10px #1b153a18;color-scheme:light;}
-:root[data-fskin]:lang(zh-CN){--sans:'Quicksand','PingFang SC','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif;}
+:root[data-fskin]{--green:#28624b;--fx-1:#ff8fbf;--fx-2:#9b8cff;--fx-3:#ffd36e;--sans:var(--type-ui,system-ui);--shadow:0 24px 70px #1b153a22,0 2px 8px #1b153a10;--shadow-lg:0 22px 60px #1b153a33,0 3px 10px #1b153a18;color-scheme:light;}
 :root[data-fskin] body:after{display:none;}
 :root[data-fskin='midautumn']{--desk:#1b1c42;--surface:#fffaf2;--rail:#fbf1e1;--ink:#3b2f2a;--muted:#756251;--accent:#9c4f0d;--accent-2:#ac3458;--on-accent:#fff;--wash:#fbe5c6;--line:#eedabd;--green:#5a8a4a;--fx-1:#ffc94d;--fx-2:#ff9f6b;--fx-3:#fff3b0;--bar-bg:linear-gradient(90deg,#fdf0da,#fbe3d3);}
 :root[data-fskin='midautumn'] body:before{background:radial-gradient(circle at 86% 13%,#fff8dc 0 52px,#ffe7a3aa 58px,#ffd97a33 120px,transparent 260px),radial-gradient(circle,#ffffffcc 1px,transparent 1.6px) 13px 7px/97px 83px,radial-gradient(circle,#ffffff88 1px,transparent 1.4px) 41px 53px/61px 71px,radial-gradient(1200px 380px at 30% 110%,#8a5fb077,transparent 70%),linear-gradient(180deg,#101233 0%,#25255a 55%,#473a7c 100%);}

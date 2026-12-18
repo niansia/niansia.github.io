@@ -22,7 +22,7 @@
 #nz{position:fixed;z-index:2147483000;pointer-events:none;overflow:hidden;box-sizing:border-box;background:var(--nz-bg);color:var(--nz-ink);font-family:Inter,'Noto Sans TC','Noto Sans SC',system-ui,sans-serif;
   border:1px solid color-mix(in srgb,var(--nz-accent) 45%,transparent);box-shadow:0 24px 70px #0000004d,0 4px 14px #00000026;}
 #nz .nz-head{position:fixed;left:var(--nz-x);top:var(--nz-y);right:20px;opacity:0;}
-#nz small{display:block;font:500 12px/16px 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--nz-accent);margin-bottom:8px;}
+#nz small{display:block;font:500 12px/16px var(--type-code,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--nz-accent);margin-bottom:8px;}
 #nz b{display:block;font-size:var(--nz-fs);line-height:1.2;letter-spacing:-.02em;max-width:720px;}
 #nz-cover{position:fixed;inset:0;z-index:2147483000;pointer-events:none;}`;
   const style = document.createElement('style'); style.textContent = css;

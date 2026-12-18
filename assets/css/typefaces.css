@@ -1,0 +1,81 @@
+/* Self-hosted WOFF2. See ../fonts/README.md for provenance and licenses. */
+@font-face{
+  font-family:"Nunito";src:url("../fonts/nunito.woff2") format("woff2");
+  font-weight:200 1000;font-display:swap;
+}
+@font-face{
+  font-family:"JetBrains";src:url("../fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight:100 800;font-display:swap;
+}
+@font-face{
+  font-family:"Niansia Display";src:url("../fonts/notebook.woff2") format("woff2");
+  font-weight:720;font-display:swap;
+}
+@font-face{
+  font-family:"Yuki Pop";src:url("../fonts/yuki-pop.woff2") format("woff2");
+  font-weight:500 760;font-display:swap;
+}
+@font-face{
+  font-family:"Niansia Round";src:url("../fonts/round-tc.woff2") format("woff2");
+  font-weight:400 780;font-display:swap;
+  unicode-range:U+3001-303F,U+3400-9FFF,U+FF01-FF60;
+}
+@font-face{
+  font-family:"Niansia Pen";src:url("../fonts/pen-tc.woff2") format("woff2");
+  font-weight:500;font-display:swap;
+  unicode-range:U+3001-303F,U+3400-9FFF,U+FF01-FF60;
+}
+@font-face{
+  font-family:"Niansia Round More";src:url("../fonts/round-tc-more.woff2") format("woff2");
+  font-weight:400 780;font-display:swap;
+  unicode-range:U+3001-303F,U+3400-9FFF,U+FF01-FF60;
+}
+@font-face{
+  font-family:"Niansia Pen More";src:url("../fonts/pen-tc-more.woff2") format("woff2");
+  font-weight:500;font-display:swap;
+  unicode-range:U+3001-303F,U+3400-9FFF,U+FF01-FF60;
+}
+@font-face{
+  font-family:"Niansia Round SC";src:url("../fonts/round-sc.woff2") format("woff2");
+  font-weight:400 780;font-display:swap;
+  unicode-range:U+3001-303F,U+3400-9FFF,U+FF01-FF60;
+}
+@font-face{
+  font-family:"Niansia Pen SC";src:url("../fonts/pen-sc.woff2") format("woff2");
+  font-weight:500;font-display:swap;
+  unicode-range:U+3001-303F,U+3400-9FFF,U+FF01-FF60;
+}
+@font-face{
+  font-family:"Niansia Round SC More";src:url("../fonts/round-sc-more.woff2") format("woff2");
+  font-weight:400 780;font-display:swap;
+  unicode-range:U+3001-303F,U+3400-9FFF,U+FF01-FF60;
+}
+@font-face{
+  font-family:"Niansia Pen SC More";src:url("../fonts/pen-sc-more.woff2") format("woff2");
+  font-weight:500;font-display:swap;
+  unicode-range:U+3001-303F,U+3400-9FFF,U+FF01-FF60;
+}
+/* One script per job. Latin comes first so dates, abbreviations and
+   project names do not change width when the interface switches locale. */
+:root{
+  --type-system:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC",system-ui,sans-serif;
+  --type-round:"Niansia Round","Niansia Round More";
+  --type-pen:"Niansia Pen","Niansia Pen More";
+  --type-prose:Nunito,var(--type-system);
+  --type-ui:Nunito,var(--type-round),var(--type-system);
+  --type-title:var(--type-ui);
+  --type-hand:"Niansia Display",var(--type-pen),var(--type-ui);
+  --type-yuki:"Yuki Pop",var(--type-pen),var(--type-ui);
+  --type-code:JetBrains,ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --type-controls:JetBrains,var(--type-round),var(--type-system);
+}
+:root:is(:lang(zh-CN),:lang(zh-Hans)){
+  --type-system:"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif;
+  --type-round:"Niansia Round SC","Niansia Round SC More";
+  --type-pen:"Niansia Pen SC","Niansia Pen SC More";
+}
+:root[data-type-mode=readable]{
+  --type-ui:var(--type-prose);--type-title:var(--type-prose);
+  --type-hand:var(--type-prose);--type-yuki:var(--type-prose);
+  --type-controls:JetBrains,var(--type-system)
+}

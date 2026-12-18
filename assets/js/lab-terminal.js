@@ -127,6 +127,27 @@
   }
   /* Style picker: hovering or arrowing onto a style previews it on the whole page; only a click keeps it. */
   const styleCopy=()=>({en:{hint:'Hover to preview · click to keep',light:'light',dark:'dark'},'zh-TW':{hint:'滑過預覽 · 點一下套用',light:'淺色',dark:'深色'},'zh-CN':{hint:'滑过预览 · 点一下套用',light:'浅色',dark:'深色'}}[locale]);
+  const typeLabels=()=>({
+    en:['Typography','Follow theme','Easy reading'],
+    'zh-TW':['字體','隨主題','易讀模式'],
+    'zh-CN':['字体','随主题','易读模式']
+  }[locale]);
+  const typeMode=()=>document.documentElement.dataset.typeMode==='readable'?'readable':'theme';
+  function typeChoices() {
+    const [label,themeLabel,readLabel]=typeLabels();
+    return `<div class="type-choices" role="group" aria-label="${label}"><strong>${label}</strong>
+      ${['theme','readable'].map((mode,i)=>`<button type="button" data-type-mode-pick="${mode}" aria-pressed="${typeMode()===mode}"><span aria-hidden="true" translate="no">Aa</span>${i?readLabel:themeLabel}</button>`).join('')}
+    </div>`;
+  }
+  function chooseType(mode) {
+    endPreview();
+    if(mode===typeMode())return;
+    store.set('type-mode',mode);
+    document.documentElement.dataset.typeMode=mode;
+    root.querySelectorAll('[data-type-mode-pick]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.typeModePick===mode)));
+    emit('typography',{mode});
+    moveIndicator();
+  }
   let previewing=null;
   // No festival skin means no data-fskin attribute at all (an empty one would still match :root[data-fskin]).
   function setSkinAttr(id) { if (id) document.documentElement.dataset.fskin = id; else delete document.documentElement.dataset.fskin; }
@@ -233,6 +254,9 @@
       <a class="phone-github" href="https://github.com/niansia" target="_blank" rel="noopener noreferrer">${ghMark} GitHub ${icon('link')}</a>
     </dialog>`;
   }
+  const shortPrompt=matchMedia('(max-width: 374px)');
+  const commandHint=()=>shortPrompt.matches?{en:'Ask Yuki…','zh-TW':'指令或問 Yuki…','zh-CN':'命令或问 Yuki…'}[locale]:t().desk.prompt;
+  shortPrompt.addEventListener('change',()=>{const field=$('#terminal-command');if(field)field.placeholder=commandHint();});
   function shell() {
     const c = t();
     document.documentElement.lang = locale;
@@ -260,7 +284,7 @@
             </div>
           </div>
           <span class="control-divider"></span>
-          <div class="style-menu"><button class="icon-button" data-action="styles" title="${c.style}" aria-label="${c.style}" aria-expanded="false" aria-controls="style-popover">${icon('palette')}</button><div class="style-popover" id="style-popover" role="group" aria-label="${c.style}" hidden><div class="style-head"><p>${c.style}</p><span>${sc.hint}</span></div>${swatches}<button type="button" class="style-option fest-toggle" data-fest-skin aria-pressed="false" hidden></button></div></div>
+          <div class="style-menu"><button class="icon-button" data-action="styles" title="${c.style}" aria-label="${c.style}" aria-expanded="false" aria-controls="style-popover">${icon('palette')}</button><div class="style-popover" id="style-popover" role="group" aria-label="${c.style}" hidden><div class="style-head"><p>${c.style}</p><span>${sc.hint}</span></div>${typeChoices()}${swatches}<button type="button" class="style-option fest-toggle" data-fest-skin aria-pressed="false" hidden></button></div></div>
           <button class="icon-button" data-action="theme" title="${c.theme}" aria-label="${c.theme}"></button><div class="motion-menu"><button class="icon-button" data-action="motion" title="${esc(mc.title)}" aria-label="${esc(mc.title)}" aria-expanded="false" aria-controls="motion-popover"></button><div class="motion-popover" id="motion-popover" role="group" aria-label="${esc(mc.title)}" hidden><div class="style-head"><p>${esc(mc.title)}</p><button type="button" class="motion-all" data-motion-all></button></div><p class="motion-reduced" hidden>${esc(mc.reduced)}</p>${MOTION_PARTS.map(k=>`<button type="button" class="motion-row" role="switch" data-motion-part="${k}" aria-checked="true"><span class="motion-ico">${icon(MOTION_ICONS[k])}</span><span class="motion-text"><b>${esc(mc.parts[k][0])}</b><small>${esc(mc.parts[k][1])}</small></span><i class="motion-switch" aria-hidden="true"></i></button>`).join('')}</div></div></div>
           <button type="button" class="window-clock" translate="no" data-action="seasons" aria-haspopup="dialog" title="${windowLabel()}"></button>
       </header>
@@ -280,7 +304,7 @@
           <div class="command-message sr-only" role="status">${c.ready}</div>
           <form class="command-form">
             <label for="terminal-command" class="prompt" translate="no"><span class="session-user">${esc(username)}</span><span>@home</span><b>:~$</b><span class="sr-only">${c.command}</span></label>
-            <input id="terminal-command" data-command-input maxlength="500" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="${esc(d.prompt)}" aria-label="${c.command}" enterkeyhint="go">
+            <input id="terminal-command" data-command-input maxlength="500" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="${esc(commandHint())}" aria-label="${c.command}" enterkeyhint="go">
             <button type="submit" aria-label="${c.run}">${icon('enter')}<span>${c.run}</span></button>
           </form>
           <button type="button" class="desk-chat" data-action="chat" aria-label="${c.chatTitle}"><i class="chat-avatar" aria-hidden="true"></i><b>${c.askTitle}</b>${icon('chat')}</button>
@@ -1343,7 +1367,8 @@
     if(next) {
       const current=pop.querySelector('[data-fest-skin][aria-pressed="true"]')||pop.querySelector('[aria-pressed="true"]');
       current?.focus({preventScroll:true});
-      if(current) pop.scrollTop=Math.max(0,current.offsetTop+current.offsetHeight-pop.clientHeight+16);
+      // Open at the type settings for taps. Keep a keyboard user's focused swatch in view.
+      pop.scrollTop=current?.matches(':focus-visible')?Math.max(0,current.offsetTop+current.offsetHeight-pop.clientHeight+16):0;
     }
   }
   function toggleMotionMenu(open) {
@@ -1392,6 +1417,7 @@
     if(target.dataset.view){event.preventDefault();const anchor=target.dataset.anchor;navigate(target.dataset.view,'',{keyboard:event.detail===0,origin:target,section:target.dataset.section});if(anchor)setTimeout(()=>root.querySelector('#'+CSS.escape(anchor))?.scrollIntoView({behavior:motion()?'smooth':'auto',block:'start'}),700);}
     if(target.dataset.project){event.preventDefault();navigate('projects',target.dataset.project,{keyboard:event.detail===0,origin:target});}
     if(target.dataset.projectStep){const i=projects().findIndex(p=>p.id===projectId),count=projects().length;navigate('projects',projects()[(i+Number(target.dataset.projectStep)+count)%count].id);}
+    if(target.dataset.typeModePick){chooseType(target.dataset.typeModePick);return;}
     if(target.dataset.themePick)pickTheme(target.dataset.themePick,target);
     if(target.hasAttribute('data-fest-auto')){window.NIANSIA_FESTIVAL.force('auto');refreshFestival(true);return;}
     if(target.hasAttribute('data-fest-skin')){const f=window.NIANSIA_FESTIVAL?.active();if(f){store.set('fest-skin',festSkinOn(f)?`off:${f.key}`:'on');endPreview();transition(()=>{applyFestival();emit('festival');},target);}}
@@ -1428,6 +1454,7 @@
     }
   });
   function previewStyle(event) {
+    if(event.target.closest('.type-choices')){endPreview();return;}
     const pick=event.target.closest('.style-popover .style-option');
     if(!pick || event.pointerType==='touch')return;
     if(pick.hasAttribute('data-fest-skin'))endPreview();
@@ -1498,6 +1525,13 @@
       event.preventDefault();const rows=[...root.querySelectorAll('.motion-popover button:not(:disabled)')],i=rows.indexOf(target.closest('button'));
       rows[(i+(event.key==='ArrowUp'?-1:1)+rows.length)%rows.length]?.focus();return;
     }
+    if(target.closest('.type-choices')&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)){
+      event.preventDefault();
+      if(event.key==='ArrowDown')$('.style-option').focus();
+      else if(event.key==='ArrowUp')$('[data-action="styles"]').focus();
+      else root.querySelector('[data-type-mode-pick]:not(:focus)')?.focus();
+      return;
+    }
     if(target.closest('.style-popover')&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)){
       event.preventDefault();const options=[...root.querySelectorAll('.style-option:not([hidden])')],i=options.indexOf(target.closest('.style-option'));
       options[(i+(['ArrowUp','ArrowLeft'].includes(event.key)?-1:1)+options.length)%options.length].focus();return;
@@ -1529,6 +1563,7 @@
     if(before!==locale){shell();emit('locale',{locale});}else screen(false);
     $('.terminal-output').scrollTop=state?.top||0;
   });
+  document.fonts?.addEventListener('loadingdone',moveIndicator);
   setInterval(tickClock, 15000);
   window.NIANSIA_APP = {
     locale:()=>locale, t, projects, view:()=>({view,projectId}), store, esc, icon,

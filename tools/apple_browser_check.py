@@ -87,6 +87,16 @@ window.addEventListener('DOMContentLoaded', async () => {
         items.forEach(readable);
         $('[data-language-option="' + locale + '"]').click();
         await pause(150);
+        const heading = $('.welcome-copy h1');
+        heading.getBoundingClientRect();
+        await document.fonts.ready;
+        const loaded = [...document.fonts].filter(f => f.status === 'loaded');
+        check(![...document.fonts].some(f => f.status === 'error'), 'Font failed to load');
+        const names = loaded.map(f => f.family.replace(/["']/g,''));
+        if (locale !== 'en') {
+          check(names.includes('Niansia Round' + (locale === 'zh-CN' ? ' SC' : '')), 'Wrong regional UI font');
+        }
+        check(heading.scrollWidth <= heading.clientWidth + 1, 'Heading overflow');
         check(html.lang === locale && app.locale() === locale, 'Language did not change');
         check(html.dataset.theme === theme && (html.dataset.fskin || '') === skin,
               'Unexpected theme/skin: ' + html.dataset.theme + '/' + html.dataset.fskin);
@@ -104,6 +114,15 @@ window.addEventListener('DOMContentLoaded', async () => {
       }
     }
     delete result.current;
+    for (const mode of ['readable','theme']) {
+      app.openStyles();
+      $('[data-type-mode-pick="' + mode + '"]').click();
+      check(html.dataset.typeMode === mode, 'Type preference');
+      const face = getComputedStyle($('.welcome-copy h1')).fontFamily;
+      check(face.includes('Niansia Display') === (mode === 'theme'), 'Title type');
+      app.toggleStyles(false);
+    }
+    result.fonts = [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family);
     result.ok = true;
   } catch (err) {
     result.error = String(err) + ' ' + String(err.stack).slice(0,600);

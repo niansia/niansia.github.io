@@ -1826,6 +1826,22 @@
     return `<section class="y-daily"><b>${tr('Daily care','每日陪伴','每日陪伴')}</b> · ${tr('First of each +8 XP','每項首次 +8 XP','每项首次 +8 XP')}
       <div>${['pat','feed','play','trick'].map(key => `<span class="${daily().includes(key)?'earned':''}">${daily().includes(key) ? '✓' : '○'} ${a[key]}</span>`).join('')}</div></section>`;
   }
+  // A handwritten signature with a tiny paw for the dot of the i. Keep the
+  // localized title for assistive technology and the plain reading mode.
+  const signature = label => `<span class="y-signature"><span>${esc(label)}</span>
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 116 54" width="58" height="27">
+      <g fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M7 8C5 27 22 33 32 10L34 5C30 23 28 44 17 48C5 52-1 34 16 35"/>
+        <path d="M45 21C41 32 39 42 46 42Q53 42 61 19Q55 44 64 39"/>
+        <path d="M73 40L80 7M93 17Q87 25 76 29Q87 45 93 38M104 24Q98 46 110 36"/>
+      </g>
+      <g class="y-sign-paw" fill="currentColor">
+        <path d="M99 13Q105 3 110 14Q111 19 106 17Q96 19 99 13"/>
+        <ellipse cx="98" cy="7.5" rx="2.3" ry="2.8"/>
+        <ellipse cx="105" cy="4" rx="2.5" ry="3"/>
+        <ellipse cx="112" cy="8" rx="2.3" ry="2.8"/>
+      </g>
+    </svg></span>`;
   function renderMenu() {
     const a = t().petActions, tabs = TABS[app.locale()] || TABS.en;
     const sleeping = asleep || pendingSleep;
@@ -1857,7 +1873,7 @@
         ${dailyPanel()}<div class="menu-rewards">${REWARDS.map(x => itemRow(x.id, ({food:'feed',perform:'trick'})[x.kind] || x.kind, true)).join('')}</div>`;
     } else body = menuTab === 'wear' ? renderWardrobe() : settings();
     menu.dataset.state = menuState();
-    menu.innerHTML = `<div class="menu-head"><span class="menu-avatar" data-face="${asleep ? 2 : S.mood > 70 ? 1 : 0}"></span><div><strong>Yuki${effectsOn('gold') ? `<i class="menu-title">${esc(r.best)}</i>` : ''}</strong><small>${t().moodWords[moodKey()]}</small></div><button type="button" class="menu-level tier-${tier}" data-tab="lv" title="${esc(r.title)}">♡ Lv ${lv}</button>
+    menu.innerHTML = `<div class="menu-head"><span class="menu-avatar" data-face="${asleep ? 2 : S.mood > 70 ? 1 : 0}"></span><div><strong>${signature('Yuki')}${effectsOn('gold') ? `<i class="menu-title">${esc(r.best)}</i>` : ''}</strong><small>${t().moodWords[moodKey()]}</small></div><button type="button" class="menu-level tier-${tier}" data-tab="lv" title="${esc(r.title)}">♡ Lv ${lv}</button>
       <button type="button" data-close-menu aria-label="${tr('Close','關閉','关闭')}">${svg('close')}</button></div>
       ${Cat() ? `<button type="button" class="menu-form" data-form-toggle>${form === 'cat' ? '✨' : '🐾'}<span>${esc(cl(form === 'cat' ? 'toGirlBtn' : 'toCatBtn'))}</span></button>` : ''}
       <div class="menu-tabs" role="tablist">${Object.entries(tabs).map(([k, label]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === menuTab}" aria-controls="yuki-page">${esc(label)}${k === 'act' && unread ? '<i></i>' : ''}</button>`).join('')}</div>
@@ -2111,7 +2127,7 @@
   const Pro = () => window.YukiPro;
   function renderChatShell() {
     const c = t(), m = mc();
-    chat.innerHTML = `<header><span class="chat-avatar" aria-hidden="true"></span><div class="chat-title"><strong id="yuki-chat-title">${c.chatTitle}</strong><small class="chat-status"></small></div>
+    chat.innerHTML = `<header><span class="chat-avatar" aria-hidden="true"></span><div class="chat-title"><strong id="yuki-chat-title">${signature(c.chatTitle)}</strong><small class="chat-status"></small></div>
       <div class="chat-models" role="radiogroup" aria-label="${esc(m.label)}">${MODES.map(k => `<button type="button" role="radio" data-model="${k}" aria-checked="${k === chatModel}" title="${esc(m.tip[k])}">${k === 'llm' ? svg('brain') : ''}<span>${esc(m[k])}</span></button>`).join('')}</div>
       <button type="button" class="chat-close" aria-label="${c.close}">${svg('close')}</button></header>
       <div class="llm-card" hidden></div>
@@ -2119,7 +2135,10 @@
       <div class="chat-chips"></div>
       <form class="chat-form"><label class="sr-only" for="yuki-chat-input">${c.chatPlaceholder}</label><input id="yuki-chat-input" placeholder="${esc(c.chatPlaceholder)}" autocomplete="off" maxlength="400"><button type="submit" aria-label="${c.chatSend}">${svg('send')}</button></form>
       <p class="chat-foot">${svg('brain')} <span>${esc(m.foot[chatModel])}</span></p>`;
-    messages.forEach(m_ => appendMessage(m_, false));
+    // Queue the introduction before the hidden panel is rendered. Translate
+    // just this UI greeting on locale changes, leaving chat history alone.
+    if (!messages.length) messages.push({who:'yuki', welcome:true});
+    messages.forEach(m_ => appendMessage(m_.welcome ? {...m_, text:c.hello} : m_, false));
     renderChips(); paintState(); paintLLM();
   }
   function paintModes() {
@@ -2255,6 +2274,10 @@
     const el = document.createElement('div');
     el.className = `chat-msg ${m.who === 'you' ? 'from-you' : 'from-yuki'} ${animate ? 'is-new' : ''}`;
     el.innerHTML = `${m.who === 'you' ? '' : '<span class="msg-avatar" aria-hidden="true"></span>'}<div class="msg-body"><p></p>${m.links?.length ? `<div class="msg-links">${m.links.map((l, i) => `<button type="button" data-link="${i}">${esc(l.label)} ↗</button>`).join('')}</div>` : ''}${m.meta ? `<small class="msg-meta">${esc(m.meta)}</small>` : ''}</div>`;
+    // Reserve handwriting for short personal notes, never a technical answer
+    // or text streaming from a model.
+    if (m.who === 'yuki' && !m.meta && !m.links?.length && m.text &&
+        m.text.length <= (app.locale() === 'en' ? 135 : 68)) el.classList.add('y-note');
     el.querySelector('p').textContent = m.text;
     el._links = m.links;
     log.append(el); log.scrollTop = log.scrollHeight;
@@ -2270,7 +2293,6 @@
     if (walkTo !== null || ballState || wandState || bf || leaping) interrupt();
     if (chat.hidden) {
       renderChatShell();
-      if (!messages.length) pushMessage({who: 'yuki', text: t().hello});
       chat.hidden = false; chat.classList.remove('is-in'); void chat.offsetWidth; chat.classList.add('is-in');
       unread = 0; paintState(); placeChat();
       brain?.load().catch(() => {});
@@ -2284,12 +2306,12 @@
     if (!asleep && !busy && grounded) setPose('happy', 2, 900);
   }
   function placeChat() {
-    if (chat.hidden || innerWidth < 720) { chat.style.right = chat.style.bottom = ''; return; }
-    if(tucked){ chat.style.right = chat.style.bottom = ''; return; }
+    if (chat.hidden || innerWidth <= 720 || tucked) { chat.style.right = chat.style.bottom = ''; return; }
     const box = pet.getBoundingClientRect(), cw = chat.offsetWidth;
     const roomLeft = box.left - 12 - cw > 8;
-    chat.style.right = roomLeft && !tucked ? `${Math.round(innerWidth - box.left + 12)}px` : '24px';
-    chat.style.bottom = roomLeft && !tucked ? `${Math.max(12, Math.round(innerHeight - box.bottom))}px` : `${Math.round(innerHeight - box.top + 12)}px`;
+    chat.style.right = roomLeft ? `${Math.round(innerWidth - box.left + 12)}px` : '24px';
+    const bottom = Math.round(innerHeight - (roomLeft ? box.bottom : box.top - 12));
+    chat.style.bottom = `${clamp(bottom, 12, innerHeight - chat.offsetHeight - 12)}px`;
   }
   function closeChat() { if (chat.hidden) return; chat.hidden = true; (tucked ? document.querySelector('.desk-chat') : hit)?.focus({preventScroll: true}); }
   let typingEl = null;
@@ -2704,6 +2726,13 @@
     const greeting=festivalLine();
     if (greeting && !asleep && !busy && !quiet()) say(greeting);
   });
+  // A web font arriving after the first measurement can change line breaks.
+  const captionLayout = new ResizeObserver(() => {
+    if (!bubble.hidden) placeBubble();
+    if (!menu.hidden) placeMenu();
+  });
+  captionLayout.observe(bubble);
+  captionLayout.observe(menu);
   const layoutObserver = new ResizeObserver(() => reground());
   function observeLayout() {
     layoutObserver.disconnect();

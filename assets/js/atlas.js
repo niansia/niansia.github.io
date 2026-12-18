@@ -234,7 +234,15 @@
       available=new Set(d.repos.map(r=>r.name.toLowerCase()));
       render();
     }).catch(()=>{});
-    return ()=>observer?.disconnect();
+    // Reflow the keyword map when the user changes type without resizing.
+    const reflow=()=>pack(root.querySelector('.word-sky'));
+    window.addEventListener('niansia:typography',reflow);
+    document.fonts?.addEventListener('loadingdone',reflow);
+    return ()=>{
+      observer?.disconnect();
+      window.removeEventListener('niansia:typography',reflow);
+      document.fonts?.removeEventListener('loadingdone',reflow);
+    };
   }
   window.NiansiaAtlas={mount,home};
 })();
