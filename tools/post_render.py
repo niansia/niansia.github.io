@@ -27,7 +27,11 @@ PAGES = ["", "work/"]
 MARK = "<!-- seo:canonical -->"
 # Quarto assets the terminal pages never use: Bootstrap's JavaScript and icon font, and the tooltip library behind
 # hover previews (turned off in _quarto.yml, but Quarto still links it).
+# The six terminal routes also provide their own navigation and reading
+# preferences. Quarto's reader and tabset modules would read localStorage
+# unconditionally, even without a reader toggle or tabbed content.
 UNUSED = re.compile(r'<script src="[^"]*site_libs/(?:bootstrap/bootstrap\.min\.js|quarto-html/popper\.min\.js|quarto-html/tippy\.umd\.min\.js)"></script>\n?'
+                    r'|<script src="[^"]*site_libs/quarto-html/(?:quarto|tabsets/tabsets)\.js" type="module"></script>\n?'
                     r'|<link href="[^"]*site_libs/(?:bootstrap/bootstrap-icons\.css|quarto-html/tippy\.css)" rel="stylesheet">\n?')
 
 
@@ -181,7 +185,8 @@ def main() -> None:
 
     for path in OUT.rglob("*.html"):
         html = path.read_text(encoding="utf-8")
-        if 'id="quarto-bootstrap"' in html and UNUSED.search(html):
+        if ('id="quarto-bootstrap"' in html and "assets/js/lab-terminal.js" in html
+                and UNUSED.search(html)):
             path.write_text(trim_unused(html), encoding="utf-8")
     purge_css()
     for page in PAGES:

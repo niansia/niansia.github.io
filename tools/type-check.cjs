@@ -182,10 +182,42 @@ async function check(browser,width,height,start){
   await page.close();
 }
 
+// A browser that refuses storage and web fonts must still support a
+// session-only type change, legible controls and a usable chat panel.
+async function fallback(browser) {
+  const page=await browser.newPage({viewport:{width:320,height:700},hasTouch:true,
+    ...(channel==='firefox'?{}:{isMobile:true}),reducedMotion:'reduce'});
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.addInitScript(()=>{
+    Object.defineProperty(window,'localStorage',{
+      get(){throw new DOMException('Storage disabled','SecurityError');}
+    });
+  });
+  await page.route('**/*',route=>{
+    const req=route.request();
+    if(req.resourceType()==='font'||new URL(req.url()).origin!==base.origin)return route.abort();
+    return route.continue();
+  });
+  await page.goto(new URL('/zh-tw/?festival=christmas',base).href,{waitUntil:'domcontentloaded'});
+  await page.locator('.welcome-copy h1').waitFor();
+  await page.locator('[data-action=styles]').tap();
+  await page.locator('[data-type-mode-pick=readable]').tap();
+  await page.keyboard.press('Escape');
+  await page.locator('.desk-chat').tap();
+  await page.locator('#yuki-chat-title').waitFor();
+  assert.equal(await page.locator('html').getAttribute('data-type-mode'),'readable');
+  await layout(page,'system fallback');
+  assert.deepEqual(errors,[]);
+  console.log(channel,'system fonts and disabled storage passed');
+  await page.close();
+}
+
 (async()=>{
   const browser=await (channel==='firefox'?firefox.launch():channel==='webkit'?webkit.launch():chromium.launch({channel}));
   try{
     for(const args of [[1360,860,0],[320,640,1],[844,390,2]])await check(browser,...args);
+    await fallback(browser);
     for(const name of ['Nunito','JetBrains','Niansia Round','Niansia Round SC','Niansia Pen',
       'Niansia Pen SC','Niansia Display','Yuki Pop']){
       assert.ok(used.has(name),'Missing '+name+' in '+[...used].join(', '));
