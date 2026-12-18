@@ -105,8 +105,11 @@ async function check(browser,width,height,start){
   assert.equal(await get('html').getAttribute('lang'),locale);
   const sizes=await Promise.all(bytes.values());
   assert.ok(sizes.length&&sizes.every(n=>n>0),'Unmeasurable font transfer at '+path);
-  console.log(channel,width+'px',locale,'cold fonts',sizes.length,
-    (sizes.reduce((a,b)=>a+b,0)/1024).toFixed(1)+' KiB');
+  const kib=sizes.reduce((a,b)=>a+b,0)/1024;
+  console.log(channel,width+'px',locale,'cold fonts',sizes.length,kib.toFixed(1)+' KiB');
+  assert.ok(kib<=(locale==='en'?120:270),locale+' cold font budget exceeded');
+  assert.ok(![...bytes.keys()].some(url=>url.includes('-more.woff2')),
+    'A supplemental font was fetched during initial layout');
 
   for(let offset=0;offset<languages.length;offset++){
     const i=(start+offset)%languages.length,lang=languages[i];

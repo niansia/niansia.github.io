@@ -57,6 +57,22 @@ def pack(path, family, file, codes, axes=None):
     out = FONTS / (file + ".woff2")
     f.save(out)
     print(file, len(f.getBestCmap()), "characters,", out.stat().st_size, "bytes")
+    return set(f.getBestCmap())
+
+
+def extra_ranges(core, extra):
+    # Firefox can start the fallback download while the primary face is
+    # still loading. Group adjacent sections without spanning a core glyph.
+    groups = []
+    for code in sorted(extra):
+        if (groups and code - groups[-1][1] <= 64 and
+                core.isdisjoint(range(groups[-1][1] + 1, code))):
+            groups[-1][1] = code
+        else:
+            groups.append([code, code])
+    intervals = [f"U+{a:X}" + (f"-{b:X}" if a != b else "") for a, b in groups]
+    return ",\n    ".join(",".join(intervals[i:i + 10]) for i in range(0, len(intervals), 10))
+
 
 
 def main(cache):
@@ -86,6 +102,8 @@ def main(cache):
     other = set(CJK.findall("".join(js.values())))
     voice = set(CJK.findall("".join(v for k,v in js.items()
                     if k in ("yuki-pet","yuki-lines","yuki-tour","terminal-copy","festivals","seasons","engineer-eggs"))))
+    sheet = ROOT / "assets/css/typefaces.css"
+    css = sheet.read_text("utf-8")
     for locale, rounded in [("tc", "huninn"), ("sc", "chillround")]:
         suffix = "" if locale == "tc" else " SC"
         for key, family, src, core, all_chars in [
@@ -93,8 +111,14 @@ def main(cache):
             ("pen", "Niansia Pen", "wenkai-"+locale, pen, voice)
         ]:
             file = key + "-" + locale
-            for tag, label, charset in [("", "", core), ("-more", " More", all_chars-core)]:
-                pack(cache/(src+".ttf"), family+suffix+label, file+tag, set(map(ord, charset)))
+            path = cache/(src+".ttf")
+            primary_codes = pack(path, family+suffix, file, set(map(ord, core)))
+            extra = pack(path, family+suffix+" More", file+"-more", set(map(ord, all_chars-core)))
+            pattern = r'(' + file + r'-more\.woff2"[^}]+unicode-range:)[^;]+'
+            css, count = re.subn(pattern, lambda m: m[1] + extra_ranges(primary_codes, extra), css)
+            if count != 1:
+                raise ValueError("Missing or duplicate CSS for " + file)
+    sheet.write_text(css, encoding="utf8", newline="\n")
 
 
 if __name__ == "__main__":
