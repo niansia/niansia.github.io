@@ -135,6 +135,10 @@
   :root .style-name{font-size:12px}
 }
 
+/* Quarto 1.11 inserts this before the app. Its unconditionally laid-out
+   label needs only the reading face, including when keyboard-focused. */
+:root #quarto-skip-link{font-family:var(--type-prose)}
+
 /* A language choice keeps its own regional glyphs in any surrounding locale. */
 :root .language-options button:lang(zh-TW){font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif}
 :root .language-options button:lang(zh-CN){font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}

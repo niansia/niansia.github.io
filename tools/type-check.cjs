@@ -107,6 +107,8 @@ async function check(browser,width,height,start){
   assert.ok(sizes.length&&sizes.every(n=>n>0),'Unmeasurable font transfer at '+path);
   const kib=sizes.reduce((a,b)=>a+b,0)/1024;
   console.log(channel,width+'px',locale,'cold fonts',sizes.length,kib.toFixed(1)+' KiB');
+  const skip=get('#quarto-skip-link');
+  if(await skip.count())assert.doesNotMatch(await skip.evaluate(el=>getComputedStyle(el).fontFamily),/Niansia Round/);
   assert.ok(kib<=(locale==='en'?120:270),locale+' cold font budget exceeded');
   assert.ok(![...bytes.keys()].some(url=>url.includes('-more.woff2')),
     'A supplemental font was fetched during initial layout');
