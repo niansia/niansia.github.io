@@ -3,6 +3,22 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-20-vllm-image-tokens",
+    "type": "post",
+    "title": "Why can vLLM read an image token but not score it?",
+    "description": "One image took up four slots in a vLLM prompt. In AstrBot, six images kept a text model from ever seeing a question about 2 + 2.",
+    "date": "2026-12-20",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "vLLM",
+     "AstrBot",
+     "ARM64"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-20-vllm-image-tokens/"
+   },
+   {
     "slug": "2026-10-21-astrbot-merged",
     "type": "post",
     "title": "An integer, a zip file, and two AstrBot merges",
@@ -373,6 +389,22 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-20-vllm-image-tokens",
+    "type": "post",
+    "title": "圖片可以當輸入，為什麼 vLLM 查不到它的分數？",
+    "description": "在 vLLM 的測試裡，一張圖占了四個位置。在 AstrBot 裡，六張圖讓備用模型連「2 加 2 等於多少」都收不到。",
+    "date": "2026-12-20",
+    "minutes": 2,
+    "tags": [
+     "開源貢獻",
+     "vLLM",
+     "AstrBot",
+     "ARM64"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-20-vllm-image-tokens/"
+   },
+   {
     "slug": "2026-10-21-astrbot-merged",
     "type": "post",
     "title": "兩個 AstrBot PR 合併後，回頭看一個數字和一包日誌",
@@ -742,6 +774,22 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-20-vllm-image-tokens",
+    "type": "post",
+    "title": "图片可以当输入，为什么 vLLM 查不到它的分数？",
+    "description": "在 vLLM 的测试里，一张图占了四个位置。在 AstrBot 里，六张图让备用模型连「2 加 2 等于多少」都收不到。",
+    "date": "2026-12-20",
+    "minutes": 2,
+    "tags": [
+     "开源贡献",
+     "vLLM",
+     "AstrBot",
+     "ARM64"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-20-vllm-image-tokens/"
+   },
    {
     "slug": "2026-10-21-astrbot-merged",
     "type": "post",

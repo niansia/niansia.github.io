@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why can vLLM read an image token but not score it? · Niansia</title>
+<meta name="description" content="One image took up four slots in a vLLM prompt. In AstrBot, six images kept a text model from ever seeing a question about 2 + 2.">
+<link rel="canonical" href="https://niansia.com/blog/en/2026-12-20-vllm-image-tokens/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-20-vllm-image-tokens/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-20-vllm-image-tokens/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-20-vllm-image-tokens/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-20-vllm-image-tokens/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="Why can vLLM read an image token but not score it? · Niansia"><meta property="og:description" content="One image took up four slots in a vLLM prompt. In AstrBot, six images kept a text model from ever seeing a question about 2 + 2.">
+<meta property="og:url" content="https://niansia.com/blog/en/2026-12-20-vllm-image-tokens/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-20-vllm-image-tokens-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-20-vllm-image-tokens-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Why can vLLM read an image token but not score it?", "description": "One image took up four slots in a vLLM prompt. In AstrBot, six images kept a text model from ever seeing a question about 2 + 2.", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2026-12-20-vllm-image-tokens/", "keywords": "open source, vLLM, AstrBot, ARM64"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-20-vllm-image-tokens/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-20-vllm-image-tokens/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-20-vllm-image-tokens/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>Why can vLLM read an image token but not score it?</h1><p class="lede">One image took up four slots in a vLLM prompt. In AstrBot, six images kept a text model from ever seeing a question about 2 + 2.</p><div class="meta"><time datetime="2026-12-20">2026-12-20</time><span>2 min read</span><span class="tag">open source</span><span class="tag">vLLM</span><span class="tag">AstrBot</span><span class="tag">ARM64</span></div><article><p>In the prompt <code>hello &lt;image&gt; world</code>, the word I kept coming back to was <code>world</code>.</p>
+<p>Dropping the image from the list of scores would get the code running again. But try lining up those scores with the original prompt. By the time you get to <code>world</code>, you're four slots off.</p>
+<h2>Image number 32</h2>
+<p>The tiny LLaVA model in <a href="https://github.com/vllm-project/vllm/issues/75852" rel="noopener noreferrer">the vLLM reproducer</a> expands that prompt to <code>[3, 32, 32, 32, 32, 4]</code>. The two words sit at either end. All four slots in the middle belong to one image.</p>
+<p>With <code>prompt_logprobs</code> enabled, you can ask how likely each token in the prompt was given what came before it. This model accepts 32 as an image placeholder on the way in. On the way out, it has 32 columns of scores, numbered 0 through 31. When the standalone CPU runner asks <code>gather</code> for column 32, it goes out of bounds.</p>
+<p>What if we just change 32 to 31? The lookup works, but now the image has someone else's score.</p>
+<p>In <a href="https://github.com/vllm-project/vllm/pull/75855" rel="noopener noreferrer">PR #75855</a>, I followed the convention the GPU worker already uses. The lookup gets an in-range index. The result gets the original ID back. All four image slots keep ID 32, with a score of <code>-inf</code> and a rank of 33, behind every token the model can produce. That leaves <code>world</code> in the sixth slot and the top candidates at each position intact.</p>
+<p>I could reproduce the error by calling the scorer directly on x86. The default runner there takes a different path, so I also checked which runner was active on <a href="https://github.com/niansia/vllm/actions/runs/50507985734/job/155845725508" rel="noopener noreferrer">an ARM64 machine without Triton</a>. It was the standalone CPU runner. The new regression test failed before the patch. With the patch, all 12 CPU scoring tests and the LLaVA test with chunked prefill passed. Turning prompt logprobs on and off produced identical generated tokens.</p>
+<h2>Six images and two identical estimates</h2>
+<p>The previous evening, I was <a href="https://github.com/AstrBotDevs/AstrBot/issues/12049" rel="noopener noreferrer">testing fallback models in AstrBot</a>. I put six images in the conversation history and asked <code>What is 2+2?</code>. When the primary model failed, AstrBot skipped both backups. Each had a limit of 4,096 tokens. The log showed exactly the same estimate for both, 4,598.</p>
+<p>One of those models only takes text. I raised its limit long enough to see what actually reached it. All six images had turned into <code>[Image]</code> placeholders. The same counter put the entire request at <strong>20 tokens</strong>.</p>
+<p>In <a href="https://github.com/AstrBotDevs/AstrBot/pull/12050" rel="noopener noreferrer">PR #12050</a>, AstrBot converts the messages to the format each fallback accepts before estimating their length. In the test, the vision model still exceeds its limit. The text model gets one call. All six images are still in the original conversation.</p>
+<p>The two checks I'd keep are the ones that look past the image itself. Does the next word still line up with its score? After a text model takes over, are the images still there for the next turn? Both bugs could slip past a test that only checked whether the request finished.</p>
+<p>As of December 20, both pull requests are open for review.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2026-10-21-astrbot-merged/"><span class="type post">Post</span><b>An integer, a zip file, and two AstrBot merges</b><small>What a tool loses when 20 becomes a string, and what happens when two logs have the same filename.</small></a><a class="card" href="/blog/en/2026-10-19-astrbot-gemini-enum/"><span class="type post">Post</span><b>Fixing AstrBot&#x27;s Gemini provider failing on integer enums</b><small>Reported to AstrBot that its native Gemini provider fails every request locally when a tool parameter has an integer enum, and the fix was merged on October 21.</small></a><a class="card" href="/blog/en/2026-10-18-astrbot-background-tools/"><span class="type post">Post</span><b>Fixing AstrBot plugin background tools that ran in the foreground</b><small>Reported to AstrBot that plugin tools declared as background tasks always run synchronously, and sent a fix PR.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圖片可以當輸入，為什麼 vLLM 查不到它的分數？ · Niansia</title>
+<meta name="description" content="在 vLLM 的測試裡，一張圖占了四個位置。在 AstrBot 裡，六張圖讓備用模型連「2 加 2 等於多少」都收不到。">
+<link rel="canonical" href="https://niansia.com/blog/zh-tw/2026-12-20-vllm-image-tokens/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-20-vllm-image-tokens/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-20-vllm-image-tokens/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-20-vllm-image-tokens/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-20-vllm-image-tokens/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="圖片可以當輸入，為什麼 vLLM 查不到它的分數？ · Niansia"><meta property="og:description" content="在 vLLM 的測試裡，一張圖占了四個位置。在 AstrBot 裡，六張圖讓備用模型連「2 加 2 等於多少」都收不到。">
+<meta property="og:url" content="https://niansia.com/blog/zh-tw/2026-12-20-vllm-image-tokens/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-20-vllm-image-tokens-zh-tw.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-20-vllm-image-tokens-zh-tw.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-tw/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "圖片可以當輸入，為什麼 vLLM 查不到它的分數？", "description": "在 vLLM 的測試裡，一張圖占了四個位置。在 AstrBot 裡，六張圖讓備用模型連「2 加 2 等於多少」都收不到。", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "inLanguage": "zh-Hant", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-tw/2026-12-20-vllm-image-tokens/", "keywords": "開源貢獻, vLLM, AstrBot, ARM64"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-tw/" title="回到 Niansia 的個人網站" aria-label="回到 Niansia 的個人網站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-tw/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-20-vllm-image-tokens/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-20-vllm-image-tokens/" aria-current="page" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-20-vllm-image-tokens/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">隨筆</p><h1>圖片可以當輸入，為什麼 vLLM 查不到它的分數？</h1><p class="lede">在 vLLM 的測試裡，一張圖占了四個位置。在 AstrBot 裡，六張圖讓備用模型連「2 加 2 等於多少」都收不到。</p><div class="meta"><time datetime="2026-12-20">2026-12-20</time><span>2 分鐘閱讀</span><span class="tag">開源貢獻</span><span class="tag">vLLM</span><span class="tag">AstrBot</span><span class="tag">ARM64</span></div><article><p><code>hello &lt;image&gt; world</code>。這個測試裡，我最在意的是最後那個 <code>world</code>。</p>
+<p>假如跳過圖片，直接把剩下的分數接起來，就能避開這次的錯誤。可是拿著原本的提示詞，一格一格對照模型給的分數，讀到 <code>world</code> 時，位置就對不上了。</p>
+<h2>編號 32 的圖片</h2>
+<p><a href="https://github.com/vllm-project/vllm/issues/75852" rel="noopener noreferrer">vLLM 的重現案例</a> 用了一個很小的 LLaVA 模型。它把這句話展開成 <code>[3, 32, 32, 32, 32, 4]</code>。頭尾各是一個單字，中間四個位置留給同一張圖。</p>
+<p>開啟 <code>prompt_logprobs</code>，就能查模型讀到前文後，給提示詞中下一個 token 多高的機率。麻煩的是，這個模型能接收編號 32 的圖片標記，輸出卻只有 32 欄，從 0 數到 31。獨立 CPU 執行器拿著 32 去查分數，<code>gather</code> 就越界了。</p>
+<p>如果把 32 改成 31 呢？這樣查得到值，卻把另一個 token 的分數算給了圖片。</p>
+<p>我在 <a href="https://github.com/vllm-project/vllm/pull/75855" rel="noopener noreferrer">PR #75855</a> 裡沿用 GPU 端的約定。查表時先用範圍內的索引，回傳時把原本的 ID 放回去。圖片的四個位置都保留 32，分數記為 <code>-inf</code>，排名是 33，排在所有可輸出的 token 之後。後面的 <code>world</code> 仍在第六個位置，各位置分數最高的候選詞也照原樣保留。</p>
+<p>在 x86 上直接呼叫計分函式就能重現錯誤，但這台機器預設走另一條路徑。我又在<a href="https://github.com/niansia/vllm/actions/runs/50507985734/job/155845725508" rel="noopener noreferrer">沒有安裝 Triton 的 ARM64 主機</a>上確認，這次確實跑到獨立 CPU 執行器。修正前，新增的測試會報錯。修正後，12 個 CPU 計分測試和 LLaVA 的分段預填測試都通過了。分別開啟和關閉 <code>prompt_logprobs</code>，兩次生成的 token 也完全相同。</p>
+<h2>六張圖，兩個一模一樣的估算值</h2>
+<p>前一晚測 <a href="https://github.com/AstrBotDevs/AstrBot/issues/12049" rel="noopener noreferrer">AstrBot 的備用模型</a>時，我在對話紀錄裡放了六張圖，接著只問 <code>What is 2+2?</code>。主模型失敗後，兩個備用模型都被跳過了。它們的上限都是 4,096 個 token，日誌裡的估算值也一樣，都是 4,598。</p>
+<p>奇怪的是，其中一個模型只收文字。我把它的上限暫時調高，讓請求真的送出去。收到的內容裡，六張圖已經變成六個 <code>[Image]</code>。用同一個計數器再算一次，整段輸入只剩 <strong>20 個 token</strong>。</p>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/pull/12050" rel="noopener noreferrer">PR #12050</a> 讓 AstrBot 先按備用模型支援的格式轉換訊息，再估算長度。測試裡，能看圖的模型仍然超限，純文字模型則收到一次請求。回頭打開原始對話，六張圖都還在。</p>
+<p>兩次修正裡，我最想留下的是這兩個檢查。圖片後面的字還對得上分數嗎？切到純文字模型之後，原本的圖還在嗎？只測「程式有沒有跑完」，兩個問題都答不出來。</p>
+<p>寫於 12 月 20 日，兩個 PR 都已送出，仍在等待審查。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提問，在這裡回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提問 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-tw/2026-10-21-astrbot-merged/"><span class="type post">隨筆</span><b>兩個 AstrBot PR 合併後，回頭看一個數字和一包日誌</b><small>工具收到的 20 到底是數字還是字串？兩個同名的日誌檔又該怎麼裝進同一個 zip？記下兩次合併裡最容易漏掉的細節。</small></a><a class="card" href="/blog/zh-tw/2026-10-19-astrbot-gemini-enum/"><span class="type post">隨筆</span><b>替 AstrBot 修正 Gemini 遇到整數 enum 就全部失敗的問題</b><small>向 AstrBot 回報 Gemini 原生提供商在工具參數含整數 enum 時，每個請求都在本地失敗，修正已於 10 月 21 日合併。</small></a><a class="card" href="/blog/zh-tw/2026-10-18-astrbot-background-tools/"><span class="type post">隨筆</span><b>替 AstrBot 修正插件後台工具被同步執行的問題</b><small>向 AstrBot 回報插件宣告為後台任務的工具總是被同步執行，並送出修正 PR。</small></a><div class="btns"><a class="btn" href="/blog/zh-tw/">全部文章</a><a class="btn primary" href="/zh-tw/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 製作"><a class="an-face" href="/zh-tw/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 製作</b><small>陽明交大資工碩士生，研究 AI 安全、電腦視覺與視覺語言模型。</small></div><a class="btn primary an-go" href="/zh-tw/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有問題或想法？寫信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-tw/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在線 · <b data-stat="total">–</b> 次造訪</span></footer>
+</body>
+</html>

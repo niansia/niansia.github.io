@@ -417,7 +417,16 @@ def blog_url(slug: str, loc: str) -> str:
 
 def build_blog(posts: dict, cfg: dict) -> tuple[list[str], dict]:
     from email.utils import format_datetime
-    from datetime import datetime, timezone
+    from datetime import datetime
+
+    def rss_stamp(post: dict) -> str:
+        # Older articles only recorded the date. Preserve their original feed timestamps.
+        clock = post.get("rss_time", "12:00:00+00:00")
+        published = datetime.fromisoformat(f"{post['date']}T{clock}")
+        if published.tzinfo is None:
+            raise ValueError(f"rss_time requires a UTC offset for {post['title']}")
+        return format_datetime(published)
+
     urls, data = [], {}
     md = lambda t: render_markdown(t, src_dir=ROOT / "blog_src", media_dir=MEDIA, md=MD)[0]
     rss_link = lambda seg: f'<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/{seg}/feed.xml">'
@@ -511,8 +520,7 @@ def build_blog(posts: dict, cfg: dict) -> tuple[list[str], dict]:
             extra_css=BLOG_CSS, head_extra=rss_link(seg)), encoding="utf-8")
         urls.append(f"/blog/{seg}/")
         # RSS 2.0
-        stamp = lambda d: format_datetime(datetime.fromisoformat(d).replace(hour=12, tzinfo=timezone.utc))
-        items = "".join(f'<item><title>{e(n["title"])}</title><link>{e(link)}</link><guid>{e(link)}</guid><pubDate>{stamp(n["date"])}</pubDate>'
+        items = "".join(f'<item><title>{e(n["title"])}</title><link>{e(link)}</link><guid>{e(link)}</guid><pubDate>{rss_stamp(n)}</pubDate>'
                         f'<description>{e(n.get("description", ""))}</description></item>' for n, link in feed[:30])
         (ROOT / "blog" / seg / "feed.xml").write_text(
             f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Niansia · {e(U["blog"])}</title><link>{SITE}/blog/{seg}/</link>'
