@@ -856,7 +856,8 @@
     const own=(window.NIANSIA_BLOG?.posts?.[locale]||[]).map(p=>({...p}));
     const notes=(window.NIANSIA_NOTES?.[locale]||[]).map(n=>({...n,type:'note'}));
     const log=(window.NIANSIA_LOG?.[locale]||[]).map(n=>({...n,type:'log'}));
-    return [...own,...notes,...log].sort((a,b)=>b.date.localeCompare(a.date)||a.title.localeCompare(b.title));
+    // A stable sort keeps same-day posts in the feed's publication order.
+    return [...own,...notes,...log].sort((a,b)=>b.date.localeCompare(a.date));
   }
   function blogRow(p,i) {
     const B=blogCopy(), [y,m,d]=p.date.split('-');

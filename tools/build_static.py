@@ -27,7 +27,7 @@ import math
 import re
 import subprocess
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import markdown
@@ -370,6 +370,15 @@ BLOG_CSS = """
 """
 
 
+def blog_published_at(post: dict) -> datetime:
+    """Use the same publication time for ordering and RSS, including legacy dates."""
+    clock = post.get("rss_time", "12:00:00+00:00")
+    published = datetime.fromisoformat(f"{post['date']}T{clock}")
+    if published.tzinfo is None:
+        raise ValueError(f"rss_time requires a UTC offset for {post['title']}")
+    return published
+
+
 def load_blog() -> tuple[dict, dict]:
     posts = {}
     for f in sorted((ROOT / "blog_src").glob("*.md")):
@@ -400,7 +409,7 @@ def load_blog() -> tuple[dict, dict]:
     ask = cfg.get("ask", "")
     if ask and not re.match(r"^https://[\w.-]+/", ask):
         sys.exit("blog_src/blog.json: ask must be an https:// URL")
-    return dict(sorted(posts.items(), key=lambda kv: (kv[1]["zh-TW"]["date"], kv[0]), reverse=True)), {"ask": ask}
+    return dict(sorted(posts.items(), key=lambda kv: (blog_published_at(kv[1]["zh-TW"]), kv[0]), reverse=True)), {"ask": ask}
 
 
 def blog_version(by: dict, loc: str) -> tuple[dict, str]:
@@ -417,15 +426,6 @@ def blog_url(slug: str, loc: str) -> str:
 
 def build_blog(posts: dict, cfg: dict) -> tuple[list[str], dict]:
     from email.utils import format_datetime
-    from datetime import datetime
-
-    def rss_stamp(post: dict) -> str:
-        # Older articles only recorded the date. Preserve their original feed timestamps.
-        clock = post.get("rss_time", "12:00:00+00:00")
-        published = datetime.fromisoformat(f"{post['date']}T{clock}")
-        if published.tzinfo is None:
-            raise ValueError(f"rss_time requires a UTC offset for {post['title']}")
-        return format_datetime(published)
 
     urls, data = [], {}
     md = lambda t: render_markdown(t, src_dir=ROOT / "blog_src", media_dir=MEDIA, md=MD)[0]
@@ -520,7 +520,7 @@ def build_blog(posts: dict, cfg: dict) -> tuple[list[str], dict]:
             extra_css=BLOG_CSS, head_extra=rss_link(seg)), encoding="utf-8")
         urls.append(f"/blog/{seg}/")
         # RSS 2.0
-        items = "".join(f'<item><title>{e(n["title"])}</title><link>{e(link)}</link><guid>{e(link)}</guid><pubDate>{rss_stamp(n)}</pubDate>'
+        items = "".join(f'<item><title>{e(n["title"])}</title><link>{e(link)}</link><guid>{e(link)}</guid><pubDate>{format_datetime(blog_published_at(n))}</pubDate>'
                         f'<description>{e(n.get("description", ""))}</description></item>' for n, link in feed[:30])
         (ROOT / "blog" / seg / "feed.xml").write_text(
             f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Niansia · {e(U["blog"])}</title><link>{SITE}/blog/{seg}/</link>'

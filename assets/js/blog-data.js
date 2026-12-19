@@ -3,6 +3,22 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-20-pytest-fixture-cache",
+    "type": "post",
+    "title": "Three pytest cases passed. I ran them backwards and all three failed.",
+    "description": "The case labeled True failed on its own and passed if I ran it after 1. A print statement showed me what actually reached the test.",
+    "date": "2026-12-20",
+    "minutes": 3,
+    "tags": [
+     "open source",
+     "pytest",
+     "Python",
+     "testing"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-20-pytest-fixture-cache/"
+   },
+   {
     "slug": "2026-12-20-vllm-image-tokens",
     "type": "post",
     "title": "Why can vLLM read an image token but not score it?",
@@ -389,6 +405,22 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-20-pytest-fixture-cache",
+    "type": "post",
+    "title": "pytest 順著跑全過，倒著跑全錯",
+    "description": "只跑 True 這一筆，測試就失敗。把整數 1 排在它前面，它居然過了。我在測試裡多印了一行，才看見 pytest 實際傳了什麼進來。",
+    "date": "2026-12-20",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "pytest",
+     "Python",
+     "軟體測試"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-20-pytest-fixture-cache/"
+   },
+   {
     "slug": "2026-12-20-vllm-image-tokens",
     "type": "post",
     "title": "圖片可以當輸入，為什麼 vLLM 查不到它的分數？",
@@ -774,6 +806,22 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-20-pytest-fixture-cache",
+    "type": "post",
+    "title": "pytest 顺着跑全过，倒着跑全错",
+    "description": "只跑 True 这一笔，测试就失败。把整数 1 排在它前面，它居然过了。我在测试里多印了一行，才看见 pytest 实际传了什么进来。",
+    "date": "2026-12-20",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "pytest",
+     "Python",
+     "软件测试"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-20-pytest-fixture-cache/"
+   },
    {
     "slug": "2026-12-20-vllm-image-tokens",
     "type": "post",

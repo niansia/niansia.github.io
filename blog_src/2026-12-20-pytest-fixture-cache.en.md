@@ -1,0 +1,75 @@
+---
+type: post
+title: Three pytest cases passed. I ran them backwards and all three failed.
+date: 2026-12-20
+rss_time: 01:51:00+08:00
+description: The case labeled True failed on its own and passed if I ran it after 1. A print statement showed me what actually reached the test.
+tags: [open source, pytest, Python, testing]
+---
+
+For once, the line I wanted to see after fixing a bug was **2 failed, 1 passed**.
+
+I wrote a test that should pass only for integers and gave it `1`, `True` and `1.0`. The exact type check matters here. Python's `bool` is a subclass of `int`, so `isinstance(value, int)` would let `True` through.
+
+```python
+# test_values.py
+import pytest
+
+
+@pytest.mark.parametrize("value", [1, True, 1.0], scope="module")
+def test_int_only(value):
+    print(repr(value), type(value).__name__)
+    assert type(value) is int
+```
+
+I ran `python -m pytest -s -v --tb=no test_values.py` with pytest 9.2.0. Here's the output with the file names and a little noise trimmed away.
+
+```text
+test_int_only[1]     1 int
+test_int_only[True]  1 int
+test_int_only[1.0]   1 int
+3 passed
+```
+
+## What happened to True?
+
+On the left, in brackets, is the ID pytest gave each case. On the right is what the function printed. Going by the IDs, I'd tested three different inputs. Going by the printout, **I'd tested the integer 1 three times**.
+
+I reversed the parameters to `[1.0, True, 1]` so the float ran first. This time even the integer case failed.
+
+```text
+test_int_only[1.0]   1.0 float
+test_int_only[True]  1.0 float
+test_int_only[1]     1.0 float
+3 failed
+```
+
+Run just the middle case and it prints `True bool` again. Drop `scope="module"` and all three cases get their own values in a single run. What had the first case left behind for the next two?
+
+## When is it safe to reuse a value?
+
+A fixture prepares something a test needs. If ten tests in a module need the same database, sharing a fixture can save nine trips through setup. There's no `@pytest.fixture` in the example above, but pytest uses the same machinery to pass parameters directly to a test.
+
+The interesting part is how pytest decides whether it can reuse the cached result. In Python, `1 == True == 1.0`. Once the first case put an integer in the cache, both of the other keys compared equal to it. Both cases got the integer back.
+
+I tried [the same example](https://github.com/pytest-dev/pytest/issues/15663) on older releases. It caught two failures on 8.2.2 and passed all three cases on 8.3.0. Tracking the change down to [#12600](https://github.com/pytest-dev/pytest/pull/12600) explained why switching to `is` would cause trouble. Two separately created lists with the same contents can share a fixture. Requiring the very same list object would make pytest set it up twice.
+
+## A different way to get three passes
+
+When pytest [orders the tests](https://github.com/pytest-dev/pytest/pull/14746), it already keeps these three values apart. In [PR #15665](https://github.com/pytest-dev/pytest/pull/15665) I applied the same rule at lookup time. Check that the cache keys have the same type before comparing their values. This only checks the outer type, so `[1]` and `[True]` still compare the way lists normally do.
+
+With the patch, only the integer case passes, whichever way I run the file. For the regression test in pytest itself, I paired each value with its expected type.
+
+```python
+@pytest.mark.parametrize(
+    "value, expected_type",
+    [(1, int), (True, bool), (1.0, float)],
+    scope="module",
+)
+def test_value(value, expected_type):
+    assert type(value) is expected_type
+```
+
+Now I'm happy to see `3 passed`. If the cache ever hands the second case an integer in place of `True` again, that single assertion will catch it.
+
+As of December 20, my first pull request to pytest is open for review.

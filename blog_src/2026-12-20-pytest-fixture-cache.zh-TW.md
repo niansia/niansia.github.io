@@ -1,0 +1,75 @@
+---
+type: post
+title: pytest 順著跑全過，倒著跑全錯
+date: 2026-12-20
+rss_time: 01:51:00+08:00
+description: 只跑 True 這一筆，測試就失敗。把整數 1 排在它前面，它居然過了。我在測試裡多印了一行，才看見 pytest 實際傳了什麼進來。
+tags: [開源貢獻, pytest, Python, 軟體測試]
+---
+
+這次修完 bug，我想在終端機裡看到的是 **2 failed, 1 passed**。
+
+我寫了一個只讓整數通過的測試，分別餵它 `1`、`True` 和 `1.0`。這裡刻意用 `type(value) is int`。在 Python 裡，`bool` 是 `int` 的子類別，換成 `isinstance(value, int)` 就會連 `True` 也放行。
+
+```python
+# test_values.py
+import pytest
+
+
+@pytest.mark.parametrize("value", [1, True, 1.0], scope="module")
+def test_int_only(value):
+    print(repr(value), type(value).__name__)
+    assert type(value) is int
+```
+
+在 pytest 9.2.0 上跑 `python -m pytest -s -v --tb=no test_values.py`，把輸出裡的檔名和路徑省掉，剩下這幾行。
+
+```text
+test_int_only[1]     1 int
+test_int_only[True]  1 int
+test_int_only[1.0]   1 int
+3 passed
+```
+
+## 第二行的 True 去哪了？
+
+左邊的方括號是 pytest 給測試取的名字。右邊是我在函式裡印出來的值和型別。看名字，三筆都測到了。看右邊，**連第二筆拿到的都是整數 1**。
+
+把參數順序反過來，改成 `[1.0, True, 1]`，讓浮點數先跑。這次連最後那個理應通過的 `1` 都失敗了。
+
+```text
+test_int_only[1.0]   1.0 float
+test_int_only[True]  1.0 float
+test_int_only[1]     1.0 float
+3 failed
+```
+
+如果只跑中間那筆，印出來的又是 `True bool`。拿掉 `scope="module"`，三筆一起跑也都拿得到原來的值。上一筆測試到底留下了什麼，讓下一筆跟著變了？
+
+## 相等的兩個值，能不能共用同一份結果？
+
+pytest 用 fixture 幫測試準備資料。假設同一份檔案裡有十個測試都需要同一個資料庫，讓它們共用一次初始化，就能省下重建九次的時間。這裡雖然沒寫 `@pytest.fixture`，pytest 在內部也用這套機制處理直接傳入的參數。
+
+問題出在決定能不能沿用上一次的結果。在 Python 裡，`1 == True == 1.0` 成立。第一筆把整數存進快取，接下來兩筆的參數跟它比起來都相等，於是都拿回了那個整數。
+
+我把[重現案例](https://github.com/pytest-dev/pytest/issues/15663)拿去跑不同版本。8.2.2 會抓到兩個失敗，8.3.0 開始卻全過了。繼續往回找，讀到 [#12600](https://github.com/pytest-dev/pytest/pull/12600)，才發現直接改用 `is` 也有代價。兩個分別建立、內容相同的 list，原本可以共用一次準備好的資料，改完就得做兩次。
+
+## 讓測試通過的另一種寫法
+
+pytest 在[安排測試順序](https://github.com/pytest-dev/pytest/pull/14746)時，已經會把這三個值分開。我在 [PR #15665](https://github.com/pytest-dev/pytest/pull/15665) 裡把同樣的判斷加到實際取用快取的地方。先看兩個鍵的型別是否相同，再比較它們的值。這只檢查最外層，所以 `[1]` 和 `[True]` 仍然照 Python 的 list 規則比較。
+
+修正後，順著跑、倒著跑，都只有整數那一筆通過。至於放進 pytest 的回歸測試，我給每個值配上它應該有的型別。
+
+```python
+@pytest.mark.parametrize(
+    "value, expected_type",
+    [(1, int), (True, bool), (1.0, float)],
+    scope="module",
+)
+def test_value(value, expected_type):
+    assert type(value) is expected_type
+```
+
+這回我才想看到 `3 passed`。同樣是三個綠燈，現在就算只把第二筆的 `True` 偷換成 `1`，測試也會立刻抓到。
+
+寫於 12 月 20 日。這是我第一次向 pytest 送出 PR，仍在等審查。

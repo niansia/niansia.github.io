@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three pytest cases passed. I ran them backwards and all three failed. · Niansia</title>
+<meta name="description" content="The case labeled True failed on its own and passed if I ran it after 1. A print statement showed me what actually reached the test.">
+<link rel="canonical" href="https://niansia.com/blog/en/2026-12-20-pytest-fixture-cache/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-20-pytest-fixture-cache/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-20-pytest-fixture-cache/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-20-pytest-fixture-cache/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-20-pytest-fixture-cache/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="Three pytest cases passed. I ran them backwards and all three failed. · Niansia"><meta property="og:description" content="The case labeled True failed on its own and passed if I ran it after 1. A print statement showed me what actually reached the test.">
+<meta property="og:url" content="https://niansia.com/blog/en/2026-12-20-pytest-fixture-cache/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-20-pytest-fixture-cache-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-20-pytest-fixture-cache-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Three pytest cases passed. I ran them backwards and all three failed.", "description": "The case labeled True failed on its own and passed if I ran it after 1. A print statement showed me what actually reached the test.", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2026-12-20-pytest-fixture-cache/", "keywords": "open source, pytest, Python, testing"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-20-pytest-fixture-cache/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-20-pytest-fixture-cache/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-20-pytest-fixture-cache/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>Three pytest cases passed. I ran them backwards and all three failed.</h1><p class="lede">The case labeled True failed on its own and passed if I ran it after 1. A print statement showed me what actually reached the test.</p><div class="meta"><time datetime="2026-12-20">2026-12-20</time><span>3 min read</span><span class="tag">open source</span><span class="tag">pytest</span><span class="tag">Python</span><span class="tag">testing</span></div><article><p>For once, the line I wanted to see after fixing a bug was <strong>2 failed, 1 passed</strong>.</p>
+<p>I wrote a test that should pass only for integers and gave it <code>1</code>, <code>True</code> and <code>1.0</code>. The exact type check matters here. Python's <code>bool</code> is a subclass of <code>int</code>, so <code>isinstance(value, int)</code> would let <code>True</code> through.</p>
+<pre><code class="language-python"># test_values.py
+import pytest
+
+
+@pytest.mark.parametrize("value", [1, True, 1.0], scope="module")
+def test_int_only(value):
+    print(repr(value), type(value).__name__)
+    assert type(value) is int
+</code></pre>
+<p>I ran <code>python -m pytest -s -v --tb=no test_values.py</code> with pytest 9.2.0. Here's the output with the file names and a little noise trimmed away.</p>
+<pre><code class="language-text">test_int_only[1]     1 int
+test_int_only[True]  1 int
+test_int_only[1.0]   1 int
+3 passed
+</code></pre>
+<h2>What happened to True?</h2>
+<p>On the left, in brackets, is the ID pytest gave each case. On the right is what the function printed. Going by the IDs, I'd tested three different inputs. Going by the printout, <strong>I'd tested the integer 1 three times</strong>.</p>
+<p>I reversed the parameters to <code>[1.0, True, 1]</code> so the float ran first. This time even the integer case failed.</p>
+<pre><code class="language-text">test_int_only[1.0]   1.0 float
+test_int_only[True]  1.0 float
+test_int_only[1]     1.0 float
+3 failed
+</code></pre>
+<p>Run just the middle case and it prints <code>True bool</code> again. Drop <code>scope="module"</code> and all three cases get their own values in a single run. What had the first case left behind for the next two?</p>
+<h2>When is it safe to reuse a value?</h2>
+<p>A fixture prepares something a test needs. If ten tests in a module need the same database, sharing a fixture can save nine trips through setup. There's no <code>@pytest.fixture</code> in the example above, but pytest uses the same machinery to pass parameters directly to a test.</p>
+<p>The interesting part is how pytest decides whether it can reuse the cached result. In Python, <code>1 == True == 1.0</code>. Once the first case put an integer in the cache, both of the other keys compared equal to it. Both cases got the integer back.</p>
+<p>I tried <a href="https://github.com/pytest-dev/pytest/issues/15663" rel="noopener noreferrer">the same example</a> on older releases. It caught two failures on 8.2.2 and passed all three cases on 8.3.0. Tracking the change down to <a href="https://github.com/pytest-dev/pytest/pull/12600" rel="noopener noreferrer">#12600</a> explained why switching to <code>is</code> would cause trouble. Two separately created lists with the same contents can share a fixture. Requiring the very same list object would make pytest set it up twice.</p>
+<h2>A different way to get three passes</h2>
+<p>When pytest <a href="https://github.com/pytest-dev/pytest/pull/14746" rel="noopener noreferrer">orders the tests</a>, it already keeps these three values apart. In <a href="https://github.com/pytest-dev/pytest/pull/15665" rel="noopener noreferrer">PR #15665</a> I applied the same rule at lookup time. Check that the cache keys have the same type before comparing their values. This only checks the outer type, so <code>[1]</code> and <code>[True]</code> still compare the way lists normally do.</p>
+<p>With the patch, only the integer case passes, whichever way I run the file. For the regression test in pytest itself, I paired each value with its expected type.</p>
+<pre><code class="language-python">@pytest.mark.parametrize(
+    "value, expected_type",
+    [(1, int), (True, bool), (1.0, float)],
+    scope="module",
+)
+def test_value(value, expected_type):
+    assert type(value) is expected_type
+</code></pre>
+<p>Now I'm happy to see <code>3 passed</code>. If the cache ever hands the second case an integer in place of <code>True</code> again, that single assertion will catch it.</p>
+<p>As of December 20, my first pull request to pytest is open for review.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2026-12-20-vllm-image-tokens/"><span class="type post">Post</span><b>Why can vLLM read an image token but not score it?</b><small>One image took up four slots in a vLLM prompt. In AstrBot, six images kept a text model from ever seeing a question about 2 + 2.</small></a><a class="card" href="/blog/en/2026-10-21-astrbot-merged/"><span class="type post">Post</span><b>An integer, a zip file, and two AstrBot merges</b><small>What a tool loses when 20 becomes a string, and what happens when two logs have the same filename.</small></a><a class="card" href="/blog/en/2026-10-19-astrbot-gemini-enum/"><span class="type post">Post</span><b>Fixing AstrBot&#x27;s Gemini provider failing on integer enums</b><small>Reported to AstrBot that its native Gemini provider fails every request locally when a tool parameter has an integer enum, and the fix was merged on October 21.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pytest 顺着跑全过，倒着跑全错 · Niansia</title>
+<meta name="description" content="只跑 True 这一笔，测试就失败。把整数 1 排在它前面，它居然过了。我在测试里多印了一行，才看见 pytest 实际传了什么进来。">
+<link rel="canonical" href="https://niansia.com/blog/zh-cn/2026-12-20-pytest-fixture-cache/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-20-pytest-fixture-cache/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-20-pytest-fixture-cache/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-20-pytest-fixture-cache/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-20-pytest-fixture-cache/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="pytest 顺着跑全过，倒着跑全错 · Niansia"><meta property="og:description" content="只跑 True 这一笔，测试就失败。把整数 1 排在它前面，它居然过了。我在测试里多印了一行，才看见 pytest 实际传了什么进来。">
+<meta property="og:url" content="https://niansia.com/blog/zh-cn/2026-12-20-pytest-fixture-cache/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-20-pytest-fixture-cache-zh-cn.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-20-pytest-fixture-cache-zh-cn.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-cn/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "pytest 顺着跑全过，倒着跑全错", "description": "只跑 True 这一笔，测试就失败。把整数 1 排在它前面，它居然过了。我在测试里多印了一行，才看见 pytest 实际传了什么进来。", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "inLanguage": "zh-Hans", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-cn/2026-12-20-pytest-fixture-cache/", "keywords": "开源贡献, pytest, Python, 软件测试"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-cn/" title="回到 Niansia 的个人网站" aria-label="回到 Niansia 的个人网站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-cn/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-20-pytest-fixture-cache/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-20-pytest-fixture-cache/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-20-pytest-fixture-cache/" aria-current="page" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">随笔</p><h1>pytest 顺着跑全过，倒着跑全错</h1><p class="lede">只跑 True 这一笔，测试就失败。把整数 1 排在它前面，它居然过了。我在测试里多印了一行，才看见 pytest 实际传了什么进来。</p><div class="meta"><time datetime="2026-12-20">2026-12-20</time><span>1 分钟阅读</span><span class="tag">开源贡献</span><span class="tag">pytest</span><span class="tag">Python</span><span class="tag">软件测试</span></div><article><p>这次修完 bug，我想在终端机里看到的是 <strong>2 failed, 1 passed</strong>。</p>
+<p>我写了一个只让整数通过的测试，分别喂它 <code>1</code>、<code>True</code> 和 <code>1.0</code>。这里刻意用 <code>type(value) is int</code>。在 Python 里，<code>bool</code> 是 <code>int</code> 的子类别，换成 <code>isinstance(value, int)</code> 就会连 <code>True</code> 也放行。</p>
+<pre><code class="language-python"># test_values.py
+import pytest
+
+
+@pytest.mark.parametrize("value", [1, True, 1.0], scope="module")
+def test_int_only(value):
+    print(repr(value), type(value).__name__)
+    assert type(value) is int
+</code></pre>
+<p>在 pytest 9.2.0 上跑 <code>python -m pytest -s -v --tb=no test_values.py</code>，把输出里的文件名和路径省掉，剩下这几行。</p>
+<pre><code class="language-text">test_int_only[1]     1 int
+test_int_only[True]  1 int
+test_int_only[1.0]   1 int
+3 passed
+</code></pre>
+<h2>第二行的 True 去哪了？</h2>
+<p>左边的方括号是 pytest 给测试取的名字。右边是我在函数里印出来的值和类型。看名字，三笔都测到了。看右边，<strong>连第二笔拿到的都是整数 1</strong>。</p>
+<p>把参数顺序反过来，改成 <code>[1.0, True, 1]</code>，让浮点数先跑。这次连最后那个理应通过的 <code>1</code> 都失败了。</p>
+<pre><code class="language-text">test_int_only[1.0]   1.0 float
+test_int_only[True]  1.0 float
+test_int_only[1]     1.0 float
+3 failed
+</code></pre>
+<p>如果只跑中间那笔，印出来的又是 <code>True bool</code>。拿掉 <code>scope="module"</code>，三笔一起跑也都拿得到原来的值。上一笔测试到底留下了什么，让下一笔跟着变了？</p>
+<h2>相等的两个值，能不能共用同一份结果？</h2>
+<p>pytest 用 fixture 帮测试准备数据。假设同一份文件里有十个测试都需要同一个数据库，让它们共用一次初始化，就能省下重建九次的时间。这里虽然没写 <code>@pytest.fixture</code>，pytest 在内部也用这套机制处理直接传入的参数。</p>
+<p>问题出在决定能不能沿用上一次的结果。在 Python 里，<code>1 == True == 1.0</code> 成立。第一笔把整数存进缓存，接下来两笔的参数跟它比起来都相等，于是都拿回了那个整数。</p>
+<p>我把<a href="https://github.com/pytest-dev/pytest/issues/15663" rel="noopener noreferrer">重现案例</a>拿去跑不同版本。8.2.2 会抓到两个失败，8.3.0 开始却全过了。继续往回找，读到 <a href="https://github.com/pytest-dev/pytest/pull/12600" rel="noopener noreferrer">#12600</a>，才发现直接改用 <code>is</code> 也有代价。两个分别创建、内容相同的 list，原本可以共用一次准备好的数据，改完就得做两次。</p>
+<h2>让测试通过的另一种写法</h2>
+<p>pytest 在<a href="https://github.com/pytest-dev/pytest/pull/14746" rel="noopener noreferrer">安排测试顺序</a>时，已经会把这三个值分开。我在 <a href="https://github.com/pytest-dev/pytest/pull/15665" rel="noopener noreferrer">PR #15665</a> 里把同样的判断加到实际取用缓存的地方。先看两个键的类型是否相同，再比较它们的值。这只检查最外层，所以 <code>[1]</code> 和 <code>[True]</code> 仍然照 Python 的 list 规则比较。</p>
+<p>修正后，顺着跑、倒着跑，都只有整数那一笔通过。至于放进 pytest 的回归测试，我给每个值配上它应该有的类型。</p>
+<pre><code class="language-python">@pytest.mark.parametrize(
+    "value, expected_type",
+    [(1, int), (True, bool), (1.0, float)],
+    scope="module",
+)
+def test_value(value, expected_type):
+    assert type(value) is expected_type
+</code></pre>
+<p>这回我才想看到 <code>3 passed</code>。同样是三个绿灯，现在就算只把第二笔的 <code>True</code> 偷换成 <code>1</code>，测试也会立刻抓到。</p>
+<p>写于 12 月 20 日。这是我第一次向 pytest 送出 PR，仍在等审查。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提问，在这里回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提问 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-cn/2026-12-20-vllm-image-tokens/"><span class="type post">随笔</span><b>图片可以当输入，为什么 vLLM 查不到它的分数？</b><small>在 vLLM 的测试里，一张图占了四个位置。在 AstrBot 里，六张图让备用模型连「2 加 2 等于多少」都收不到。</small></a><a class="card" href="/blog/zh-cn/2026-10-21-astrbot-merged/"><span class="type post">随笔</span><b>两个 AstrBot PR 合并后，回头看一个数字和一包日志</b><small>工具收到的 20 到底是数字还是字符串？两个同名的日志档又该怎么装进同一个 zip？记下两次合并里最容易漏掉的细节。</small></a><a class="card" href="/blog/zh-cn/2026-10-19-astrbot-gemini-enum/"><span class="type post">随笔</span><b>替 AstrBot 修正 Gemini 遇到整数 enum 就全部失败的问题</b><small>向 AstrBot 回报 Gemini 原生提供商在工具参数含整数 enum 时，每个请求都在本地失败，修正已于 10 月 21 日合并。</small></a><div class="btns"><a class="btn" href="/blog/zh-cn/">全部文章</a><a class="btn primary" href="/zh-cn/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 制作"><a class="an-face" href="/zh-cn/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 制作</b><small>阳明交大资工硕士生，研究 AI 安全、电脑视觉与视觉语言模型。</small></div><a class="btn primary an-go" href="/zh-cn/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有问题或想法？写信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-cn/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在线 · <b data-stat="total">–</b> 次造访</span></footer>
+</body>
+</html>
