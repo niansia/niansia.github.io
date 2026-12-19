@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两个 AstrBot PR 合并后，回头看一个数字和一包日志 · Niansia</title>
+<meta name="description" content="工具收到的 20 到底是数字还是字符串？两个同名的日志档又该怎么装进同一个 zip？记下两次合并里最容易漏掉的细节。">
+<link rel="canonical" href="https://niansia.com/blog/zh-cn/2026-10-21-astrbot-merged/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-10-21-astrbot-merged/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-10-21-astrbot-merged/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-10-21-astrbot-merged/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-10-21-astrbot-merged/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="两个 AstrBot PR 合并后，回头看一个数字和一包日志 · Niansia"><meta property="og:description" content="工具收到的 20 到底是数字还是字符串？两个同名的日志档又该怎么装进同一个 zip？记下两次合并里最容易漏掉的细节。">
+<meta property="og:url" content="https://niansia.com/blog/zh-cn/2026-10-21-astrbot-merged/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-10-21-astrbot-merged-zh-cn.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-10-21-astrbot-merged-zh-cn.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-cn/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "两个 AstrBot PR 合并后，回头看一个数字和一包日志", "description": "工具收到的 20 到底是数字还是字符串？两个同名的日志档又该怎么装进同一个 zip？记下两次合并里最容易漏掉的细节。", "datePublished": "2026-10-21", "dateModified": "2026-10-21", "inLanguage": "zh-Hans", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-cn/2026-10-21-astrbot-merged/", "keywords": "开源贡献, AstrBot, Gemini"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-cn/" title="回到 Niansia 的个人网站" aria-label="回到 Niansia 的个人网站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-cn/">blog</a></span><span class="langs"><a href="/blog/en/2026-10-21-astrbot-merged/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-10-21-astrbot-merged/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-10-21-astrbot-merged/" aria-current="page" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">随笔</p><h1>两个 AstrBot PR 合并后，回头看一个数字和一包日志</h1><p class="lede">工具收到的 20 到底是数字还是字符串？两个同名的日志档又该怎么装进同一个 zip？记下两次合并里最容易漏掉的细节。</p><div class="meta"><time datetime="2026-10-21">2026-10-21</time><span>1 分钟阅读</span><span class="tag">开源贡献</span><span class="tag">AstrBot</span><span class="tag">Gemini</span></div><article><p>10 月 21 日，AstrBot 合并了我写的两个 PR。一个让人从网页下载日志，另一个修正 Gemini 连工具都还没用到就整轮失败的问题。把两份改动放在一起看，最值得记下来的刚好都是转换格式时差点丢掉的信息。</p>
+<h2>20 跟「20」差在哪里？</h2>
+<p>假设一个工具问你一次要捞几笔数据，只能选 10、20 或 50。人看到选项就知道该怎么选。对程序来说，数字 <code>20</code> 和字符串 <code>"20"</code> 却可能是一个会过、一个会被退回。</p>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/pull/10635" rel="noopener noreferrer">Gemini 的修正 #10635</a> 要同时顾到两端。Gemini 只接受字符串字段带枚举值，工具又要求收到整数。最后我保留整数类型，把选项写进给模型看的说明里，工具照原本的规则验证。这个做法有个取舍，模型还是可能选出 30，工具得能拒绝它。</p>
+<p>所以测试除了检查转好的数据，也拿它去建一次真正的 SDK 对象。先前坏掉的地方就在这一步，光看输出的 JSON 很容易漏掉。</p>
+<h2>如果两份日志都叫 astrbot.log</h2>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/pull/10418" rel="noopener noreferrer">日志导出 #10418</a> 有个相似的问题。两个不同目录下可能刚好有同名文件。只留文件名会撞名，直接沿用绝对路径又会把用户电脑上的目录结构一起交出去。</p>
+<p>导出时，数据目录内的文件保留相对路径。外部文件另外收在 <code>external/</code> 下，碰到同名就加一层编号。再附上 <code>manifest.json</code>，让收到压缩档的人能分清楚哪些文件有收进来、哪些在打包时读不到。</p>
+<p>最后还有一件事。文件名处理好了，日志内容本身仍可能有对话或其他私人信息。要把压缩档贴到公开 issue 前，值得先解开来看一遍。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提问，在这里回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提问 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-cn/2026-10-19-astrbot-gemini-enum/"><span class="type post">随笔</span><b>替 AstrBot 修正 Gemini 遇到整数 enum 就全部失败的问题</b><small>向 AstrBot 回报 Gemini 原生提供商在工具参数含整数 enum 时，每个请求都在本地失败，修正已于 10 月 21 日合并。</small></a><a class="card" href="/blog/zh-cn/2026-10-18-astrbot-background-tools/"><span class="type post">随笔</span><b>替 AstrBot 修正插件后台工具被同步运行的问题</b><small>向 AstrBot 回报插件声明为后台任务的工具总是被同步运行，并送出修正 PR。</small></a><a class="card" href="/blog/zh-cn/2026-10-16-now/"><span class="type now">近况</span><b>2026 年 10 月：开源贡献、Zerostel，还有一款制作中的游戏</b><small>这个月在 AstrBot、kornia 和 vLLM 有九个 PR 合并，Zerostel 正式公开，也开始做一款第一人称的网页游戏；接下来的重心是 11 月中的论文投稿。</small></a><div class="btns"><a class="btn" href="/blog/zh-cn/">全部文章</a><a class="btn primary" href="/zh-cn/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 制作"><a class="an-face" href="/zh-cn/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 制作</b><small>阳明交大资工硕士生，研究 AI 安全、电脑视觉与视觉语言模型。</small></div><a class="btn primary an-go" href="/zh-cn/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有问题或想法？写信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-cn/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在线 · <b data-stat="total">–</b> 次造访</span></footer>
+</body>
+</html>

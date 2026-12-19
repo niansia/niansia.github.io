@@ -3,10 +3,25 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-10-21-astrbot-merged",
+    "type": "post",
+    "title": "An integer, a zip file, and two AstrBot merges",
+    "description": "What a tool loses when 20 becomes a string, and what happens when two logs have the same filename.",
+    "date": "2026-10-21",
+    "minutes": 1,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "Gemini"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-10-21-astrbot-merged/"
+   },
+   {
     "slug": "2026-10-19-astrbot-gemini-enum",
     "type": "post",
     "title": "Fixing AstrBot's Gemini provider failing on integer enums",
-    "description": "Reported to AstrBot that its native Gemini provider fails every request locally when a tool parameter has an integer enum, and sent a fix PR.",
+    "description": "Reported to AstrBot that its native Gemini provider fails every request locally when a tool parameter has an integer enum, and the fix was merged on October 21.",
     "date": "2026-10-19",
     "minutes": 1,
     "tags": [
@@ -34,7 +49,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-16-now",
     "type": "now",
     "title": "October 2026: open-source fixes, Zerostel, and a game in the works",
-    "description": "This month seven of my fixes were merged into AstrBot, kornia and vLLM, Zerostel went public, and I started a first-person web game. Next up is a paper submission in mid-November.",
+    "description": "This month nine of my PRs were merged into AstrBot, kornia and vLLM, Zerostel went public, and I started a first-person web game. Next up is a paper submission in mid-November.",
     "date": "2026-10-16",
     "minutes": 2,
     "tags": [],
@@ -43,7 +58,7 @@ window.NIANSIA_BLOG = {
      {
       "title": "Done this month",
       "items": [
-       "Five PRs merged into AstrBot",
+       "Seven PRs merged into AstrBot",
        "A kornia fix merged",
        "A vLLM fix merged",
        "Other fixes sent",
@@ -113,7 +128,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-06-astrbot-background-log-export",
     "type": "post",
     "title": "A background task warning and log export for AstrBot",
-    "description": "Sent PRs for two AstrBot issues: a warning when a background task's result never reaches the user (merged), and log export from the WebUI.",
+    "description": "Sent PRs for two AstrBot issues: a warning when a background task's result never reaches the user (merged), and log export from the WebUI (merged).",
     "date": "2026-10-06",
     "minutes": 1,
     "tags": [
@@ -358,10 +373,25 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-10-21-astrbot-merged",
+    "type": "post",
+    "title": "兩個 AstrBot PR 合併後，回頭看一個數字和一包日誌",
+    "description": "工具收到的 20 到底是數字還是字串？兩個同名的日誌檔又該怎麼裝進同一個 zip？記下兩次合併裡最容易漏掉的細節。",
+    "date": "2026-10-21",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Gemini"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-10-21-astrbot-merged/"
+   },
+   {
     "slug": "2026-10-19-astrbot-gemini-enum",
     "type": "post",
     "title": "替 AstrBot 修正 Gemini 遇到整數 enum 就全部失敗的問題",
-    "description": "向 AstrBot 回報 Gemini 原生提供商在工具參數含整數 enum 時，每個請求都在本地失敗，並送出修正 PR。",
+    "description": "向 AstrBot 回報 Gemini 原生提供商在工具參數含整數 enum 時，每個請求都在本地失敗，修正已於 10 月 21 日合併。",
     "date": "2026-10-19",
     "minutes": 1,
     "tags": [
@@ -389,7 +419,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-16-now",
     "type": "now",
     "title": "2026 年 10 月：開源貢獻、Zerostel，還有一款製作中的遊戲",
-    "description": "這個月在 AstrBot、kornia 和 vLLM 合併了七個修正，Zerostel 正式公開，也開始做一款第一人稱的網頁遊戲；接下來的重心是 11 月中的論文投稿。",
+    "description": "這個月在 AstrBot、kornia 和 vLLM 有九個 PR 合併，Zerostel 正式公開，也開始做一款第一人稱的網頁遊戲；接下來的重心是 11 月中的論文投稿。",
     "date": "2026-10-16",
     "minutes": 1,
     "tags": [],
@@ -398,7 +428,7 @@ window.NIANSIA_BLOG = {
      {
       "title": "這個月做完的",
       "items": [
-       "AstrBot 合併 5 個 PR",
+       "AstrBot 合併 7 個 PR",
        "kornia 的修正合併",
        "vLLM 的修正合併",
        "其他送出的修正",
@@ -468,7 +498,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-06-astrbot-background-log-export",
     "type": "post",
     "title": "替 AstrBot 補上背景任務警告和日誌匯出",
-    "description": "針對 AstrBot 的兩個 issue 送出 PR：背景任務的結果沒送到使用者時補上警告日誌（已合併），以及在 WebUI 加上日誌匯出。",
+    "description": "針對 AstrBot 的兩個 issue 送出 PR：背景任務的結果沒送到使用者時補上警告日誌（已合併），以及在 WebUI 加上日誌匯出（已合併）。",
     "date": "2026-10-06",
     "minutes": 1,
     "tags": [
@@ -713,10 +743,25 @@ window.NIANSIA_BLOG = {
   ],
   "zh-CN": [
    {
+    "slug": "2026-10-21-astrbot-merged",
+    "type": "post",
+    "title": "两个 AstrBot PR 合并后，回头看一个数字和一包日志",
+    "description": "工具收到的 20 到底是数字还是字符串？两个同名的日志档又该怎么装进同一个 zip？记下两次合并里最容易漏掉的细节。",
+    "date": "2026-10-21",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Gemini"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-10-21-astrbot-merged/"
+   },
+   {
     "slug": "2026-10-19-astrbot-gemini-enum",
     "type": "post",
     "title": "替 AstrBot 修正 Gemini 遇到整数 enum 就全部失败的问题",
-    "description": "向 AstrBot 回报 Gemini 原生提供商在工具参数含整数 enum 时，每个请求都在本地失败，并送出修正 PR。",
+    "description": "向 AstrBot 回报 Gemini 原生提供商在工具参数含整数 enum 时，每个请求都在本地失败，修正已于 10 月 21 日合并。",
     "date": "2026-10-19",
     "minutes": 1,
     "tags": [
@@ -744,7 +789,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-16-now",
     "type": "now",
     "title": "2026 年 10 月：开源贡献、Zerostel，还有一款制作中的游戏",
-    "description": "这个月在 AstrBot、kornia 和 vLLM 合并了七个修正，Zerostel 正式公开，也开始做一款第一人称的网页游戏；接下来的重心是 11 月中的论文投稿。",
+    "description": "这个月在 AstrBot、kornia 和 vLLM 有九个 PR 合并，Zerostel 正式公开，也开始做一款第一人称的网页游戏；接下来的重心是 11 月中的论文投稿。",
     "date": "2026-10-16",
     "minutes": 1,
     "tags": [],
@@ -753,7 +798,7 @@ window.NIANSIA_BLOG = {
      {
       "title": "这个月做完的",
       "items": [
-       "AstrBot 合并 5 个 PR",
+       "AstrBot 合并 7 个 PR",
        "kornia 的修正合并",
        "vLLM 的修正合并",
        "其他送出的修正",
@@ -823,7 +868,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-10-06-astrbot-background-log-export",
     "type": "post",
     "title": "替 AstrBot 补上背景任务警告和日志导出",
-    "description": "针对 AstrBot 的两个 issue 送出 PR：背景任务的结果没送到用户时补上警告日志（已合并），以及在 WebUI 加上日志导出。",
+    "description": "针对 AstrBot 的两个 issue 送出 PR：背景任务的结果没送到用户时补上警告日志（已合并），以及在 WebUI 加上日志导出（已合并）。",
     "date": "2026-10-06",
     "minutes": 1,
     "tags": [

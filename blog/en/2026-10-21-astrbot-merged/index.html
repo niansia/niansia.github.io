@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>An integer, a zip file, and two AstrBot merges · Niansia</title>
+<meta name="description" content="What a tool loses when 20 becomes a string, and what happens when two logs have the same filename.">
+<link rel="canonical" href="https://niansia.com/blog/en/2026-10-21-astrbot-merged/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-10-21-astrbot-merged/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-10-21-astrbot-merged/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-10-21-astrbot-merged/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-10-21-astrbot-merged/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="An integer, a zip file, and two AstrBot merges · Niansia"><meta property="og:description" content="What a tool loses when 20 becomes a string, and what happens when two logs have the same filename.">
+<meta property="og:url" content="https://niansia.com/blog/en/2026-10-21-astrbot-merged/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-10-21-astrbot-merged-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-10-21-astrbot-merged-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "An integer, a zip file, and two AstrBot merges", "description": "What a tool loses when 20 becomes a string, and what happens when two logs have the same filename.", "datePublished": "2026-10-21", "dateModified": "2026-10-21", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2026-10-21-astrbot-merged/", "keywords": "open source, AstrBot, Gemini"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2026-10-21-astrbot-merged/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-10-21-astrbot-merged/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-10-21-astrbot-merged/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>An integer, a zip file, and two AstrBot merges</h1><p class="lede">What a tool loses when 20 becomes a string, and what happens when two logs have the same filename.</p><div class="meta"><time datetime="2026-10-21">2026-10-21</time><span>1 min read</span><span class="tag">open source</span><span class="tag">AstrBot</span><span class="tag">Gemini</span></div><article><p>AstrBot merged two of my pull requests on October 21. One adds a log download to the dashboard. The other fixes a Gemini request that could fail before it ever reached the network. Looking at the two changes together, the interesting part in each was deciding what had to survive a change of format.</p>
+<h2>What happens to 20?</h2>
+<p>Imagine a tool that asks how many results to fetch. You can pick 10, 20 or 50. A person reading a menu knows what to do. The tool may accept <code>20</code> and reject <code>"20"</code>.</p>
+<p>In <a href="https://github.com/AstrBotDevs/AstrBot/pull/10635" rel="noopener noreferrer">#10635</a>, Gemini only accepts an enum on a string field, while the tool expects an integer. I kept the integer type and put the choices in the description the model reads. The tool still validates the result. There is a tradeoff here. The model can still pick 30, and the tool has to catch it.</p>
+<p>That is why the test goes one step past inspecting the converted JSON. It builds an actual SDK object from the result. That constructor was where the original request fell apart.</p>
+<h2>Two files named astrbot.log</h2>
+<p>The <a href="https://github.com/AstrBotDevs/AstrBot/pull/10418" rel="noopener noreferrer">log export in #10418</a> runs into a similar question. Two directories can each have a file called <code>astrbot.log</code>. Flatten the paths and the names collide. Keep the absolute paths and a bug report now includes a map of someone's machine.</p>
+<p>Files under the data directory keep their relative paths. Other files go under <code>external/</code>, with a numbered subdirectory for a collision. A <code>manifest.json</code> tells the person reading the archive which files made it in and which ones were unreadable when the archive was built.</p>
+<p>One last detail matters when reporting a bug. The log text itself can still contain conversations or other private information. I would open the archive and read through it before attaching it to a public issue.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2026-10-19-astrbot-gemini-enum/"><span class="type post">Post</span><b>Fixing AstrBot&#x27;s Gemini provider failing on integer enums</b><small>Reported to AstrBot that its native Gemini provider fails every request locally when a tool parameter has an integer enum, and the fix was merged on October 21.</small></a><a class="card" href="/blog/en/2026-10-18-astrbot-background-tools/"><span class="type post">Post</span><b>Fixing AstrBot plugin background tools that ran in the foreground</b><small>Reported to AstrBot that plugin tools declared as background tasks always run synchronously, and sent a fix PR.</small></a><a class="card" href="/blog/en/2026-10-16-now/"><span class="type now">Now</span><b>October 2026: open-source fixes, Zerostel, and a game in the works</b><small>This month nine of my PRs were merged into AstrBot, kornia and vLLM, Zerostel went public, and I started a first-person web game. Next up is a paper submission in mid-November.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>
