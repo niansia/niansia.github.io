@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/13.5.1/ https://apis.google.com; style-src 'self'; style-src-attr 'unsafe-inline'; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app wss://*.firebaseio.com; frame-src https://niansia-site.firebaseapp.com https://accounts.google.com https://calendar.google.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Today · Niansia</title>
+<link rel="icon" href="/assets/icons/favicon.svg">
+<link rel="stylesheet" href="/assets/css/typefaces.css">
+<link rel="stylesheet" href="./today.css">
+<link rel="stylesheet" href="./calendar.css">
+<link rel="stylesheet" href="./editor.css">
+<link rel="stylesheet" href="./secretary.css">
+<link rel="stylesheet" href="./studio.css">
+<script src="./theme.js"></script>
+</head>
+<body>
+<header id="mast">
+  <a class="brand" href="/zh-tw/" aria-label="返回 Niansia 網站"><img src="/assets/icons/favicon.svg" width="30" height="30" alt="">niansia<span>/</span>today</a>
+  <nav id="nav" aria-label="工作台" hidden>
+    <button data-pane="home" data-icon="sun">今日</button>
+    <button data-pane="calendar" data-icon="calendar">行事曆</button>
+    <button data-pane="secretary" data-icon="stars">YUKI 秘書</button>
+    <button data-pane="transfer" data-icon="sync">匯入與匯出</button>
+  </nav>
+  <div class="utils">
+    <span id="status" role="status" hidden></span>
+    <button id="theme" class="mini" aria-label="切換明暗" title="切換明暗" data-icon="moon"></button>
+    <button id="exit" class="mini" title="登出並鎖定" aria-label="登出並鎖定" data-icon="lock" hidden></button>
+  </div>
+</header>
+<main id="gate">
+  <section class="welcome">
+    <div class="greeting">
+      <p class="lockline" data-icon="lock">私人工作台</p>
+      <h1>今天，<br>從哪裡開始？</h1>
+      <p>登入後，讓 YUKI 陪你看行程、整理待辦，留一段時間專心做事。</p>
+      <button id="sign" class="primary" disabled>使用 Google 登入</button>
+      <p id="message" role="status">僅限擁有者登入。關閉此頁即登出。</p>
+      <button id="stop" class="subtle" hidden>停止專注與聲音</button>
+      <noscript>請啟用 JavaScript 以登入工作台。</noscript>
+    </div>
+  </section>
+</main>
+<main id="desk" hidden>
+  <div id="bar">
+    <div><p id="daylabel"></p><h1 id="heading" tabindex="-1"></h1></div>
+    <button id="add" class="primary" data-icon="plus">新增行程</button>
+  </div>
+  <p id="warning" role="alert" hidden></p>
+  <div id="home" class="pane">
+    <div class="content">
+      <section class="brief">
+        <p id="intro"></p>
+        <button class="textlink" id="ask" data-icon="stars">問問 YUKI</button>
+      </section>
+      <section class="agenda box">
+        <header><h2>今日行程</h2><button id="full" class="textlink" data-icon="calendar">日檢視</button></header>
+        <div id="progress"></div><div id="items"></div>
+      </section>
+      <section class="agenda box">
+        <header><h2>接下來七天</h2><button id="week" class="textlink">查看本週</button></header>
+        <div id="soon"></div>
+      </section>
+    </div>
+    <aside>
+      <section class="box deadlines">
+        <header><h2>重要倒數</h2><button id="deadline" class="mini" title="新增截止日" aria-label="新增截止日" data-icon="plus"></button></header>
+        <div id="countdowns"></div>
+      </section>
+      <div id="studio"></div>
+      <p class="session-note">閒置 30 分鐘後自動登出。進行中的專注計時會繼續，直到本輪結束。</p>
+    </aside>
+  </div>
+  <section id="calendar" class="pane box" hidden></section>
+  <section id="secretary" class="pane" hidden></section>
+  <section id="transfer" class="pane" hidden>
+    <section class="box exchange">
+      <h2>與 Google 日曆交換行程</h2>
+      <p>工作台會在登入的裝置間即時同步。Google 日曆獨立運作，只有你選擇的檔案會在兩邊交換。</p>
+      <h3>匯入 iCalendar 檔案</h3>
+      <p>先從 Google 日曆匯出並解壓縮，再選一份 .ics。你可以先預覽和勾選，已存在的相同行程會略過。單檔上限 2 MiB。</p>
+      <div class="buttons"><button id="choose" class="primary" data-icon="upload">選擇 .ics</button>
+        <input type="file" id="file" accept=".ics,text/calendar" hidden>
+        <a href="https://calendar.google.com/calendar/u/0/r/settings/export" target="_blank" rel="noopener noreferrer">前往 Google 匯出</a>
+      </div>
+      <div id="preview" hidden></div>
+      <h3>匯出工作台行程</h3>
+      <p>檔案是明文，請妥善保存。重複匯入 Google 日曆可能造成重複行程。</p>
+      <div class="buttons"><button id="download" class="subtle" data-icon="download">下載 .ics</button>
+        <a href="https://calendar.google.com/calendar/u/0/r/settings/import" target="_blank" rel="noopener noreferrer">前往 Google 匯入</a>
+      </div>
+    </section>
+    <section class="box exchange">
+      <h2>在這裡查看 Google 日曆</h2>
+      <p>按下後才會連線到 Google，使用這個瀏覽器的 Google 登入狀態。若看不到內容，請用同一帳號另開日曆。無需公開日曆。</p>
+      <div class="buttons"><button id="embed" class="subtle" data-icon="calendar">載入私人日曆</button>
+        <a href="https://calendar.google.com/calendar/" target="_blank" rel="noopener noreferrer">另開日曆</a></div>
+      <div id="google"></div>
+    </section>
+  </section>
+</main>
+<div id="modal"></div>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

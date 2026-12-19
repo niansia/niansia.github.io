@@ -53,6 +53,8 @@
     const c = C(), out = [], add = (group, it) => out.push({group, ...it, key: `${group}:${it.id}`});
     const paths = app.paths(), files = app.files(), NAV = {home: 'terminal', about: 'file', projects: 'folder', research: 'research', papers: 'paper', blog: 'pen', atlas: 'atlas', activity: 'activity', contact: 'mail', hobbies: 'heart', guestbook: 'chat', cv: 'badge', help: 'help'};
     paths.forEach((p, i) => add('pages', {id: p, title: app.navLabel(p), sub: files[i], icon: NAV[p], words: `${files[i]} ${allNav(p)} ${p==='atlas'?'graph topics word cloud 文字雲 词云':p==='activity'?'github dashboard commits 儀表板 仪表板':''}`, hint: c.page, run: () => app.navigate(p)}));
+    add('actions', {id:'today', title:({'zh-TW':'Today · 私人工作台','zh-CN':'Today · 私人工作台',en:'Today · Private workspace'})[L()],
+      sub:({'zh-TW':'僅限本人登入','zh-CN':'仅限本人登录',en:'Owner sign-in required'})[L()],icon:'lock',words:'today calendar planner secretary 行事曆 日历 秘書 秘书 專注 专注',run:()=>go('/admin/today/')});
     app.projects().forEach(p => add('projects', {id: p.id, title: p.name, sub: `${p.category} · ${p.status}`, icon: 'folder', words: `${p.id} ${p.category} ${p.description}`, run: () => app.navigate('projects', p.id)}));
     app.pubList().filter(p => !app.pubHidden(p)).forEach(p => add('papers', {id: p.id, title: app.pubText(p.title), sub: `${p.venue || ''} · ${app.pubCopy().status[p.status] || p.status}`, icon: 'paper', words: (p.topics || []).join(' '),
       run: () => (p.page ? go(`/paper/${p.id}/${app.pubSeg()}`) : app.navigate('papers'))}));

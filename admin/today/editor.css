@@ -1,0 +1,129 @@
+.edit-dialog {
+  --edit-danger:color-mix(in srgb,#d4384d 73%,var(--ink));
+  width:min(568px,calc(100% - 28px));
+  max-width:none;
+  max-height:none;
+  color:var(--ink);
+  background:var(--paper);
+  padding:0;
+  margin:auto;
+  border:1px solid var(--line);
+  border-radius:18px;
+  box-shadow:var(--shadow);
+  font-size:14px;
+  font-variant-numeric:tabular-nums;
+  overflow:hidden;
+}
+.edit-dialog::backdrop {background:rgb(20 19 32 / .48)}
+.edit-dialog *, .edit-dialog {box-sizing:border-box}
+.edit-dialog [hidden], .edit-dialog p:empty {display:none !important}
+.edit-form {
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  max-height:calc(100vh - 40px);
+  max-height:calc(100dvh - 40px);
+  margin:0;
+}
+.edit-header,.edit-footer,.edit-body {padding:16px 22px}
+.edit-header {display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-block:11px}
+.edit-dialog .edit-title {font-size:20px;line-height:1.4;letter-spacing:-.02em;font-weight:750;margin:0}
+.edit-dialog .edit-body {min-width:0;min-height:0;margin:0;border:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:16px}
+.edit-dialog button {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  margin:0;
+  color:var(--ink);
+  background:transparent;
+  padding:8px 13px;
+  font:inherit;
+  line-height:1.35;
+  font-weight:650;
+  white-space:nowrap;
+  border:0;
+  border-radius:8px;
+  min-height:40px;
+  box-shadow:none;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.edit-dialog button:disabled {opacity:.6;cursor:wait}
+.edit-dialog .edit-close {font-size:24px;line-height:1;color:var(--muted);width:40px;padding:0;margin-right:-7px}
+.edit-scopes {display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.edit-dialog .edit-scope {flex:1;min-height:36px;padding-block:5px}
+.edit-dialog .edit-scope[aria-pressed=true] {color:var(--accent);background:var(--paper);box-shadow:0 1px 4px rgb(20 19 32 / .12)}
+.edit-dialog .edit-scope-note,.edit-dialog .edit-rule {color:var(--muted);font-size:13px;line-height:1.55;margin:6px 0 16px}
+.edit-dialog .edit-rule {margin:-8px 0 0}
+.edit-panel {display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.edit-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.edit-main {grid-template-columns:minmax(0,1fr) minmax(130px,32%)}
+.edit-dialog .edit-field {display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;margin:0}
+.edit-label {color:var(--muted);font-size:13px;font-weight:650;line-height:1.5}
+.edit-dialog :is(input:not([type=checkbox]),select,textarea) {
+  display:block;
+  color:var(--ink);
+  background:var(--paper);
+  border:1px solid var(--line);
+  box-shadow:none;
+  border-radius:7px;
+  font:inherit;
+  font-variant-numeric:tabular-nums;
+  line-height:1.45;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:42px;
+  margin:0;
+  padding:8px 10px;
+  text-overflow:ellipsis;
+  scroll-margin-block:8px;
+}
+.edit-dialog input[type=date]::-webkit-date-and-time-value,.edit-dialog input[type=time]::-webkit-date-and-time-value {text-align:left}
+.edit-dialog textarea {resize:vertical}
+.edit-dialog input::placeholder {color:var(--muted);opacity:1}
+.edit-dialog :is(input,textarea,select)[aria-invalid=true] {border-color:var(--edit-danger)}
+.edit-dialog :is(input,textarea,select,button):focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.edit-flags {display:flex;align-items:center;flex-wrap:wrap;gap:0 18px;margin-block:-6px}
+.edit-dialog .edit-percent {display:flex;align-items:center;gap:6px;white-space:nowrap;margin:0}
+.edit-dialog .edit-percent input[type=number] {width:5.4em;padding:6px 8px}
+.edit-dialog .edit-toggle {display:inline-flex;align-items:center;gap:7px;min-height:38px;cursor:pointer;margin:0}
+.edit-dialog input[type=checkbox] {accent-color:var(--accent);width:17px;height:17px;min-height:0;padding:0;margin:0;cursor:pointer}
+.edit-dialog .edit-overlap {overflow-wrap:anywhere;color:var(--ink);font-size:13px;line-height:1.55;margin:0;max-height:6em;overflow:auto;background:var(--tint);padding:9px 12px;border-radius:8px}
+.edit-footer {border-top:1px solid var(--line);padding-block:12px}
+.edit-actions,.edit-confirm {display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.edit-dialog .edit-error {color:var(--edit-danger);font-size:13px;line-height:1.5;margin:0 0 10px;overflow-wrap:anywhere;max-height:5em;overflow:auto}
+.edit-dialog .edit-remove {color:var(--edit-danger);margin-right:auto}
+.edit-dialog .edit-save,.edit-dialog .edit-discard {padding-inline:20px;color:var(--paper);background:var(--accent)}
+.edit-dialog .edit-discard {background:var(--edit-danger)}
+.edit-dialog .edit-focus {color:var(--accent);background:var(--tint)}
+.edit-confirm {flex-wrap:wrap}
+.edit-prompt {flex:1 1 180px;line-height:1.6}
+@media (hover:hover) {
+  .edit-dialog button:not(:disabled,.edit-save,.edit-discard,.edit-focus,[aria-pressed=true]):hover {background:var(--soft)}
+  .edit-dialog :is(.edit-save,.edit-discard,.edit-focus):not(:disabled):hover {filter:brightness(.92)}
+}
+@media (max-width:560px), (pointer:coarse) {
+  .edit-dialog :is(input:not([type=checkbox]),textarea,select) {font-size:16px;padding-inline:8px}
+  .edit-dialog button,.edit-dialog .edit-toggle {min-height:44px}
+}
+@media (max-width:480px) {
+  .edit-dialog {width:calc(100% - 12px);border-radius:14px}
+  .edit-form {max-height:calc(100vh - 26px);max-height:calc(100dvh - 26px)}
+  .edit-header,.edit-body,.edit-footer {padding-inline:14px}
+  .edit-header {padding-block:6px}
+  .edit-footer {padding-block:9px}
+  .edit-main {grid-template-columns:minmax(0,1fr)}
+  .edit-panel,.edit-row {gap:10px}
+  .edit-flags {gap:0 14px}
+  .edit-flags:has(.edit-toggle:nth-child(3):not([hidden])) {display:grid;gap:0 10px}
+  .edit-dialog button {padding-inline:9px}
+  .edit-dialog .edit-save {padding-inline:15px}
+  .edit-dialog .edit-scope-note {margin-bottom:10px}
+  .edit-actions,.edit-confirm {gap:4px}
+  .edit-dialog :is(input[type=date],input[type=time]) {padding-inline:5px}
+}
+@media (max-width:365px) {
+  .edit-dialog .edit-row:not(.edit-flags) {grid-template-columns:minmax(0,1fr)}
+  .edit-actions {flex-wrap:wrap}
+  .edit-dialog button {padding-inline:7px}
+}

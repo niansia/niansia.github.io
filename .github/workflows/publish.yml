@@ -36,8 +36,8 @@ jobs:
             if [ -d "$dir" ]; then mv "$dir" "$RUNNER_TEMP/previous-pages/"; fi
           done
           "$python" tools/build_static.py --public-content
-      - name: Check public knowledge map
-        run: node --test tools/atlas.test.cjs
+      - name: Check knowledge map and calendar logic with synthetic data
+        run: node --test tools/atlas.test.cjs tools/today-*.test.cjs tools/secretary.test.cjs
       - name: Refresh public GitHub dashboard
         env:
           GH_TOKEN: ${{ github.token }}
