@@ -3,6 +3,23 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-21-sqlfluff-sqlite-explain",
+    "type": "post",
+    "title": "SQLite gave me seven rows. SQLFluff stopped at column one.",
+    "description": "PRAGMA user_version parsed on its own. So did EXPLAIN SELECT 1. My first pull request to SQLFluff started with a puzzle about putting the two together.",
+    "date": "2026-12-21",
+    "minutes": 2,
+    "tags": [
+     "Open source",
+     "SQLFluff",
+     "SQLite",
+     "Python",
+     "Testing"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-21-sqlfluff-sqlite-explain/"
+   },
+   {
     "slug": "2026-12-20-astrbot-telegram-stream",
     "type": "post",
     "title": "One more character left just five in a Telegram reply",
@@ -41,7 +58,7 @@ window.NIANSIA_BLOG = {
     "title": "Why can vLLM read an image token but not score it?",
     "description": "One image took up four slots in a vLLM prompt. In AstrBot, six images kept a text model from ever seeing a question about 2 + 2.",
     "date": "2026-12-20",
-    "minutes": 2,
+    "minutes": 3,
     "tags": [
      "open source",
      "vLLM",
@@ -421,6 +438,23 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-TW": [
+   {
+    "slug": "2026-12-21-sqlfluff-sqlite-explain",
+    "type": "post",
+    "title": "SQLite 回了七列，SQLFluff 卻說第一個字就錯了",
+    "description": "PRAGMA user_version 單獨寫沒問題，EXPLAIN SELECT 1 也能過。把兩句各取一半，SQLFluff 卻讀不下去了。我第一次向 SQLFluff 送 PR，得從這兩句找線索。",
+    "date": "2026-12-21",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "SQLFluff",
+     "SQLite",
+     "Python",
+     "軟體測試"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-21-sqlfluff-sqlite-explain/"
+   },
    {
     "slug": "2026-12-20-astrbot-telegram-stream",
     "type": "post",
@@ -840,6 +874,23 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-21-sqlfluff-sqlite-explain",
+    "type": "post",
+    "title": "SQLite 回了七列，SQLFluff 却说第一个字就错了",
+    "description": "PRAGMA user_version 单独写没问题，EXPLAIN SELECT 1 也能过。把两句各取一半，SQLFluff 却读不下去了。我第一次向 SQLFluff 送 PR，得从这两句找线索。",
+    "date": "2026-12-21",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "SQLFluff",
+     "SQLite",
+     "Python",
+     "软件测试"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-21-sqlfluff-sqlite-explain/"
+   },
    {
     "slug": "2026-12-20-astrbot-telegram-stream",
     "type": "post",

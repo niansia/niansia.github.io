@@ -23,6 +23,8 @@ tags: [開源貢獻, vLLM, AstrBot, ARM64]
 
 在 x86 上直接呼叫計分函式就能重現錯誤，但這台機器預設走另一條路徑。我又在[沒有安裝 Triton 的 ARM64 主機](https://github.com/niansia/vllm/actions/runs/50507985734/job/155845725508)上確認，這次確實跑到獨立 CPU 執行器。修正前，新增的測試會報錯。修正後，12 個 CPU 計分測試和 LLaVA 的分段預填測試都通過了。分別開啟和關閉 `prompt_logprobs`，兩次生成的 token 也完全相同。
 
+**12 月 21 日補記**　[有人在 Issue 裡提議](https://github.com/vllm-project/vllm/issues/75852#issuecomment-7888496379)，先遮掉越界的 ID，再用 `None` 或 `0.0` 占位。這讓我想到一個容易看反的地方。在對數機率裡，`0.0` 代表機率 1。拿它填在圖片的位置，反倒像是模型有十足的把握會輸出這個 token。這也是我沿用 [GPU 端做法](https://github.com/vllm-project/vllm/pull/66083)的原因。原始分數和對數機率兩種模式都用 `-inf` 標記這個位置，原本的 ID 和前後順序也都留著。
+
 ## 六張圖，兩個一模一樣的估算值
 
 前一晚測 [AstrBot 的備用模型](https://github.com/AstrBotDevs/AstrBot/issues/12049)時，我在對話紀錄裡放了六張圖，接著只問 `What is 2+2?`。主模型失敗後，兩個備用模型都被跳過了。它們的上限都是 4,096 個 token，日誌裡的估算值也一樣，都是 4,598。

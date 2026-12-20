@@ -23,6 +23,8 @@ In [PR #75855](https://github.com/vllm-project/vllm/pull/75855), I followed the 
 
 I could reproduce the error by calling the scorer directly on x86. The default runner there takes a different path, so I also checked which runner was active on [an ARM64 machine without Triton](https://github.com/niansia/vllm/actions/runs/50507985734/job/155845725508). It was the standalone CPU runner. The new regression test failed before the patch. With the patch, all 12 CPU scoring tests and the LLaVA test with chunked prefill passed. Turning prompt logprobs on and off produced identical generated tokens.
 
+**December 21 update.** [A suggestion on the issue](https://github.com/vllm-project/vllm/issues/75852#issuecomment-7888496379) was to mask the out-of-range IDs and put `None` or `0.0` in those slots. There's a trap in that second choice. A log probability of zero means a probability of one. It would look as though the model were certain to produce a token it can't output. The patch follows the [GPU convention](https://github.com/vllm-project/vllm/pull/66083) in both raw logits and log probability modes, marking the target with `-inf` and keeping its ID and position.
+
 ## Six images and two identical estimates
 
 The previous evening, I was [testing fallback models in AstrBot](https://github.com/AstrBotDevs/AstrBot/issues/12049). I put six images in the conversation history and asked `What is 2+2?`. When the primary model failed, AstrBot skipped both backups. Each had a limit of 4,096 tokens. The log showed exactly the same estimate for both, 4,598.

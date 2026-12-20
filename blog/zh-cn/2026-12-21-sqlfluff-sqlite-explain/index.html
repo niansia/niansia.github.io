@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQLite 回了七列，SQLFluff 却说第一个字就错了 · Niansia</title>
+<meta name="description" content="PRAGMA user_version 单独写没问题，EXPLAIN SELECT 1 也能过。把两句各取一半，SQLFluff 却读不下去了。我第一次向 SQLFluff 送 PR，得从这两句找线索。">
+<link rel="canonical" href="https://niansia.com/blog/zh-cn/2026-12-21-sqlfluff-sqlite-explain/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-21-sqlfluff-sqlite-explain/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-21-sqlfluff-sqlite-explain/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-21-sqlfluff-sqlite-explain/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-21-sqlfluff-sqlite-explain/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="SQLite 回了七列，SQLFluff 却说第一个字就错了 · Niansia"><meta property="og:description" content="PRAGMA user_version 单独写没问题，EXPLAIN SELECT 1 也能过。把两句各取一半，SQLFluff 却读不下去了。我第一次向 SQLFluff 送 PR，得从这两句找线索。">
+<meta property="og:url" content="https://niansia.com/blog/zh-cn/2026-12-21-sqlfluff-sqlite-explain/"><meta property="og:image" content="https://niansia.com/assets/og/blog-zh-cn.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-zh-cn.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-cn/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SQLite 回了七列，SQLFluff 却说第一个字就错了", "description": "PRAGMA user_version 单独写没问题，EXPLAIN SELECT 1 也能过。把两句各取一半，SQLFluff 却读不下去了。我第一次向 SQLFluff 送 PR，得从这两句找线索。", "datePublished": "2026-12-21", "dateModified": "2026-12-21", "inLanguage": "zh-Hans", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-cn/2026-12-21-sqlfluff-sqlite-explain/", "keywords": "开源贡献, SQLFluff, SQLite, Python, 软件测试"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-cn/" title="回到 Niansia 的个人网站" aria-label="回到 Niansia 的个人网站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-cn/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-21-sqlfluff-sqlite-explain/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-21-sqlfluff-sqlite-explain/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-21-sqlfluff-sqlite-explain/" aria-current="page" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">随笔</p><h1>SQLite 回了七列，SQLFluff 却说第一个字就错了</h1><p class="lede">PRAGMA user_version 单独写没问题，EXPLAIN SELECT 1 也能过。把两句各取一半，SQLFluff 却读不下去了。我第一次向 SQLFluff 送 PR，得从这两句找线索。</p><div class="meta"><time datetime="2026-12-21">2026-12-21</time><span>1 分钟阅读</span><span class="tag">开源贡献</span><span class="tag">SQLFluff</span><span class="tag">SQLite</span><span class="tag">Python</span><span class="tag">软件测试</span></div><article><p>昨晚我在 Windows 上跑了这句 SQL。</p>
+<pre><code class="language-sql">EXPLAIN PRAGMA user_version;
+</code></pre>
+<p>SQLite 3.50.4 回了七列指令。换成 SQLFluff 解析同一个文件，错误消息指向第一行、第一个字符。我把开头的 <code>EXPLAIN</code> 删掉，再跑一次。过了。</p>
+<p>那 SQLFluff 到底认不认得 <code>EXPLAIN</code>？换一句试试。</p>
+<pre><code class="language-sql">EXPLAIN SELECT 1;
+</code></pre>
+<p>也过了。</p>
+<h2>两边都认得，接起来就不行</h2>
+<p><code>PRAGMA user_version</code> 可以读取应用程序存在 SQLite 数据库里的版本号。在前面加上 <a href="https://www.sqlite.org/lang_explain.html" rel="noopener noreferrer"><code>EXPLAIN</code></a>，就能看到 SQLite 准备怎么读它。这也是为什么我会拿到七列，里头每一列都是一条虚拟机指令。</p>
+<p>SQLFluff 是检查 SQL 写法的工具，得先把句子拆成有意义的结构。我在 <a href="https://github.com/sqlfluff/sqlfluff/issues/9575" rel="noopener noreferrer">Issue #9575</a> 里又放了第二个例子。</p>
+<pre><code class="language-sql">EXPLAIN QUERY PLAN CREATE TABLE t_new AS SELECT 1 AS id;
+</code></pre>
+<p>这次连建表也卡住了。两句的共同点是，拿掉前面的解释指令，剩下的 SQL 都能单独解析。</p>
+<p>翻到 <a href="https://github.com/sqlfluff/sqlfluff/pull/9249#discussion_r4629102214" rel="noopener noreferrer">#9249 的审查讨论</a>，线索就在那里。SQLFluff 的 SQLite 方言已经认得 <code>EXPLAIN</code> 和 <code>EXPLAIN QUERY PLAN</code> 两种开头，接下来却只从共用的 ANSI 文法里挑四种写法。查找、插入、更新、删除都有，<code>PRAGMA</code> 和建表都没在其中。</p>
+<h2>名单里还有它自己</h2>
+<p>要让这两个例子过关，补上两个选项就够了。不过，SQLite 方言本来就有一份自己能读的语句清单。等下次有人替它加新语法，还得记得回来再补一次吗？</p>
+<p><a href="https://github.com/sqlfluff/sqlfluff/pull/9576/files" rel="noopener noreferrer">这次的修改</a>直接复用那份清单。这里有个小细节，<strong><code>EXPLAIN</code> 本身也是一种语句</strong>。所以拷贝文法时，要把它本身拿掉，避免直接递归。</p>
+<pre><code class="language-python">explainable_stmt = StatementSegment.match_grammar.copy(
+    remove=[Ref("ExplainStatementSegment")],
+)
+</code></pre>
+<h2>最后我看的是缩进</h2>
+<p>我把原版和修正版各跑了一遍。原版两次都回传 <code>exit 1</code>，修正版两次都是 <code>exit 0</code>。接着我把输出里的行号、位置和其他细节先拿掉，留下这几行。</p>
+<pre><code class="language-text">explain_statement
+    pragma_statement
+
+explain_statement
+    create_table_statement
+</code></pre>
+<p>缩进告诉我，解析器把「读版本号」和「创建数据表」分别放进了正确的位置。要是它只认得前面的 <code>EXPLAIN</code>，把后面当成一大段文本吞掉，光看程序成功结束还真看不出来。</p>
+<p>这是我第一次向 SQLFluff <a href="https://github.com/sqlfluff/sqlfluff/pull/9576" rel="noopener noreferrer">送 PR</a>。我用 AI 协助查文法、修改程序、写测试和整理说明，也在<a href="https://github.com/sqlfluff/sqlfluff/pull/9576#issuecomment-7889936223" rel="noopener noreferrer">讨论里</a>写下自己在 Windows 上怎么核对这两棵树。相关的 162 项测试在 Windows 和 Ubuntu 都通过了。写这篇时，PR 还在等维护者审查。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提问，在这里回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提问 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-cn/2026-12-20-astrbot-telegram-stream/"><span class="type post">随笔</span><b>多打一个字，Telegram 群组里却只剩五个字</b><small>先送出 intro，再补 4,091 个 x，一切正常。多补一个 x，整段回复就只剩开头。修完 AstrBot 的串流回复后，我又拿两个空格考了它一次。</small></a><a class="card" href="/blog/zh-cn/2026-12-20-pytest-fixture-cache/"><span class="type post">随笔</span><b>pytest 顺着跑全过，倒着跑全错</b><small>只跑 True 这一笔，测试就失败。把整数 1 排在它前面，它居然过了。我在测试里多印了一行，才看见 pytest 实际传了什么进来。</small></a><a class="card" href="/blog/zh-cn/2026-12-20-vllm-image-tokens/"><span class="type post">随笔</span><b>图片可以当输入，为什么 vLLM 查不到它的分数？</b><small>在 vLLM 的测试里，一张图占了四个位置。在 AstrBot 里，六张图让备用模型连「2 加 2 等于多少」都收不到。</small></a><div class="btns"><a class="btn" href="/blog/zh-cn/">全部文章</a><a class="btn primary" href="/zh-cn/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 制作"><a class="an-face" href="/zh-cn/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 制作</b><small>阳明交大资工硕士生，研究 AI 安全、电脑视觉与视觉语言模型。</small></div><a class="btn primary an-go" href="/zh-cn/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有问题或想法？写信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-cn/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在线 · <b data-stat="total">–</b> 次造访</span></footer>
+</body>
+</html>

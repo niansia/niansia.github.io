@@ -62,9 +62,10 @@
 <url><loc>https://niansia.com/brief/</loc><lastmod>2026-10-20</lastmod></url>
 <url><loc>https://niansia.com/brief/zh-tw/</loc><lastmod>2026-10-20</lastmod></url>
 <url><loc>https://niansia.com/brief/zh-cn/</loc><lastmod>2026-10-20</lastmod></url>
+<url><loc>https://niansia.com/blog/en/2026-12-21-sqlfluff-sqlite-explain/</loc><lastmod>2026-12-21</lastmod></url>
 <url><loc>https://niansia.com/blog/en/2026-12-20-astrbot-telegram-stream/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://niansia.com/blog/en/2026-12-20-pytest-fixture-cache/</loc><lastmod>2026-12-20</lastmod></url>
-<url><loc>https://niansia.com/blog/en/2026-12-20-vllm-image-tokens/</loc><lastmod>2026-12-20</lastmod></url>
+<url><loc>https://niansia.com/blog/en/2026-12-20-vllm-image-tokens/</loc><lastmod>2026-12-21</lastmod></url>
 <url><loc>https://niansia.com/blog/en/2026-10-21-astrbot-merged/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://niansia.com/blog/en/2026-10-19-astrbot-gemini-enum/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://niansia.com/blog/en/2026-10-18-astrbot-background-tools/</loc><lastmod>2026-12-20</lastmod></url>
@@ -85,10 +86,11 @@
 <url><loc>https://niansia.com/blog/en/2026-07-31-vtc-r1/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://niansia.com/blog/en/2026-07-31-visionpulse/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://niansia.com/blog/en/2026-07-26-vskip/</loc><lastmod>2026-12-20</lastmod></url>
-<url><loc>https://niansia.com/blog/en/</loc><lastmod>2026-12-20</lastmod></url>
+<url><loc>https://niansia.com/blog/en/</loc><lastmod>2026-12-21</lastmod></url>
+<url><loc>https://niansia.com/blog/zh-tw/2026-12-21-sqlfluff-sqlite-explain/</loc><lastmod>2026-12-21</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-tw/2026-12-20-astrbot-telegram-stream/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-tw/2026-12-20-pytest-fixture-cache/</loc><lastmod>2026-12-20</lastmod></url>
-<url><loc>https://niansia.com/blog/zh-tw/2026-12-20-vllm-image-tokens/</loc><lastmod>2026-12-20</lastmod></url>
+<url><loc>https://niansia.com/blog/zh-tw/2026-12-20-vllm-image-tokens/</loc><lastmod>2026-12-21</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-tw/2026-10-21-astrbot-merged/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-tw/2026-10-19-astrbot-gemini-enum/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-tw/2026-10-18-astrbot-background-tools/</loc><lastmod>2026-12-20</lastmod></url>
@@ -109,10 +111,11 @@
 <url><loc>https://niansia.com/blog/zh-tw/2026-07-31-vtc-r1/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-tw/2026-07-31-visionpulse/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-tw/2026-07-26-vskip/</loc><lastmod>2026-12-20</lastmod></url>
-<url><loc>https://niansia.com/blog/zh-tw/</loc><lastmod>2026-12-20</lastmod></url>
+<url><loc>https://niansia.com/blog/zh-tw/</loc><lastmod>2026-12-21</lastmod></url>
+<url><loc>https://niansia.com/blog/zh-cn/2026-12-21-sqlfluff-sqlite-explain/</loc><lastmod>2026-12-21</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-cn/2026-12-20-astrbot-telegram-stream/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-cn/2026-12-20-pytest-fixture-cache/</loc><lastmod>2026-12-20</lastmod></url>
-<url><loc>https://niansia.com/blog/zh-cn/2026-12-20-vllm-image-tokens/</loc><lastmod>2026-12-20</lastmod></url>
+<url><loc>https://niansia.com/blog/zh-cn/2026-12-20-vllm-image-tokens/</loc><lastmod>2026-12-21</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-cn/2026-10-21-astrbot-merged/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-cn/2026-10-19-astrbot-gemini-enum/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-cn/2026-10-18-astrbot-background-tools/</loc><lastmod>2026-12-20</lastmod></url>
@@ -133,5 +136,5 @@
 <url><loc>https://niansia.com/blog/zh-cn/2026-07-31-vtc-r1/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-cn/2026-07-31-visionpulse/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-cn/2026-07-26-vskip/</loc><lastmod>2026-12-20</lastmod></url>
-<url><loc>https://niansia.com/blog/zh-cn/</loc><lastmod>2026-12-20</lastmod></url>
+<url><loc>https://niansia.com/blog/zh-cn/</loc><lastmod>2026-12-21</lastmod></url>
 </urlset>
