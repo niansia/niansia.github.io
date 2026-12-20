@@ -73,3 +73,5 @@ def test_value(value, expected_type):
 Now I'm happy to see `3 passed`. If the cache ever hands the second case an integer in place of `True` again, that single assertion will catch it.
 
 As of December 20, my first pull request to pytest is open for review.
+
+**Later that evening** — [A maintainer confirmed the bug](https://github.com/pytest-dev/pytest/issues/15663#issuecomment-7873792750) and pointed out a case I'd missed. What if each value sits inside a tuple? I tried `(1,)` and `(True,)`. The second case got `(1,)` again. Both outer types are tuples, so the check in this patch can't tell them apart. I [asked in the original thread](https://github.com/pytest-dev/pytest/issues/15663#issuecomment-7887182592) whether that deserves a separate issue.

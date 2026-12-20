@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One more character left just five in a Telegram reply · Niansia</title>
+<meta name="description" content="A streamed reply vanished just past the 4,096-character limit. A five-letter word helped me trace it, and two spaces made the regression test worth keeping.">
+<link rel="canonical" href="https://niansia.com/blog/en/2026-12-20-astrbot-telegram-stream/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-20-astrbot-telegram-stream/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-20-astrbot-telegram-stream/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-20-astrbot-telegram-stream/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-20-astrbot-telegram-stream/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="One more character left just five in a Telegram reply · Niansia"><meta property="og:description" content="A streamed reply vanished just past the 4,096-character limit. A five-letter word helped me trace it, and two spaces made the regression test worth keeping.">
+<meta property="og:url" content="https://niansia.com/blog/en/2026-12-20-astrbot-telegram-stream/"><meta property="og:image" content="https://niansia.com/assets/og/blog-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "One more character left just five in a Telegram reply", "description": "A streamed reply vanished just past the 4,096-character limit. A five-letter word helped me trace it, and two spaces made the regression test worth keeping.", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2026-12-20-astrbot-telegram-stream/", "keywords": "open source, AstrBot, Telegram, Python, testing"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-20-astrbot-telegram-stream/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-20-astrbot-telegram-stream/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-20-astrbot-telegram-stream/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>One more character left just five in a Telegram reply</h1><p class="lede">A streamed reply vanished just past the 4,096-character limit. A five-letter word helped me trace it, and two spaces made the regression test worth keeping.</p><div class="meta"><time datetime="2026-12-20">2026-12-20</time><span>3 min read</span><span class="tag">open source</span><span class="tag">AstrBot</span><span class="tag">Telegram</span><span class="tag">Python</span><span class="tag">testing</span></div><article><p>Tonight I had AstrBot say <code>intro</code>, then fed it a long string of <code>x</code>s. The two runs differed by one character.</p>
+<pre><code class="language-text">intro + 4091 × x    →    4096
+intro + 4092 × x    →       5
+</code></pre>
+<p>The number on the right is how much text was left in the simulated group chat at the end of the test. Those five characters were exactly <code>intro</code>. That gave me a place to start. What happened after the first message went out?</p>
+<h2>Where the extra x went</h2>
+<p>To stream a reply in a Telegram group, AstrBot sends a short message and edits it as the model generates more text. You can watch the answer grow without getting a notification for every few words.</p>
+<p><a href="https://core.telegram.org/bots/api#editmessagetext" rel="noopener noreferrer">Telegram caps message text at 4,096 characters</a>. I gave a local test client the same limit and logged the length of each send and edit. The second call in the <a href="https://github.com/AstrBotDevs/AstrBot/issues/12100" rel="noopener noreferrer">original trace</a> caught my eye.</p>
+<pre><code class="language-text">send(5) → send(4097) ✗ → edit(4097) ✗ → edit(4097) ✗
+</code></pre>
+<p>AstrBot noticed it was out of room and tried to start a new message. It handed Telegram the entire reply, starting with <code>intro</code>. Even the last attempt to fall back to plain text still had the same 4,097 characters.</p>
+<p>In <a href="https://github.com/AstrBotDevs/AstrBot/pull/12101" rel="noopener noreferrer">PR #12101</a>, I filled the first message and sent just the extra <code>x</code> to the same topic. As more text comes in, AstrBot edits that second message.</p>
+<pre><code class="language-text">send(5) → edit(4096) → send(1)
+</code></pre>
+<h2>Two spaces at the start of the next message</h2>
+<p>A length check is easy to fool. Strip off the leading whitespace at every split and every message will still fit. If the next message starts with a line of Python, though, those spaces might be indentation.</p>
+<p>For the regression test, I put 😀 in the last spot of the first message, started the second with two spaces and finished the stream with <code>tail</code>. That makes 8,198 characters. The test joins the three messages recorded by the client and <strong>compares the result with the original text, character for character</strong>. I tried putting the whitespace stripping back in. The test went red.</p>
+<p>The <a href="https://github.com/AstrBotDevs/AstrBot/pull/12101/commits/952e461a763c4ac897b3ede35008e507417ba6b4" rel="noopener noreferrer">follow-up patch</a> made me think about timeouts, too. If an edit times out, I can try again with the same message ID and text. If a new send times out, the group might already be reading it. A second attempt could give everyone two copies.</p>
+<h2>A message that picked up a file</h2>
+<p>Earlier in the evening, I picked <code>A.txt</code> in WebChat conversation A and left it unsent. I switched to B, typed <code>Only B</code> and hit Send. The browser's outgoing request had B's conversation ID and A's attachment ID, <code>upload-A</code>.</p>
+<p>I used Playwright to mock the backend and let the upload finish on either side of the switch. Both runs produced the same request. I posted the screenshot and traces in <a href="https://github.com/AstrBotDevs/AstrBot/issues/12098" rel="noopener noreferrer">Issue #12098</a>. The test stopped at the browser boundary, so it didn't establish what a live server would do with the file.</p>
+<p>One reply lost 4,092 characters. The other picked up an extra file. The next time I test a chat box, I'm keeping the test running a little longer after I hit Send, just to see exactly what goes out.</p>
+<p>As of December 20, the Telegram patch has passed <a href="https://github.com/AstrBotDevs/AstrBot/actions/runs/50642063159" rel="noopener noreferrer">CI on Linux, Windows and macOS</a> and is awaiting maintainer review.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2026-12-20-pytest-fixture-cache/"><span class="type post">Post</span><b>Three pytest cases passed. I ran them backwards and all three failed.</b><small>The case labeled True failed on its own and passed if I ran it after 1. A print statement showed me what actually reached the test.</small></a><a class="card" href="/blog/en/2026-12-20-vllm-image-tokens/"><span class="type post">Post</span><b>Why can vLLM read an image token but not score it?</b><small>One image took up four slots in a vLLM prompt. In AstrBot, six images kept a text model from ever seeing a question about 2 + 2.</small></a><a class="card" href="/blog/en/2026-10-21-astrbot-merged/"><span class="type post">Post</span><b>An integer, a zip file, and two AstrBot merges</b><small>What a tool loses when 20 becomes a string, and what happens when two logs have the same filename.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>

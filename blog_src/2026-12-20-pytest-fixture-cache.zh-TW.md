@@ -73,3 +73,5 @@ def test_value(value, expected_type):
 這回我才想看到 `3 passed`。同樣是三個綠燈，現在就算只把第二筆的 `True` 偷換成 `1`，測試也會立刻抓到。
 
 寫於 12 月 20 日。這是我第一次向 pytest 送出 PR，仍在等審查。
+
+**當晚補記**　[維護者確認了這個問題](https://github.com/pytest-dev/pytest/issues/15663#issuecomment-7873792750)，還提到一個很容易漏掉的例子。把整數和布林值各放進一個 tuple 裡會怎樣？我試了 `(1,)` 和 `(True,)`，第二筆果然又拿到了 `(1,)`。兩個參數的外層型別都是 tuple，這次的修正分不開它們。我在[原討論裡追問](https://github.com/pytest-dev/pytest/issues/15663#issuecomment-7887182592)，這個例子是否值得另開一題。

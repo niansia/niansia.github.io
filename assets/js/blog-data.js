@@ -3,6 +3,23 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-20-astrbot-telegram-stream",
+    "type": "post",
+    "title": "One more character left just five in a Telegram reply",
+    "description": "A streamed reply vanished just past the 4,096-character limit. A five-letter word helped me trace it, and two spaces made the regression test worth keeping.",
+    "date": "2026-12-20",
+    "minutes": 3,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "Telegram",
+     "Python",
+     "testing"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-20-astrbot-telegram-stream/"
+   },
+   {
     "slug": "2026-12-20-pytest-fixture-cache",
     "type": "post",
     "title": "Three pytest cases passed. I ran them backwards and all three failed.",
@@ -405,12 +422,29 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-20-astrbot-telegram-stream",
+    "type": "post",
+    "title": "多打一個字，Telegram 群組裡卻只剩五個字",
+    "description": "先送出 intro，再補 4,091 個 x，一切正常。多補一個 x，整段回覆就只剩開頭。修完 AstrBot 的串流回覆後，我又拿兩個空格考了它一次。",
+    "date": "2026-12-20",
+    "minutes": 2,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Telegram",
+     "Python",
+     "軟體測試"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-20-astrbot-telegram-stream/"
+   },
+   {
     "slug": "2026-12-20-pytest-fixture-cache",
     "type": "post",
     "title": "pytest 順著跑全過，倒著跑全錯",
     "description": "只跑 True 這一筆，測試就失敗。把整數 1 排在它前面，它居然過了。我在測試裡多印了一行，才看見 pytest 實際傳了什麼進來。",
     "date": "2026-12-20",
-    "minutes": 1,
+    "minutes": 2,
     "tags": [
      "開源貢獻",
      "pytest",
@@ -807,12 +841,29 @@ window.NIANSIA_BLOG = {
   ],
   "zh-CN": [
    {
+    "slug": "2026-12-20-astrbot-telegram-stream",
+    "type": "post",
+    "title": "多打一个字，Telegram 群组里却只剩五个字",
+    "description": "先送出 intro，再补 4,091 个 x，一切正常。多补一个 x，整段回复就只剩开头。修完 AstrBot 的串流回复后，我又拿两个空格考了它一次。",
+    "date": "2026-12-20",
+    "minutes": 2,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Telegram",
+     "Python",
+     "软件测试"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-20-astrbot-telegram-stream/"
+   },
+   {
     "slug": "2026-12-20-pytest-fixture-cache",
     "type": "post",
     "title": "pytest 顺着跑全过，倒着跑全错",
     "description": "只跑 True 这一笔，测试就失败。把整数 1 排在它前面，它居然过了。我在测试里多印了一行，才看见 pytest 实际传了什么进来。",
     "date": "2026-12-20",
-    "minutes": 1,
+    "minutes": 2,
     "tags": [
      "开源贡献",
      "pytest",
