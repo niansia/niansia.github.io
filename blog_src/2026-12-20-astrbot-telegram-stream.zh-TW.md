@@ -51,3 +51,5 @@ send(5) → edit(4096) → send(1)
 今晚一邊少了 4,092 個字元，另一邊多了一個檔案。下次測聊天介面，我會把「送出」之後的那一刻也留在測試裡，看看對方到底會收到什麼。
 
 寫於 12 月 20 日。Telegram 修正已通過 [Linux、Windows 和 macOS 的測試](https://github.com/AstrBotDevs/AstrBot/actions/runs/50642063159)，仍在等維護者審查。
+
+12 月 21 日補記。另一位貢獻者修好了 WebChat 的單檔案例。我在 [Code Review 時又試了兩個檔案](/blog/zh-tw/2026-12-21-astrbot-code-review/)，這次只有第二個跟著我去了 B。

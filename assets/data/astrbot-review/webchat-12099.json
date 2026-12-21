@@ -1,0 +1,123 @@
+{
+  "pr": "AstrBotDevs/AstrBot#12099",
+  "commit": "f8cb7cb78dce2688ee0b48ef5a87afb20feeac0d",
+  "environment": "Windows, Chrome, local PR frontend and simulated API. No backend or real uploads.",
+  "files": "Both files in the batch case were selected together in A. Session C is the first saved session in the other two tests.",
+  "chrome": "159.0.8154.108",
+  "results": [
+    {
+      "mode": "one",
+      "uploads": [
+        "A.txt"
+      ],
+      "visible": [],
+      "restored": [
+        "A.txt"
+      ],
+      "posts": [
+        {
+          "session_id": "B",
+          "message": [
+            {
+              "type": "plain",
+              "text": "Only B"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "mode": "batch",
+      "uploads": [
+        "A.txt",
+        "B.txt"
+      ],
+      "visible": [
+        "B.txt"
+      ],
+      "restored": [
+        "A.txt"
+      ],
+      "posts": [
+        {
+          "session_id": "B",
+          "message": [
+            {
+              "type": "plain",
+              "text": "Only B"
+            },
+            {
+              "type": "file",
+              "attachment_id": "upload-B",
+              "filename": "B.txt"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "mode": "batch-no-switch",
+      "uploads": [
+        "A.txt",
+        "B.txt"
+      ],
+      "visible": [
+        "A.txt",
+        "B.txt"
+      ],
+      "errors": []
+    },
+    {
+      "mode": "A-first",
+      "uploads": [
+        "A.txt",
+        "B.txt"
+      ],
+      "blank": [
+        "B.txt"
+      ],
+      "saved": [
+        "A.txt"
+      ],
+      "posts": [
+        {
+          "session_id": "C",
+          "message": [
+            {
+              "type": "plain",
+              "text": "Create C"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "mode": "B-first",
+      "uploads": [
+        "A.txt",
+        "B.txt"
+      ],
+      "blank": [
+        "A.txt"
+      ],
+      "saved": [
+        "B.txt"
+      ],
+      "posts": [
+        {
+          "session_id": "C",
+          "message": [
+            {
+              "type": "plain",
+              "text": "Create C"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

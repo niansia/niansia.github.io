@@ -51,3 +51,5 @@ I used Playwright to mock the backend and let the upload finish on either side o
 One reply lost 4,092 characters. The other picked up an extra file. The next time I test a chat box, I'm keeping the test running a little longer after I hit Send, just to see exactly what goes out.
 
 As of December 20, the Telegram patch has passed [CI on Linux, Windows and macOS](https://github.com/AstrBotDevs/AstrBot/actions/runs/50642063159) and is awaiting maintainer review.
+
+December 21 update. Another contributor's WebChat patch fixed the single-file case. [During review I tried selecting two files](/blog/en/2026-12-21-astrbot-code-review/). This time only the second followed me to B.

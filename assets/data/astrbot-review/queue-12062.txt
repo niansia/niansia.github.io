@@ -1,0 +1,50 @@
+AstrBot #12062 - AgentSession.run_turn
+Windows, CPython 3.13.13, Pydantic 2.14.4
+
+Versions of astrbot/core/agent/runtime.py
+  7b3133f   master at the time of the check. This file is identical to
+            the one in the PR's parent, 65c00a7 (Git blob 7e2e0c5).
+  d5e37db   PR head
+  guarded   Local in-memory variant of d5e37db. Move the pending count,
+            idle adjustment and limit check under the existing None guard.
+
+Method
+  Start each burst with a fresh idle AgentSession and an in-memory
+  execute_turn. Make N calls to run_turn before the first task starts.
+  Omit max_pending_turns for the None rows.
+  Count reads of pending_turn_count and iterations over the session's
+  _turns set. One set_scans unit is one iteration over the set.
+  turn_visits is the number of entries visited across those iterations.
+  Record counts before allowing the tasks to run. Check that accepted
+  turns execute in FIFO order and complete.
+
+  For both d5e37db and guarded, limit 1 admits calls 1 and 2, then
+  raises QueueFull on call 3. Limit 2 admits calls 1 through 3, then
+  raises QueueFull on call 4.
+
+  These are operation counts for an idle burst. This check does not
+  measure elapsed time or exercise cancellations.
+
+Output
+Windows 3.13.13
+Only run_turn admission counted. No yielding before snapshot. FIFO completion verified afterwards.
+version     limit    calls   admitted  count_reads  set_scans  turn_visits
+7b3133f    None         1          1            0          0            0
+7b3133f    None        10         10            0          0            0
+7b3133f    None       100        100            0          0            0
+7b3133f    None      1000       1000            0          0            0
+7b3133f    1            3          1            3          3            2
+7b3133f    2            4          2            4          4            5
+d5e37db    None         1          1            1          1            0
+d5e37db    None        10         10           10         10           45
+d5e37db    None       100        100          100        100         4950
+d5e37db    None      1000       1000         1000       1000       499500
+d5e37db    1            3          2            3          3            3
+d5e37db    2            4          3            4          4            6
+guarded    None         1          1            0          0            0
+guarded    None        10         10            0          0            0
+guarded    None       100        100            0          0            0
+guarded    None      1000       1000            0          0            0
+guarded    1            3          2            3          3            3
+guarded    2            4          3            4          4            6
+PASS. Guarded is a local in-memory control only. Counts, not latency.

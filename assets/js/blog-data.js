@@ -3,6 +3,23 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-21-astrbot-code-review",
+    "type": "post",
+    "title": "Two AstrBot code reviews, one stray file and 499,500 visits",
+    "description": "I picked two files in chat A. The second went out with a message in B. In another pull request, I counted how much work AstrBot did to enforce a queue limit I had left unset.",
+    "date": "2026-12-21",
+    "minutes": 4,
+    "tags": [
+     "Open source",
+     "AstrBot",
+     "Code Review",
+     "Testing",
+     "Python"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-21-astrbot-code-review/"
+   },
+   {
     "slug": "2026-12-21-sqlfluff-sqlite-explain",
     "type": "post",
     "title": "SQLite gave me seven rows. SQLFluff stopped at column one.",
@@ -439,6 +456,23 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-21-astrbot-code-review",
+    "type": "post",
+    "title": "兩次 AstrBot Code Review，從第二個附件到 499,500 次走訪",
+    "description": "我在對話 A 一次選了兩個檔案，第二個卻跟著 B 的訊息送出去。另一個 PR 裡，光是問「有幾個任務在等」，程式就把同一批任務數了好幾遍。",
+    "date": "2026-12-21",
+    "minutes": 2,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Code Review",
+     "軟體測試",
+     "Python"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-21-astrbot-code-review/"
+   },
+   {
     "slug": "2026-12-21-sqlfluff-sqlite-explain",
     "type": "post",
     "title": "SQLite 回了七列，SQLFluff 卻說第一個字就錯了",
@@ -874,6 +908,23 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-21-astrbot-code-review",
+    "type": "post",
+    "title": "两次 AstrBot Code Review，从第二个附件到 499,500 次走访",
+    "description": "我在对话 A 一次选了两个文件，第二个却跟着 B 的消息送出去。另一个 PR 里，光是问「有几个任务在等」，程序就把同一批任务数了好几遍。",
+    "date": "2026-12-21",
+    "minutes": 2,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Code Review",
+     "软件测试",
+     "Python"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-21-astrbot-code-review/"
+   },
    {
     "slug": "2026-12-21-sqlfluff-sqlite-explain",
     "type": "post",
