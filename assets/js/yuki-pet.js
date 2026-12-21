@@ -59,11 +59,12 @@
     lastCare = stamp;
     if (tucked || !minutes) return;
     const resting = asleep || S.out.exhausted;
-    S.food = clamp(S.food - minutes * (resting ? .6 : 1.2), 0, 100);
+    // A regular fish (+35) covers just under five waking hours.
+    S.food = clamp(S.food - minutes * (resting ? .06 : .12), 0, 100);
     const rest = S.out.exhausted ? 15 : 9;
     S.energy = clamp(S.energy + minutes * (resting ? rest : busy === 'lie' ? 4 : away ? 1.5 : -.6), 0, 100);
     const lonely = away ? minutes : clamp((stamp - lastInteract - 120000) / 60000, 0, minutes);
-    S.mood = clamp(S.mood - (resting ? 0 : lonely * .8) - (S.out.starving ? minutes * 1.2 : 0), 0, 100);
+    S.mood = clamp(S.mood - (resting ? 0 : lonely * .08) - (S.out.starving ? minutes * .12 : 0), 0, 100);
   }
   /* A need at 0 is a state, not just a number (see "empty needs" below). The flags persist with the needs and each one
      ends only after the need has climbed back a little, so a state cannot flicker on and off. */
