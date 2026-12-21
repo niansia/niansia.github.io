@@ -75,3 +75,31 @@ Now I'm happy to see `3 passed`. If the cache ever hands the second case an inte
 As of December 20, my first pull request to pytest is open for review.
 
 **Later that evening** — [A maintainer confirmed the bug](https://github.com/pytest-dev/pytest/issues/15663#issuecomment-7873792750) and pointed out a case I'd missed. What if each value sits inside a tuple? I tried `(1,)` and `(True,)`. The second case got `(1,)` again. Both outer types are tuples, so the check in this patch can't tell them apart. I [asked in the original thread](https://github.com/pytest-dev/pytest/issues/15663#issuecomment-7887182592) whether that deserves a separate issue.
+
+## December 21 update — Giving the two cases names
+
+[Ronny suggested a small experiment](https://github.com/pytest-dev/pytest/issues/15663#issuecomment-7892694380) and mentioned that he takes care to give his tests IDs. Would naming the two cases `int` and `bool` help keep their values apart?
+
+```python
+import pytest
+
+
+@pytest.mark.parametrize(
+    "value", [(1,), (True,)], ids=["int", "bool"], scope="module"
+)
+def test_value(value, request):
+    expected = request.node.callspec.params["value"]
+    print("collected", repr(expected), "received", repr(value))
+    assert type(value[0]) is type(expected[0])
+```
+
+Each run had one failure. Here are the two failing lines, first in the order above, then with both the values and their IDs reversed.
+
+```text
+test_value[bool] collected (True,) received (1,)
+test_value[int]  collected (1,)    received (True,)
+```
+
+The second case got the first case's value both times. The IDs made it easy to see which case failed. They didn't change the cache lookup. Dropping `scope="module"` let both cases pass in either order.
+
+The tuples behaved the same way on pytest 9.2.0 and [the branch for #15665](https://github.com/pytest-dev/pytest/commit/615f2487a15b2aad02b0eb7fe76361e363fb4a8c). The patch does keep `1` and `True` apart when passed directly. But [an earlier issue](https://github.com/pytest-dev/pytest/issues/8281#issuecomment-5046122086) makes a good case for sharing a fixture between two separately created `(1, 2)` tuples. What should count as “the same” if we want to keep that behavior and still tell `(1,)` from `(True,)`? That question is still open.

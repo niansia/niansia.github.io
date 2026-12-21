@@ -75,3 +75,31 @@ def test_value(value, expected_type):
 寫於 12 月 20 日。這是我第一次向 pytest 送出 PR，仍在等審查。
 
 **當晚補記**　[維護者確認了這個問題](https://github.com/pytest-dev/pytest/issues/15663#issuecomment-7873792750)，還提到一個很容易漏掉的例子。把整數和布林值各放進一個 tuple 裡會怎樣？我試了 `(1,)` 和 `(True,)`，第二筆果然又拿到了 `(1,)`。兩個參數的外層型別都是 tuple，這次的修正分不開它們。我在[原討論裡追問](https://github.com/pytest-dev/pytest/issues/15663#issuecomment-7887182592)，這個例子是否值得另開一題。
+
+## 12 月 21 日，替兩筆測試取個名字
+
+[Ronny 建議做個小實驗](https://github.com/pytest-dev/pytest/issues/15663#issuecomment-7892694380)，也提到他平常會仔細指定測試 ID。那就把這兩筆分別叫做 `int` 和 `bool`，看看名字不同，拿到的值會不會也不同。
+
+```python
+import pytest
+
+
+@pytest.mark.parametrize(
+    "value", [(1,), (True,)], ids=["int", "bool"], scope="module"
+)
+def test_value(value, request):
+    expected = request.node.callspec.params["value"]
+    print("collected", repr(expected), "received", repr(value))
+    assert type(value[0]) is type(expected[0])
+```
+
+把參數和對應的 ID 一起反過來跑，兩次各有一筆失敗。把失敗的那一行排在一起看就很清楚了。
+
+```text
+test_value[bool] collected (True,) received (1,)
+test_value[int]  collected (1,)    received (True,)
+```
+
+兩次都是第二筆拿到了第一筆的值。指定 ID 讓人一眼看出是哪筆測試，卻沒改變快取的判斷。拿掉 `scope="module"`，兩種順序就都通過了。
+
+這組對照在 pytest 9.2.0 和 [#15665 的分支](https://github.com/pytest-dev/pytest/commit/615f2487a15b2aad02b0eb7fe76361e363fb4a8c) 上結果相同。直接傳 `1` 和 `True` 時，修正後已經分得開。可是[有人正需要兩個分別建立的 `(1, 2)` 共用同一份 fixture](https://github.com/pytest-dev/pytest/issues/8281#issuecomment-5046122086)。要分開 `(1,)` 和 `(True,)`，又保留前一種用法，該怎麼定義「相同」？這個問題還留在討論裡。

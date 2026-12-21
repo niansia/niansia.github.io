@@ -3,7 +3,7 @@ type: post
 title: SQLite gave me seven rows. SQLFluff stopped at column one.
 date: 2026-12-21
 rss_time: 00:08:00+08:00
-description: PRAGMA user_version parsed on its own. So did EXPLAIN SELECT 1. My first pull request to SQLFluff started with a puzzle about putting the two together.
+description: PRAGMA user_version parsed on its own. So did EXPLAIN SELECT 1. Putting the two together led to my first merged pull request in SQLFluff.
 tags: [Open source, SQLFluff, SQLite, Python, Testing]
 ---
 
@@ -63,4 +63,18 @@ explain_statement
 
 The indentation tells me the parser recognized the operation inside each statement. If it had recognized the prefix and swallowed everything after it as a lump of text, a successful exit code alone wouldn't have told me.
 
-This was my [first pull request to SQLFluff](https://github.com/sqlfluff/sqlfluff/pull/9576). I used AI to help trace the grammar, write the patch and tests, and draft the explanation. I also [wrote up how I checked the two trees on Windows](https://github.com/sqlfluff/sqlfluff/pull/9576#issuecomment-7889936223). The 162 related tests passed on both Windows and Ubuntu. The PR is awaiting maintainer review as I write this.
+I used AI to help trace the grammar, write the patch and tests, and draft the explanation. I also [wrote up how I checked the two trees on Windows](https://github.com/sqlfluff/sqlfluff/pull/9576#issuecomment-7889936223). The 162 related tests passed on both Windows and Ubuntu.
+
+## December 21 update
+
+At 2:33 a.m. Taipei time, [vidigoat wrote “LGTM!”](https://github.com/sqlfluff/sqlfluff/pull/9576#pullrequestreview-6431812434). Nine minutes later, [#9576](https://github.com/sqlfluff/sqlfluff/pull/9576), my first pull request to SQLFluff, landed on `main`. [The issue closed](https://github.com/sqlfluff/sqlfluff/issues/9575#event-40039815325) a couple of seconds later.
+
+Both examples parsed on [the merged commit](https://github.com/sqlfluff/sqlfluff/commit/07b66c2cb968619be23a8e73b49ee3d4b437fe61). The second example is worth one more line of output.
+
+```text
+explain_statement
+    create_table_statement
+        select_statement
+```
+
+That last line is the query in `AS SELECT 1 AS id`. The parser that stopped at the first character can now see all the way down to the query inside the table definition.

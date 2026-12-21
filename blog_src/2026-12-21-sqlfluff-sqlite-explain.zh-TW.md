@@ -3,7 +3,7 @@ type: post
 title: SQLite 回了七列，SQLFluff 卻說第一個字就錯了
 date: 2026-12-21
 rss_time: 00:08:00+08:00
-description: PRAGMA user_version 單獨寫沒問題，EXPLAIN SELECT 1 也能過。把兩句各取一半，SQLFluff 卻讀不下去了。我第一次向 SQLFluff 送 PR，得從這兩句找線索。
+description: PRAGMA user_version 單獨寫沒問題，EXPLAIN SELECT 1 也能過。把兩句各取一半，SQLFluff 卻讀不下去了。我在 SQLFluff 的第一個 PR 修好了這個問題，已經合併了。
 tags: [開源貢獻, SQLFluff, SQLite, Python, 軟體測試]
 ---
 
@@ -63,4 +63,18 @@ explain_statement
 
 縮排告訴我，解析器把「讀版本號」和「建立資料表」分別放進了正確的位置。要是它只認得前面的 `EXPLAIN`，把後面當成一大段文字吞掉，光看程式成功結束還真看不出來。
 
-這是我第一次向 SQLFluff [送 PR](https://github.com/sqlfluff/sqlfluff/pull/9576)。我用 AI 協助查文法、修改程式、寫測試和整理說明，也在[討論裡](https://github.com/sqlfluff/sqlfluff/pull/9576#issuecomment-7889936223)寫下自己在 Windows 上怎麼核對這兩棵樹。相關的 162 項測試在 Windows 和 Ubuntu 都通過了。寫這篇時，PR 還在等維護者審查。
+我用 AI 協助查文法、修改程式、寫測試和整理說明，也在[討論裡](https://github.com/sqlfluff/sqlfluff/pull/9576#issuecomment-7889936223)寫下自己在 Windows 上怎麼核對這兩棵樹。相關的 162 項測試在 Windows 和 Ubuntu 都通過了。
+
+## 12 月 21 日補記
+
+凌晨 2:33，維護者 [vidigoat 留了一句「LGTM!」](https://github.com/sqlfluff/sqlfluff/pull/9576#pullrequestreview-6431812434)。九分鐘後，我第一次送給 SQLFluff 的 [PR #9576](https://github.com/sqlfluff/sqlfluff/pull/9576) 就合併進了 `main`，[原本的 Issue](https://github.com/sqlfluff/sqlfluff/issues/9575#event-40039815325) 也跟著關閉了。
+
+用[合併後的版本](https://github.com/sqlfluff/sqlfluff/commit/07b66c2cb968619be23a8e73b49ee3d4b437fe61)重跑，兩句都過了。第二句的輸出再往下看一行，還有一層縮排。
+
+```text
+explain_statement
+    create_table_statement
+        select_statement
+```
+
+最裡面那行就是 `AS SELECT 1 AS id` 裡的查詢。從第一個字就卡住，到連建表裡的查詢都讀得出來，這三行把差別說清楚了。
