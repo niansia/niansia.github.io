@@ -1,0 +1,88 @@
+AstrBotDevs/AstrBot PR #12125
+Windows 11 | Node 24.13.0 | Chrome 159
+Base 201d422 -> 33af87a7bb96d48fe257094e60bf1c368ebb5239
+
+Three added tests against 201d422
+✔ saving a profile uses the latest selection even when earlier loads finish last (240.2985ms)
+✔ validation for the previous profile cannot submit the current profile (39.2154ms)
+✖ a pending or failed menu refresh keeps the draft and the switch prompt (48.4204ms)
+✖ a menu refresh can rename a profile without reloading its edited form (47.4558ms)
+✖ only the current profile can retry a save after two-factor confirmation (29.4373ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 2
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2274.7377
+
+Updated ConfigPage | node --test tests/configProfileLoading.test.mjs
+✔ saving a profile uses the latest selection even when earlier loads finish last (302.9887ms)
+✔ validation for the previous profile cannot submit the current profile (44.2222ms)
+✔ a pending or failed menu refresh keeps the draft and the switch prompt (41.2406ms)
+✔ a menu refresh can rename a profile without reloading its edited form (37.4504ms)
+✔ only the current profile can retry a save after two-factor confirmation (49.6322ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2177.216
+
+Extra checks (local only)
+✔ older success does not enable saving while B is loading or after B fails (5.7692ms)
+✔ latest failure followed by stale success leaves save disabled (5.8287ms)
+✔ a failure from a previous selection leaves B intact with no error (1.7024ms)
+✔ list refresh updates the menu but does not undo a later selection (1.4767ms)
+✔ drawer switches A to B and back while a profile list request is pending (1.2491ms)
+✔ missing initially requested profile falls back to the first available profile (1.1245ms)
+✔ invalid form stays on A when save and switch was requested (1.0951ms)
+✔ late save from A does not mark edits in B as saved (1.3358ms)
+✔ failed save does not switch away from A or clear the edited draft (1.1989ms)
+✔ list failure leaves edited A available for saving (1.321ms)
+✔ newer refresh supersedes an old list failure on a loaded profile (1.0397ms)
+✔ deleting the active profile falls back to the available default (1.2107ms)
+✔ late A retry cannot end a new B confirmation in progress (1.2352ms)
+✔ reload of the same profile invalidates the old pending save (0.9873ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34.3965
+
+pnpm test
+ℹ tests 146
+ℹ suites 0
+ℹ pass 146
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13245.0414
+
+pnpm run i18n:check
+PASS
+
+pnpm run build
+✓ built in 2m 15s
+
+Chrome, local Dashboard with controlled API replies.
+The two 401 challenges in the confirmation case are expected.
+refresh
+{"during": {"selector": "Profile A", "values": ["/bot-A", "[Draft A]"], "save": true}, "after": {"selector": "Renamed A", "values": ["/bot-A", "[Draft A]"], "save": true}, "prompted": true, "dirty": true, "puts": [], "api": ["GET /api/v1/config-profiles", "GET /api/v1/config-profiles/default", "GET /api/v1/config-profiles/A", "PATCH /api/v1/config-profiles/A", "GET /api/v1/config-profiles"], "errors": []}
+confirm
+{"cleared": true, "puts": [{"path": "/api/v1/config-profiles/A", "hasConfirmation": false}, {"path": "/api/v1/config-profiles/B", "hasConfirmation": false}, {"path": "/api/v1/config-profiles/B", "hasConfirmation": true}], "errors": [], "after": {"selector": "Profile B", "values": ["/bot-B", "[Bot B]"], "save": true}}
+switch
+{"initial": {"selector": "默认配置文件", "values": ["/bot-default", "[Bot default]"], "save": true}, "first": {"selector": "Profile B", "values": ["/bot-B", "[Bot B]"], "save": true}, "last": {"selector": "Profile B", "values": ["/bot-B", "[Bot B]"], "save": true}, "puts": [{"method": "PUT", "path": "/api/v1/config-profiles/B", "body": {"agent": {"runtime": "astrbot"}, "wake_prefix": ["/bot-B"], "platform_settings": {"reply_prefix": "[Bot B]"}}}], "api": ["GET /api/v1/config-profiles", "GET /api/v1/config-profiles/default", "GET /api/v1/config-profiles/A", "GET /api/v1/config-profiles/B", "PUT /api/v1/config-profiles/B"], "errors": []}
+
+GitHub Actions | 33af87a
+Tests https://github.com/AstrBotDevs/AstrBot/actions/runs/50821393840  success
+CodeQL https://github.com/AstrBotDevs/AstrBot/actions/runs/50821393902  success
+AstrBot Dashboard CI https://github.com/AstrBotDevs/AstrBot/actions/runs/50821393989/job/156844743528  success
+146 passed, 0 failed, including all five tests in configProfileLoading.test.mjs.

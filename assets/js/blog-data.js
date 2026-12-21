@@ -3,6 +3,22 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-21-astrbot-config-switch",
+    "type": "post",
+    "title": "AstrBot saved A’s settings to profile B and returned HTTP 200",
+    "description": "I selected B and clicked Save without typing a thing. When I read the file back, B’s wake word was /bot-A. Switching back to B a second time exposed a flaw in the obvious fix.",
+    "date": "2026-12-21",
+    "minutes": 3,
+    "tags": [
+     "Open source",
+     "AstrBot",
+     "Vue",
+     "Testing"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-21-astrbot-config-switch/"
+   },
+   {
     "slug": "2026-12-21-astrbot-code-review",
     "type": "post",
     "title": "Two AstrBot code reviews, one stray file and 499,500 visits",
@@ -456,6 +472,22 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-21-astrbot-config-switch",
+    "type": "post",
+    "title": "AstrBot 回了 HTTP 200，B 的設定檔裡卻寫著 A 的喚醒詞",
+    "description": "我在 AstrBot 選了 B，一個字都沒改就按儲存。重新讀取 B 的設定檔，喚醒詞變成了 /bot-A。再試一次 B → A → B，連剛打的字都可能被舊資料蓋掉。",
+    "date": "2026-12-21",
+    "minutes": 2,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Vue",
+     "軟體測試"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-21-astrbot-config-switch/"
+   },
+   {
     "slug": "2026-12-21-astrbot-code-review",
     "type": "post",
     "title": "兩次 AstrBot Code Review，從第二個附件到 499,500 次走訪",
@@ -908,6 +940,22 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-21-astrbot-config-switch",
+    "type": "post",
+    "title": "AstrBot 回了 HTTP 200，B 的设置档里却写着 A 的唤醒词",
+    "description": "我在 AstrBot 选了 B，一个字都没改就按保存。重新读取 B 的设置档，唤醒词变成了 /bot-A。再试一次 B → A → B，连刚打的字都可能被旧数据盖掉。",
+    "date": "2026-12-21",
+    "minutes": 2,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Vue",
+     "软件测试"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-21-astrbot-config-switch/"
+   },
    {
     "slug": "2026-12-21-astrbot-code-review",
     "type": "post",

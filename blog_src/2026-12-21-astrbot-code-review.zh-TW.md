@@ -72,4 +72,6 @@ tags: [開源貢獻, AstrBot, Code Review, 軟體測試, Python]
 
 寫完[第二份 Review](https://github.com/AstrBotDevs/AstrBot/pull/12062#pullrequestreview-6433985896)，我想把一個步驟留給下次測試。先別急著等第一件事做完。趁檔案還在上傳，切一次對話。趁第一個任務還沒開始，再送一個進來。
 
-寫於 12 月 21 日。兩份審查意見都已送出，還在等作者回覆。
+12 月 21 日上午，兩份審查意見都已送出，還在等作者回覆。
+
+晚上我把同一招用在 AstrBot 的設定頁。趁 A 還沒載入就切到 B，按下儲存，結果[在 B 的設定檔裡讀到了 A 的喚醒詞](/blog/zh-tw/2026-12-21-astrbot-config-switch/)。

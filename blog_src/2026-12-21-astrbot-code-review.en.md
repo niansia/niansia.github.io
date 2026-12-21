@@ -72,4 +72,6 @@ Locally I moved the count and the idle adjustment inside `if max_pending_turns i
 
 After [the second review](https://github.com/AstrBotDevs/AstrBot/pull/12062#pullrequestreview-6433985896), there's one step I want to keep for next time. Leave the first operation unfinished. Switch chats while the file is still uploading. Submit another turn before the first one gets a chance to run.
 
-As of December 21, I've submitted both reviews and am waiting to hear back from the authors.
+I submitted both reviews on the morning of December 21 and was waiting to hear back from the authors.
+
+That evening I tried the same thing on AstrBot’s settings page. I switched to B before A finished loading, clicked Save and [read A’s wake word back from B’s file](/blog/en/2026-12-21-astrbot-config-switch/).

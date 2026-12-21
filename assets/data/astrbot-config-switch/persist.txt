@@ -1,0 +1,6 @@
+Unmodified browser PUT payloads via in-process FastAPI, synthetic profiles A/B.
+Real ConfigProfileService.update_profile, JSON file and AstrBotConfig reload.
+Stubbed dashboard identity, lifecycle and connectivity. No external services.
+before: PUT /api/v1/config-profiles/B HTTP 200 | B on disk (['/bot-B'], '[Bot B]') -> (['/bot-A'], '[Bot A]') | A unchanged
+after: PUT /api/v1/config-profiles/B HTTP 200 | B on disk (['/bot-B'], '[Bot B]') -> (['/bot-B'], '[Bot B]') | A unchanged
+PASS: B took A's prefixes before the fix and retained its own after.
