@@ -3,6 +3,23 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-22-astrbot-pnpm-windows",
+    "type": "post",
+    "title": "I had pnpm installed. Why couldn’t Python find it?",
+    "description": "I reproduced a Windows command lookup failure while reviewing an AstrBot packaging change. The author asked what would happen if I tried the old command, npm.",
+    "date": "2026-12-22",
+    "minutes": 2,
+    "tags": [
+     "Open source",
+     "AstrBot",
+     "Code Review",
+     "Windows",
+     "Python"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-22-astrbot-pnpm-windows/"
+   },
+   {
     "slug": "2026-12-21-astrbot-config-switch",
     "type": "post",
     "title": "AstrBot saved A’s settings to profile B and returned HTTP 200",
@@ -472,6 +489,23 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-22-astrbot-pnpm-windows",
+    "type": "post",
+    "title": "pnpm 明明裝好了，Python 怎麼還說找不到檔案？",
+    "description": "我在 Windows 上重現了 AstrBot 打包時可能碰到的 WinError 2。送出 Code Review 後，作者問我，換回原本的 npm 會怎樣？",
+    "date": "2026-12-22",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Code Review",
+     "Windows",
+     "Python"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-22-astrbot-pnpm-windows/"
+   },
+   {
     "slug": "2026-12-21-astrbot-config-switch",
     "type": "post",
     "title": "AstrBot 回了 HTTP 200，B 的設定檔裡卻寫著 A 的喚醒詞",
@@ -940,6 +974,23 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-22-astrbot-pnpm-windows",
+    "type": "post",
+    "title": "pnpm 明明装好了，Python 怎么还说找不到文件？",
+    "description": "我在 Windows 上重现了 AstrBot 打包时可能碰到的 WinError 2。送出 Code Review 后，作者问我，换回原本的 npm 会怎样？",
+    "date": "2026-12-22",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Code Review",
+     "Windows",
+     "Python"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-22-astrbot-pnpm-windows/"
+   },
    {
     "slug": "2026-12-21-astrbot-config-switch",
     "type": "post",

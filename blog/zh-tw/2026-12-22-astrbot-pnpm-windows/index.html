@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pnpm 明明裝好了，Python 怎麼還說找不到檔案？ · Niansia</title>
+<meta name="description" content="我在 Windows 上重現了 AstrBot 打包時可能碰到的 WinError 2。送出 Code Review 後，作者問我，換回原本的 npm 會怎樣？">
+<link rel="canonical" href="https://niansia.com/blog/zh-tw/2026-12-22-astrbot-pnpm-windows/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-22-astrbot-pnpm-windows/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-22-astrbot-pnpm-windows/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-22-astrbot-pnpm-windows/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-22-astrbot-pnpm-windows/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="pnpm 明明裝好了，Python 怎麼還說找不到檔案？ · Niansia"><meta property="og:description" content="我在 Windows 上重現了 AstrBot 打包時可能碰到的 WinError 2。送出 Code Review 後，作者問我，換回原本的 npm 會怎樣？">
+<meta property="og:url" content="https://niansia.com/blog/zh-tw/2026-12-22-astrbot-pnpm-windows/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-22-astrbot-pnpm-windows-zh-tw.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-22-astrbot-pnpm-windows-zh-tw.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-tw/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "pnpm 明明裝好了，Python 怎麼還說找不到檔案？", "description": "我在 Windows 上重現了 AstrBot 打包時可能碰到的 WinError 2。送出 Code Review 後，作者問我，換回原本的 npm 會怎樣？", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "zh-Hant", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-tw/2026-12-22-astrbot-pnpm-windows/", "keywords": "開源貢獻, AstrBot, Code Review, Windows, Python"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-tw/" title="回到 Niansia 的個人網站" aria-label="回到 Niansia 的個人網站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-tw/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-22-astrbot-pnpm-windows/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-22-astrbot-pnpm-windows/" aria-current="page" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-22-astrbot-pnpm-windows/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">隨筆</p><h1>pnpm 明明裝好了，Python 怎麼還說找不到檔案？</h1><p class="lede">我在 Windows 上重現了 AstrBot 打包時可能碰到的 WinError 2。送出 Code Review 後，作者問我，換回原本的 npm 會怎樣？</p><div class="meta"><time datetime="2026-12-22">2026-12-22</time><span>1 分鐘閱讀</span><span class="tag">開源貢獻</span><span class="tag">AstrBot</span><span class="tag">Code Review</span><span class="tag">Windows</span><span class="tag">Python</span></div><article><p>「<a href="https://github.com/AstrBotDevs/AstrBot/pull/12126#issuecomment-7949665578" rel="noopener noreferrer">方便试一下npm有这个问题吗</a>」</p>
+<p>這是我送出 AstrBot <a href="https://github.com/AstrBotDevs/AstrBot/pull/12126#pullrequestreview-6458292657" rel="noopener noreferrer">PR #12126 的 Code Review</a> 後，作者回我的問題。原本我只測了這次要換上的 pnpm，倒是沒試過把前面那個 p 拿掉。</p>
+<h2>連版本號都印不出來</h2>
+<p>這支 PR 要把打包流程裡的 npm 換成 pnpm。設定 <code>ASTRBOT_BUILD_DASHBOARD=1</code> 後，<a href="https://github.com/AstrBotDevs/AstrBot/blob/f2a2a5b54c5bfabd97a525d9b72bd973d9571dc8/scripts/hatch_build.py#L47-L62" rel="noopener noreferrer">打包腳本</a> 會在需要時安裝前端依賴，再執行 <code>pnpm run build</code>。兩個地方都直接把 <code>"pnpm"</code> 交給 Python 的 <code>subprocess.run</code>。</p>
+<p>我的電腦已經裝了 pnpm。我開了一個空的暫存資料夾當作 <code>dashboard</code>，把安裝和建置都換成 <code>--version</code>，先看 Python 能不能啟動它。</p>
+<pre><code class="language-python">import shutil
+import subprocess
+
+subprocess.run(["pnpm", "--version"])  # FileNotFoundError: [WinError 2]
+</code></pre>
+<p>換掉第一個參數，版本號就出來了。</p>
+<pre><code class="language-python">subprocess.run([shutil.which("pnpm"), "--version"])  # 11.25.0
+</code></pre>
+<p>在我這台 Windows 11 上，<code>shutil.which("pnpm")</code> 從 <code>PATH</code> 找到的是 <code>pnpm.CMD</code> 的完整路徑。我在 Review 裡附了<a href="https://github.com/user-attachments/files/36708543/verification.txt" rel="noopener noreferrer">當時的測試輸出</a>，建議沿用 <a href="https://github.com/AstrBotDevs/AstrBot/pull/12128" rel="noopener noreferrer">#12128</a> 的做法，先找一次路徑，安裝和建置都用它。</p>
+<h2>拿掉那個 p 呢？</h2>
+<p>看到作者的問題後，我用同一個 Python 3.13.13、同一個工作目錄，把兩個工具各跑了兩次。</p>
+<table>
+<thead>
+<tr>
+<th>指令</th>
+<th>直接傳指令名稱</th>
+<th>傳入 <code>shutil.which()</code> 找到的完整路徑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pnpm --version</code></td>
+<td><code>WinError 2</code></td>
+<td><code>pnpm.CMD</code> 印出 <code>11.25.0</code></td>
+</tr>
+<tr>
+<td><code>npm --version</code></td>
+<td><code>WinError 2</code></td>
+<td><code>npm.CMD</code> 印出 <code>10.9.8</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>在我這台電腦上，換回 npm 也一樣。</strong> <a href="https://github.com/AstrBotDevs/AstrBot/blob/a40a715924592903f4e605b84cdbc590d7456491/scripts/hatch_build.py#L47-L62" rel="noopener noreferrer">原本的程式</a> 直接呼叫 <code>"npm"</code> 就可能遇到這個問題。還好作者多問了這一句，讓我補上了舊版的對照。</p>
+<p><a href="/assets/data/astrbot-review/windows-cli-12126.txt">完整腳本和輸出</a>只驗證了這台機器上的命令查找與啟動。這次沒有安裝依賴、建置前端或打包 AstrBot。</p>
+<p>12 月 22 日晚間，<a href="https://github.com/AstrBotDevs/AstrBot/blob/f5c9a0fa9b221dd1b458b769d0735b1931079b5b/scripts/hatch_build.py#L47-L72" rel="noopener noreferrer">#12126 的最後一版</a> 已經先檢查能否找到 pnpm，再把完整路徑用在兩處。這支 PR 後來關閉了，沒有合併。</p>
+<p>前一天我還寫了<a href="/blog/zh-tw/2026-12-21-astrbot-code-review/">另外兩次 AstrBot Code Review，從第二個附件到 499,500 次走訪</a>。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提問，在這裡回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提問 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-tw/2026-12-21-astrbot-config-switch/"><span class="type post">隨筆</span><b>AstrBot 回了 HTTP 200，B 的設定檔裡卻寫著 A 的喚醒詞</b><small>我選了 B，一個字都沒改就按儲存。重新讀取 B，喚醒詞卻變成了 /bot-A。12 月 22 日，AstrBot 合併了這個修正。我又試了在儲存途中繼續打字。</small></a><a class="card" href="/blog/zh-tw/2026-12-21-astrbot-code-review/"><span class="type post">隨筆</span><b>兩次 AstrBot Code Review，從第二個附件到 499,500 次走訪</b><small>我在對話 A 一次選了兩個檔案，第二個卻跟著 B 的訊息送出去。另一個 PR 裡，光是問「有幾個任務在等」，程式就把同一批任務數了好幾遍。</small></a><a class="card" href="/blog/zh-tw/2026-12-21-sqlfluff-sqlite-explain/"><span class="type post">隨筆</span><b>SQLite 回了七列，SQLFluff 卻說第一個字就錯了</b><small>PRAGMA user_version 單獨寫沒問題，EXPLAIN SELECT 1 也能過。把兩句各取一半，SQLFluff 卻讀不下去了。我在 SQLFluff 的第一個 PR 修好了這個問題，已經合併了。</small></a><div class="btns"><a class="btn" href="/blog/zh-tw/">全部文章</a><a class="btn primary" href="/zh-tw/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 製作"><a class="an-face" href="/zh-tw/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 製作</b><small>陽明交大資工碩士生，研究 AI 安全、電腦視覺與視覺語言模型。</small></div><a class="btn primary an-go" href="/zh-tw/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有問題或想法？寫信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-tw/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在線 · <b data-stat="total">–</b> 次造訪</span></footer>
+</body>
+</html>

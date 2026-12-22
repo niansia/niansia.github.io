@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I had pnpm installed. Why couldn’t Python find it? · Niansia</title>
+<meta name="description" content="I reproduced a Windows command lookup failure while reviewing an AstrBot packaging change. The author asked what would happen if I tried the old command, npm.">
+<link rel="canonical" href="https://niansia.com/blog/en/2026-12-22-astrbot-pnpm-windows/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-22-astrbot-pnpm-windows/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-22-astrbot-pnpm-windows/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-22-astrbot-pnpm-windows/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-22-astrbot-pnpm-windows/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="I had pnpm installed. Why couldn’t Python find it? · Niansia"><meta property="og:description" content="I reproduced a Windows command lookup failure while reviewing an AstrBot packaging change. The author asked what would happen if I tried the old command, npm.">
+<meta property="og:url" content="https://niansia.com/blog/en/2026-12-22-astrbot-pnpm-windows/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-22-astrbot-pnpm-windows-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-22-astrbot-pnpm-windows-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "I had pnpm installed. Why couldn’t Python find it?", "description": "I reproduced a Windows command lookup failure while reviewing an AstrBot packaging change. The author asked what would happen if I tried the old command, npm.", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2026-12-22-astrbot-pnpm-windows/", "keywords": "Open source, AstrBot, Code Review, Windows, Python"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-22-astrbot-pnpm-windows/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-22-astrbot-pnpm-windows/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-22-astrbot-pnpm-windows/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>I had pnpm installed. Why couldn’t Python find it?</h1><p class="lede">I reproduced a Windows command lookup failure while reviewing an AstrBot packaging change. The author asked what would happen if I tried the old command, npm.</p><div class="meta"><time datetime="2026-12-22">2026-12-22</time><span>2 min read</span><span class="tag">Open source</span><span class="tag">AstrBot</span><span class="tag">Code Review</span><span class="tag">Windows</span><span class="tag">Python</span></div><article><p>“<a href="https://github.com/AstrBotDevs/AstrBot/pull/12126#issuecomment-7949665578" rel="noopener noreferrer">Could you try npm and see if it has the same problem?</a>”</p>
+<p>The author asked me that after <a href="https://github.com/AstrBotDevs/AstrBot/pull/12126#pullrequestreview-6458292657" rel="noopener noreferrer">my review of AstrBot PR #12126</a>. I’d tested pnpm, the tool the PR was switching to. I hadn’t tried dropping the first p.</p>
+<h2>I couldn’t even get a version number</h2>
+<p>With <code>ASTRBOT_BUILD_DASHBOARD=1</code>, the <a href="https://github.com/AstrBotDevs/AstrBot/blob/f2a2a5b54c5bfabd97a525d9b72bd973d9571dc8/scripts/hatch_build.py#L47-L62" rel="noopener noreferrer">packaging script</a> installs frontend dependencies if needed, then builds the dashboard. The proposed change passed <code>"pnpm"</code> directly to Python’s <code>subprocess.run</code> for both steps.</p>
+<p>I already had pnpm installed. I used an empty temporary directory as <code>dashboard</code> and replaced the install and build arguments with <code>--version</code> to see if Python could start the command at all.</p>
+<pre><code class="language-python">import shutil
+import subprocess
+
+subprocess.run(["pnpm", "--version"])  # FileNotFoundError: [WinError 2]
+</code></pre>
+<p>Changing the first argument got me a version number.</p>
+<pre><code class="language-python">subprocess.run([shutil.which("pnpm"), "--version"])  # 11.25.0
+</code></pre>
+<p>On my Windows 11 machine, <code>shutil.which("pnpm")</code> found the full path to <code>pnpm.CMD</code> on <code>PATH</code>. I attached <a href="https://github.com/user-attachments/files/36708543/verification.txt" rel="noopener noreferrer">the original output</a> to my review and suggested following <a href="https://github.com/AstrBotDevs/AstrBot/pull/12128" rel="noopener noreferrer">#12128</a> by looking up the path once and using it for both steps.</p>
+<h2>What happens if I drop the first p?</h2>
+<p>After the author’s question, I ran each tool twice with the same Python 3.13.13 interpreter and working directory.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Command name alone</th>
+<th>Full path from <code>shutil.which()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pnpm --version</code></td>
+<td><code>WinError 2</code></td>
+<td><code>pnpm.CMD</code> printed <code>11.25.0</code></td>
+</tr>
+<tr>
+<td><code>npm --version</code></td>
+<td><code>WinError 2</code></td>
+<td><code>npm.CMD</code> printed <code>10.9.8</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Switching back to npm gave me the same error.</strong> The <a href="https://github.com/AstrBotDevs/AstrBot/blob/a40a715924592903f4e605b84cdbc590d7456491/scripts/hatch_build.py#L47-L62" rel="noopener noreferrer">old script</a> already called <code>"npm"</code> directly. The author’s question gave me the comparison I’d missed in my review.</p>
+<p>The <a href="/assets/data/astrbot-review/windows-cli-12126.txt">full script and output</a> cover command lookup and startup on this machine. I didn’t install dependencies, build the dashboard or package AstrBot.</p>
+<p>By the evening of December 22, <a href="https://github.com/AstrBotDevs/AstrBot/blob/f5c9a0fa9b221dd1b458b769d0735b1931079b5b/scripts/hatch_build.py#L47-L72" rel="noopener noreferrer">the last revision of #12126</a> checked for pnpm and used the resolved path for both calls. The PR closed without merging.</p>
+<p>I wrote about <a href="/blog/en/2026-12-21-astrbot-code-review/">two other AstrBot reviews involving a stray file and 499,500 visits</a> the day before.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2026-12-21-astrbot-config-switch/"><span class="type post">Post</span><b>AstrBot saved A’s settings to profile B and returned HTTP 200</b><small>I clicked Save without typing a thing and B’s wake word changed to /bot-A. AstrBot merged the fix on December 22. Then I tried typing while the save was in flight.</small></a><a class="card" href="/blog/en/2026-12-21-astrbot-code-review/"><span class="type post">Post</span><b>Two AstrBot code reviews, one stray file and 499,500 visits</b><small>I picked two files in chat A. The second went out with a message in B. In another pull request, I counted how much work AstrBot did to enforce a queue limit I had left unset.</small></a><a class="card" href="/blog/en/2026-12-21-sqlfluff-sqlite-explain/"><span class="type post">Post</span><b>SQLite gave me seven rows. SQLFluff stopped at column one.</b><small>PRAGMA user_version parsed on its own. So did EXPLAIN SELECT 1. Putting the two together led to my first merged pull request in SQLFluff.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>

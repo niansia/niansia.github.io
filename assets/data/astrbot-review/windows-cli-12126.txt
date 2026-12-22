@@ -1,0 +1,46 @@
+AstrBot PR #12126 | Windows command lookup | 2026-12-22
+https://github.com/AstrBotDevs/AstrBot/pull/12126#pullrequestreview-6458292657
+Windows 11, Python 3.13.13, npm and pnpm on PATH.
+The review tested pnpm. This follow-up runs the same check for both tools.
+Only --version was run. No dependency installation, dashboard build or packaging.
+
+Output
+------
+Platform: win32 Python 3.13.13
+shutil.which('pnpm') basename: pnpm.CMD
+bare pnpm FileNotFoundError WinError 2
+which result exit 0 output 11.25.0
+shutil.which('npm') basename: npm.CMD
+bare npm FileNotFoundError WinError 2
+which result exit 0 output 10.9.8
+
+To reproduce, save the code below as check_cli.py and run python check_cli.py.
+Results depend on the launchers installed on PATH.
+
+"""Compare command lookup on Windows without installing or building anything."""
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+assert sys.platform == "win32"
+os.environ.update(COREPACK_ENABLE_NETWORK="0", COREPACK_ENABLE_PROJECT_SPEC="0",
+                  NO_UPDATE_NOTIFIER="1", npm_config_offline="true")
+print("Platform:", sys.platform, "Python", sys.version.split()[0])
+with tempfile.TemporaryDirectory() as root:
+    dashboard = Path(root, "dashboard")
+    dashboard.mkdir()
+    for tool in ("pnpm", "npm"):
+        path = shutil.which(tool)
+        assert path, f"{tool} must be on PATH"
+        print(f"shutil.which({tool!r}) basename:", Path(path).name)
+        for label, cmd in [("bare " + tool, tool), ("which result", path)]:
+            try:
+                result = subprocess.run([cmd, "--version"], cwd=dashboard,
+                                        capture_output=True, text=True, timeout=10)
+            except OSError as e:
+                print(label, type(e).__name__, "WinError", e.winerror)
+            else:
+                print(label, "exit", result.returncode, "output", result.stdout.strip())
