@@ -48,6 +48,8 @@
     santahat:    [.21, -.303, 9, .54]
   };
   const bare = [-.057, .05, -10, 1];
+  // The pieces from yuki-atelier.js bring their own measurements.
+  Object.assign(sockets, window.YukiAtelier?.sockets); Object.assign(contacts, window.YukiAtelier?.contacts);
 
   function fit(id, outfit, item, frame, anchor, cellWidth) {
     const n = parseInt(outfit,10) || 0;

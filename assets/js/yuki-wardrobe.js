@@ -36,9 +36,14 @@
       svg: '<svg viewBox="0 0 100 80"><path d="M14 64Q30 10 64 8q20 0 26 28-10-10-18-8 6 18 10 36z" fill="#e63946"/><rect x="8" y="58" width="84" height="16" rx="8" fill="#fff"/><circle cx="90" cy="38" r="9" fill="#fff"/></svg>'}
   };
 
+  const added = window.YukiAtelier;
+  Object.assign(A, added?.accessories);
+
   let outfits = [{id: 'hoodie', name: {en: 'Lilac hoodie', 'zh-TW': '紫色連帽外套', 'zh-CN': '紫色连帽外套'}, sheet: '/assets/lab/yuki/', thumb: 'heads.webp'}];
-  const ready = fetch('/assets/lab/yuki/outfits.json?v=5').then(r => r.ok ? r.json() : []).then(list => {
-    if (Array.isArray(list) && list.length) outfits = outfits.concat(list.filter(o => o.id !== 'hoodie'));
+  // variants.json: re-dyed looks that levels unlock (tools/build_yuki_variants.py). `base` names the outfit whose cut they share.
+  const listOf = url => fetch(url).then(r => r.ok ? r.json() : []).catch(() => []);
+  const ready = Promise.all([listOf('/assets/lab/yuki/outfits.json?v=5'), listOf('/assets/lab/yuki/variants.json?v=1')]).then(([list, variants]) => {
+    if (Array.isArray(list) && list.length) outfits = outfits.concat(list.filter(o => o.id !== 'hoodie'), Array.isArray(variants) ? variants : []);
     return outfits;
   }).catch(() => outfits);
 
@@ -61,7 +66,7 @@
     crown: {w: .52, ay: .92}, gradcap: {w: .78, rot: -10}, witchhat: {w: .95}, santahat: {w: .88}, bunnyears: {w: .82},
     flowercrown: {w: .92, ay: .7}, ribbon: {w: .42, dx: -.3, dy: .1, rot: -16},
     flower: {w: .3, dx: -.32, dy: .12}, heartclip: {w: .26, dx: -.32, dy: .1, rot: -12}, starpin: {w: .26, dx: -.32, dy: .1, rot: -10},
-    lily: {w: .4, dx: -.32, dy: .1}, lanternpin: {w: .24, dx: -.34, dy: .04}
+    lily: {w: .4, dx: -.32, dy: .1}, lanternpin: {w: .24, dx: -.34, dy: .04}, ...added?.catHead
   };
   const CAT_NECK = {
     bell: {w: .78, ax: .5, ay: .38, name: {en: 'Bell collar', 'zh-TW': '鈴鐺項圈', 'zh-CN': '铃铛项圈'},
@@ -101,7 +106,7 @@
     lily: ['lily', 'pearls'], flowercrown: ['flowercrown', 'lei'], headphones: ['', 'bandana'], sachet: ['', 'sachet'], starpin: ['starpin', 'bell'],
     bunnyears: ['bunnyears', 'bell'], gradcap: ['gradcap', 'bandana'], ribbon: ['ribbon', 'bowtie'], witchhat: ['witchhat', 'spooky'], santahat: ['santahat', 'scarf']};
   const cat = {
-    head: Object.fromEntries(Object.entries(CAT_HEAD).map(([id, o]) => [id, {ax: .5, ay: .9, ...A[id], ...o}])),
+    head: Object.fromEntries(Object.entries(CAT_HEAD).map(([id, o]) => [id, {ax: .5, ay: .9, ...A[id], ...(A[id] && added ? {svg: added.unique(A[id].svg)} : {}), ...o}])),
     neck: CAT_NECK, looks: CAT_LOOKS,
     festival: accessory => { const f = CAT_FESTIVAL[accessory]; return f ? {head: f[0], neck: f[1]} : null; }
   };

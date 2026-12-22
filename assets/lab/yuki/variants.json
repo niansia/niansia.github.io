@@ -1,0 +1,257 @@
+[
+ {
+  "id": "24-sakura-picnic",
+  "base": "17-summer-dress",
+  "level": 15,
+  "name": {
+   "en": "Cherry-petal dress",
+   "zh-TW": "櫻語洋裝",
+   "zh-CN": "樱语连衣裙"
+  },
+  "festival": [],
+  "hair": "long-waves-half-up",
+  "long": false,
+  "fabric": "#f6b4c8",
+  "sheet": "/assets/lab/yuki/outfits/24-sakura-picnic/",
+  "thumb": "thumb.webp",
+  "ratio": 0.482
+ },
+ {
+  "id": "25-caramel-maid",
+  "base": "10-cafe-maid",
+  "level": 20,
+  "name": {
+   "en": "Caramel café",
+   "zh-TW": "焦糖女僕裝",
+   "zh-CN": "焦糖女仆装"
+  },
+  "festival": [],
+  "hair": "bob",
+  "long": false,
+  "fabric": "#5d3623",
+  "sheet": "/assets/lab/yuki/outfits/25-caramel-maid/",
+  "thumb": "thumb.webp",
+  "ratio": 0.4932
+ },
+ {
+  "id": "26-rainy-researcher",
+  "base": "08-researcher",
+  "level": 25,
+  "name": {
+   "en": "Rainy-night lab coat",
+   "zh-TW": "雨夜研究袍",
+   "zh-CN": "雨夜研究袍"
+  },
+  "festival": [],
+  "hair": "bob",
+  "long": false,
+  "fabric": "#36477f",
+  "sheet": "/assets/lab/yuki/outfits/26-rainy-researcher/",
+  "thumb": "thumb.webp",
+  "ratio": 0.4955
+ },
+ {
+  "id": "27-goldfish-yukata",
+  "base": "05-yukata",
+  "level": 30,
+  "name": {
+   "en": "Fireworks yukata",
+   "zh-TW": "夏祭緋花浴衣",
+   "zh-CN": "夏祭绯花浴衣"
+  },
+  "festival": [],
+  "hair": "bob",
+  "long": true,
+  "fabric": "#223164",
+  "sheet": "/assets/lab/yuki/outfits/27-goldfish-yukata/",
+  "thumb": "thumb.webp",
+  "ratio": 0.4887
+ },
+ {
+  "id": "28-scarlet-witch",
+  "base": "14-halloween-witch",
+  "level": 35,
+  "name": {
+   "en": "Scarlet-moon witch",
+   "zh-TW": "緋月魔女",
+   "zh-CN": "绯月魔女"
+  },
+  "festival": [],
+  "hair": "low-twin-tails",
+  "long": false,
+  "fabric": "#6d1526",
+  "sheet": "/assets/lab/yuki/outfits/28-scarlet-witch/",
+  "thumb": "thumb.webp",
+  "ratio": 0.5
+ },
+ {
+  "id": "29-neon-engineer",
+  "base": "09-cyber-techwear",
+  "level": 40,
+  "name": {
+   "en": "Neon engineer",
+   "zh-TW": "霓虹工程師",
+   "zh-CN": "霓虹工程师"
+  },
+  "festival": [],
+  "hair": "bob",
+  "long": false,
+  "fabric": "#141d3b",
+  "sheet": "/assets/lab/yuki/outfits/29-neon-engineer/",
+  "thumb": "thumb.webp",
+  "ratio": 0.4865
+ },
+ {
+  "id": "30-aurora-hanfu",
+  "base": "06-midautumn-hanfu",
+  "level": 45,
+  "name": {
+   "en": "Aurora hanfu",
+   "zh-TW": "極光漢服",
+   "zh-CN": "极光汉服"
+  },
+  "festival": [],
+  "hair": "bob",
+  "long": true,
+  "fabric": "#d6eff2",
+  "sheet": "/assets/lab/yuki/outfits/30-aurora-hanfu/",
+  "thumb": "thumb.webp",
+  "ratio": 0.5135
+ },
+ {
+  "id": "31-starsea-gown",
+  "base": "04-wedding-dress",
+  "level": 50,
+  "name": {
+   "en": "Sea-of-stars gown",
+   "zh-TW": "星海禮服",
+   "zh-CN": "星海礼服"
+  },
+  "festival": [],
+  "hair": "bob",
+  "long": true,
+  "fabric": "#4a329c",
+  "sheet": "/assets/lab/yuki/outfits/31-starsea-gown/",
+  "thumb": "thumb.webp",
+  "ratio": 0.6441
+ },
+ {
+  "id": "32-detective",
+  "base": "08-researcher",
+  "level": 17,
+  "name": {
+   "en": "Great detective",
+   "zh-TW": "名偵探",
+   "zh-CN": "名侦探"
+  },
+  "festival": [],
+  "hair": "bob",
+  "long": false,
+  "fabric": "#cda474",
+  "sheet": "/assets/lab/yuki/outfits/32-detective/",
+  "thumb": "thumb.webp",
+  "ratio": 0.4955
+ },
+ {
+  "id": "33-tiger-onesie",
+  "base": "22-cat-pajamas",
+  "level": 22,
+  "name": {
+   "en": "Little tiger onesie",
+   "zh-TW": "小老虎連身裝",
+   "zh-CN": "小老虎连体装"
+  },
+  "festival": [],
+  "hair": "loose-long-hair",
+  "long": false,
+  "fabric": "#f0a03e",
+  "sheet": "/assets/lab/yuki/outfits/33-tiger-onesie/",
+  "thumb": "thumb.webp",
+  "ratio": 0.4865
+ },
+ {
+  "id": "34-shrine-maiden",
+  "base": "06-midautumn-hanfu",
+  "level": 28,
+  "name": {
+   "en": "Shrine maiden",
+   "zh-TW": "緋袴巫女",
+   "zh-CN": "绯袴巫女"
+  },
+  "festival": [],
+  "hair": "bob",
+  "long": true,
+  "fabric": "#fbf6f7",
+  "sheet": "/assets/lab/yuki/outfits/34-shrine-maiden/",
+  "thumb": "thumb.webp",
+  "ratio": 0.5135
+ },
+ {
+  "id": "35-phantom-thief",
+  "base": "08-researcher",
+  "level": 33,
+  "name": {
+   "en": "Phantom thief",
+   "zh-TW": "白夜怪盜",
+   "zh-CN": "白夜怪盗"
+  },
+  "festival": [],
+  "hair": "bob",
+  "long": false,
+  "fabric": "#eef1fa",
+  "sheet": "/assets/lab/yuki/outfits/35-phantom-thief/",
+  "thumb": "thumb.webp",
+  "ratio": 0.4955
+ },
+ {
+  "id": "36-night-racer",
+  "base": "09-cyber-techwear",
+  "level": 37,
+  "name": {
+   "en": "Glossy night racer",
+   "zh-TW": "亮面夜行賽車服",
+   "zh-CN": "亮面夜行赛车服"
+  },
+  "festival": [],
+  "hair": "bob",
+  "long": false,
+  "fabric": "#14161c",
+  "sheet": "/assets/lab/yuki/outfits/36-night-racer/",
+  "thumb": "thumb.webp",
+  "ratio": 0.4865
+ },
+ {
+  "id": "37-red-hood",
+  "base": "12-winter-coat",
+  "level": 43,
+  "name": {
+   "en": "Little red hood",
+   "zh-TW": "雪地小紅帽",
+   "zh-CN": "雪地小红帽"
+  },
+  "festival": [],
+  "hair": "bob",
+  "long": false,
+  "fabric": "#c52f38",
+  "sheet": "/assets/lab/yuki/outfits/37-red-hood/",
+  "thumb": "thumb.webp",
+  "ratio": 0.4932
+ },
+ {
+  "id": "38-star-pilot",
+  "base": "09-cyber-techwear",
+  "level": 47,
+  "name": {
+   "en": "Starship pilot",
+   "zh-TW": "星艦駕駛員",
+   "zh-CN": "星舰驾驶员"
+  },
+  "festival": [],
+  "hair": "bob",
+  "long": false,
+  "fabric": "#e4eaf6",
+  "sheet": "/assets/lab/yuki/outfits/38-star-pilot/",
+  "thumb": "thumb.webp",
+  "ratio": 0.4865
+ }
+]

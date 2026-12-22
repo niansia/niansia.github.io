@@ -101,7 +101,8 @@ def main(cache):
     pen = set(CJK.findall(headings + greetings + "嗨我是。繁简字體隨主題手寫閱讀易讀字体随主题手写阅读晚安好夢梦喵嗚呜！～？、，「」"))
     other = set(CJK.findall("".join(js.values())))
     voice = set(CJK.findall("".join(v for k,v in js.items()
-                    if k in ("yuki-pet","yuki-lines","yuki-tour","terminal-copy","festivals","seasons","engineer-eggs"))))
+                    if k in ("yuki-pet","yuki-journey","yuki-panels","yuki-acts","yuki-lines","yuki-tour",
+                             "terminal-copy","festivals","seasons","engineer-eggs"))))
     sheet = ROOT / "assets/css/typefaces.css"
     css = sheet.read_text("utf-8")
     for locale, rounded in [("tc", "huninn"), ("sc", "chillround")]:

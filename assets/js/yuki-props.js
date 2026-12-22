@@ -28,13 +28,17 @@
     taiyaki: '<path d="M4 22c6-11 22-15 34-9l12-7-2 14 4 6-14 2c-10 8-28 8-34-6z" fill="#d9924a" stroke="#a8652b" stroke-width="1.5"/><path d="M14 18l4 4-4 4M22 16l4 5-4 5M30 16l4 5-4 5" stroke="#a8652b" stroke-width="1.4" fill="none"/><circle cx="10" cy="20" r="2" fill="#5a3314"/>',
     cake: '<path d="M6 30l40-16v16z" fill="#fff4e8" stroke="#e6c4a8" stroke-width="1.5"/><path d="M6 30l40-16v5L6 35z" fill="#f7b8c8"/><path d="M6 35v4h40V19z" fill="#fde9d4" stroke="#e6c4a8" stroke-width="1.5"/><path d="M8 34l38-15" stroke="#f08aa6" stroke-width="2.4"/><path d="M34 12c0-4 4-7 7-5 3-2 7 1 6 5-1 5-6 7-7 7s-6-2-6-7z" fill="#e8384f"/><path d="M40 7l1-4 3 2" stroke="#4e8f4a" stroke-width="1.6" fill="none"/>',
   };
+  // The later snacks are drawn in yuki-atelier.js. A cup or a bowl is emptied rather than bitten.
+  Object.assign(FOOD, window.YukiAtelier?.foods);
+  P.isCup = kind => !!window.YukiAtelier?.cups.includes(kind);
   P.food = kind => {
     const id = `ypb${++uid}`;
     return `<svg class="yp-food" viewBox="0 0 56 44" data-kind="${kind}" aria-hidden="true"><defs><mask id="${id}"><rect width="56" height="44" fill="#fff"/><g class="yp-bites"></g></mask></defs><g mask="url(#${id})">${FOOD[kind] || FOOD.fish}</g></svg>`;
   };
   // Bites eat from the left end (her mouth side) inwards.
   P.bite = (svg, n) => {
-    const g = svg.querySelector('.yp-bites');
+    const g = svg.querySelector('.yp-bites'), fill = svg.querySelector('.yp-fill');
+    if (fill) { fill.setAttribute('transform', `translate(0 ${9 * (n + 1)})`); return; }
     const at = [[8, 18], [20, 22], [32, 20]][n] || [44, 22];
     g.insertAdjacentHTML('beforeend', `<circle cx="${at[0]}" cy="${at[1] - 6}" r="9"/><circle cx="${at[0] + 3}" cy="${at[1] + 8}" r="8"/><circle cx="${at[0] - 4}" cy="${at[1] + 2}" r="9"/>`);
   };
@@ -114,6 +118,12 @@
       lfo.frequency.value = 5.6; depth.gain.value = hz(midi) * .006; lfo.connect(depth).connect(o.frequency);
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.34, t + .09); g.gain.setValueAtTime(.3, t + dur - .07); g.gain.linearRampToValueAtTime(0, t + dur + .05);
       o.connect(f).connect(g).connect(out); o.start(t); lfo.start(t + .12); o.stop(t + dur + .1); lfo.stop(t + dur + .1);
+    } else if (kind === 'bell') {  // a music-box comb: bright, with an inharmonic ping that dies first
+      [[1, .55, 1.5], [2.01, .2, .8], [4.17, .12, .35]].forEach(([mul, amp, ring]) => {
+        const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = hz(midi) * mul;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + .004); g.gain.exponentialRampToValueAtTime(.001, t + ring);
+        o.connect(g).connect(out); o.start(t); o.stop(t + ring + .05);
+      });
     } else {  // chiptune lead or bass
       const o = c.createOscillator(), g = c.createGain(); o.type = kind === 'bass' ? 'triangle' : 'square'; o.frequency.value = hz(midi);
       const amp = kind === 'bass' ? .5 : .16;
@@ -134,6 +144,13 @@
     piano: {beat: .34, notes: [[60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2], [65, 1], [65, 1], [64, 1], [64, 1], [62, 1], [62, 1], [60, 2]]},
     violin: {beat: .36, notes: [[64, 1], [64, 1], [65, 1], [67, 1], [67, 1], [65, 1], [64, 1], [62, 1], [60, 1], [60, 1], [62, 1], [64, 1], [64, 1.5], [62, .5], [62, 2]]},
     dance: {beat: .2, notes: [[72, 1], [76, 1], [79, 1], [76, 1], [74, 1], [77, 1], [81, 2], [79, 1], [76, 1], [72, 1], [74, 1], [76, 2], [72, 2], [79, 1], [81, 1], [79, 1], [76, 1], [77, 1], [74, 1], [72, 4]]},
+    // Für Elise (Beethoven) and the Canon (Pachelbel) are public domain; the terminal and concert loops are written here.
+    musicbox: {voice: 'bell', beat: .23, notes: [[76, 1], [75, 1], [76, 1], [75, 1], [76, 1], [71, 1], [74, 1], [72, 1], [69, 3], [60, 1], [64, 1], [69, 1], [71, 3], [64, 1], [68, 1], [71, 1], [72, 3], [64, 1],
+      [76, 1], [75, 1], [76, 1], [75, 1], [76, 1], [71, 1], [74, 1], [72, 1], [69, 3], [60, 1], [64, 1], [69, 1], [71, 3], [64, 1], [72, 1], [71, 1], [69, 5]]},
+    canon: {voice: 'violin', beat: .31, notes: [[76, 2], [74, 2], [72, 2], [71, 2], [69, 2], [67, 2], [69, 2], [71, 2], [72, 1], [76, 1], [79, 1], [77, 1], [76, 1], [72, 1], [76, 1], [74, 1], [72, 1], [69, 1], [72, 1], [67, 1], [65, 1], [69, 1], [67, 1], [65, 1], [64, 4]]},
+    hologram: {voice: 'lead', beat: .17, notes: [[60, 1], [67, 1], [72, 1], [67, 1], [63, 1], [70, 1], [75, 1], [70, 1], [58, 1], [65, 1], [70, 1], [65, 1], [60, 1], [67, 1], [72, 1], [79, 1], [60, 1], [67, 1], [72, 1], [67, 1], [63, 1], [70, 1], [75, 1], [70, 1], [65, 1], [70, 1], [74, 1], [77, 1], [72, 4]]},
+    concert: {voice: 'lead', beat: .2, bass: true, notes: [[67, 1], [72, 1], [76, 2], [74, 1], [72, 1], [74, 2], [67, 1], [71, 1], [74, 2], [72, 1], [71, 1], [72, 2], [69, 1], [72, 1], [77, 2], [76, 1], [74, 1], [76, 2], [79, 2], [77, 1], [76, 1], [74, 3], [67, 1],
+      [72, 1], [76, 1], [79, 2], [77, 1], [76, 1], [81, 2], [79, 1], [76, 1], [77, 2], [76, 1], [74, 1], [72, 5]]},
   };
   const PIANO_KEYS = {60: 0, 62: 1, 64: 2, 65: 3, 67: 4, 69: 5, 71: 6, 72: 7};
   /* Plays a song (if sound is on) and calls onNote(midi, index, seconds-from-start) in time with it, sound or not. */
@@ -150,12 +167,14 @@
     const bus = c?.createGain();
     if (bus) bus.connect(master);
     song.notes.forEach(([m, beats], i) => {
-      const phrasing = kind === 'dance' ? 1 : beats >= 2 ? 1.09 : [1.025, .986, .978, 1.011][i%4];
+      const voice = song.voice || (kind === 'dance' ? 'lead' : kind), strict = kind === 'dance' || song.bass || voice === 'lead';
+      const phrasing = strict ? 1 : beats >= 2 ? 1.09 : [1.025, .986, .978, 1.011][i%4];
       const dur = beats * song.beat * phrasing;
-      score.push({midi: m, time: at, duration: dur});
+      // Above the first position the tune carries on along the next string.
+      score.push({midi: m, time: at, duration: dur, ...(kind === 'canon' && {stop: 60 + (m - 60) % 8})});
       if (c) {
-        tone(kind === 'dance' ? 'lead' : kind, m, t0 + at, dur, bus, !!(i%2));
-        if (kind === 'dance') { if (i % 2 === 0) tone('bass', m - 24, t0 + at, dur * 1.6, bus); tick(t0 + at, bus); }
+        tone(voice, m, t0 + at, dur, bus, !!(i%2));
+        if (kind === 'dance' || song.bass) { if (i % 2 === 0) tone('bass', m - 24, t0 + at, dur * 1.6, bus); tick(t0 + at, bus); }
       }
       const when = at; timers.push(setTimeout(() => onNote?.(m, i, when), when * 1000));
       at += dur;
@@ -167,6 +186,23 @@
     }
     return {startedAt, duration: at, score, mute, stop() { timers.forEach(clearTimeout); mute(); }};
   }
-  P.sound = {play, pianoKey: m => PIANO_KEYS[m] ?? (m % KEYS)};
+  // One short noise or ping outside a tune: fireworks, bubbles, a caught bug.
+  function effect(kind) {
+    const c = audio(); if (!c) return;
+    const t = c.currentTime + .01, out = c.createGain(); out.connect(master);
+    if (kind === 'boom') {
+      const len = .8, buf = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
+      const s = c.createBufferSource(), f = c.createBiquadFilter(); s.buffer = buf; f.type = 'lowpass'; f.frequency.value = 620; out.gain.value = .8;
+      s.connect(f).connect(out); s.start(t);
+      return;
+    }
+    const [from, to, len, amp] = {pop: [620, 1250, .09, .5], catch: [880, 1760, .12, .35], chime: [1320, 1980, .5, .35]}[kind] || [700, 900, .1, .3];
+    const o = c.createOscillator(); o.type = kind === 'catch' ? 'square' : 'sine';
+    o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+    out.gain.setValueAtTime(amp, t); out.gain.exponentialRampToValueAtTime(.001, t + len * 1.6);
+    o.connect(out); o.start(t); o.stop(t + len * 1.7);
+  }
+  P.sound = {play, effect, pianoKey: m => PIANO_KEYS[m] ?? (m % KEYS)};
   window.YukiProps = P;
 })();

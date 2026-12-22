@@ -1133,7 +1133,8 @@
   function complete(value) {
     const split=value.indexOf(' '),head=split<0?value:value.slice(0,split),tail=split<0?'':value.slice(split+1).toLowerCase();
     if(split<0)return catalogue.map(c=>c.name).filter(name=>name.startsWith(head.toLowerCase()));
-    const values={season:['auto','spring','summer','autumn','winter'],weather:['auto','clear','breeze','rain','snow','off'],dive:projects().map(p=>p.id),festival:['list','auto','off',...(window.NIANSIA_FESTIVAL?.list||[]).map(f=>f.id)],accessory:['list','auto','none',...Object.keys(window.YukiWardrobe?.accessories||{})],outfit:['list','auto',...(window.YukiWardrobe?.outfits()||[]).map(o=>o.id)],theme:themes,style:themes,lang:['en','zh-tw','zh-cn'],tour:['research','builder','fun'],trick:['spin','guitar','dance','piano','violin','encore'],play:['yarn','wand','chase','jump','run','butterfly','roll'],yuki:['on','off','menu','levels','settings'],feed:['fish','taiyaki','cake'],projects:PROJECT_FILTERS.map(([k])=>k),motion:['on','off'],follow:['on','off'],trail:['hearts','paws','stars','petals','off'],cursor:['s','m','l'],help:catalogue.map(c=>c.name)};
+    const journey=kind=>(window.YukiJourney?.ofKind(kind)||[]).map(r=>r.id);
+    const values={season:['auto','spring','summer','autumn','winter'],weather:['auto','clear','breeze','rain','snow','off'],dive:projects().map(p=>p.id),festival:['list','auto','off',...(window.NIANSIA_FESTIVAL?.list||[]).map(f=>f.id)],accessory:['list','auto','none',...Object.keys(window.YukiWardrobe?.accessories||{})],outfit:['list','auto',...(window.YukiWardrobe?.outfits()||[]).map(o=>o.id)],theme:themes,style:themes,lang:['en','zh-tw','zh-cn'],tour:['research','builder','fun'],trick:['spin','guitar',...journey('perform')],play:['yarn','chase','jump','run','butterfly','roll',...journey('play')],yuki:['on','off','menu','levels','settings'],feed:['fish',...journey('food')],projects:PROJECT_FILTERS.map(([k])=>k),motion:['on','off'],follow:['on','off'],trail:['hearts','paws','stars','petals','off'],cursor:['s','m','l'],help:catalogue.map(c=>c.name)};
     const destinations=['home','about.md','research.md','papers.bib','atlas.svg','activity.log','contact.txt','hobbies.md','guestbook.md','projects/',...projects().map(p=>p.id),...projects().map(p=>'projects/'+p.id+'/README.md')];
     return (values[head]||(['cd','cat','open','github'].includes(head)?destinations:[])).filter(item=>item.startsWith(tail)).map(item=>head+' '+item);
   }
@@ -1330,9 +1331,10 @@
       }
       case 'outfit':case 'accessory': {
         const W=window.YukiWardrobe,Y=yuki();if(!W||!Y){finish(t().unknown);break;}
-        if(name==='outfit'){const list=W.outfits();if(!lower||lower==='list'){finish([`${Y.outfit()==='auto'?'●':'○'} auto         ${t().accAuto}`].concat(list.map(o=>`${o.id===Y.outfit()?'●':'○'} ${o.id.padEnd(12)} ${o.name?.[locale]||''}`)).join('\n')+(list.length<2?'\n'+t().moreOutfits:''));break;}if(lower!=='auto'&&!list.some(o=>o.id===lower)){usage();break;}Y.setOutfit(lower);finish(`outfit: ${lower}`);break;}
-        const ids=Object.keys(W.accessories);if(!lower||lower==='list'){finish(['auto','none',...ids].map(id=>`${id===Y.accessory()?'●':'○'} ${id.padEnd(12)} ${W.accessories[id]?.name[locale]||(id==='auto'?t().accAuto:t().accNone)}`).join('\n'));break;}
-        if(lower!=='auto'&&lower!=='none'&&!ids.includes(lower)){usage();break;}Y.setAccessory(lower);finish(`accessory: ${lower}`);break;
+        const lock=id=>Y.lockLevel(id)?`  🔒 Lv ${Y.lockLevel(id)}`:'';
+        if(name==='outfit'){const list=W.outfits();if(!lower||lower==='list'){finish([`${Y.outfit()==='auto'?'●':'○'} auto         ${t().accAuto}`].concat(list.map(o=>`${o.id===Y.outfit()?'●':'○'} ${o.id.padEnd(19)} ${o.name?.[locale]||''}${lock(o.id)}`)).join('\n')+(list.length<2?'\n'+t().moreOutfits:''));break;}if(lower!=='auto'&&!list.some(o=>o.id===lower)){usage();break;}if(Y.lockLevel(lower)){finish(Y.lockedLine(lower));break;}Y.setOutfit(lower);finish(`outfit: ${lower}`);break;}
+        const ids=Object.keys(W.accessories);if(!lower||lower==='list'){finish(['auto','none',...ids].map(id=>`${id===Y.accessory()?'●':'○'} ${id.padEnd(12)} ${W.accessories[id]?.name[locale]||(id==='auto'?t().accAuto:t().accNone)}${lock(id)}`).join('\n'));break;}
+        if(lower!=='auto'&&lower!=='none'&&!ids.includes(lower)){usage();break;}if(Y.lockLevel(lower)){finish(Y.lockedLine(lower));break;}Y.setAccessory(lower);finish(`accessory: ${lower}`);break;
       }
       default: {const target=resolveTarget(value);if(target)showTarget(target);else askYuki(value,value);}
     }

@@ -47,11 +47,12 @@
     [29,39,61,155,207,14,13,13],
     [28,35,54,156,210,14,7,6]
   ];
-  function sleeves(outfit) {
+  // A re-dyed look shares its base outfit's cut and brings its own cloth.
+  function sleeves(outfit, sheet) {
     const idx = parseInt(outfit,10);
     const n = cuts[idx] ? idx : 0;
     const [sx,ex,wx,ey,wy,sw,ew,ww] = cuts[n] || cuts[0];
-    return {sx,ex,wx,ey,wy,sw,ew,ww,n, fabric:palette[n] || palette[0]};
+    return {sx,ex,wx,ey,wy,sw,ew,ww,n, fabric:sheet?.fabric || palette[n] || palette[0]};
   }
   function cloth(sheet) {
     return `<image id="ys-cloth" x="${-sheet.width/2}" y="0" width="${sheet.width*13}" height="444" href="${sheet.url}"/>`;
@@ -118,7 +119,7 @@
         <path d="M-4 18L-6 11M1 18L0 10M5 16L5 11" fill="none"/>
       </g></g>`;
     }
-    const press = kind==='piano', open = ['reach','dance','juggle'].includes(kind);
+    const press = kind==='piano', open = ['reach','dance','juggle','musicbox','fireworks','hologram'].includes(kind);
     const shape = press ? 'M-5 0Q-9 4 -7 13Q-5 16 -4 13L-3 9L-2 19Q0 22 1 19L1 9L3 15Q5 17 6 13L7 11Q10 9 6 3L5 0'
       : open ? 'M-5 0Q-6 4 -10 8Q-11 12 -8 10L-5 8L-6 15Q-6 19 -4 17L-2 11L-2 19Q0 22 1 19L2 11L3 17Q6 19 6 15L6 10Q10 17 9 11L5 0'
       : 'M-5 0L-7 8Q-10 13 -6 16Q-3 19 -1 17Q2 20 4 17Q8 17 7 12Q11 10 7 6L5 0';
@@ -230,8 +231,26 @@
       ${make(4,i=>`<path d="M-39 ${i*3-5}h178" stroke="#ffe1be" stroke-width="1"/>`)}
     </g>`;
   }
+  /* Props for the level 14-49 activities. A held prop is drawn around the palm at (0,0); `fixed` stays on the stage. */
+  const holoPanel = (x,y,w,h,lines,skew) => `<g transform="translate(${x} ${y}) skewY(${skew})"><rect width="${w}" height="${h}" rx="6" fill="#0d2b4d" fill-opacity=".62" stroke="#5fe9ff" stroke-width="1.8"/>
+    <path d="M0 13H${w}" stroke="#5fe9ff" stroke-width="1.2" opacity=".7"/><g fill="#ff7ac9"><circle cx="8" cy="6.5" r="2.2"/></g><g fill="#ffd36b"><circle cx="15" cy="6.5" r="2.2"/></g>
+    ${lines.map(([from,len,c],i)=>`<path class="holo-line" pathLength="1" style="--i:${i}" d="M${8+from} ${24+i*10}h${len}" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`).join('')}</g>`;
+  const extras = {
+    bubbles: {held:`<path d="M5 12L-16 -31" stroke="#ff9fbd" stroke-width="4.5" stroke-linecap="round"/><circle cx="-21" cy="-41" r="10" fill="#dff6ff" fill-opacity=".55" stroke="#ff86ab" stroke-width="4"/><path d="M-26 -44q2 -5 7 -5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`},
+    sparkler: {held:`<path d="M-3 10L10 -13" stroke="#e2454b" stroke-width="5" stroke-linecap="round"/><path class="spark-rod" d="M8 -10L34 -54" stroke="#8b7d85" stroke-width="2.8" stroke-linecap="round"/><circle class="spark-core" r="6" fill="#fff6cf"/>`},
+    magic: {held:`<path d="M0 12V-52" stroke="#2b2542" stroke-width="5.5" stroke-linecap="round"/><path d="M0 -44V-55M0 12V5" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>`,
+      other:`<g transform="translate(-6 -8)"><path d="M-27 -38Q0 -28 27 -38L22 6Q0 14 -22 6Z" fill="#2f2949" stroke="#171326" stroke-width="2"/><path d="M-26 -29Q0 -19 26 -29L25 -19Q0 -9 -25 -19Z" fill="#c33850"/><ellipse cy="-39" rx="41" ry="9" fill="#3d3560" stroke="#171326" stroke-width="2"/><ellipse cy="-40" rx="26" ry="5.4" fill="#120e20"/></g>`},
+    hologram: {fixed:`${holoPanel(-196,66,86,96,[[0,46,'#8ff0d2'],[8,38,'#fff'],[8,52,'#9fc7ff'],[16,34,'#ffd36b'],[8,44,'#fff'],[0,30,'#8ff0d2'],[0,56,'#ff9ad8']],7)}
+      ${holoPanel(110,66,86,96,[[0,40,'#ffd36b'],[0,58,'#fff'],[8,44,'#9fc7ff'],[8,30,'#ff9ad8'],[16,40,'#8ff0d2'],[8,24,'#fff'],[0,48,'#9fc7ff']],-7)}
+      <g transform="translate(-72 214)"><path d="M8 0H136L152 30H-8Z" fill="#0d2b4d" fill-opacity=".55" stroke="#5fe9ff" stroke-width="1.8" stroke-linejoin="round"/>
+      ${make(3,r=>make(10,i=>`<rect class="holo-key" style="--i:${(i*7+r*3)%11}" x="${12-r*5+i*(12+r)}" y="${5+r*8}" width="${9+r*.7}" height="5" rx="1.6" fill="#7df0ff" opacity=".55"/>`))}</g>`},
+    musicbox: {fixed:`<g transform="translate(-146 352)"><ellipse cx="0" cy="86" rx="58" ry="7" fill="#3a2540" opacity=".2"/>
+      <g transform="translate(0 -2) scale(1.6)"><g class="box-dancer"><ellipse cy="9" rx="26" ry="5" fill="#ffe9f1" stroke="#e39ab4" stroke-width="1.6"/><path d="M0 9V-6" stroke="#c98a9e" stroke-width="2.4"/><path d="M-15 -6Q0 -24 15 -6Q0 0 -15 -6Z" fill="#ffb3cb" stroke="#d9809f" stroke-width="1.6"/><path d="M-4 -14V-24H4V-14Z" fill="#fff" stroke="#c9b3c6" stroke-width="1.4"/><path d="M-9 -30L-9 -43L-3 -38H3L9 -43V-30Q0 -20 -9 -30Z" fill="#fff" stroke="#8d6a92" stroke-width="1.6" stroke-linejoin="round"/><path d="M-4 -32h.1M4 -32h.1" stroke="#5b4460" stroke-width="2.6" stroke-linecap="round"/><path d="M-5 -20L-20 -34M5 -20L20 -34" stroke="#c98a9e" stroke-width="3.4" stroke-linecap="round"/></g></g>
+      <path d="M-50 14L-38 -6H38L50 14Z" fill="#8f5a78" stroke="#5c3550" stroke-width="2.4" stroke-linejoin="round" opacity=".35"/><rect x="-50" y="14" width="100" height="66" rx="6" fill="#d9809f" stroke="#7d3f5f" stroke-width="2.6"/><rect x="-43" y="21" width="86" height="52" rx="4" fill="none" stroke="#ffe3a6" stroke-width="2"/><path d="M0 40C-6 30 -20 35 -13 48L0 60L13 48C20 35 6 30 0 40Z" fill="#ffe3a6"/><g class="box-key"><path d="M50 48H60" stroke="#d9a748" stroke-width="4"/><path d="M60 38V58" stroke="#d9a748" stroke-width="6" stroke-linecap="round"/></g></g>`},
+    concert: {held:`<path d="M2 14L-4 -14" stroke="#2b2542" stroke-width="7" stroke-linecap="round"/><circle cx="-6" cy="-21" r="8.5" fill="#c9cfe6" stroke="#585f85" stroke-width="1.8"/><path d="M-13 -21H1M-6 -28V-14" stroke="#7b83aa" stroke-width="1.2"/><path d="M-3 -9h5" stroke="#ff7ac9" stroke-width="2.4"/>`}
+  };
   function scene(kind, outfit, sheet) {
-    const style = sleeves(outfit);
+    const style = sleeves(outfit,sheet);
     const coat = outfit==='hoodie' ? torso(sheet.width):'';
     const instrument = kind === 'piano' ? piano() : kind === 'violin' ? violin : kind === 'guitar' ? guitar() : '';
     const prop = `<g class="ys-instrument">${instrument}</g>`;
@@ -245,6 +264,7 @@
         <g clip-path="url(#ys-edge)"><g class="desk-torso">${coat}</g></g>` : coat}
       ${looseSleeves(style)}
       ${kind==='piano' ? prop : ''}
+      ${extras[kind]?.fixed ? `<g class="y-fixed" opacity="0">${extras[kind].fixed}</g>` : ''}
       ${armArt(1,style)}
       ${kind==='guitar' ? prop : ''}
       ${armArt(-1,style)}
@@ -252,6 +272,7 @@
       ${kind==='violin' ? bow : ''}
       ${kind==='eat' ? '<ellipse class="y-mouth" rx="4" fill="#9b545f"/>' : ''}
       <g class="y-snack"></g>
+      ${extras[kind]?.other ? `<g class="y-other" opacity="0">${extras[kind].other}</g>` : ''}${extras[kind]?.held ? `<g class="y-held" opacity="0">${extras[kind].held}</g>` : ''}
       ${handArt(-1,kind)}${handArt(1,kind)}
     </svg>`;
   }
@@ -340,10 +361,12 @@
   const bites = [1.12,2.61,4.2];
   const mealEnd = 5.35, tossPeriod = 1.43, tossLead = .53, tossEnd = tossLead + 4*tossPeriod + .63;
   const danceEnd = 5.85;
+  // Unscored activities run for a fixed time.
+  const acts = {bubbles:8.4, sparkler:8.6, magic:7.6, hologram:7.8, fireworks:10.4};
   function start(pet, root, kind, outfit, sheet, score = [], snack, mouth = 80, cues = {}) {
     const cat = pet.dataset.form === 'cat';
     pet.dataset.stage = kind;
-    const style = sleeves(outfit);
+    const style = sleeves(outfit,sheet);
     if (!cat) {
       fit(pet,style,sheet);
       root.innerHTML = scene(kind,outfit,sheet);
@@ -375,7 +398,9 @@
     let bite = 0, frame = 0, lastKey, throwCount = 0;
     const begin = cues.start ?? performance.now();
     const last = score.at(-1);
-    const end = kind === 'eat' ? mealEnd : kind === 'juggle' ? tossEnd
+    const held = root.querySelector('.y-held'), other = root.querySelector('.y-other'), fixed = root.querySelector('.y-fixed');
+    let cue = 0;
+    const end = acts[kind] ? acts[kind] : kind === 'eat' ? mealEnd : kind === 'juggle' ? tossEnd
       : last ? last.time + last.duration + .62 : danceEnd;
     // Plan each hand independently. Prepare the next key during the rest
     // of that hand, even when the other hand is still playing.
@@ -417,6 +442,7 @@
       const weight = up*(1-relax);
       const reveal = ease((weight-.13)/.68);
       if (instrument) svg(instrument,'opacity',reveal);
+      for (const prop of [held,other,fixed]) if (prop) svg(prop,'opacity',reveal);
       let tilt = 1.7*sway, dip = 0, shift = 0;
       if (kind === 'eat') {
         // The snack stays in the same grip through the pauses. Move the
@@ -446,13 +472,14 @@
           const grip = gentle(t/.44)*(1-finish);
           // Fold the tip towards the moving lower lip, keeping the tall
           // side of cake and the tail of the fish away from the eyes.
-          const cake = snack==='cake';
-          const roll = mix(-8,cake ? 32 : snack==='taiyaki' ? 24 : 18,lift)+arc*4;
+          // A cup is tipped towards her instead, with its rim on the lip.
+          const cake = snack==='cake', bowl = window.YukiProps.isCup?.(snack);
+          const roll = bowl ? mix(0,-19,lift)-arc*2 : mix(-8,cake ? 32 : snack==='taiyaki' ? 24 : 18,lift)+arc*4;
           const r = roll*PI/180;
           const lipX = (style.n===22 ? -1 : style.n ? 4 : 5) + (style.n ? 16:11)*sin(tilt*PI/180);
           const lipY = mouth+dip;
-          const edge = (cake ? 6:4)+advance*13;
-          const tip = cake ? 9-advance*4.5:0;
+          const edge = bowl ? 9 : (cake ? 6:4)+advance*13;
+          const tip = bowl ? -7 : cake ? 9-advance*4.5:0;
           const fx = mix(-21-advance*4,lipX-edge*cos(r)+tip*sin(r),lift)+arc*6;
           const fy = mix(151+advance*4,lipY-edge*sin(r)-tip*cos(r),lift);
           pos(lips,lipX,lipY);
@@ -461,7 +488,7 @@
           const hand = right(tail.x,tail.y,134+11*lift+4*arc,grip);
           pos(snackEl,fx+hand.x-tail.x,fy+hand.y-tail.y,roll);
           svg(snackEl,'opacity',ease((t-.22)/.2));
-          const support = 11+advance*9, under = cake ? 16:11;
+          const support = bowl ? 16 : 11+advance*9, under = bowl ? 15 : cake ? 16:11;
           left(fx+support*cos(r)-under*sin(r),fy+support*sin(r)+under*cos(r),-117-18*lift+4*arc,grip);
           shift = .07*arc+.065*lift;
         }
@@ -492,7 +519,8 @@
         const grip = left(bx,by,-35+sin(phase*PI)**2*(i%2?-7:7),weight);
         pos(bowEl,grip.x,grip.y,-9);
         svg(bowEl,'opacity',reveal);
-        const fret = 66+(mix(note.midi,(upcoming || note).midi,reach)-60)*3;
+        const stop = n => n.stop ?? n.midi;
+        const fret = 66+(mix(stop(note),stop(upcoming || note),reach)-60)*3;
         const neck = point(-30+fret*cos(a),120+fret*sin(a));
         const hand = right(neck.x,neck.y,-144+1.5*sway,weight);
         pos(instrument,hand.x-neck.x,hand.y-neck.y);
@@ -530,6 +558,64 @@
         shift = beat*.85;
         pet.style.setProperty('--dance-sway',(-beat*5*weight)+'deg');
         pet.style.setProperty('--dance-lift',(-1.85*beat*beat*weight)+'%');
+      } else if (kind === 'bubbles') {
+        // Breathe in with the wand low, then blow a slow stream through the ring.
+        const breath = .5-.5*cos(t*PI/1.3);
+        const hand = right(27+sway,124-5*breath,150+4*sway,weight);
+        left(-27,190+2*sway,-34,weight);
+        pos(held,hand.x,hand.y,3*sway);
+        tilt = -2.5+4*breath; dip = 1+2.5*breath;
+        if (weight>.97 && breath>.52) cues.tip?.(hand.x-21,hand.y-41,t);
+      } else if (kind === 'sparkler') {
+        const burn = clamp((t-.9)/(end-2.1)), swing = sin(t*1.7);
+        const hand = right(64+6*swing,150+5*sin(t*2.3),-94+7*swing,weight);
+        left(-20,176+2*sway,48,weight);
+        const roll = 7*swing, r = roll*PI/180;
+        pos(held,hand.x,hand.y,roll);
+        const px = mix(34,11,burn), py = mix(-54,-15,burn);
+        svg(held.querySelector('.spark-rod'),'d',`M8 -10L${px} ${py}`);
+        const core = held.querySelector('.spark-core');
+        svg(core,'cx',px); svg(core,'cy',py); svg(core,'opacity',t>.6 && burn<1 ? 1 : 0);
+        if (weight>.9 && t>.6 && burn<1) cues.tip?.(hand.x+px*cos(r)-py*sin(r),hand.y+px*sin(r)+py*cos(r),t);
+        tilt = 5+2*swing; dip = 3;
+      } else if (kind === 'magic') {
+        // Three taps on the brim, then a flourish away from whatever comes out.
+        const near = gentle((t-.7)/.5)*(1-gentle((t-2.75)/.35));
+        const tap = [1.35,1.95,2.55].reduce((v,at)=>v+ease(1-Math.abs(t-at)/.2),0);
+        const wide = gentle((t-2.8)/.55), wave = sin(t*4.1)*wide;
+        const hat = left(-40-8*wide,210-6*wide,-22,weight);
+        pos(other,hat.x,hat.y,-4*wide+2*sway);
+        const hand = right(mix(mix(56,12,near),82,wide),mix(mix(146,176+13*tap,near),66+9*wave,wide),mix(mix(-60,150,near),-150+8*wave,wide),weight);
+        pos(held,hand.x,hand.y,mix(mix(24,-62,near),38+16*wave,wide));
+        tilt = mix(5,-5,wide); dip = 4*near;
+        for (const [n,at] of [[1,2.72],[2,4.1],[3,5.4]]) if (cue<n && t>=at) { cue = n; cues.burst?.(hat.x-6,hat.y-48,n); }
+      } else if (kind === 'hologram') {
+        for (const s of [-1,1]) {
+          const beat = t*(s<0 ? 9.4:8.6)+s, press = Math.max(0,sin(beat*1.9));
+          (s<0 ? left:right)(s*(30+15*sin(beat*.63)),204+8*press,s*(8+5*sin(beat)),weight);
+        }
+        fixed.style.setProperty('--typed',clamp((t-.5)/(end-2.4)).toFixed(3));
+        tilt = 2.4*sin(t*1.3); dip = 5;
+      } else if (kind === 'fireworks') {
+        // Point, gasp, then both arms up for the finale.
+        const finale = gentle((t-6.1)/.7), pointing = .5-.5*cos(t*1.5), cheer = sin(t*5.6)*finale;
+        right(mix(68+8*pointing,58,finale),mix(84-34*pointing,30+7*cheer,finale),-158-10*pointing,weight);
+        left(mix(-24,-58,finale),mix(168,30-7*cheer,finale),mix(52,162,finale),weight);
+        tilt = -7+2*sway; dip = -3;
+      } else if (kind === 'musicbox') {
+        // Slow ballet arms: a low circle that opens and closes overhead.
+        const rise = .5-.5*cos(t*PI/2.7), open = sin(PI*rise);
+        for (const s of [-1,1]) (s<0 ? left:right)(s*(26+46*open),mix(196,28,rise),s*mix(-28,-196,rise),weight);
+        tilt = 5*sin(t*PI/2.7); shift = tilt*.12;
+        pet.style.setProperty('--dance-sway',(-2.6*sin(t*PI/2.7)*weight)+'deg');
+      } else if (kind === 'concert') {
+        const time = t-(score[0]?.time ?? .5), beat = sin(time*PI/.8), swell = .5-.5*cos(time*PI/3.2);
+        const hand = right(25+beat,119,148+3*beat,weight);
+        pos(held,hand.x,hand.y,-12+2*beat);
+        left(-mix(58,76,swell)-8*beat,mix(150,38,swell)+6*beat,mix(100,168,swell)+9*beat,weight);
+        tilt = 4.5*beat; dip = 1.5+1.5*beat; shift = beat*.8;
+        pet.style.setProperty('--dance-sway',(-4*beat*weight)+'deg');
+        pet.style.setProperty('--dance-lift',(-1.6*beat*beat*weight)+'%');
       } else if (kind === 'juggle') {
         // A single curve joins each catch to the following release. Match
         // both components of the ball velocity at the ends of the parabola.
@@ -594,7 +680,7 @@
   // Support the body first, then rest one forearm over the other. The
   // crop follows the front edge of the desk throughout the seated motion.
   function rest(pet,root,outfit,sheet) {
-    const style = sleeves(outfit);
+    const style = sleeves(outfit,sheet);
     fit(pet,style,sheet);
     pet.dataset.stage='desk';
     root.innerHTML=scene('desk',outfit,sheet);
@@ -665,7 +751,7 @@
     const edge = line.map(([x,y]) => `calc(50% + var(--h)*${x/444}) ${y/444*100}%`).join(',');
     sprite.style.clipPath = `polygon(0 0,100% 0,100% ${knee/444*100}%,${edge},0 100%)`;
     const outline = line.map(([x,y]) => `${x} ${y}`).join('L');
-    const style = sleeves(outfit);
+    const style = sleeves(outfit,sheet);
     fit(pet,style,sheet);
     root.innerHTML = scene('kick',outfit,sheet);
     pet.dataset.stage = 'kick';
@@ -694,7 +780,7 @@
   // Sleep uses the same seam landmarks and fabric cutouts, but its
   // shoulders, elbows and wrists are all expressed in mattress coordinates.
   function nightParts(outfit,sheet) {
-    const style=sleeves(outfit), {n,ex,ey,wx,wy}=style;
+    const style=sleeves(outfit,sheet), {n,ex,ey,wx,wy}=style;
     return {
       n, ex, ey, wx, wy, locks:locks[n],
       cutoff:silhouette(n,sheet.width,true),
@@ -708,5 +794,5 @@
       }
     };
   }
-  window.YukiStage = {start, rest, kick, legShape, nightParts};
+  window.YukiStage = {start, rest, kick, legShape, nightParts, musicBox: extras.musicbox.fixed};
 })();

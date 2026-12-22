@@ -75,7 +75,53 @@
     S.sleeping = asleep;
     app.store.set('yuki', JSON.stringify({...S, seen: S.seen.slice(-20)}));
   }
-  const levelAt = xp => Math.floor(Math.sqrt(xp / 12)) + 1, level = () => levelAt(S.xp);
+  /* ---------- fifty levels (assets/js/yuki-journey.js) ----------
+     The save holds only experience, so a save from before level 12 stopped being the last one simply carries on. On a
+     local preview the settings page can show any level without touching the save. */
+  const J = window.YukiJourney;
+  const localPreview = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  let previewLv = localPreview ? clamp(Math.floor(Number(app.store.get('yuki-preview-level', '0'))) || 0, 0, J.MAX) : 0;
+  const level = () => previewLv || J.levelAt(S.xp);
+  const xpNow = () => previewLv ? J.xpFor(previewLv) + Math.round(J.progress(J.xpFor(previewLv)).span * .4) : S.xp;
+  const today = () => J.dayNumber(new Date());
+  function questState() {
+    const day = today(), q = S.quest;
+    if (q?.day !== day || !Array.isArray(q.ids) || !Array.isArray(q.done) || typeof q.n !== 'object' || q.ids.some(id => !J.quests[id])) {
+      S.quest = {day, ids: J.questsFor(day, level()), n: {}, done: [], pages: []};
+      const before = S.streak?.day;
+      S.streak = J.streak(S.streak, day);
+      if (before !== day) S.xp += J.streakXp(S.streak.n);
+    }
+    return S.quest;
+  }
+  function track(id, count = 1) {
+    const q = questState();
+    if (!q.ids.includes(id) || q.done.includes(id)) return;
+    q.n[id] = (q.n[id] || 0) + count;
+    if (q.n[id] >= J.quests[id].n) {
+      q.done.push(id);
+      const all = q.done.length === q.ids.length, xp = J.QUEST_XP + (all ? J.QUEST_ALL : 0);
+      // Told a moment later, after her own reaction to whatever finished it.
+      setTimeout(() => {
+        award(xp);
+        if (!tucked && !quiet() && !asleep) say(all ? tr(`Today’s wishes are all done! +${xp} XP ♡`, `今天的小願望全部完成！+${xp} XP ♡`, `今天的小愿望全部完成！+${xp} XP ♡`)
+          : tr(`A wish came true: ${J.say(J.quests[id].name, 'en')}. +${xp} XP`, `小願望達成：${J.say(J.quests[id].name, 'zh-TW')}。+${xp} XP`, `小愿望达成：${J.say(J.quests[id].name, 'zh-CN')}。+${xp} XP`), {ms: 3200});
+      }, 2400);
+    }
+    save();
+    if (!menu.hidden && menuTab === 'lv') refreshMenu();
+  }
+  function award(xp) {
+    const before = level();
+    S.xp += xp; earned(xp); save(); paintState(); levelled(before);
+  }
+  function earned(xp) {
+    if (!xp || tucked || !motion()) return;
+    const el = document.createElement('b');
+    el.textContent = '+' + xp + ' XP'; el.className = 'y-earned';
+    fxLayer.querySelector('.y-earned')?.remove(); fxLayer.append(el);
+    setTimeout(() => el.remove(), 1600);
+  }
   function gain(food = 0, mood = 0, energy = 0, xp = 0, care = '') {
     advance(now());
     const before = level(), o = S.out;
@@ -83,26 +129,43 @@
     if ((o.starving || o.sulky || o.exhausted) && !((o.starving && food > 0) || (o.sulky && mood > 0) || (o.exhausted && energy > 0))) xp = 0;
     if (xp > 0 && care && !daily().includes(care)) { daily().push(care); xp += 8; }
     S.food = clamp(S.food + food, 0, 100); S.mood = clamp(S.mood + mood, 0, 100); S.energy = clamp(S.energy + energy, 0, 100); S.xp += xp;
-    if (xp && !tucked && motion()) {
-      const gainEl = document.createElement('b');
-      gainEl.textContent = '+' + xp + ' XP'; gainEl.className = 'y-earned';
-      fxLayer.querySelector('.y-earned')?.remove(); fxLayer.append(gainEl);
-      setTimeout(() => gainEl.remove(), 1600);
-    }
+    earned(xp);
+    if (xp > 0 && care) track(care);
     onNeeds(checkNeeds());
     save(); paintState();
     if (!menu.hidden && (level() !== before || menuTab === 'lv' || picker)) refreshMenu();
-    if (level() > before) {
-      const got = REWARDS.filter(r => r.lv > before && r.lv <= level());
-      clearTimeout(levelTimer);
-      levelTimer = setTimeout(() => {
-        const text = got.length ? rc().up(level(), got.map(r => r.icon + ' ' + rewardName(r)).join('、')) : line('levelUp', {level: level()});
-        if (!tucked) {
-          notify(text, {actions: [{label: rc().title, run: () => openPanel('lv')}]});
-          puff('star', 5, 1.2); puff('heart', 2);
-        }
-      }, 700);
-    }
+    levelled(before);
+  }
+  // Someone who already knew her hears once that the road goes on, the first time she is out and has a moment.
+  if (S.visits <= 1 || !S.xp) S.road = 1;
+  const hasNews = () => !S.road;
+  function catchUp() {
+    if (tucked || quiet() || !menu.hidden || busy || asleep || !grounded || layer) return;
+    if (!hasNews()) { announce(); return; }
+    S.road = 1; save();
+    const text = tr(`Guess what: the journey goes to level 50 now! You’re at ${level()}, and it all still counts.`, `跟你說喔，現在可以一起走到 Lv 50 了！你在 Lv ${level()}，之前的都有算。`, `跟你说哦，现在可以一起走到 Lv 50 了！你在 Lv ${level()}，之前的都有算。`);
+    say(text, {ms: 9000, actions: [{label: tr('See the journey', '看看旅程', '看看旅程'), run: () => openPanel('lv')}]});
+    pushMessage({who: 'yuki', text});
+  }
+  function levelled(before) { if (level() > before) announce(); }
+  /* Tells about every level since the last one she mentioned (S.lv), so a level reached while she was tucked away, or
+     by the first visit of the day, is celebrated the next time she is out. */
+  if (!Number.isFinite(S.lv)) S.lv = J.levelAt(S.xp);
+  function announce() {
+    const before = S.lv, lv = level();
+    if (previewLv || tucked || lv <= before) return;
+    const got = J.rewards.filter(r => r.lv > before && r.lv <= lv);
+    const mile = Math.floor(lv / 5) * 5;
+    clearTimeout(levelTimer);
+    levelTimer = setTimeout(() => {
+      if (tucked) return;
+      S.lv = lv; save();
+      const text = got.length ? rc().up(lv, got.map(r => r.icon + ' ' + rewardName(r)).join('、')) : line('levelUp', {level: lv});
+      notify(text, {actions: [{label: tr('See the journey', '看看旅程', '看看旅程'), run: () => openPanel('lv')}]});
+      if (motion()) acts?.celebrate(mile > before);
+      puff('star', 5, 1.2); puff('heart', 2);
+      if (mile > before) setTimeout(() => openCard(mile), 900);
+    }, 700);
   }
   function moodKey() {
     if (asleep) return S.out.exhausted ? 'exhausted' : 'asleep';
@@ -115,37 +178,29 @@
   }
 
   /* ---------- levels: selectable activities and cosmetic unlocks ---------- */
-  const REWARDS = [
-    {lv: 2, id: 'dance', kind: 'perform', icon: '💃'}, {lv: 3, id: 'wand', kind: 'play', icon: '🪶'}, {lv: 4, id: 'piano', kind: 'perform', icon: '🎹'},
-    {lv: 5, id: 'taiyaki', kind: 'food', icon: '🐟'}, {lv: 6, id: 'violin', kind: 'perform', icon: '🎻'}, {lv: 7, id: 'aura', kind: 'effect', icon: '✨'},
-    {lv: 8, id: 'cake', kind: 'food', icon: '🍰'}, {lv: 9, id: 'encore', kind: 'perform', icon: '🎶'}, {lv: 10, id: 'gold', kind: 'effect', icon: '👑'},
-    {lv: 11, id: 'footprints', kind: 'effect', icon: '🐾'}, {lv: 12, id: 'sakura', kind: 'effect', icon: '🌸'}];
+  const REWARDS = J.rewards;
   const RC = {
-    en: {title: 'Level rewards', next: 'Next', all: 'Everything unlocked!', at: n => `Lv ${n}`, xp: (a, b) => `${a} / ${b} xp`, sound: 'Performance music', up: (n, list) => `Level ${n}! Unlocked: ${list}`,
-      name: {dance: 'Dance', wand: 'Feather wand', piano: 'Piano', taiyaki: 'Taiyaki', violin: 'Violin', aura: 'Happy sparkles', cake: 'Strawberry cake', encore: 'Encore medley', gold: 'Golden badge'},
-      desc: {dance: 'Performances may turn into a dance', wand: 'Play: a feather wand you can steer with the pointer', piano: 'Performances: a toy piano tune', taiyaki: 'A new snack', violin: 'Performances: a violin piece', aura: 'Sparkles when she is very happy', cake: 'A new snack', encore: 'Sometimes plays two pieces in a row', gold: 'A golden name badge'},
-      best: 'best friend'},
-    'zh-TW': {title: '等級獎勵', next: '下一個', all: '全部解鎖了！', at: n => `Lv ${n}`, xp: (a, b) => `${a} / ${b} 經驗`, sound: '表演音樂', up: (n, list) => `升到 Lv ${n} 了！解鎖：${list}`,
-      name: {dance: '跳舞', wand: '逗貓棒', piano: '彈鋼琴', taiyaki: '鯛魚燒', violin: '拉小提琴', aura: '開心光點', cake: '草莓蛋糕', encore: '安可連演', gold: '金色名牌'},
-      desc: {dance: '表演時可能會跳舞', wand: '玩耍：可以用滑鼠操控的逗貓棒', piano: '表演：彈一首玩具鋼琴', taiyaki: '新的點心', violin: '表演：拉一段小提琴', aura: '很開心的時候身邊會冒光點', cake: '新的點心', encore: '有時會連演兩首', gold: '金色的名牌'},
-      best: '摯友'},
-    'zh-CN': {title: '等级奖励', next: '下一个', all: '全部解锁了！', at: n => `Lv ${n}`, xp: (a, b) => `${a} / ${b} 经验`, sound: '表演音乐', up: (n, list) => `升到 Lv ${n} 了！解锁：${list}`,
-      name: {dance: '跳舞', wand: '逗猫棒', piano: '弹钢琴', taiyaki: '鲷鱼烧', violin: '拉小提琴', aura: '开心光点', cake: '草莓蛋糕', encore: '安可连演', gold: '金色名牌'},
-      desc: {dance: '表演时可能会跳舞', wand: '玩耍：可以用鼠标操控的逗猫棒', piano: '表演：弹一首玩具钢琴', taiyaki: '新的点心', violin: '表演：拉一段小提琴', aura: '很开心的时候身边会冒光点', cake: '新的点心', encore: '有时会连演两首', gold: '金色的名牌'},
-      best: '挚友'}};
+    en: {title: 'Level rewards', next: 'Next', all: 'Everything unlocked!', at: n => `Lv ${n}`, xp: (a, b) => `${a} / ${b} xp`, sound: 'Performance music', up: (n, list) => `Level ${n}! Unlocked: ${list}`},
+    'zh-TW': {title: '等級獎勵', next: '下一個', all: '全部解鎖了！', at: n => `Lv ${n}`, xp: (a, b) => `${a} / ${b} 經驗`, sound: '表演音樂', up: (n, list) => `升到 Lv ${n} 了！解鎖：${list}`},
+    'zh-CN': {title: '等级奖励', next: '下一个', all: '全部解锁了！', at: n => `Lv ${n}`, xp: (a, b) => `${a} / ${b} 经验`, sound: '表演音乐', up: (n, list) => `升到 Lv ${n} 了！解锁：${list}`}};
   const rc = () => RC[app.locale()] || RC.en;
-  const xpFor = n => 12 * (n - 1) * (n - 1);   // inverse of level()
-  const unlocked = id => { const r = REWARDS.find(x => x.id === id); return !r || level() >= r.lv; };
+  const unlocked = id => { const r = J.byId[id]; return !r || level() >= r.lv; };
   const soundOn = () => pref('sound', false);
-  const rewardName = r => rc().name[r.id] || (r.id === 'footprints' ? tr('Paw trail','走路腳印','行走脚印') : tr('Sakura shower','櫻花雨','樱花雨'));
+  const rewardName = r => J.say(r.name, app.locale());
   /* Lines for the new actions (the trained dialogue lives in yuki-lines.js; these are only for props). */
   const AL = {
     en: {fish: 'A fish snack! Nom nom…', taiyaki: 'Taiyaki! Still warm, with red bean inside ♡', cake: 'Strawberry cake?! Today is a good day.', yarn: 'Up, up… and catch!', wand: 'The feather! I’ll get it this time!', wandHint: 'Move your pointer near me to wave the feather.', desk: 'Just resting my head on the desk for a bit…', spin: 'Ta-da! A little spin.', dance: 'Music on! Let’s dance ♪', piano: 'A little tune on my toy piano ♪', violin: 'Listen… this one is Ode to Joy.', encore: 'Encore? Okay, one more!', caught: 'Got it! Hehe.', locked: (n, lv) => `${n} unlocks at Lv ${lv}. Keep me company a little longer!`},
     'zh-TW': {fish: '小魚乾！嚼嚼嚼……', taiyaki: '鯛魚燒！還熱熱的，紅豆餡的 ♡', cake: '草莓蛋糕？！今天是好日子。', yarn: '拋高高……接住！', wand: '羽毛！這次一定抓到！', wandHint: '把滑鼠移到我旁邊，就能揮動羽毛喔。', desk: '在課桌上趴一下下……', spin: '噹噹～轉個圈！', dance: '音樂下！一起跳舞 ♪', piano: '用玩具鋼琴彈一首小曲 ♪', violin: '聽好喔……這首是〈歡樂頌〉。', encore: '安可？好，再一首！', caught: '抓到了！嘿嘿。', locked: (n, lv) => `${n}要到 Lv ${lv} 才會喔！再多陪我一下吧～`},
     'zh-CN': {fish: '小鱼干！嚼嚼嚼……', taiyaki: '鲷鱼烧！还热热的，红豆馅的 ♡', cake: '草莓蛋糕？！今天是好日子。', yarn: '抛高高……接住！', wand: '羽毛！这次一定抓到！', wandHint: '把鼠标移到我旁边，就能挥动羽毛哦。', desk: '在课桌上趴一下下……', spin: '当当～转个圈！', dance: '音乐起！一起跳舞 ♪', piano: '用玩具钢琴弹一首小曲 ♪', violin: '听好哦……这首是《欢乐颂》。', encore: '安可？好，再一首！', caught: '抓到了！嘿嘿。', locked: (n, lv) => `${n}要到 Lv ${lv} 才会哦！再多陪我一下吧～`}};
-  const al = key => key === 'guitar' ? tr('A little guitar serenade ♪','聽我彈一段吉他吧 ♪','听我弹一段吉他吧 ♪') : (AL[app.locale()] || AL.en)[key];
+  const al = key => J.lines[key] ? J.say(J.lines[key], app.locale()) : key === 'guitar' ? tr('A little guitar serenade ♪','聽我彈一段吉他吧 ♪','听我弹一段吉他吧 ♪') : (AL[app.locale()] || AL.en)[key];
   // Asked for something still locked: say which level unlocks it instead of silently doing something else.
-  const lockedLine = id => { const r = REWARDS.find(x => x.id === id); return r && !unlocked(id) ? (AL[app.locale()] || AL.en).locked(`${r.icon} ${rc().name[id]}`, r.lv) : ''; };
+  const lockedLine = id => { const r = J.byId[id]; return r && !unlocked(id) ? (AL[app.locale()] || AL.en).locked(`${r.icon} ${rewardName(r)}`, r.lv) : ''; };
+  // Titles: the newest one she has earned, or an earlier one picked in the wardrobe.
+  let titlePick = Number(app.store.get('yuki-title', '0')) || 0;
+  const titleOf = () => { const best = Math.floor(level() / 5); return titlePick && titlePick <= best ? titlePick : best; };
+  const titleName = () => titleOf() ? J.say(J.chapters[titleOf() - 1].title, app.locale()) : tr('just met', '剛認識', '刚认识');
+  let plate = app.store.get('yuki-plate', 'gold');
+  const plateNow = () => plate !== 'gold' && unlocked('plate-' + plate) ? plate : 'gold';
 
   /* ---------- empty needs ----------
      Starving (fullness 0): she has no strength to play or perform, sits about yawning, her tummy growls, her mood drains
@@ -245,14 +300,14 @@
   /* ---------- DOM ---------- */
   const pet = document.createElement('div');
   pet.className = 'yuki';
-  pet.innerHTML = `<div class="yuki-shadow"></div><div class="yuki-bed" aria-hidden="true">
+  pet.innerHTML = `<div class="yuki-scene" aria-hidden="true"></div><div class="yuki-lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="yuki-shadow"></div><div class="yuki-bed" aria-hidden="true">
       <svg class="bed-back" viewBox="0 0 200 62" preserveAspectRatio="none"><ellipse class="bed-rim" cx="100" cy="27" rx="98" ry="25"/><ellipse class="bed-hole" cx="100" cy="27" rx="84" ry="15"/></svg>
       <svg class="bed-front" viewBox="0 0 200 62" preserveAspectRatio="none"><defs><linearGradient id="yuki-bed-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="bed-front-top"/><stop offset="1" class="bed-front-bottom"/></linearGradient></defs><path fill="url(#yuki-bed-front)" d="M2 27A98 34 0 0 0 198 27L186 27A86 16 0 0 1 14 27Z"/><path class="bed-stitch" d="M22 40Q100 64 178 40"/></svg></div>
     <div class="yuki-nap" aria-hidden="true"></div>
     <div class="yuki-tailbox" aria-hidden="true"><i class="yuki-tail"></i></div>
-    <button type="button" class="yuki-hit" aria-haspopup="true" aria-expanded="false"><span class="yuki-figure"><span class="yuki-crop"><span class="yuki-sprite"><i class="ys-body"></i><i class="ys-head"></i></span></span><span class="yuki-cat" aria-hidden="true"><span class="yuki-catwear"></span></span><span class="yuki-headbox"><span class="yuki-acc" aria-hidden="true" hidden></span><span class="yuki-headprops" aria-hidden="true"></span></span><span class="yuki-props" aria-hidden="true"></span></span></button>
+    <button type="button" class="yuki-hit" aria-haspopup="true" aria-expanded="false"><span class="yuki-figure"><span class="yuki-back" aria-hidden="true"></span><span class="yuki-crop"><span class="yuki-sprite"><i class="ys-body"></i><i class="ys-head"></i></span></span><span class="yuki-catback" aria-hidden="true" hidden></span><span class="yuki-cat" aria-hidden="true"><span class="yuki-catwear"></span></span><span class="yuki-headbox"><span class="yuki-acc" aria-hidden="true" hidden></span><span class="yuki-headprops" aria-hidden="true"></span></span><span class="yuki-props" aria-hidden="true"></span></span></button>
     <div class="yuki-blanket" aria-hidden="true"></div><div class="yuki-bowl" aria-hidden="true"><i class="bowl-fish"></i><i class="bowl-dish"></i></div>
-    <div class="yuki-fx" aria-hidden="true"></div><svg class="yuki-wand" aria-hidden="true" hidden><path class="wand-rod"/><path class="wand-string"/><g class="wand-tip"></g></svg>
+    <div class="yuki-snow" aria-hidden="true">${[...Array(12)].map((_, i) => `<i style="--i:${i}"></i>`).join('')}</div><div class="yuki-fx" aria-hidden="true"></div><svg class="yuki-wand" aria-hidden="true" hidden><path class="wand-rod"/><path class="wand-string"/><g class="wand-tip"></g></svg>
     <div class="yuki-bubble" role="status" aria-live="polite" hidden><p></p><div class="bubble-actions"></div></div>
     <span class="yuki-nameplate" aria-hidden="true" hidden>♛ Yuki</span>
     <span class="yuki-badge" aria-hidden="true" hidden></span>`;
@@ -303,8 +358,8 @@
   const wardrobe = () => window.YukiWardrobe;
   function loadOutfit(choice) {
     const list = wardrobe()?.outfits() || [];
-    let id = choice;
-    if (choice === 'auto') {  // festival outfit when its art exists, otherwise the hoodie
+    let id = unlocked(choice) ? choice : 'auto';   // a locked look (an older save, a lower preview level) falls back
+    if (id === 'auto') {  // festival outfit when its art exists, otherwise the hoodie
       const fest = festival();
       id = (fest && fest.ids.map(fid => list.find(o => (o.festival || []).includes(fid))).find(Boolean)?.id) || 'hoodie';
     }
@@ -317,7 +372,9 @@
     Promise.all([fetch(o.sheet + 'layout.json').then(r => r.json()), sheet.decode().catch(() => {})]).then(([l]) => {
       function dress() {
         if (token !== outfitToken) return;
-        outfit = o.id;
+        // A re-dyed look moves like the outfit it was dyed from: same cut, same frames, its own cloth.
+        outfit = o.base || o.id;
+        const drawn = {url:sheet.src, width:l.cell?.[0] || 191, fabric:o.fabric || '', id:o.id};
         const face=pet.querySelector('.ys-head');
         face.replaceChildren();
         if (outfit==='14-halloween-witch') {
@@ -327,7 +384,7 @@
             <g transform="translate(10.6 58) rotate(-13)">${lid}</g></svg>`;
         }
         cloth.change(outfit,sheet);
-        artSheet = {url:sheet.src, width:l.cell?.[0] || 191};
+        artSheet = drawn;
         anchors = l.anchors || [];
         cellRatio = l.cell ? l.cell[0] / l.cell[1] : 191 / 444;
         stride = l.tail === null ? 120 : 160;
@@ -347,8 +404,38 @@
     }).catch(() => {});
   }
   function accessoryId() {
-    if (accChoice === 'auto') return festival()?.primary.accessory || '';
+    if (accChoice === 'auto' || !unlocked(accChoice)) return festival()?.primary.accessory || '';
     return accChoice === 'none' ? '' : accChoice;
+  }
+  /* What levels add to her look: something on her back, a place behind her, and the coat of her cat form. */
+  let backChoice = app.store.get('yuki-back', 'none'), sceneChoice = app.store.get('yuki-scene', 'none'), coatChoice = app.store.get('yuki-coat', 'white');
+  const Art = window.YukiAtelier, sceneEl = $('.yuki-scene'), backEl = $('.yuki-back'), catBackEl = $('.yuki-catback');
+  const backId = () => Art.backs[backChoice] && unlocked(backChoice) ? backChoice : 'none';
+  const sceneId = () => J.byId[sceneChoice]?.kind === 'scene' && unlocked(sceneChoice) ? sceneChoice : 'none';
+  const coatId = () => J.byId[coatChoice]?.kind === 'coat' && unlocked(coatChoice) ? coatChoice : 'white';
+  function paintBack() {
+    const id = backId();
+    if (pet.dataset.back !== id || backEl.dataset.on !== form) {
+      pet.dataset.back = id; backEl.dataset.on = form;
+      backEl.innerHTML = catBackEl.innerHTML = '';
+      if (id !== 'none') (form === 'cat' ? catBackEl : backEl).innerHTML = Art.backs[id].svg;
+    }
+    const at = form === 'cat' && catShown ? Cat().backAt?.(catShown) : null;
+    catBackEl.hidden = !at;
+    if (at) for (const [k, v] of Object.entries({x: at.x * 100 + '%', y: at.y * 100 + '%', s: at.size, r: at.rot + 'deg'})) catBackEl.style.setProperty('--b' + k, v);
+  }
+  function paintScene() {
+    const id = sceneId();
+    if (pet.dataset.scene === id) return;
+    pet.dataset.scene = id;
+    sceneEl.innerHTML = id === 'none' ? '' : Art.scene(id);
+  }
+  function paintCoat() {
+    if (!Cat()?.setCoat) return Promise.resolve();
+    return Cat().setCoat(coatId()).then(() => {
+      pet.style.setProperty('--cat-sheet', `url('${Cat().sheet()}')`);
+      if (form === 'cat') document.documentElement.style.setProperty('--yuki-heads', `url('${Cat().heads()}')`);
+    }).catch(() => {});
   }
   const headbox = $('.yuki-headbox');
   let accessory = null;
@@ -403,7 +490,7 @@
     W = Math.round(H * cellRatio);
     const L = form === 'cat' && Cat()?.layout();
     if (L) { H = Math.round(baseH * .5 / L.stand[1]); W = Math.round(H * L.cell[0] / L.cell[1]); }
-    pet.style.setProperty('--h', `${H}px`); pet.style.setProperty('--w', `${W}px`);
+    pet.style.setProperty('--h', `${H}px`); pet.style.setProperty('--w', `${W}px`); pet.style.setProperty('--base', `${baseH}px`);
   }
   const floorOf = () => floor;
   function bounds(f) {
@@ -450,7 +537,7 @@
     }
     if (wandState) wandState.home = clamp(wandState.home, a, b);
     if (ballState) ballState.range = kickRange();
-    place();
+    place(); acts?.layout();
     if (!chat.hidden) placeChat();
   }
   /* ---------- poses ---------- */
@@ -482,7 +569,7 @@
   // auto = what the festival dresses her in (none on ordinary days); none = bare.
   function catWearIds() {
     const fest = festival(), auto = fest && wardrobe()?.cat?.festival(fest.primary.accessory);
-    const pick = (choice, slot) => choice === 'auto' ? auto?.[slot] || '' : choice === 'none' ? '' : choice;
+    const pick = (choice, slot) => choice === 'auto' || !unlocked(choice) ? auto?.[slot] || '' : choice === 'none' ? '' : choice;
     return {head: pick(catHead, 'head'), neck: pick(catNeck, 'neck')};
   }
   function paintCatWear() {
@@ -491,6 +578,7 @@
     const ids = catWearIds(), piece = (table, id) => table[id] ? {id, ...table[id]} : null;
     if (form==='cat') pet.dataset.headwear = ids.head;
     Cat().dress(box, catShown, {head: piece(W.head, ids.head), neck: piece(W.neck, ids.neck)});
+    paintBack();
   }
   function setPose(next, f, ms, after = 'idle') {
     clearTimeout(poseTimer);
@@ -565,7 +653,7 @@
   const PROP_CLASSES = ['is-swipe', 'is-disco'];
   const later = (ms, fn) => { const id = setTimeout(fn, motion() ? ms : 0); propTimers.push(id); return id; };
   let stopStage = null, stageSway = 0;
-  function stage(kind, score, snack) {
+  function stage(kind, score, snack, cues) {
     stopStage?.();
     // The eye line and lips are painted independently of hairstyle width.
     const mouth = outfit === 'hoodie' ? 81 : outfit.startsWith('15-') ? 70 : 73;
@@ -576,7 +664,7 @@
         later(210, () => { if (busy === 'eat') setFrame(0); });
       },
       toss() { puff('note',1); },
-      sway(value) { stageSway = value; }
+      sway(value) { stageSway = value; }, ...cues
     });
     if (form!=='cat') kick();
   }
@@ -584,9 +672,25 @@
     stopStage?.(); stopStage = null; stageSway = 0;
     propTimers.forEach(clearTimeout); propTimers = []; song?.stop(); song = null;
     if (propsEl) propsEl.innerHTML = '';
+    acts?.stop();
     pet.classList.remove(...PROP_CLASSES);
     if (wandState) endWand(false);
   }
+  /* The later activities live in yuki-acts.js; she lends it her hands, her timers and her place on the floor. */
+  const copyOf = {debugLabel: ['Bug hunt', 'Debug 抓蟲蟲', 'Debug 抓虫虫'], stop: ['Stop', '結束', '结束'], bug: ['A bug', '一隻蟲', '一只虫']};
+  const acts = window.YukiActs?.({
+    pet, motion, sound: soundOn, form: () => form, busy: () => busy, later, puff,
+    at: () => ({x, y, W, H, base: baseH, dir, floor, ceiling}),
+    line: key => J.say(J.lines[key], app.locale()), copy: key => J.say(copyOf[key], app.locale()),
+    stage: (kind, score, cues) => stage(kind, score, '', cues),
+    song: (kind, onNote) => { song?.stop(); return song = Props.sound.play(kind, {sound: soundOn(), onNote: (m, i) => { if (busy === 'perform') onNote(m, i); }}); },
+    props: html => { propsEl.innerHTML = html; },
+    catPose: p => { if (form === 'cat' && busy) setPose(p, 0); },
+    pose: p => { if (busy) setPose(p); },
+    face: side => { dir = side; place(); },
+    cheer: px => { if (busy !== 'play') return; dir = px > x ? 1 : -1; place(); setPose('happy', 2, 420); },
+    release: p => { stopStage?.(); stopStage = null; stageSway = 0; propsEl.innerHTML = ''; setPose(p, 2, 1300); }
+  });
   const retrigger = cls => { pet.classList.remove(cls); void pet.offsetWidth; pet.classList.add(cls); };
   // A new explicit action owns the pose and all delayed effects. In particular
   // a cancelled yawn must never put her to sleep in the middle of another act.
@@ -732,7 +836,7 @@
         if (stepDistance >= cycle / 2) {
           stepDistance %= cycle / 2;
           if (run) puff('dust', 1);
-          if (effectsOn('footprints')) footprint();
+          if (effectsOn('footprints') || effectsOn('stardust')) footprint();
         }
       }
     } else if (slide) {
@@ -745,8 +849,8 @@
     if (bf) stepButterfly(dt);
   }
   function footprint() {
-    const mark = document.createElement('span');
-    mark.className = 'yuki-print'; mark.textContent = '🐾';
+    const mark = document.createElement('span'), stars = effectsOn('stardust');
+    mark.className = 'yuki-print' + (stars ? ' is-star' : ''); mark.textContent = stars ? '✦' : '🐾';
     mark.style.left = `${x - dir * W * .25 - 8}px`; mark.style.top = `${y - 13}px`;
     document.body.append(mark);
     setTimeout(() => mark.remove(), 950);
@@ -1041,7 +1145,7 @@
     if (busy==='lie') return standUp();
     if (asleep || pendingSleep) wake(true);
     interrupt(); advance(now());
-    busy='lie'; setPose('lie');
+    busy='lie'; setPose('lie'); track('rest');
     restingPose=window.YukiComfort.rest(pet,propsEl,outfit,artSheet,form==='cat',motion,setFrame,finishRest);
     lieTimer=setTimeout(standUp,ms);
     return form==='cat' ? cl('sit'):al('desk');
@@ -1067,7 +1171,7 @@
     interrupt(); busy = 'sleep'; setPose('yawn', 3);
     const settle = () => {
       chooseNap(true); pendingSleep = 0; busy = ''; asleep = true; sleptAt = now();
-      setPose('sleep'); save(); zzz(); nap.enter(pet.dataset.nap, true);
+      setPose('sleep'); track('rest'); save(); zzz(); nap.enter(pet.dataset.nap, true);
     };
     if (motion() && !tucked && !forced) {
       if (form === 'cat') {
@@ -1104,16 +1208,17 @@
     gain(35 * big, 4 * big + (sulky ? 18 : 0), 2, 8 + (starving ? 4 : 0), 'feed');
     return starving && !S.out.starving ? nl('hungryOut') : sulky && !S.out.sulky ? nl('sulkyFood') : '';
   }
+  const FEED = {fish: 1, taiyaki: 1.2, cake: 1.4, dango: 1.3, parfait: 1.5, shavedice: 1.3, mooncake: 1.6, ramen: 1.8, cocoa: 1.4, konpeito: 1.2};
   function feed(want) {
     interact();
     if (lockedLine(want)) { setPose('annoyed', 0, 900); return lockedLine(want); }
     const no = blocked('feed'); if (no) return refuse(no);
     if (asleep || pendingSleep) wake(true);
     interrupt();
-    const menu_ = ['fish', ...['taiyaki', 'cake'].filter(unlocked)];
+    const menu_ = choices.feed.filter(unlocked);
     const kind = menu_.includes(want) ? want : pick(menu_);
     busy = 'eat'; setPose('eat', 0);
-    const big = kind === 'cake' ? 1.4 : kind === 'taiyaki' ? 1.2 : 1;
+    const big = FEED[kind] || 1;
     if (!motion() || tucked || !propsEl) { busy = ''; const after = eaten(big); setPose('happy', 2, 900); return after ? `${al(kind)} ${after}` : al(kind); }
     stage('eat', [], kind);
     later(stopStage.duration*1000, () => {
@@ -1127,10 +1232,10 @@
     interact();
     if (lockedLine(want)) { setPose('annoyed', 0, 900); return lockedLine(want); }
     const no = blocked('trick'); if (no) return refuse(no);
-    if (form === 'cat' && ['piano','violin','guitar','encore'].includes(want)) return girlOnly();
+    if (form === 'cat' && STRINGS.includes(want)) return girlOnly();
     if (asleep || pendingSleep) wake(true);
     interrupt();
-    const list = ['spin', ...['dance', ...(form === 'cat' ? [] : ['guitar', 'piano', 'violin'])].filter(unlocked)];
+    const list = choices.trick.filter(id => id !== 'encore' && unlocked(id) && !available(id));
     const encore = want === 'encore' && unlocked('encore');
     const kind = encore ? 'piano' : list.includes(want) ? want : pick(list);
     performAct(kind, encore ? () => {
@@ -1158,6 +1263,7 @@
       later(950, done);
       return;
     }
+    if (acts?.performs.includes(kind)) { setPose('idle', 0); acts.perform(kind, done); return; }
     const dancing = kind === 'dance';
     setPose(dancing ? 'dance' : 'idle', 0);
     if (dancing) pet.classList.add('is-disco');
@@ -1190,12 +1296,13 @@
     closeMenu(); bubble.hidden = true; clearTimeout(levelTimer);
     if (tucked) {
       fxLayer.replaceChildren(); document.querySelectorAll('.yuki-print').forEach(el => el.remove());
-      cloth.reset();
+      cloth.reset(); acts?.hide(); closeLayer();
       cancelAnimationFrame(raf); raf = last = accumulator = 0;
     } else if (!asleep) setPose('happy', 2, 900);
     if (tucked) nap.stop();
     else if (asleep) nap.enter(pet.dataset.nap, false);
     zzz(); reground(); paintState();
+    if (!tucked) setTimeout(catchUp, 2600);
     return line(tucked ? 'hide' : 'show');
   }
 
@@ -1239,7 +1346,7 @@
     form = next; pet.dataset.form = next; catShown = '';
     const L = next === 'cat' && Cat().layout();
     if (L) pet.style.setProperty('--cn', L.frames.length);
-    document.documentElement.style.setProperty('--yuki-heads', L ? `url('${Cat().base}heads.webp')` : girlHeads);
+    document.documentElement.style.setProperty('--yuki-heads', L ? `url('${Cat().heads()}')` : girlHeads);
     measure(); reground(); setFrame(frame); paintAccessory(); paintState(); showWhenReady();
   }
   // A puff of smoke, and at its thickest she changes; the smoke drifts off and she hops out as the other one.
@@ -1250,10 +1357,10 @@
     morphing = true; interact(); closeMenu();
     if (asleep) wake(true);
     interrupt(); const epoch = actionEpoch;
-    (next === 'cat' ? Cat().load() : Promise.resolve()).then(() =>
+    (next === 'cat' ? Cat().load().then(paintCoat) : Promise.resolve()).then(() =>
       (epoch === actionEpoch && motion() && !tucked ? Cat().smoke(pet) : null)).then(() => {
       if (epoch !== actionEpoch) return;
-      applyForm(next); app.store.set('yuki-form', next);
+      applyForm(next); app.store.set('yuki-form', next); paintBack(); track('form');
       setPose('happy', 2, 1200);
       puff('star', 3, .8); say(line || cl(next === 'cat' ? 'toCat' : 'toGirl'));
     }).catch(() => say(cl('missing'))).finally(() => { morphing = false; });
@@ -1270,7 +1377,7 @@
     if (['chase','butterfly','run','jump'].includes(want) && !canMove) return movementHint();
     if (asleep || pendingSleep) wake(true);
     interrupt();
-    const modes = ['yarn', ...(unlocked('wand') ? ['wand'] : []), ...(canMove ? ['chase'] : [])];
+    const modes = ['yarn', ...['wand', 'bubbles', 'sparkler', 'snowman'].filter(unlocked), ...(canMove ? ['chase'] : [])];
     const kind = want || pick(modes);
     if (kind === 'chase') return startChase();
     if (['butterfly','jump','run'].includes(kind)) {
@@ -1286,8 +1393,28 @@
     if (!motion() || tucked || !propsEl) {
       gain(-4, 12, -8, 8, 'play'); setPose('happy', 2, 900); return al(kind) || choiceName(kind);
     }
+    if (acts?.plays.includes(kind)) return newPlay(kind);
     if (kind === 'roll' || (form === 'cat' && kind === 'yarn')) return catRoll(kind === 'yarn');
     return kind === 'wand' ? startWand() : juggle();
+  }
+  function newPlay(kind) {
+    busy = 'play'; walkTo = null; setPose('idle', 0);
+    acts.play(kind, score => {
+      if (busy !== 'play') return;
+      clearProps(); busy = '';
+      let text = al(kind + 'End');
+      if (kind === 'bubbles' && !score) text = al('bubblesNone');
+      if (kind === 'debug') {
+        const best = S.bugs || 0;
+        S.bugs = Math.max(best, score);
+        text = al(!score ? 'debugNone' : score > best ? 'debugBest' : 'debugEnd');
+        if (score) track('bugs', score);
+      }
+      gain(-3, 12, -6, 8 + (kind === 'debug' ? Math.min(12, Math.floor(score / 2)) : 0), 'play');
+      settleHands(1300); puff('heart', 3);
+      say(fill(text, {n: score, best: S.bugs}), {ms: 3000});
+    });
+    return al(kind);
   }
   function juggle() {
     busy = 'play'; walkTo = null; setPose('idle', 0);
@@ -1680,10 +1807,7 @@
   const NEEDS = ['food', 'mood', 'energy', 'xp'];
   let shown = null, glide = 0;
   const shownOf = key => (shown || S)[key];
-  function xpParts(xp) {
-    const lv = levelAt(xp), span = xpFor(lv + 1) - xpFor(lv);
-    return {span, into: clamp(xp - xpFor(lv), 0, span)};
-  }
+  const xpParts = xp => J.progress(previewLv ? xpNow() : xp);
   function statBar(key, cls) {
     const v = shownOf(key), empty = S[key] <= .5 ? ' is-empty' : '';
     return `<div class="stat ${cls}${empty}" data-need="${key}"><span>${t().stats[key]}</span><i><b style="width:${v}%"></b></i><em>${Math.round(v)}</em></div>`;
@@ -1714,67 +1838,30 @@
   /* The menu keeps one compact height: four tabs instead of sections that expand downwards. */
   const TABS = {en: {act: 'Play', lv: 'Levels', wear: 'Outfits', set: 'Settings'}, 'zh-TW': {act: '互動', lv: '等級', wear: '換裝', set: '設定'}, 'zh-CN': {act: '互动', lv: '等级', wear: '换装', set: '设置'}};
   const choices = {
-    feed: ['fish', 'taiyaki', 'cake'],
-    play: ['yarn','chase','wand','jump','run','butterfly','roll'],
-    trick: ['spin','guitar','dance','piano','violin','encore']
+    feed: ['fish', ...J.ofKind('food').map(r => r.id)],
+    play: ['yarn','chase','jump','run','butterfly','roll', ...J.ofKind('play').map(r => r.id)],
+    trick: ['spin','guitar', ...J.ofKind('perform').map(r => r.id)]
   };
+  const STRINGS = ['piano','violin','guitar','encore','canon'];
   const girlOnly = () => tr('Switch to catgirl for instruments.', '切換成貓娘就能演奏樂器。','切换成猫娘就能演奏乐器。');
   const movementHint = () => tr('Enable motion and turn off Stay in settings.','請開啟角色動作，並關閉「待在原地」。','请开启动作，并关闭「待在原地」。');
   function choiceName(id) {
-    const r = REWARDS.find(r => r.id === id);
+    const r = J.byId[id];
     if (r) return rewardName(r);
     const names = {fish: ['Dried fish','小魚乾','小鱼干'], yarn: ['Yarn ball','毛線球','毛线球'], chase: ['Kick a ball','踢球','踢球'],
       guitar: ['Guitar','彈吉他','弹吉他'], spin: ['Spin','轉圈','转圈'], jump: ['Double hop','連跳','连跳'], run: ['Sprint','短跑','短跑'], butterfly: ['Chase a butterfly','追蝴蝶','追蝴蝶'], roll: ['Roll over','翻肚肚','翻肚肚']};
     return tr(...names[id]);
   }
   function available(id) {
-    if (['piano','violin','guitar','encore'].includes(id) && form === 'cat') return girlOnly();
+    if (STRINGS.includes(id) && form === 'cat') return girlOnly();
     if (id === 'roll' && form !== 'cat') return cl('toCatBtn');
+    if (acts?.plays.includes(id) && !motion()) return tr('Turn on character motion in settings first.', '請先在設定開啟角色動作。', '请先在设置开启角色动作。');
     if (['chase','butterfly','jump','run'].includes(id) && (stay || !motion())) return movementHint();
     return '';
   }
   function favorite(group) {
     const id = app.store.get('yuki-fav-' + group, '');
     return choices[group]?.includes(id) && unlocked(id) && !available(id) ? id : '';
-  }
-  function rewardText(id) {
-    const detail = {
-      fish: '+35', taiyaki: '+42', cake: '+49',
-      dance: tr('Dance to the beat','跟著節拍跳舞','跟着节拍跳舞'),
-      wand: tr('Guide the feather with your pointer','用手指或滑鼠引導羽毛','用手指或鼠标引导羽毛'),
-      piano: tr('Play the toy piano','玩具鋼琴獨奏','玩具钢琴独奏'),
-      guitar: tr('Acoustic chords','木吉他和弦','木吉他和弦'),
-      violin: tr('Ode to Joy','演奏歡樂頌','演奏欢乐颂'),
-      encore: tr('Piano followed by violin','鋼琴與小提琴接力演出','钢琴与小提琴接力演出'),
-      aura: tr('Shimmer at 80+ mood','心情達 80 時閃耀','心情达到 80 时闪耀'),
-      gold: tr('Wear a golden nameplate','戴上專屬金色名牌','戴上专属金色名牌'),
-      footprints: tr('Leave tiny paws as you walk','走動時留下小腳印','走动时留下小脚印'),
-      sakura: tr('Petals after a performance','表演結束時飄落花瓣','表演结束时飘落花瓣')
-    };
-    if (choices.feed.includes(id)) return t().stats.food + ' ' + detail[id] + ' · +8 XP';
-    if (choices.trick.includes(id)) return id === 'encore' ? detail.encore + ' · +12 XP' : (detail[id] ? detail[id] + ' · ' : '') + '+6 XP';
-    if (['jump','run','butterfly'].includes(id)) return '+6 XP';
-    if (['roll','yarn','chase','wand'].includes(id)) return (detail[id] ? detail[id] + ' · ' : '') + (id === 'wand' || id === 'chase' ? '+10 XP' : '+8 XP');
-    return detail[id] || '';
-  }
-  const stars = () => tr('Pin as default','設為首選','设为首选');
-  const go = () => tr('Use','使用','使用');
-  function itemRow(id, group, levels = false) {
-    const r = REWARDS.find(x => x.id === id);
-    const locked = !unlocked(id), effect = r?.kind === 'effect';
-    const pinned = favorite(group) === id;
-    const symbols = {fish:'🐠', yarn:'🧶', spin:'🌀', guitar:'🎸', chase:'⚽', jump:'🐇', run:'💨', butterfly:'🦋', roll:'🐈'};
-    const info = locked ? `Lv ${r.lv}<br>${tr('Need ','差 ','差 ')}${xpFor(r.lv) - S.xp} XP` :
-      effect ? effectsOn(id) ? tr('On','開啟','开启') : tr('Off','關閉','关闭') :
-      available(id) ? tr('Setup','設定','设置') : go();
-    const favoriteBtn = levels || locked || available(id) ? '' :
-      `<button type="button" class="y-pin" data-favorite="${group}:${id}" aria-pressed="${pinned}" aria-label="${stars()} · ${esc(choiceName(id))}" title="${stars()}">${pinned ? '★' : '☆'}</button>`;
-    return `<div class="reward ${locked ? 'is-locked' : 'is-on'}${r?.lv === level()+1 ? ' is-next' : ''}">
-      <button type="button" class="y-use" data-use="${group}:${id}" ${locked ? 'disabled' : effect ? `aria-pressed="${effectsOn(id)}"` : ''}>
-        <span class="reward-icon" aria-hidden="true">${r?.icon || symbols[id]}</span>
-        <span><b>${esc(choiceName(id))}</b><small>${levels && !locked ? 'Lv '+r.lv+' · ' : ''}${esc(rewardText(id))}</small></span>
-        <em>${locked ? '🔒 ' : ''}${info}</em>
-      </button>${favoriteBtn}</div>`;
   }
   function careTips() {
     const a = t().petActions;
@@ -1811,22 +1898,91 @@
       </label>
       <label class="y-color">${tr('Color saturation','色彩飽和度','色彩饱和度')} <output>${saturation}%</output>
       <input type="range" min="0" max="150" step="5" value="${saturation}" data-saturation></label>
+      ${localPreview ? `<label class="y-color y-preview">${tr('Preview a level (local only, your save stays as it is)','預覽等級（只在本機出現，不會動到存檔）','预览等级（只在本机出现，不会动到存档）')} <output data-level-out>${previewLv || tr('off','關','关')}</output>
+      <input type="range" min="0" max="${J.MAX}" step="1" value="${previewLv}" data-preview-level></label>` : ''}
       <button class="y-reset" type="button" data-reset>${tr('Reset display and controls','還原顯示與操作設定','还原显示与操作设置')}</button>
     </div>`;
   }
   let saturation = clamp(Number(app.store.get('yuki-saturation','100')) || 0, 0, 150);
+  // Everything she has on follows the level, so a preview level dresses and undresses her too.
+  function relook() { loadOutfit(outfitChoice); paintAccessory(); paintCatWear(); paintBack(); paintScene(); paintCoat(); paintState(); }
   const colorize = () => pet.style.setProperty('--y-color', saturation / 100);
   colorize();
-  function choicesPanel() {
-    return `<div class="y-picker"><button type="button" data-tab="act">← ${t().petActions[picker]}</button>
-      <small>${tr('☆ sets the default','☆ 設為首選','☆ 设为首选')}</small></div>
-      <div class="menu-rewards">${choices[picker].filter(id => id !== 'roll' || form === 'cat').map(id => itemRow(id, picker)).join('')}</div>`;
-  }
   function dailyPanel() {
     const a = t().petActions;
     return `<section class="y-daily"><b>${tr('Daily care','每日陪伴','每日陪伴')}</b> · ${tr('First of each +8 XP','每項首次 +8 XP','每项首次 +8 XP')}
       <div>${['pat','feed','play','trick'].map(key => `<span class="${daily().includes(key)?'earned':''}">${daily().includes(key) ? '✓' : '○'} ${a[key]}</span>`).join('')}</div></section>`;
   }
+  const panels = window.YukiPanels({
+    tr, esc, locale: app.locale, level, xp: xpNow, unlocked, effectsOn, choices, choiceName, available, favorite, cl,
+    catBase: Cat()?.base || '', hasCat: () => !!(Cat() && wardrobe()?.cat), form: () => form, wearView: () => Cat() && wardrobe()?.cat ? wearView || form : 'girl',
+    copy: t, actName: group => t().petActions[group], care: dailyPanel, title: titleName, titleOf,
+    outfits: () => wardrobe()?.outfits() || [], accessories: () => wardrobe()?.accessories || {}, catWardrobe: () => wardrobe().cat,
+    autoIcon: () => { const f = festival(); return f ? window.NIANSIA_FESTIVAL.motif(f.primary.motifs[0]) : '✦'; },
+    xpBar: () => xpBar(),
+    worn: () => { const o = (wardrobe()?.outfits() || []).find(o => o.id === (artSheet.id || outfit)); return {outfit: unlocked(outfitChoice) ? outfitChoice : 'auto', outfitName: form === 'cat' ? '' : o?.name?.[app.locale()], acc: unlocked(accChoice) ? accChoice : 'auto', back: backId(), scene: sceneId(), coat: coatId(), plate: plateNow(), catHead, catNeck, starsea: starseaOn()}; },
+    quests: () => { const q = questState(); return q.ids.map(id => ({...J.quests[id], count: q.n[id] || 0, done: q.done.includes(id)})); },
+    streak: () => { questState(); return S.streak; },
+    // For the instant camera: the same sheet, frame anchors and headwear fit that are on screen.
+    look: () => ({sheet: artSheet.url, ratio: cellRatio, frames: 13, back: backId(), catSheet: Cat()?.sheet?.() || '', catFrames: Cat()?.layout()?.frames || [],
+      acc: accessory && {svg: accessory.svg, ax: accessory.ax ?? .5, ay: accessory.ay ?? .9, at: (w, h, f) => {
+        const v = window.YukiHeadwear.fit(accessoryId(), outfit, accessory, f, anchors[f], artSheet.width), [ax, ay, aw, acy] = anchors[f];
+        return {x: ax * w + v['--adx'] * aw * w, y: (acy ?? ay) * h + v['--ady'] * aw * w, w: aw * w * v['--aws'], rot: parseFloat(v['--arot'])};
+      }}}),
+    catBack: name => Cat().backAt(name),
+    catWear: name => {
+      const W = wardrobe().cat, ids = catWearIds(), fit = Cat().wear(name), list = [];
+      for (const [slot, table] of [['neck', W.neck], ['head', W.head]]) {
+        const item = table[ids[slot]], p = fit[slot]; if (!item || !p) continue;
+        list.push({svg: item.svg, ax: item.ax, ay: item.ay, at: (w, h) => {
+          const a = p.rot * Math.PI / 180, dx = item.dx || 0, dy = item.dy || 0;
+          return {x: (p.x + (dx * Math.cos(a) - dy * Math.sin(a)) * p.w) * w, y: (p.y + (dx * Math.sin(a) + dy * Math.cos(a)) * p.w * fit.ratio) * h, w: p.w * item.w * w, rot: p.rot + (item.rot || 0)};
+        }});
+      }
+      return list;
+    },
+    onPhoto: () => { S.photos = (S.photos || 0) + 1; track('photo'); say(tr('Got it! I’m keeping a copy too.', '拍好了！我自己也要留一張。', '拍好了！我自己也要留一张。')); },
+    closeBooth: () => closeLayer()
+  });
+  /* One layer at a time over the page: a milestone card or the photo booth. */
+  let layer = null, layerBack = null;
+  function openLayer(el) {
+    closeLayer(); closeMenu(); layerBack = document.activeElement; layer = el;
+    document.body.append(el); (el.querySelector('.is-main') || el.querySelector('button'))?.focus({preventScroll: true});
+  }
+  function closeLayer() { if (!layer) return; layer.remove(); layer = null; layerBack?.focus?.({preventScroll: true}); }
+  function openCard(lv) {
+    if (tucked || layer || acts?.hunting() || !chat.hidden) return;
+    const el = panels.card(lv), dress = J.at(lv).find(r => r.kind === 'outfit'), scene = J.at(lv).find(r => r.kind === 'scene');
+    el.addEventListener('click', event => {
+      const what = event.target.closest('[data-card]')?.dataset.card || (event.target === el ? 'close' : '');
+      if (!what) return;
+      closeLayer();
+      if (what === 'wear' && dress) {
+        if (scene) setScene(scene.id);
+        if (form === 'cat') { outfitChoice = dress.id; app.store.set('yuki-outfit', dress.id); loadOutfit(dress.id); setForm('girl', t().outfitChanged); }
+        else setOutfit(dress.id);
+      }
+      if (what === 'read') { panels.view.tab = 'diary'; panels.view.page = Math.ceil(lv / 5); openPanel('lv'); }
+    });
+    openLayer(el);
+    if (lv === J.MAX && motion()) acts?.finale();
+  }
+  function setBack(id) { backChoice = id; app.store.set('yuki-back', id); paintBack(); track('dress'); if (!busy && !asleep) { setPose('happy', 2, 1000); puff('star', 3); } }
+  function setScene(id) { sceneChoice = id; app.store.set('yuki-scene', id); paintScene(); }
+  function setCoat(id) { coatChoice = id; app.store.set('yuki-coat', id); track('dress'); return paintCoat(); }
+  /* The Starsea theme is the night-sakura page in other colours, so every dark-mode rule already fits it. Picking any
+     other style (or night sakura again) takes it off. */
+  const starseaOn = () => document.documentElement.dataset.yukiSkin === 'starsea';
+  let starseaAt = -9999;
+  function setStarsea(on) {
+    const root = document.documentElement;
+    app.store.set('yuki-starsea', on ? '1' : '0');
+    // The page changes theme inside a view transition, so its event for this very switch arrives a little later.
+    starseaAt = on ? performance.now() : -9999;
+    if (on) { app.setTheme('yozakura'); root.dataset.yukiSkin = 'starsea'; } else { delete root.dataset.yukiSkin; }
+  }
+  if (app.store.get('yuki-starsea', '0') === '1' && unlocked('starsea') && app.theme() === 'yozakura') document.documentElement.dataset.yukiSkin = 'starsea';
   // A handwritten signature with a tiny paw for the dot of the i. Keep the
   // localized title for assistive technology and the plain reading mode.
   const signature = label => `<span class="y-signature"><span>${esc(label)}</span>
@@ -1843,14 +1999,17 @@
         <ellipse cx="112" cy="8" rx="2.3" ry="2.8"/>
       </g>
     </svg></span>`;
+  function xpBar() {
+    const lv = level(), r = rc(), next = REWARDS.find(x => x.lv > lv), {span, into} = xpParts(shownOf('xp'));
+    return `<button type="button" class="menu-xp" data-tab="lv"><span class="xp-bar"><b style="width:${(into / span * 100).toFixed(1)}%"></b></span><span class="xp-text">${esc(r.xp(Math.round(into), span))}</span><span class="xp-next">${next ? `${esc(r.next)} ${next.icon} ${esc(rewardName(next))} · Lv ${next.lv}` : `${esc(r.all)}${J.stars(xpNow()) ? ` ★ ${J.stars(xpNow())}` : ''}`}</span></button>`;
+  }
   function renderMenu() {
     const a = t().petActions, tabs = TABS[app.locale()] || TABS.en;
     const sleeping = asleep || pendingSleep;
     const acts = [['pat','heart'], ['feed','fish'], ['play','yarn'], ['trick','star'], ['lie','bed'],
       sleeping ? ['wake','sun'] : ['sleep','moon'], ['chat','chat'], ['hide','hide']];
-    const lv = level(), r = rc(), next = REWARDS.find(x => x.lv > lv), tier = lv >= 10 ? 'gold' : lv >= 7 ? 3 : lv >= 4 ? 2 : 1;
-    const {span, into} = xpParts(shownOf('xp'));
-    const xp = `<button type="button" class="menu-xp" data-tab="lv"><span class="xp-bar"><b style="width:${(into / span * 100).toFixed(1)}%"></b></span><span class="xp-text">${esc(r.xp(Math.round(into), span))}</span><span class="xp-next">${next ? `${esc(r.next)} ${next.icon} ${esc(rewardName(next))} · Lv ${next.lv}` : esc(r.all)}</span></button>`;
+    const lv = level(), tier = lv >= J.MAX ? 'stellar' : lv >= 40 ? 'neon' : lv >= 10 ? 'gold' : lv >= 7 ? 3 : lv >= 4 ? 2 : 1;
+    const xp = xpBar();
     const actBtn = ([key, ic]) => {
       if (key==='lie' && busy==='lie') return `<button type="button" data-pet-act="rise">${svg('sun')}<span>${tr('Get up','起身','起身')}</span></button>`;
       const no = blocked(key), hint = key === suggestedAct(), fav = favorite(key);
@@ -1864,53 +2023,22 @@
     if (busy && !sleeping) quick.unshift(`<button type="button" data-stop>■ ${tr('Stop','停止動作','停止动作')}</button>`);
     let body;
     if (menuTab === 'act') {
-      body = picker ? choicesPanel() : `
+      body = picker ? panels.picker(picker) : `
         <div class="menu-stats">${statBar('food','is-food')}${statBar('mood','is-mood')}${statBar('energy','is-energy')}${xp}</div>
         ${tip ? `<p class="menu-alert" role="status">${esc(tip)}</p>` : ''}
         ${quick.length ? `<div class="y-quick">${quick.join('')}</div>` : ''}
         <div class="menu-actions">${acts.map(actBtn).join('')}</div>`;
     } else if (menuTab === 'lv') {
-      body = `<div class="menu-stats menu-lvbox"><div class="lv-big"><b>Lv ${lv}</b><span>${REWARDS.filter(x=>unlocked(x.id)).length} / ${REWARDS.length} · ${esc(r.title)}</span></div>${xp}</div>
-        ${dailyPanel()}<div class="menu-rewards">${REWARDS.map(x => itemRow(x.id, ({food:'feed',perform:'trick'})[x.kind] || x.kind, true)).join('')}</div>`;
-    } else body = menuTab === 'wear' ? renderWardrobe() : settings();
+      body = panels.levels();
+    } else body = menuTab === 'wear' ? panels.wardrobe() : settings();
     menu.dataset.state = menuState();
-    menu.innerHTML = `<div class="menu-head"><span class="menu-avatar" data-face="${asleep ? 2 : S.mood > 70 ? 1 : 0}"></span><div><strong>${signature('Yuki')}${effectsOn('gold') ? `<i class="menu-title">${esc(r.best)}</i>` : ''}</strong><small>${t().moodWords[moodKey()]}</small></div><button type="button" class="menu-level tier-${tier}" data-tab="lv" title="${esc(r.title)}">♡ Lv ${lv}</button>
+    menu.innerHTML = `<div class="menu-head"><span class="menu-avatar" data-face="${asleep ? 2 : S.mood > 70 ? 1 : 0}"></span><div><strong>${signature('Yuki')}${titleOf() ? `<i class="menu-title">${esc(titleName())}</i>` : ''}</strong><small>${t().moodWords[moodKey()]}</small></div><button type="button" class="menu-level tier-${tier}" data-tab="lv" title="${esc(rc().title)}">♡ Lv ${lv}</button>
       <button type="button" data-close-menu aria-label="${tr('Close','關閉','关闭')}">${svg('close')}</button></div>
       ${Cat() ? `<button type="button" class="menu-form" data-form-toggle>${form === 'cat' ? '✨' : '🐾'}<span>${esc(cl(form === 'cat' ? 'toGirlBtn' : 'toCatBtn'))}</span></button>` : ''}
       <div class="menu-tabs" role="tablist">${Object.entries(tabs).map(([k, label]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === menuTab}" aria-controls="yuki-page">${esc(label)}${k === 'act' && unread ? '<i></i>' : ''}</button>`).join('')}</div>
       <p class="menu-say" role="status" ${menuLine ? '' : 'hidden'}>${esc(menuLine)}</p>
       <div class="menu-body" role="tabpanel" id="yuki-page" aria-label="${tabs[menuTab]}" data-body="${menuTab}">${body}</div>`;
     paintMenu();
-  }
-  // Two wardrobes, one per form. The panel opens on the current form's; picking from the other one makes her change
-  // form wearing it.
-  function renderWardrobe() {
-    const view = Cat() && wardrobe()?.cat ? wearView || form : 'girl';
-    const tabs = view === 'girl' && !(Cat() && wardrobe()?.cat) ? '' : `<div class="wear-forms" role="tablist">${['girl', 'cat'].map(f => `<button type="button" role="tab" data-wear-view="${f}" aria-selected="${f === view}">${f === 'cat' ? '🐾' : '✨'} ${esc(cl(f === 'cat' ? 'catWear' : 'girlWear'))}</button>`).join('')}</div>
-      ${view !== form ? `<small class="wear-hint">${esc(cl(view === 'cat' ? 'wearToCat' : 'wearToGirl'))}</small>` : ''}`;
-    return `<div class="wardrobe">${tabs}${view === 'cat' ? catWardrobe() : girlWardrobe()}</div>`;
-  }
-  function catWardrobe() {
-    const c = t(), L = app.locale(), W = wardrobe().cat, fest = festival();
-    const btn = (attr, on, inner, title) => `<button type="button" ${attr} aria-pressed="${on}"${title ? ` title="${esc(title)}" aria-label="${esc(title)}"` : ''}>${inner}</button>`;
-    const autoIcon = fest ? window.NIANSIA_FESTIVAL.motif(fest.primary.motifs[0]) : '✦';
-    const looks = Object.entries(W.looks).map(([id, l]) => btn(`data-cat-look="${id}"`, catHead === (l.head || 'none') && catNeck === (l.neck || 'none'),
-      `<span class="look-ic">${l.head ? W.head[l.head].svg : ''}${l.neck ? W.neck[l.neck].svg : ''}</span><span>${esc(l.name[L])}</span>`));
-    const slot = (key, table, choice) => `<div class="wardrobe-accs">${btn(`data-cat-${key}="auto"`, choice === 'auto', `${autoIcon}<span>${c.accAuto}</span>`, c.accAuto)}${btn(`data-cat-${key}="none"`, choice === 'none', `<span>${c.accNone}</span>`)}${Object.entries(table).map(([id, a]) => btn(`data-cat-${key}="${id}"`, choice === id, a.svg, a.name[L])).join('')}</div>`;
-    return `<p>${esc(cl('looksLabel'))}</p><div class="wardrobe-looks">${btn('data-cat-look="auto"', catHead === 'auto' && catNeck === 'auto', `<span class="look-ic">${autoIcon}</span><span>${c.accAuto}</span>`)}${btn('data-cat-look="none"', catHead === 'none' && catNeck === 'none', '<span class="look-ic">🐱</span><span>' + esc(cl('lookNone')) + '</span>')}${looks.join('')}</div>
-      <p>${esc(cl('headLabel'))}</p>${slot('head', W.head, catHead)}
-      <p>${esc(cl('neckLabel'))}</p>${slot('neck', W.neck, catNeck)}`;
-  }
-  function girlWardrobe() {
-    const c = t(), L = app.locale(), list = wardrobe()?.outfits() || [], accs = wardrobe()?.accessories || {};
-    const fest = festival();
-    return `<p>${c.outfitsLabel}</p><div class="wardrobe-outfits"><button type="button" data-outfit="auto" aria-pressed="${outfitChoice === 'auto'}"><span>✦ ${c.accAuto}</span></button>${list.map(o => `<button type="button" data-outfit="${o.id}" aria-pressed="${o.id === outfitChoice}" title="${esc(o.name?.[L] || o.id)}"><img src="${o.sheet}${o.thumb || 'heads.webp'}" alt="" loading="lazy" width="48" height="48"><span>${esc(o.name?.[L] || o.id)}</span></button>`).join('')}</div>
-      ${list.length < 2 ? `<small>${c.moreOutfits}</small>` : ''}
-      <p>${c.accessoriesLabel}</p><div class="wardrobe-accs">
-        <button type="button" data-acc="auto" aria-pressed="${accChoice === 'auto'}" title="${esc(c.accAuto)}">${fest ? window.NIANSIA_FESTIVAL.motif(fest.primary.motifs[0]) : '✦'}<span>${c.accAuto}</span></button>
-        <button type="button" data-acc="none" aria-pressed="${accChoice === 'none'}"><span>${c.accNone}</span></button>
-        ${Object.entries(accs).map(([id, a]) => `<button type="button" data-acc="${id}" aria-pressed="${accChoice === id}" title="${esc(a.name[L])}" aria-label="${esc(a.name[L])}">${a.svg}</button>`).join('')}
-      </div>`;
   }
   function placeMenu() {
     const mw = menu.offsetWidth, mh = menu.offsetHeight;
@@ -1928,6 +2056,7 @@
     closeChat(); interact();
     if (walkTo !== null || bf || ballState || wandState || leaping || !grounded) interrupt();
     menuTab = tab; wearView = ''; picker = ''; menuLine = '';
+    questState(); if (tab !== 'lv') panels.view.page = 0;
     renderMenu(); menu.hidden = false; bubble.hidden = true; hit.setAttribute('aria-expanded', 'true');
     retriggerMenu();
   }
@@ -1948,6 +2077,12 @@
     app.store.set('yuki-nap', event.target.value); chooseNap(false);
   });
   menu.addEventListener('input', event => {
+    if (event.target.matches('[data-preview-level]')) {
+      previewLv = event.target.valueAsNumber; app.store.set('yuki-preview-level', String(previewLv));
+      menu.querySelector('[data-level-out]').textContent = previewLv || tr('off', '關', '关');
+      menu.querySelector('.menu-level').textContent = `♡ Lv ${level()}`;
+      relook(); return;
+    }
     if (!event.target.matches('[data-saturation]')) return;
     saturation = event.target.valueAsNumber; colorize();
     menu.querySelector('output').textContent = saturation + '%';
@@ -1959,7 +2094,11 @@
     const {setting, tab, use, favorite: fav} = button.dataset;
     if (button.hasAttribute('data-stop')) { if (busy==='lie') standUp(); else interrupt(); closeMenu(true); return; }
     if (button.hasAttribute('data-close-menu')) { closeMenu(true); return; }
-    if (tab) { menuTab = tab; picker = ''; menuLine = ''; renderMenu(); retriggerMenu(); return; }
+    if (tab) {
+      if (tab === 'lv' && menuTab === 'lv' && button.classList.contains('menu-xp')) return;
+      menuTab = tab; picker = ''; menuLine = ''; panels.view.page = 0; panels.view.chapter = 0; panels.view.group = ''; renderMenu(); retriggerMenu(); return;
+    }
+    if (journeyClick(button)) return;
     if (button.hasAttribute('data-form-toggle')) { setForm(form === 'cat' ? 'girl' : 'cat'); return; }
     if (button.hasAttribute('data-reset')) {
       setStay(false); setPref('sound', false); setPref('reminders', true);
@@ -1993,14 +2132,14 @@
         refreshMenu(`[data-use="${use}"]`); return;
       }
       if (available(id)) {
-        if (['piano','violin','guitar','encore'].includes(id)) { say(girlOnly()); return; }
+        if (STRINGS.includes(id) && form === 'cat') { say(girlOnly()); return; }
         menuTab = 'set'; picker = ''; menuLine = movementHint(); renderMenu(); retriggerMenu(); return;
       }
       if (blocked(group)) { say(blocked(group)); return; }
       closeMenu(true); say(act(selected)); return;
     }
     const wv = event.target.closest('[data-wear-view]');
-    if (wv) { wearView = wv.dataset.wearView; renderMenu(); placeMenu(); menu.querySelector(`[data-wear-view="${wearView}"]`)?.focus({preventScroll: true}); return; }
+    if (wv) { wearView = wv.dataset.wearView; panels.view.wear = wearView === 'cat' ? 'coat' : 'outfit'; renderMenu(); placeMenu(); menu.querySelector(`[data-wear-view="${wearView}"]`)?.focus({preventScroll: true}); return; }
     const cw = event.target.closest('[data-cat-look],[data-cat-head],[data-cat-neck]');
     if (cw) { pickCatWear(cw); return; }
     const o = event.target.closest('[data-outfit]');
@@ -2022,6 +2161,37 @@
     const text = act(key);
     if (key !== 'hide') { refreshMenu(); if (text) say(text); }
   });
+  // Everything the journey and the wardrobe add. Returns true when the click was one of theirs.
+  function journeyClick(button) {
+    const d = button.dataset, view = panels.view;
+    const show = (focus, top) => { renderMenu(); placeMenu(); if (top) $('.menu-body', menu).scrollTop = 0; menu.querySelector(focus)?.focus({preventScroll: true}); };
+    if (d.locked) {
+      const lv = Number(d.locked), need = J.xpFor(lv) - xpNow();
+      menuLine = tr(`That opens at Lv ${lv}, ${need} XP from here.`, `Lv ${lv} 才會打開喔，還差 ${need} 經驗。`, `Lv ${lv} 才会打开哦，还差 ${need} 经验。`);
+      const p = menu.querySelector('.menu-say'); p.textContent = menuLine; p.hidden = false; placeMenu(); return true;
+    }
+    if (d.lvTab) { view.tab = d.lvTab; view.page = 0; menuLine = ''; show(`[data-lv-tab="${d.lvTab}"]`, true); return true; }
+    if (d.chapter) { view.chapter = clamp(Number(d.chapter), 1, J.chapters.length); show(`.ch-rail [data-chapter="${view.chapter}"]`, true); return true; }
+    if (d.page) { view.tab = 'diary'; view.page = Number(d.page); show(view.page ? '[data-page]' : '.diary-list button', true); return true; }
+    if (d.title) { titlePick = Number(d.title); app.store.set('yuki-title', String(titlePick)); refreshMenu(`[data-title="${d.title}"]`); return true; }
+    if (d.wear) { view.wear = d.wear; menuLine = ''; show(`[data-wear="${d.wear}"]`, true); return true; }
+    if (d.group) { view.group = d.group; show(`[data-group="${d.group}"]`); return true; }
+    if ('booth' in d) { if (unlocked('photo')) openLayer(panels.booth()); return true; }
+    if (d.back) { if (d.back === 'none' || unlocked(d.back)) { setBack(d.back === backId() ? 'none' : d.back); refreshMenu(`[data-back="${d.back}"]`); } return true; }
+    if (d.scene) { if (d.scene === 'none' || unlocked(d.scene)) { setScene(d.scene === sceneId() ? 'none' : d.scene); refreshMenu(`[data-scene="${d.scene}"]`); } return true; }
+    if (d.coat) {
+      if (d.coat !== 'white' && !unlocked(d.coat)) return true;
+      setCoat(d.coat).then(() => { if (form !== 'cat') setForm('cat', cl('wearLine')); else { if (!busy && !asleep) { setPose('happy', 2, 1000); puff('star', 4); } refreshMenu(`[data-coat="${d.coat}"]`); say(cl('wearLine')); } });
+      return true;
+    }
+    if (d.plate) {
+      if (d.plate !== 'none' && !unlocked(d.plate === 'gold' ? 'gold' : 'plate-' + d.plate)) return true;
+      if (d.plate === 'none') setPref('gold', false); else { setPref('gold', true); plate = d.plate; app.store.set('yuki-plate', plate); }
+      paintState(); refreshMenu(`[data-plate="${d.plate}"]`); return true;
+    }
+    if ('starsea' in d) { if (unlocked('starsea')) { setStarsea(!starseaOn()); refreshMenu('[data-starsea]'); } return true; }
+    return false;
+  }
   menu.addEventListener('keydown', event => {
     if (event.target.matches('input,select')) return;
     const items = [...menu.querySelectorAll('button')], i = items.indexOf(document.activeElement);
@@ -2029,9 +2199,9 @@
     if (step) { event.preventDefault(); items[(i + step + items.length) % items.length]?.focus(); }
   });
   function setOutfit(id) {
-    if (dragging || morphing) return;
+    if (dragging || morphing || !unlocked(id)) return lockedLine(id);
     interrupt();
-    outfitChoice = id; loadOutfit(id); app.store.set('yuki-outfit', id);
+    outfitChoice = id; loadOutfit(id); app.store.set('yuki-outfit', id); track('dress');
     if (asleep || !motion()) return;
     setPose('trick', 2, 1100); pet.classList.remove('is-spinning'); void pet.offsetWidth; pet.classList.add('is-spinning'); puff('star', 3, .6);
   }
@@ -2047,13 +2217,16 @@
     if (text) say(text);
   }
   function setCatWear(head, neck) {
+    if (head && !unlocked(head)) return catWearIds();
+    track('dress');
     if (head) { catHead = head; app.store.set('yuki-cat-head', head); }
     if (neck) { catNeck = neck; app.store.set('yuki-cat-neck', neck); }
     paintCatWear();
     return catWearIds();
   }
   function setAccessory(id) {
-    accChoice = id; app.store.set('yuki-acc', id); paintAccessory();
+    if (!unlocked(id)) return lockedLine(id);
+    accChoice = id; app.store.set('yuki-acc', id); paintAccessory(); track('dress');
     if (accessoryId() && !asleep && !busy) { setPose('happy', 2, 900); puff('heart', 2); }
   }
   function act(full) {
@@ -2340,7 +2513,17 @@
       [/^(?:吃|來個|来个)?(?:草莓)?蛋糕$|^eat (?:the )?cake$/, 'feed:cake'],
       [/^(?:吃|來個|来个)?(?:鯛魚燒|鲷鱼烧)$|^eat (?:the )?taiyaki$/, 'feed:taiyaki'],
       [/^(?:吃)?(?:小魚乾|小鱼干)$|^eat (?:the )?fish$/, 'feed:fish'],
-      [/^(?:玩|拋|抛)?(?:毛線球|毛线球)$|^play with yarn$/, 'play:yarn']
+      [/^(?:玩|拋|抛)?(?:毛線球|毛线球)$|^play with yarn$/, 'play:yarn'],
+      [/^(?:一起)?(?:吹|玩)泡泡$|^blow (?:some )?bubbles$/, 'play:bubbles'],
+      [/^(?:一起)?(?:抓|捉)(?:蟲|虫|bug)(?:蟲|虫)?$|^(?:start (?:a|the) )?bug hunt$/, 'play:debug'],
+      [/^(?:玩|點|点)(?:一支)?仙女棒$|^light a sparkler$/, 'play:sparkler'],
+      [/^(?:一起)?堆(?:個|个)?雪人$|^build a snowman$/, 'play:snowman'],
+      [/^(?:放|看)(?:煙火|烟火)$|^(?:launch )?fireworks$/, 'trick:fireworks'],
+      [/^(?:表演|變|变)(?:個|个)?(?:魔術|魔术)$|^(?:do )?(?:a )?magic (?:trick|show)$/, 'trick:magic'],
+      [/^(?:開|开)(?:演唱會|演唱会)$|^(?:start (?:a|the) )?concert$/, 'trick:concert'],
+      [/^(?:拉|演奏)?(?:卡農|卡农)$|^play (?:the )?canon$/, 'trick:canon'],
+      [/^(?:聽|听|打開|打开)?(?:音樂盒|音乐盒)$|^(?:play (?:the )?)?music box$/, 'trick:musicbox'],
+      ...J.ofKind('food').map(r => [new RegExp('^(?:吃|來(?:個|碗|杯)|来(?:个|碗|杯))?(?:' + r.name[1] + '|' + r.name[2] + ')$|^eat (?:the |some )?' + r.name[0].toLowerCase() + '$'), 'feed:' + r.id])
     ].find(([match]) => match.test(q));
     if (!choice) return '';
     if (tucked) tuck(false);
@@ -2654,7 +2837,10 @@
     });
     const tag = $('.yuki-nameplate');
     tag.hidden = !effectsOn('gold');
-    tag.textContent = '♛ Yuki · ' + level();
+    const st = J.stars(xpNow());
+    tag.dataset.plate = plateNow();
+    tag.textContent = '♛ Yuki · ' + level() + (st && level() === J.MAX ? ' ★' + st : '');
+    pet.classList.toggle('is-snowing', effectsOn('snowfall') && !tucked);
     pet.classList.toggle('is-radiant', effectsOn('aura') && S.mood >= 80 && !asleep);
     const key = moodKey(), word = t().moodWords?.[key] || key;
     pet.dataset.mood = key;
@@ -2690,6 +2876,12 @@
     const {view, id, quiet} = event.detail;
     renderChips();
     if (id) markSeen(id);
+    if (!quiet) {
+      const q = questState(), at = view + (id || '');
+      q.pages ||= [];
+      if (!q.pages.includes(at)) { q.pages.push(at); track('pages'); }
+      if (id || view === 'blog') track('read');
+    }
     if (quiet || asleep || tucked || busy || dragging || !grounded || !menu.hidden) return;
     interact();
     say(pageLine(view, byId(id)));
@@ -2719,7 +2911,7 @@
     }, delay);
   }
   window.addEventListener('niansia:daypart', () => nightNudge(4000));
-  window.addEventListener('niansia:theme', () => { if (!asleep && !busy && !dragging && grounded && !tucked) { setPose('happy', 2, 900); puff('star', 2, .5); } });
+  window.addEventListener('niansia:theme', () => { if (starseaOn() && performance.now() - starseaAt > 1500) { delete document.documentElement.dataset.yukiSkin; app.store.set('yuki-starsea', '0'); } if (!asleep && !busy && !dragging && grounded && !tucked) { setPose('happy', 2, 900); puff('star', 2, .5); } });
   window.addEventListener('niansia:locale', () => { if (!chat.hidden) renderChatShell(); if (!menu.hidden) renderMenu(); paintState(); });
   window.addEventListener('niansia:festival', () => {
     if (outfitChoice==='auto') loadOutfit(outfitChoice);
@@ -2744,7 +2936,7 @@
   window.addEventListener('niansia:layout', () => requestAnimationFrame(reground));
   window.addEventListener('niansia:motion', () => {
     if (!motion()) {
-      releasePet(null,true); interrupt();
+      releasePet(null,true); interrupt(); acts?.hide();
       cloth.reset();
       cancelAnimationFrame(raf); raf = last = accumulator = 0;
       fxLayer.replaceChildren(); document.querySelectorAll('.yuki-print,.cat-smoke').forEach(el => el.remove());
@@ -2757,7 +2949,8 @@
   window.addEventListener('pagehide', () => { if (!document.hidden) { advance(now()); save(); } });
   window.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
-    if (!menu.hidden) { event.preventDefault(); event.stopImmediatePropagation(); closeMenu(true); }
+    if (layer) { event.preventDefault(); event.stopImmediatePropagation(); closeLayer(); }
+    else if (!menu.hidden) { event.preventDefault(); event.stopImmediatePropagation(); closeMenu(true); }
     else if (!chat.hidden && (chat.contains(document.activeElement) || document.activeElement === document.body)) { event.preventDefault(); event.stopImmediatePropagation(); closeChat(); }
   }, true);
   document.addEventListener('pointerdown', event => { if (!menu.hidden && !menu.contains(event.target) && !pet.contains(event.target)) closeMenu(); }, true);
@@ -2771,6 +2964,7 @@
   pet.classList.toggle('is-staying', stay);
   // Only on a local preview. Exercise real transitions and inspect the physical bounds.
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.YUKI_TEST = {
+    card: lv => openCard(lv), say: text => say(text), preview: lv => { previewLv = lv; relook(); if (!menu.hidden) refreshMenu(); return level(); }, track,
     needs: patch => { Object.assign(S, patch); lastCare = now(); onNeeds(checkNeeds()); save(); paintState(); return {...S, out: {...S.out}}; },
     state: () => ({...S, out: {...S.out}, asleep, mood: moodKey(), happiness: S.mood, coax,
       x,y,W,H,vx,vy,slide,grounded,dragging,walkTo,leaping,pose,busy,world:world(),swing,form,tucked,speed,
@@ -2792,7 +2986,8 @@
       ({jump: () => hopHop(2), run: () => dash(far), dance, cute: beCute, pounce, butterfly: chaseButterfly, look: lookAround}[name] || (() => {}))();
       return true;
     },
-    setOutfit, setAccessory, festivalLine, outfit: () => outfitChoice, accessory: () => accChoice,
+    setOutfit, setAccessory, festivalLine, outfit: () => outfitChoice, accessory: () => accChoice, unlocked, lockedLine,
+    lockLevel: id => J.byId[id] && !unlocked(id) ? J.byId[id].lv : 0,
     catWear: () => ({head: catHead, neck: catNeck, worn: catWearIds()}), setCatWear,
     form: () => form, setForm, meow: () => setForm(form === 'cat' ? 'girl' : 'cat'),
     level, rewards: () => REWARDS.map(r => ({...r, unlocked: level() >= r.lv, name: rewardName(r)})),
@@ -2803,7 +2998,7 @@
     report() {
       const bar = v => '█'.repeat(Math.round(v / 10)).padEnd(10, '░');
       const s = t().stats;
-      return `${s.food.padEnd(8)} ${bar(S.food)} ${Math.round(S.food)}%\n${s.mood.padEnd(8)} ${bar(S.mood)} ${Math.round(S.mood)}%\n${s.energy.padEnd(8)} ${bar(S.energy)} ${Math.round(S.energy)}%\n♡ ${s.level} ${level()} (xp ${S.xp})\n${t().moodWords[moodKey()]} · visit #${S.visits}`;
+      return `${s.food.padEnd(8)} ${bar(S.food)} ${Math.round(S.food)}%\n${s.mood.padEnd(8)} ${bar(S.mood)} ${Math.round(S.mood)}%\n${s.energy.padEnd(8)} ${bar(S.energy)} ${Math.round(S.energy)}%\n♡ ${s.level} ${level()} / ${J.MAX} (xp ${S.xp})\n${t().moodWords[moodKey()]} · visit #${S.visits}`;
     },
     brainReport() {
       const info = brain?.info();
@@ -2813,7 +3008,8 @@
   };
 
   /* ---------- start ---------- */
-  if (form === 'cat') { pet.dataset.form = 'cat'; Cat().load().then(() => applyForm('cat')).catch(() => applyForm('girl')); }
+  questState(); paintScene(); paintBack();
+  if (form === 'cat') { pet.dataset.form = 'cat'; Cat().setCoat(coatId(), false); Cat().load().then(paintCoat).then(() => { applyForm('cat'); paintBack(); }).catch(() => applyForm('girl')); }
   measure();
   loadOutfit(outfitChoice); paintAccessory();
   wardrobe()?.ready.then(() => { loadOutfit(outfitChoice); if (!menu.hidden) renderMenu(); });
@@ -2835,8 +3031,10 @@
     let greet = S.visits === 1 ? line('firstVisit')
       : line(part === 'night' ? 'returningNight' : part === 'dawn' || part === 'morning' ? 'returningMorning' : 'returning', {visits: S.visits});
     nightNudge(45000);
-    if (fest && greetedKey !== fest.key + app.locale()) { greet = festivalLine(fest); app.store.set('yuki-fest-greeted', fest.key + app.locale()); }
-    setTimeout(() => { if (!quiet() && menu.hidden && !busy && !asleep && grounded) { say(greet, {ms: 6000}); pushMessage({who: 'yuki', text: greet}); } }, 1400);
+    const news = hasNews();
+    if (!news && fest && greetedKey !== fest.key + app.locale()) { greet = festivalLine(fest); app.store.set('yuki-fest-greeted', fest.key + app.locale()); }
+    setTimeout(() => { if (news) catchUp(); else if (!quiet() && menu.hidden && !busy && !asleep && grounded) { say(greet, {ms: 6000}); pushMessage({who: 'yuki', text: greet}); } }, 1400);
+    if (!news) setTimeout(catchUp, 8200);
   });
   save();
   // Warm the chat model (~80 KB) once the page has finished loading, so it never competes with the first paint; with

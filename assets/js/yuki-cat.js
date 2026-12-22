@@ -6,12 +6,24 @@
 (() => {
   'use strict';
   const BASE = '/assets/lab/yuki/cat/';
-  let layout = null, loading = null;
+  let layout = null, loading = null, coat = 'white';
+  /* Her coat: white, or one dyed from the same sheets (tools/build_cat_coats.py -> coats/<id>/), so every frame, anchor
+     and hat fits all of them. The default stays white wherever nobody chooses, such as on /exams/. */
+  const dir = () => coat === 'white' ? BASE : `${BASE}coats/${coat}/`;
+  const sheet = () => `${dir()}cat.webp`, heads = () => `${dir()}heads.webp`;
+  function setCoat(id, fetchNow = true) {
+    const before = coat;
+    coat = id || 'white';
+    if (!fetchNow) return Promise.resolve(coat);
+    const img = new Image();
+    img.src = sheet();
+    return img.decode().then(() => coat, error => { coat = before; throw error; });
+  }
   function load() {
     if (layout) return Promise.resolve(layout);
     if (!loading) {
       const img = new Image();
-      img.src = `${BASE}cat.webp`;
+      img.src = sheet();
       loading = Promise.all([fetch(`${BASE}layout.json`).then(r => { if (!r.ok) throw new Error(`layout ${r.status}`); return r.json(); }), img.decode()])
         .then(([l]) => { layout = l; style(); return l; });
       loading.catch(() => { loading = null; });
@@ -103,6 +115,11 @@
       el.style.setProperty('--ox', `${item.ax * 100}%`); el.style.setProperty('--oy', `${item.ay * 100}%`); el.style.setProperty('--r', `${p.rot + (item.rot || 0)}deg`);
     }
   }
+  // Where wings or balloons are fastened: between the shoulders, as fractions of the cell (size: of its width). They are
+  // drawn behind her; on her back or curled up there is no room for them.
+  const BACK = {stand: [200, 142, 1.3, 0], walkA: [206, 156, 1.3, 4], walkB: [202, 152, 1.3, 0], leap: [212, 206, 1.2, 12], sit: [186, 142, 1.26, -6],
+    happy: [204, 150, 1.26, -4], stretch: [176, 222, 1.1, 18], crouch: [196, 218, 1.15, 8], lie: [180, 196, 1.24, 0], swipe: [180, 120, 1.2, -18], groom: [172, 134, 1.24, -8]};
+  function backAt(name) { const b = BACK[name]; return b ? {x: b[0] / ART_WIDTH, y: b[1] / ART_HEIGHT, size: b[2], rot: b[3]} : null; }
   function paint(el, name) { el.style.setProperty('--cf', index(name)); el.dataset.cat = name; }
 
   // A puff of smoke over an element: soft clouds swell, hide the change at their thickest, then drift off.
@@ -142,7 +159,7 @@
     const css = document.createElement('style');
     css.id = 'yuki-cat-style';
     css.textContent = `
-.yuki-cat{display:none;position:absolute;inset:0;background:url('${BASE}cat.webp') 0 0/calc(var(--cn,10) * 100%) 100% no-repeat;
+.yuki-cat{display:none;position:absolute;inset:0;background:var(--cat-sheet,url('${BASE}cat.webp')) 0 0/calc(var(--cn,10) * 100%) 100% no-repeat;
   background-position-x:calc(var(--cf,0) * 100% / (var(--cn,10) - 1));transform-origin:50% 100%;filter:drop-shadow(0 1px 0 #fff8);}
 .yuki[data-form='cat'] .yuki-cat{display:block;}
 .yuki[data-form='cat'] :is(.yuki-sprite,.yuki-tailbox,.yuki-acc){display:none;}
@@ -197,5 +214,5 @@
 @media (prefers-reduced-motion:reduce){.yuki-cat{animation:none!important;}}`;
     document.head.append(css);
   }
-  window.YukiCat = {load, frameFor, has, index, anchor, wear, dress, paint, smoke, base: BASE, layout: () => layout};
+  window.YukiCat = {load, setCoat, sheet, heads, coat: () => coat, backAt, frameFor, has, index, anchor, wear, dress, paint, smoke, base: BASE, layout: () => layout};
 })();

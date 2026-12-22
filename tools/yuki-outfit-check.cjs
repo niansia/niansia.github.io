@@ -22,10 +22,10 @@ async function main() {
     const outfits = await page.evaluate(async()=>{
       await YukiWardrobe.ready;
       if (!YUKI.visible()) YUKI.act('show');
-      YUKI_TEST.needs({xp:2000,energy:90,food:55,mood:75});
+      YUKI_TEST.needs({xp:30000,energy:90,food:55,mood:75});
       return YukiWardrobe.outfits();
     });
-    assert.equal(outfits.length,24);
+    assert.equal(outfits.length,39);
     assert.equal(new Set(outfits.map(o=>o.id)).size,outfits.length);
     // Browser-driven CSS decorations use a different clock than the gesture
     // callbacks. Freeze those decorations while measuring their anchor points.
@@ -161,7 +161,8 @@ async function exercise(outfit) {
     const graphic=acc.querySelector('svg');
     const art=YukiWardrobe.accessories[pet.dataset.headwear], view=graphic.viewBox.baseVal;
     const socket=new DOMPoint(view.width*art.ax, view.height*art.ay).matrixTransform(graphic.getScreenCTM());
-    check(onHead(socket,7),'no hair near attachment');
+    // A halo floats on purpose, so there is no hair at its socket.
+    check(art.floats || onHead(socket,7),'no hair near attachment');
     const cut=edge();
     check(box.top>=cut-3/scale,'crown clipped by '+((cut-box.top)*scale).toFixed(2));
     if(pat) {
