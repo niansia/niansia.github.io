@@ -6,9 +6,9 @@ window.NIANSIA_BLOG = {
     "slug": "2026-12-21-astrbot-config-switch",
     "type": "post",
     "title": "AstrBot saved A’s settings to profile B and returned HTTP 200",
-    "description": "I selected B and clicked Save without typing a thing. When I read the file back, B’s wake word was /bot-A. Switching back to B a second time exposed a flaw in the obvious fix.",
+    "description": "I clicked Save without typing a thing and B’s wake word changed to /bot-A. AstrBot merged the fix on December 22. Then I tried typing while the save was in flight.",
     "date": "2026-12-21",
-    "minutes": 3,
+    "minutes": 4,
     "tags": [
      "Open source",
      "AstrBot",
@@ -56,7 +56,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-12-20-astrbot-telegram-stream",
     "type": "post",
     "title": "One more character left just five in a Telegram reply",
-    "description": "A streamed reply vanished just past the 4,096-character limit. A five-letter word helped me trace it, and two spaces made the regression test worth keeping.",
+    "description": "One extra character left just five letters on screen. AstrBot merged the fix on December 22. One of the last tests sent just a newline after character 4,096.",
     "date": "2026-12-20",
     "minutes": 3,
     "tags": [
@@ -475,7 +475,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-12-21-astrbot-config-switch",
     "type": "post",
     "title": "AstrBot 回了 HTTP 200，B 的設定檔裡卻寫著 A 的喚醒詞",
-    "description": "我在 AstrBot 選了 B，一個字都沒改就按儲存。重新讀取 B 的設定檔，喚醒詞變成了 /bot-A。再試一次 B → A → B，連剛打的字都可能被舊資料蓋掉。",
+    "description": "我選了 B，一個字都沒改就按儲存。重新讀取 B，喚醒詞卻變成了 /bot-A。12 月 22 日，AstrBot 合併了這個修正。我又試了在儲存途中繼續打字。",
     "date": "2026-12-21",
     "minutes": 2,
     "tags": [
@@ -525,7 +525,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-12-20-astrbot-telegram-stream",
     "type": "post",
     "title": "多打一個字，Telegram 群組裡卻只剩五個字",
-    "description": "先送出 intro，再補 4,091 個 x，一切正常。多補一個 x，整段回覆就只剩開頭。修完 AstrBot 的串流回覆後，我又拿兩個空格考了它一次。",
+    "description": "先送出 intro，再補 4,091 個 x，一切正常。多補一個 x，整段回覆就只剩開頭。12 月 22 日，AstrBot 合併了這個修正。維護者還試了把多出來的 x 換成換行。",
     "date": "2026-12-20",
     "minutes": 2,
     "tags": [
@@ -944,7 +944,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-12-21-astrbot-config-switch",
     "type": "post",
     "title": "AstrBot 回了 HTTP 200，B 的设置档里却写着 A 的唤醒词",
-    "description": "我在 AstrBot 选了 B，一个字都没改就按保存。重新读取 B 的设置档，唤醒词变成了 /bot-A。再试一次 B → A → B，连刚打的字都可能被旧数据盖掉。",
+    "description": "我选了 B，一个字都没改就按保存。重新读取 B，唤醒词却变成了 /bot-A。12 月 22 日，AstrBot 合并了这个修正。我又试了在保存途中继续打字。",
     "date": "2026-12-21",
     "minutes": 2,
     "tags": [
@@ -994,7 +994,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-12-20-astrbot-telegram-stream",
     "type": "post",
     "title": "多打一个字，Telegram 群组里却只剩五个字",
-    "description": "先送出 intro，再补 4,091 个 x，一切正常。多补一个 x，整段回复就只剩开头。修完 AstrBot 的串流回复后，我又拿两个空格考了它一次。",
+    "description": "先送出 intro，再补 4,091 个 x，一切正常。多补一个 x，整段回复就只剩开头。12 月 22 日，AstrBot 合并了这个修正。维护者还试了把多出来的 x 换成换行。",
     "date": "2026-12-20",
     "minutes": 2,
     "tags": [

@@ -1,0 +1,61 @@
+AstrBot | Local checks after merge | 2026-12-22 (Taiwan)
+Windows 11 | Selected test output
+
+Telegram group replies | https://github.com/AstrBotDevs/AstrBot/pull/12101
+Merged revision ef178c07a147ba069689fe0b0756884a76e53749
+Python 3.13.13 | Simulated Telegram client, no live bot
+
+python -m pytest -q tests/test_telegram_adapter.py -k telegram_group_stream --tb=short
+2 passed, 67 deselected in 8.51s
+
+python -m pytest -q tests/test_telegram_adapter.py --tb=short
+69 passed in 8.73s
+
+The two focused tests are included in the full file run.
+pytest-asyncio emitted a deprecation warning about the default fixture loop scope.
+The message limit test checks the three joined chunks, a newline after a full
+message ending in Z, and the fallback for a Markdown block containing HTML.
+
+Test source
+https://github.com/AstrBotDevs/AstrBot/blob/ef178c07a147ba069689fe0b0756884a76e53749/tests/test_telegram_adapter.py#L1239-L1297
+
+
+WebUI profile switching | https://github.com/AstrBotDevs/AstrBot/pull/12125
+Node.js 22.23.2 | Local component method tests with a mock profile API
+
+The merge changed ConfigPage.vue only. The test harness and five cases came
+from the earlier review revision. The local runner read ConfigPage.vue from
+each revision and added one case for editing while a save was pending.
+These counts are separate from the earlier Dashboard CI run.
+
+Harness
+https://github.com/AstrBotDevs/AstrBot/blob/33af87a7bb96d48fe257094e60bf1c368ebb5239/dashboard/tests/configProfileLoading.test.mjs
+
+Additional case
+1. Change profile A's wake word to /first and choose Save and Switch to B.
+2. Hold the response after the mock API receives the update for A.
+3. Change the form value to /second and then complete the pending save.
+4. Check the saved snapshot, draft, selected profile and unsaved state.
+
+Review revision 33af87a7bb96d48fe257094e60bf1c368ebb5239
+{"sent":[["A","/first"]],"saved":"B","draft":"B","selected":"B","unsaved":false}
+not ok 6 - typing again during Save and Switch keeps the draft on profile A
+# tests 6
+# pass 5
+# fail 1
+
+Merged revision 454ad18f77dc7c490a1499b54935f132d2e2116a
+ok 1 - saving a profile uses the latest selection even when earlier loads finish last
+ok 2 - validation for the previous profile cannot submit the current profile
+ok 3 - a pending or failed menu refresh keeps the draft and the switch prompt
+ok 4 - a menu refresh can rename a profile without reloading its edited form
+ok 5 - only the current profile can retry a save after two-factor confirmation
+{"sent":[["A","/first"]],"saved":"/first","draft":"/second","selected":"A","unsaved":true}
+ok 6 - typing again during Save and Switch keeps the draft on profile A
+# tests 6
+# pass 6
+# fail 0
+
+The saved and draft fields describe the active form after the response.
+On the earlier revision the form has already loaded B. The sent field records
+the only update request, which targeted A in both runs.

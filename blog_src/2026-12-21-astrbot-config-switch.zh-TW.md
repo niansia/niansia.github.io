@@ -3,7 +3,7 @@ type: post
 title: AstrBot 回了 HTTP 200，B 的設定檔裡卻寫著 A 的喚醒詞
 date: 2026-12-21
 rss_time: 22:32:00+08:00
-description: 我在 AstrBot 選了 B，一個字都沒改就按儲存。重新讀取 B 的設定檔，喚醒詞變成了 /bot-A。再試一次 B → A → B，連剛打的字都可能被舊資料蓋掉。
+description: 我選了 B，一個字都沒改就按儲存。重新讀取 B，喚醒詞卻變成了 /bot-A。12 月 22 日，AstrBot 合併了這個修正。我又試了在儲存途中繼續打字。
 tags: [開源貢獻, AstrBot, Vue, 軟體測試]
 ---
 
@@ -52,4 +52,16 @@ B 的喚醒詞是 `/bot-B`。我看著它顯示出來，過了一下，最後一
 
 最後一則討論問到，測試放在前端目錄，CI 跑得到嗎？我打開 [Dashboard 的執行紀錄](https://github.com/AstrBotDevs/AstrBot/actions/runs/50821393989/job/156844743528)，逐一找到這五個測試的名字，才把[紀錄貼回去](https://github.com/AstrBotDevs/AstrBot/pull/12125#discussion_r5002636952)。
 
-寫於 12 月 21 日晚間。[PR #12125](https://github.com/AstrBotDevs/AstrBot/pull/12125) 的三則審查討論都已解決，Dashboard 共 146 項測試通過，PR 尚未合併。
+12 月 21 日晚間，三則審查討論都已解決。當時那一版的 Dashboard 共 146 項測試通過。
+
+## 12 月 22 日補記
+
+下午 2:53，AstrBot 把 [PR #12125](https://github.com/AstrBotDevs/AstrBot/pull/12125) 合併進了 `master`，[Issue #12124](https://github.com/AstrBotDevs/AstrBot/issues/12124) 也關閉了。
+
+[RC-CHN 在合併前補了一個細節](https://github.com/AstrBotDevs/AstrBot/pull/12125#issuecomment-7940171798)。按下「儲存並切換」之後，伺服器還沒回話，這時候繼續打字，剛打的字算存過了嗎？
+
+我在本機多寫了一個測試。先把 A 的喚醒詞改成 `/first`，按下儲存並切換到 B。等請求送出，再把喚醒詞改成 `/second`，這時才讓模擬的伺服器回覆成功。
+
+我的上一版直接切到了 B，`/second` 就這樣不見了。[合併後的版本](https://github.com/AstrBotDevs/AstrBot/blob/454ad18f77dc7c490a1499b54935f132d2e2116a/dashboard/src/views/ConfigPage.vue#L636-L645)記得送出去的是 `/first`。表單留在 A，`/second` 還在，狀態仍是未儲存。
+
+這次合併只改了設定頁。我把審查時的五個測試拿回來，連同這個新案例在本機重跑，[六個都通過了](/assets/data/astrbot-merged-2026-12-22.txt)。

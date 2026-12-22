@@ -3,7 +3,7 @@ type: post
 title: 多打一個字，Telegram 群組裡卻只剩五個字
 date: 2026-12-20
 rss_time: 23:21:00+08:00
-description: 先送出 intro，再補 4,091 個 x，一切正常。多補一個 x，整段回覆就只剩開頭。修完 AstrBot 的串流回覆後，我又拿兩個空格考了它一次。
+description: 先送出 intro，再補 4,091 個 x，一切正常。多補一個 x，整段回覆就只剩開頭。12 月 22 日，AstrBot 合併了這個修正。維護者還試了把多出來的 x 換成換行。
 tags: [開源貢獻, AstrBot, Telegram, Python, 軟體測試]
 ---
 
@@ -50,6 +50,14 @@ send(5) → edit(4096) → send(1)
 
 今晚一邊少了 4,092 個字元，另一邊多了一個檔案。下次測聊天介面，我會把「送出」之後的那一刻也留在測試裡，看看對方到底會收到什麼。
 
-寫於 12 月 20 日。Telegram 修正已通過 [Linux、Windows 和 macOS 的測試](https://github.com/AstrBotDevs/AstrBot/actions/runs/50642063159)，仍在等維護者審查。
+12 月 20 日，Telegram 修正通過了 [Linux、Windows 和 macOS 的測試](https://github.com/AstrBotDevs/AstrBot/actions/runs/50642063159)。
 
 12 月 21 日補記。另一位貢獻者修好了 WebChat 的單檔案例。我在 [Code Review 時又試了兩個檔案](/blog/zh-tw/2026-12-21-astrbot-code-review/)，這次只有第二個跟著我去了 B。
+
+## 12 月 22 日補記
+
+上午 9:43，AstrBot 把 [PR #12101](https://github.com/AstrBotDevs/AstrBot/pull/12101) 合併進了 `master`，[原本的 Issue](https://github.com/AstrBotDevs/AstrBot/issues/12100) 也關閉了。
+
+我一開始多送的是一個 `x`。[RC-CHN 補的測試](https://github.com/AstrBotDevs/AstrBot/blob/ef178c07a147ba069689fe0b0756884a76e53749/tests/test_telegram_adapter.py#L1282-L1286)把這個字換成了換行。第一則訊息剛好寫滿 4,096 個字元，最後一個是 `Z`。如果為了湊出第二則訊息，先把 `Z` 從第一則拿走，串流又剛好在這時中斷，讀者就少看了一個字。
+
+合併後，單獨一個換行不會另發一則訊息，原來的 `Z` 也留在原位。我用模擬客戶端重跑了 [Telegram 的 69 項測試](/assets/data/astrbot-merged-2026-12-22.txt)，全部通過。

@@ -3,7 +3,7 @@ type: post
 title: AstrBot saved A’s settings to profile B and returned HTTP 200
 date: 2026-12-21
 rss_time: 22:32:00+08:00
-description: I selected B and clicked Save without typing a thing. When I read the file back, B’s wake word was /bot-A. Switching back to B a second time exposed a flaw in the obvious fix.
+description: I clicked Save without typing a thing and B’s wake word changed to /bot-A. AstrBot merged the fix on December 22. Then I tried typing while the save was in flight.
 tags: [Open source, AstrBot, Vue, Testing]
 ---
 
@@ -50,4 +50,16 @@ I added three tests. All three failed against my first patch. After [the follow-
 
 One last question came up in review. Did CI pick up tests under the dashboard directory? I found all five by name in [the Dashboard job](https://github.com/AstrBotDevs/AstrBot/actions/runs/50821393989/job/156844743528) and [linked the run in my reply](https://github.com/AstrBotDevs/AstrBot/pull/12125#discussion_r5002636952).
 
-As of the evening of December 21, all three review threads are resolved and all 146 Dashboard tests have passed. [PR #12125](https://github.com/AstrBotDevs/AstrBot/pull/12125) is still open.
+By the evening of December 21, all three review threads were resolved. All 146 Dashboard tests passed on that revision.
+
+## December 22 update
+
+At 2:53 p.m. in Taiwan, AstrBot merged [PR #12125](https://github.com/AstrBotDevs/AstrBot/pull/12125) into `master` and closed [issue #12124](https://github.com/AstrBotDevs/AstrBot/issues/12124).
+
+[RC-CHN caught another timing issue before the merge](https://github.com/AstrBotDevs/AstrBot/pull/12125#issuecomment-7940171798). If I keep typing after clicking “Save and switch,” which edits did the server actually save?
+
+I added a local test. I set A’s wake word to `/first` and chose to save and switch to B. Once the request went out, I typed `/second`. Only then did I let the mock server report success.
+
+My earlier patch switched to B and lost `/second`. [The merged version](https://github.com/AstrBotDevs/AstrBot/blob/454ad18f77dc7c490a1499b54935f132d2e2116a/dashboard/src/views/ConfigPage.vue#L636-L645) remembers that it sent `/first`. It stays on A with `/second` still in the form and marked as unsaved.
+
+The merge changed just the settings page. I ran the five tests from review alongside this extra case locally. [All six passed](/assets/data/astrbot-merged-2026-12-22.txt).

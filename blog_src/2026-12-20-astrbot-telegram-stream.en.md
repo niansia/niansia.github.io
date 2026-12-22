@@ -3,7 +3,7 @@ type: post
 title: One more character left just five in a Telegram reply
 date: 2026-12-20
 rss_time: 23:21:00+08:00
-description: A streamed reply vanished just past the 4,096-character limit. A five-letter word helped me trace it, and two spaces made the regression test worth keeping.
+description: One extra character left just five letters on screen. AstrBot merged the fix on December 22. One of the last tests sent just a newline after character 4,096.
 tags: [open source, AstrBot, Telegram, Python, testing]
 ---
 
@@ -50,6 +50,14 @@ I used Playwright to mock the backend and let the upload finish on either side o
 
 One reply lost 4,092 characters. The other picked up an extra file. The next time I test a chat box, I'm keeping the test running a little longer after I hit Send, just to see exactly what goes out.
 
-As of December 20, the Telegram patch has passed [CI on Linux, Windows and macOS](https://github.com/AstrBotDevs/AstrBot/actions/runs/50642063159) and is awaiting maintainer review.
+On December 20, the Telegram patch passed [CI on Linux, Windows and macOS](https://github.com/AstrBotDevs/AstrBot/actions/runs/50642063159).
 
 December 21 update. Another contributor's WebChat patch fixed the single-file case. [During review I tried selecting two files](/blog/en/2026-12-21-astrbot-code-review/). This time only the second followed me to B.
+
+## December 22 update
+
+At 9:43 a.m. in Taiwan, AstrBot merged [PR #12101](https://github.com/AstrBotDevs/AstrBot/pull/12101) into `master` and [the original issue](https://github.com/AstrBotDevs/AstrBot/issues/12100) closed.
+
+My extra character was an `x`. [RC-CHN tried a newline](https://github.com/AstrBotDevs/AstrBot/blob/ef178c07a147ba069689fe0b0756884a76e53749/tests/test_telegram_adapter.py#L1282-L1286). The first message had exactly 4,096 characters and ended in `Z`. Borrow that `Z` to give the next message some visible text, and a cancellation between the edit and the send can cost the reader a letter.
+
+The merged version leaves the `Z` where it is and skips the empty follow-up. I reran [all 69 Telegram adapter tests](/assets/data/astrbot-merged-2026-12-22.txt) with a simulated client. They all passed.
