@@ -65,10 +65,10 @@ format:
           <link rel="stylesheet" href="/assets/css/seasons.css?v=2">
           <link rel="stylesheet" href="/assets/css/engineer-eggs.css?v=1">
           <link rel="stylesheet" href="/assets/css/insights.css?v=2">
-          <link rel="stylesheet" href="/assets/css/yuki.css?v=nap-1">
+          <link rel="stylesheet" href="/assets/css/yuki.css?v=wand-1">
           <link rel="stylesheet" href="/assets/css/typography.css?v=2">
           <link rel="stylesheet" href="/assets/css/yuki-type.css?v=1">
-          <link rel="stylesheet" href="/assets/css/yuki-journey.css?v=journey-1">
+          <link rel="stylesheet" href="/assets/css/yuki-journey.css?v=wand-1">
           <script>try{var s=localStorage;document.documentElement.dataset.typeMode=s.getItem("niansia-type-mode")==="readable"?"readable":"theme";if(s.getItem("niansia-style-v")!=="2"){s.removeItem("niansia-theme");s.setItem("niansia-style-v","2");}document.documentElement.dataset.theme=s.getItem("niansia-theme")||"sakura";}catch(e){document.documentElement.dataset.theme="sakura";}</script>
           <script src="/assets/js/portfolio-data.js" defer></script>
           <script src="/assets/js/notes-data.js" defer></script>
@@ -110,8 +110,8 @@ format:
           <script src="/assets/js/yuki-nap.js?v=nap-1" defer></script>
           <script src="/assets/js/yuki-comfort.js?v=wardrobe-1" defer></script>
           <script src="/assets/js/yuki-panels.js?v=journey-1" defer></script>
-          <script src="/assets/js/yuki-acts.js?v=journey-1" defer></script>
-          <script src="/assets/js/yuki-pet.js?v=journey-1" defer></script>
+          <script src="/assets/js/yuki-acts.js?v=wand-1" defer></script>
+          <script src="/assets/js/yuki-pet.js?v=wand-1" defer></script>
           <script src="/assets/js/command-palette.js?v=today-1" defer></script>
           <script src="/assets/js/yuki-tour.js?v=desk-1" defer></script>
 

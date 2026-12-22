@@ -114,8 +114,6 @@
 @media(max-height:360px){:root .yuki-menu{overflow-y:auto}.yuki-menu .menu-body{flex:none;min-height:164px}}
 :root[data-fx-yuki=off] .yuki *,:root[data-fx-yuki=off] .yuki-menu *{animation:none!important;transition:none!important}
 
-.yuki .wand-tip{pointer-events:all;cursor:grab;touch-action:none}
-.yuki .wand-tip:active{cursor:grabbing}
 .yuki .y-earned{
   position:absolute;left:50%;top:8%;font:800 12px var(--mono);padding:4px 7px;border-radius:99px;
   white-space:nowrap;background:var(--surface);color:var(--accent);box-shadow:0 2px 10px #49365025;

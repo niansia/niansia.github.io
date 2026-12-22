@@ -195,7 +195,7 @@
       document.body.append(field);
       const hud = field.firstElementChild, scoreEl = hud.querySelector('.hud-score'), bar = hud.querySelector('.hud-time i');
       // Under the site's own top bar, where there is room for that.
-      const bar0 = document.querySelector('.topbar')?.getBoundingClientRect().bottom || p.ceiling;
+      const bar0 = document.querySelector('.window-bar')?.getBoundingClientRect().bottom || p.ceiling;
       hud.style.top = `${p.floor.y < 420 ? 8 : Math.max(10, bar0 + 10)}px`;
       const end = quiet => {
         if (over) return; over = true;

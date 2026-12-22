@@ -189,9 +189,9 @@
   const rewardName = r => J.say(r.name, app.locale());
   /* Lines for the new actions (the trained dialogue lives in yuki-lines.js; these are only for props). */
   const AL = {
-    en: {fish: 'A fish snack! Nom nom…', taiyaki: 'Taiyaki! Still warm, with red bean inside ♡', cake: 'Strawberry cake?! Today is a good day.', yarn: 'Up, up… and catch!', wand: 'The feather! I’ll get it this time!', wandHint: 'Move your pointer near me to wave the feather.', desk: 'Just resting my head on the desk for a bit…', spin: 'Ta-da! A little spin.', dance: 'Music on! Let’s dance ♪', piano: 'A little tune on my toy piano ♪', violin: 'Listen… this one is Ode to Joy.', encore: 'Encore? Okay, one more!', caught: 'Got it! Hehe.', locked: (n, lv) => `${n} unlocks at Lv ${lv}. Keep me company a little longer!`},
-    'zh-TW': {fish: '小魚乾！嚼嚼嚼……', taiyaki: '鯛魚燒！還熱熱的，紅豆餡的 ♡', cake: '草莓蛋糕？！今天是好日子。', yarn: '拋高高……接住！', wand: '羽毛！這次一定抓到！', wandHint: '把滑鼠移到我旁邊，就能揮動羽毛喔。', desk: '在課桌上趴一下下……', spin: '噹噹～轉個圈！', dance: '音樂下！一起跳舞 ♪', piano: '用玩具鋼琴彈一首小曲 ♪', violin: '聽好喔……這首是〈歡樂頌〉。', encore: '安可？好，再一首！', caught: '抓到了！嘿嘿。', locked: (n, lv) => `${n}要到 Lv ${lv} 才會喔！再多陪我一下吧～`},
-    'zh-CN': {fish: '小鱼干！嚼嚼嚼……', taiyaki: '鲷鱼烧！还热热的，红豆馅的 ♡', cake: '草莓蛋糕？！今天是好日子。', yarn: '抛高高……接住！', wand: '羽毛！这次一定抓到！', wandHint: '把鼠标移到我旁边，就能挥动羽毛哦。', desk: '在课桌上趴一下下……', spin: '当当～转个圈！', dance: '音乐起！一起跳舞 ♪', piano: '用玩具钢琴弹一首小曲 ♪', violin: '听好哦……这首是《欢乐颂》。', encore: '安可？好，再一首！', caught: '抓到了！嘿嘿。', locked: (n, lv) => `${n}要到 Lv ${lv} 才会哦！再多陪我一下吧～`}};
+    en: {fish: 'A fish snack! Nom nom…', taiyaki: 'Taiyaki! Still warm, with red bean inside ♡', cake: 'Strawberry cake?! Today is a good day.', yarn: 'Up, up… and catch!', wand: 'The feather! I’ll get it this time!', wandHint: 'Move your pointer and I’ll chase the feather. It’s yours until you put it away!', wandTouch: 'Slide a finger anywhere and I’ll chase the feather!', wandWait: 'I’m watching it… wave it again?', wandTired: 'A little tired, but I still want to play.', wandEnd: 'Caught it ×{n}! Again next time?', wandBye: 'Next time I’ll catch it!', wandStop: 'Put away', desk: 'Just resting my head on the desk for a bit…', spin: 'Ta-da! A little spin.', dance: 'Music on! Let’s dance ♪', piano: 'A little tune on my toy piano ♪', violin: 'Listen… this one is Ode to Joy.', encore: 'Encore? Okay, one more!', caught: 'Got it! Hehe.', locked: (n, lv) => `${n} unlocks at Lv ${lv}. Keep me company a little longer!`},
+    'zh-TW': {fish: '小魚乾！嚼嚼嚼……', taiyaki: '鯛魚燒！還熱熱的，紅豆餡的 ♡', cake: '草莓蛋糕？！今天是好日子。', yarn: '拋高高……接住！', wand: '羽毛！這次一定抓到！', wandHint: '移動滑鼠揮羽毛，我會追！想玩多久都可以。', wandTouch: '手指在畫面上滑動，我就會追羽毛！', wandWait: '我盯著呢……再揮一下嘛？', wandTired: '有點累了，可是還想玩。', wandEnd: '今天抓到 {n} 次！下次再玩喔。', wandBye: '下次一定抓到！', wandStop: '收起逗貓棒', desk: '在課桌上趴一下下……', spin: '噹噹～轉個圈！', dance: '音樂下！一起跳舞 ♪', piano: '用玩具鋼琴彈一首小曲 ♪', violin: '聽好喔……這首是〈歡樂頌〉。', encore: '安可？好，再一首！', caught: '抓到了！嘿嘿。', locked: (n, lv) => `${n}要到 Lv ${lv} 才會喔！再多陪我一下吧～`},
+    'zh-CN': {fish: '小鱼干！嚼嚼嚼……', taiyaki: '鲷鱼烧！还热热的，红豆馅的 ♡', cake: '草莓蛋糕？！今天是好日子。', yarn: '抛高高……接住！', wand: '羽毛！这次一定抓到！', wandHint: '移动鼠标挥羽毛，我会追！想玩多久都可以。', wandTouch: '手指在屏幕上滑动，我就会追羽毛！', wandWait: '我盯着呢……再挥一下嘛？', wandTired: '有点累了，可是还想玩。', wandEnd: '今天抓到 {n} 次！下次再玩哦。', wandBye: '下次一定抓到！', wandStop: '收起逗猫棒', desk: '在课桌上趴一下下……', spin: '当当～转个圈！', dance: '音乐起！一起跳舞 ♪', piano: '用玩具钢琴弹一首小曲 ♪', violin: '听好哦……这首是《欢乐颂》。', encore: '安可？好，再一首！', caught: '抓到了！嘿嘿。', locked: (n, lv) => `${n}要到 Lv ${lv} 才会哦！再多陪我一下吧～`}};
   const al = key => J.lines[key] ? J.say(J.lines[key], app.locale()) : key === 'guitar' ? tr('A little guitar serenade ♪','聽我彈一段吉他吧 ♪','听我弹一段吉他吧 ♪') : (AL[app.locale()] || AL.en)[key];
   // Asked for something still locked: say which level unlocks it instead of silently doing something else.
   const lockedLine = id => { const r = J.byId[id]; return r && !unlocked(id) ? (AL[app.locale()] || AL.en).locked(`${r.icon} ${rewardName(r)}`, r.lv) : ''; };
@@ -535,7 +535,7 @@
       const z = world(ballState.r);
       ballState.x = clamp(ballState.x,z.left,z.right); ballState.y = clamp(ballState.y,z.top,z.bottom);
     }
-    if (wandState) wandState.home = clamp(wandState.home, a, b);
+    if (wandState) { wandState.home = clamp(wandState.home, a, b); wandState.rest = false; kick(); }
     if (ballState) ballState.range = kickRange();
     place(); acts?.layout();
     if (!chat.hidden) placeChat();
@@ -791,7 +791,7 @@
     if (dressed) cloth.paint(artworkFrame(frame),dir,!!stopStage,ballState?.swing ? window.YukiStage.legShape(outfit).knee:444);
     if (bf) fly.style.transform = `translate3d(${bf.x-9}px,${bf.y-7}px,0) rotate(${Math.sin(bf.t*5)*12}deg)`;
     place();
-    if (dragging || !grounded || slide || walkTo !== null || ballState || wandState || bf || Math.abs(swing) > .1 ||
+    if (dragging || !grounded || slide || walkTo !== null || ballState || (wandState && !wandState.rest) || bf || Math.abs(swing) > .1 ||
       (dressed && (cloth.active || spinTime || hopTime || stopStage))) kick();
     else last = accumulator = 0;
   }
@@ -816,7 +816,7 @@
       if (step.landed) land();
     } else if (walkTo !== null) {
       const run = gait === 'run';
-      const pace = (run ? 1.08 : .51) * baseH * (S.energy < 25 ? .78 : 1);
+      const pace = (run ? wandState?.held ? 1.62 : 1.08 : .51) * baseH * (S.energy < 25 ? .78 : 1);
       const next = physics.steer(x, speed, clamp(walkTo, a, b), pace, dt);
       const delta = clamp(next.x, a, b) - x;
       x += delta; speed = next.v; slide = 0;
@@ -1057,7 +1057,6 @@
     setLook(clamp(dx / 18, -1, 1) * 8 * clamp(1 - dist / 520, 0, 1));
   }
   document.addEventListener('pointermove', event => {
-    if (wandFinger !== null && event.pointerId !== wandFinger) return;
     pointer.x = event.clientX; pointer.y = event.clientY; pointer.t = now();
     if (!lookFrame && motion()) lookFrame = requestAnimationFrame(followPointer);
     // Wave when the pointer comes close (not while busy, asleep or being dragged).
@@ -1425,63 +1424,97 @@
     });
     return al('yarn');
   }
-  /* The feather wand: an invisible hand swoops it along the floor (or it follows the pointer when that comes close).
-     She runs after it, swats when it is within reach, jumps when it flicks up over her, and catches it on the third to
-     fifth try. Everything is in page coordinates so she can chase it along the floor; the rod is drawn in her own box. */
+  /* The feather wand. The visitor holds it: the feather follows the pointer anywhere, stays where it is left, and no timer
+     ever takes it back. She watches it, creeps low and pounces, runs after it, swats what is within reach, jumps at what is
+     above her, and lets go again after a catch. It ends when it is put away (the button, Escape) or something else starts.
+     Until somebody takes it an unseen hand waves it a few times, and then it hangs there and both of them wait.
+     Everything is in page coordinates so she can chase it along the floor; the rod is drawn in her own box. */
+  let wandField = null, wandHome = null;
+  const touchOnly = matchMedia('(hover: none)');
   function startWand() {
     busy = 'play'; walkTo = null; onArrive = null; setPose('idle', 0);
-    wandSvg.removeAttribute('hidden'); wandSvg.querySelector('.wand-tip').innerHTML = '<circle class="wand-handle" r="23" fill="transparent"/>' + Props.feather();
+    wandSvg.removeAttribute('hidden'); wandSvg.querySelector('.wand-tip').innerHTML = Props.feather();
     const f = floorOf(floorKind), [a, b] = bounds(f), side = x > (a + b) / 2 ? -1 : 1;
     const home = clamp(x + side * Math.min(240, (b - a) / 4), a, b);
-    wandState = {t: 0, swipes: 0, cool: .5, caught: 0, steered: false, side, home, range: Math.min(230, (b - a) / 3),
+    wandState = {t: 0, swipes: 0, cool: .5, caught: 0, side, home, range: Math.min(230, (b - a) / 3),
+      held: false, aim: null, moved: 0, score: 0, calm: 0, wait: 0, tries: 0, bored: false, stalk: 0, rest: false,
       tip: {x: x + side * W * 1.2, y: f.y - H * .5}, hand: {x: x + side * W * 3, y: f.y - H * 1.8}};
-    kick();
+    wandHome ??= x;
     wandState.horizontal = {x:wandState.tip.x,v:0};
     wandState.vertical = {x:wandState.tip.y,v:0};
-    drawWand(wandState);
+    wandField?.remove();
+    wandField = document.createElement('div');
+    // On a touch screen the whole page becomes the play area, or a finger would scroll it instead of leading the feather.
+    wandField.className = 'yuki-wandfield' + (touchOnly.matches ? ' is-touch' : '');
+    wandField.innerHTML = `<div class="yk-hud" role="group" aria-label="${esc(rewardName(J.byId.wand))}"><span aria-hidden="true">🪶</span><b class="hud-score">0</b><button type="button" class="hud-stop">${esc(al('wandStop'))}</button></div>`;
+    const bar = document.querySelector('.window-bar')?.getBoundingClientRect().bottom || ceiling;
+    wandField.firstElementChild.style.top = `${f.y < 420 ? 8 : Math.max(10, bar + 10)}px`;
+    wandField.querySelector('.hud-stop').addEventListener('click', putWandAway);
+    document.body.append(wandField);
+    drawWand(wandState); kick();
     const current = wandState;
-    delayAction(2500, () => { if (wandState === current && !current.steered) say(al('wandHint'), {ms: 3200}); });
+    delayAction(2500, () => { if (wandState === current && !current.held) say(al(touchOnly.matches ? 'wandTouch' : 'wandHint'), {ms: 4200}); });
     return al('wand');
   }
-  let wandFinger = null;
-  wandSvg.addEventListener('pointerdown', e => {
-    if (!wandState || wandState.caught || wandFinger !== null || e.button !== 0) return;
-    e.preventDefault(); wandFinger = e.pointerId;
-    wandSvg.setPointerCapture(wandFinger);
-    pointer.x = e.clientX; pointer.y = e.clientY; pointer.t = now();
-  });
-  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
-    wandSvg.addEventListener(type, e => { if (e.pointerId === wandFinger) wandFinger = null; });
+  // The pointer is the hand. A finger would hide the feather, so there it floats just above the fingertip.
+  function takeWand(e) {
+    const s = wandState;
+    if (!s || !e.isPrimary || e.target.closest?.('.yk-hud')) return;
+    const at = {x: e.clientX, y: e.clientY - (e.pointerType === 'touch' ? 46 : 0)};
+    if (s.held) s.moved += Math.hypot(at.x - s.aim.x, at.y - s.aim.y);
+    else { s.swipes = 0; s.moved = 99; }   // taking it over
+    s.aim = at; s.held = true; s.rest = false;
+    // A press is a flick of the wrist: the feather hops up.
+    if (e.type === 'pointerdown' && e.pointerType !== 'touch' && !s.caught) { s.vertical.v -= H * 9; s.moved += 40; }
+    if (s.moved >= 40) { s.bored = false; s.tries = s.wait = 0; }
+    kick();
+  }
+  for (const type of ['pointerdown', 'pointermove']) document.addEventListener(type, takeWand, {passive: true});
+  function putWandAway() {
+    const s = wandState; if (!s) return;
+    const n = s.score;
+    interrupt(); interact(); if (grounded) restPose();
+    say(n ? fill(al('wandEnd'), {n}) : al('wandBye'), {ms: 2600});
+  }
+  // With "stay in place" on she only leaves her spot for the wand, and walks back to it afterwards.
+  function returnHome() {
+    if (wandHome === null || wandState) return;
+    if (!stay || tucked) { wandHome = null; return; }
+    if (busy || asleep || dragging || !grounded || leaping || walkTo !== null || !menu.hidden || !chat.hidden || document.hidden) { setTimeout(returnHome, 2500); return; }
+    const to = wandHome; wandHome = null;
+    if (Math.abs(to - x) > 8) walk(to);
   }
   const headAt = () => ({x: x + dir * W * (form === 'cat' ? .26 : 0), y: y - H * (form === 'cat' ? .72 : .86)});
   function stepWand(dt) {
     const s = wandState;
     const f = floor, head = headAt(), cat = form === 'cat';
     s.t += dt; s.cool -= dt;
-    const steer = !s.caught && (wandFinger !== null ||
-      (pointer.t > now()-1200 && Math.hypot(pointer.x-head.x,pointer.y-head.y)<320));
-    if (steer) s.steered = true;
     const invite = stay || s.t>9 || s.swipes>=2;
     const side = x<(f.left+f.right)/2 ? 1 : -1;
     let tx,ty;
     if (s.caught) { tx = s.grip.x; ty = s.grip.y; }
-    else if (steer) { tx = pointer.x; ty = pointer.y; }
+    else if (s.snatched) { tx = cat ? head.x : x-dir*W*.2; ty = y-H*(cat ? .62 : .8); }   // caught in the air: it comes down with her
+    else if (s.held) { tx = s.aim.x; ty = s.aim.y; }
     else if (invite) {
-      // Offer the feather within reach. Even after a long chase the catch
-      // still needs a real touch, including when Stay is enabled.
+      // Nobody has taken it: offer the feather within reach. The catch still needs a real touch.
       tx = x+side*(cat ? W*.30 : H*.196);
-      ty = y-H*(cat ? .93 : .69)-12+Math.sin(s.t*3)*H*.045;
+      ty = y-H*(cat ? .93 : .69)-12+(s.bored ? 0 : Math.sin(s.t*3)*H*.045);
     } else {
       tx = s.home + Math.sin(s.t*.85)*s.range + Math.sin(s.t*2.3)*35;
       ty = f.y-H*(.59+.12*Math.sin(s.t*3.2)+.68*Math.max(0,Math.sin(s.t*1.8))**6)-12;
     }
-    const rate = steer ? 29 : s.caught ? 24 : 11;
-    physics.follow(s.horizontal,tx,rate,dt,f.left+16,f.right-16);
+    const rate = s.caught || s.snatched ? 24 : s.held ? 21 : 11;
+    // At the edge of the window the feather stops where she can still get at it.
+    const [wall0,wall1] = bounds(f), arm = cat ? W*.34 : H*.25;
+    physics.follow(s.horizontal,tx,rate,dt,Math.max(f.left+16,wall0-arm),Math.min(f.right-16,wall1+arm));
     physics.follow(s.vertical,ty,rate,dt,ceiling+8,f.y-27);
     s.tip.x = s.horizontal.x; s.tip.y = s.vertical.x;
     s.hand.x += (clamp(s.tip.x+s.side*W*1.8,f.left,f.right)-s.hand.x)*(1-Math.exp(-dt*3.7));
-    s.hand.y = Math.max(ceiling,f.y-H*1.8);
+    s.hand.y = Math.max(ceiling,Math.min(f.y-H*1.8,s.tip.y-H*.7));
     s.tilt = clamp((s.tip.x-s.hand.x)*.12+s.horizontal.v*.052,-44,44);
+    const pace = Math.hypot(s.horizontal.v,s.vertical.v);
+    s.calm = pace>H*.4 ? 0 : s.calm+dt;
+    if (s.snatched && !s.caught) return;
     if (s.caught) {
       if (!cat && s.reach) {
         // Let the feather settle into the palm, then draw it in with her arm.
@@ -1490,30 +1523,64 @@
         const palm = stopStage.point(h.x+(53-h.x)*u,h.y+(148-h.y)*u,(h.weight+(1-h.weight)*u)*(1-release));
         s.grip.x = x+dir*palm.x*H/444+Math.sin(s.tilt*Math.PI/180)*13;
         s.grip.y = y-H+palm.y*H/444-Math.cos(s.tilt*Math.PI/180)*13;
-        wandSvg.style.opacity = 1-physics.smooth((s.t-s.caughtAt-1)/.36);
+      } else if (cat && s.pinned) {
+        // Both front paws press it to the floor.
+        const hold = 1-Math.exp(-15*dt);
+        s.grip.x += (x+dir*W*.3-s.grip.x)*hold; s.grip.y += (f.y-24-s.grip.y)*hold;
       }
       return;
     }
     const dx = s.tip.x-x-Math.sin(s.tilt*Math.PI/180)*13;
     const tyContact = s.tip.y+Math.cos(s.tilt*Math.PI/180)*13;
     const height = (tyContact-y+H)/H;
-    const distance = Math.abs(dx);
+    const distance = Math.abs(dx), sign = Math.sign(dx) || dir;
     if (!s.reach && grounded && !leaping) {
       look = dir*clamp((tyContact-head.y)*.12,-10,10);
-      const far = distance>(cat ? W*.41 : H*.29);
-      if (!stay && far) {
-        walkTo = clamp(x+dx-Math.sign(dx)*(cat ? W*.23 : H*.17),...bounds(f));
-        onArrive = null; setGait(distance>H*.65 ? 'run':'walk');
+      if (s.stalk>0) {
+        // Low to the ground, hips wiggling, eyes on the feather.
+        faceToy(dx); s.stalk -= dt;
+        if (s.stalk<=0) { pet.classList.remove('is-wiggling'); pounceAt(dx,height); }
         return;
+      }
+      if (s.bored) {
+        // Nothing moves: she sits and waits for the next wave, for as long as it takes.
+        plant(); faceToy(dx); s.wait += dt;
+        if (cat && s.wait>1.2 && pose==='idle') setPose('sit',0);
+        if (s.wait>7 && !s.asked) { s.asked = true; say(al('wandWait'),{ms:3000}); }
+        s.rest = s.wait>7.5 && pace<2;
+        return;
+      }
+      const roam = s.held || !stay;
+      const far = distance>(cat ? W*.41 : H*.29);
+      const low = height>(cat ? .17 : .565), above = height<(cat ? -.035 : .04);
+      if (s.held && s.cool<=0 && s.calm>.16 && !above && (low || far) && distance<H*(cat ? 1.5 : 1.75)) {
+        plant(); faceToy(dx); setPose('crouch',0); restart('is-wiggling');
+        s.stalk = rand(.38,.62); return;
+      }
+      if (roam && far) {
+        walkTo = clamp(x+dx-sign*(cat ? W*.23 : H*.17),...bounds(f));
+        onArrive = null; setGait(distance>H*.65 ? 'run':'walk');
+        if (Math.abs(walkTo-x)>3) return;
       }
       plant(); faceToy(dx);
-      if (s.cool>0 || far) return;
-      if (height<(cat ? -.08 : .04) && !stay) {
-        s.cool=.85;
-        jump(x+dx*.45,clamp(Math.sqrt(2*physics.gravity*H*(.18-height)),310,710));
+      if (pose==='sit') restPose();
+      if (s.cool>0 || (far && !(s.held && above))) return;
+      if (above && roam) {
+        s.cool = .85; s.airHit = false;
+        if (s.held && ++s.tries>3) { giveUp(s); return; }
+        jump(cat ? x+dx-dir*W*.26 : x+dx*.45,clamp(Math.sqrt(2*physics.gravity*H*(.18-height)),310,710), landed);
         return;
       }
-      if (height<-.035 || height>(cat ? .26 : .565)) return;
+      if (height<-.035 || low) return;
+      if (cat && distance<W*.2) {
+        // Right under her chin: a paw cannot get there, so she backs up a step first.
+        const back = s.tip.x-dir*W*.32, [l,r] = bounds(f);
+        walkTo = back>=l && back<=r ? back : clamp(s.tip.x+dir*W*.32,l,r);
+        onArrive = null; setGait('walk'); s.cool = .05;
+        if (Math.abs(walkTo-x)>3) return;
+        plant();
+      }
+      if (s.held && ++s.tries>9) { giveUp(s); return; }
       s.reach = {time:0}; setPose(cat ? 'swipe':'idle',0);
       if (!cat) stage('reach');
     }
@@ -1544,19 +1611,39 @@
       hand.previous = offset;
       if (touched) hand.hit = true;
       if (hand.time>(cat ? .45:.72)) {
-        s.reach = null; releaseRig(); restPose(); s.cool=.18;
+        s.reach = null; releaseRig(); restPose(); s.cool = s.held ? rand(.12,.4) : .18;
       }
     } else if (!grounded && leaping && s.cool<.62 && !s.airHit) {
-      touched = Math.hypot(dx+dir*W*.2,tyContact-head.y)<H*.155;
+      // The cat reaches with her muzzle and front paws, the catgirl with the hand she throws up.
+      touched = Math.hypot(cat ? s.tip.x-head.x : dx+dir*W*.2,tyContact-head.y)<H*(cat ? .3 : s.held ? .21 : .155);
       if (touched) s.airHit = true;
     } else if (grounded) s.airHit = false;
-    if (!touched) return;
+    if (touched) hitWand(s);
+  }
+  // Leap so that she comes down on the feather. How high depends on where it hangs.
+  function pounceAt(dx, height) {
+    const s = wandState, reach = form === 'cat' ? W*.2 : H*.12;
+    s.cool = .85; s.airHit = false; setPose('idle',0);
+    if (++s.tries>6) { giveUp(s); return; }
+    jump(x+dx-(Math.sign(dx) || dir)*reach, clamp(Math.sqrt(2*physics.gravity*H*clamp(.62-height*.5,.16,.62)),330,650), landed);
+  }
+  function landed() {
+    const s = wandState; if (!s || s.caught) return;
+    const lands = s.snatched || Math.abs(s.tip.x-x)<(form === 'cat' ? W*.42 : H*.34) && s.tip.y>y-H*(form === 'cat' ? .95 : .6);
+    s.cool = lands ? 0 : rand(.15,.45);
+    // Paws (or hands) down on it: a feather near the floor is pinned at once.
+    if (lands && s.held) { s.pinned = true; hitWand(s); }
+  }
+  function giveUp(s) { Object.assign(s,{bored:true,moved:0,wait:0,tries:0,cool:.4}); }
+  function hitWand(s) {
     s.swipes++;
-    if (s.swipes>=3 && grounded && !leaping && wandFinger===null) {
+    const enough = s.held ? s.pinned || s.swipes>=3 || (s.swipes===2 && Math.random()<.5) : s.swipes>=3;
+    if (enough && grounded && !leaping) {
       s.caughtAt=s.t; s.grip = {...s.tip}; catchWand(); return;
     }
+    if (s.held && !grounded && s.swipes>=2) { s.snatched = true; puff('star',2,.6); return; }
     // A physical hit deflects the feather before tension pulls it back.
-    s.horizontal.v += dir*H*3.1; s.vertical.v -= H*4.4;
+    s.horizontal.v += dir*H*(s.held ? 6.5 : 3.1); s.vertical.v -= H*(s.held ? 7.5 : 4.4);
     puff('star',1,.6);
   }
   function drawWand(s) {
@@ -1570,15 +1657,37 @@
   function catchWand() {
     const s = wandState; if (!s || s.caught || leaping || !grounded) return;
     walkTo = onArrive = null; speed = 0; setGait('walk');
-    s.caught = now(); setLook(0); setFrame(4); puff('heart', 3); say(al('caught'), {ms: 1800});
-    gain(-5, 14, -8, 10, 'play');
-    later(1500, () => endWand(true));
+    s.caught = now(); setLook(0);
+    if (s.pinned && form !== 'cat') {
+      // She scoops it off the floor and holds it up.
+      stage('reach'); s.reach = {time:0,x:64,y:226,weight:0};
+    } else if (s.pinned) setPose('crouch',0);
+    setFrame(4);
+    puff('heart', s.score ? 2 : 3);
+    s.score++; s.moved = s.wait = s.tries = 0;
+    const count = wandField?.querySelector('.hud-score');
+    if (count) { count.textContent = s.score; count.classList.remove('is-up'); void count.offsetWidth; count.classList.add('is-up'); }
+    // The first catch counts like any other game. Later ones add a little while she has the energy, and she may go on without.
+    if (s.score === 1) { say(al('caught'), {ms: 1800}); gain(-5, 14, -8, 10, 'play'); }
+    else if (!s.held) gain(0, 1);
+    else if (S.energy >= 15) gain(-1, 3, -2.5, 3);
+    else if (!s.tired) { s.tired = true; say(al('wandTired'), {ms: 2600}); }
+    if (wandState === s) later(1400, letGo);
+  }
+  // She opens her hands and the feather springs back to the pointer. If that has not moved, she waits for the next wave.
+  function letGo() {
+    const s = wandState; if (!s?.caught) return;
+    releaseRig(); setLook(0); restPose();
+    Object.assign(s,{caught:0,reach:null,pinned:false,snatched:false,swipes:0,cool:rand(.3,.7),calm:0,wait:0,bored:s.held ? s.moved<40 : s.score>2,
+      horizontal:{x:s.tip.x,v:0},vertical:{x:s.tip.y,v:0}});
   }
   function endWand() {
     if (!wandState) return;
-    wandSvg.style.removeProperty('opacity');
-    releaseRig(); wandState = null; wandFinger = null; wandSvg.setAttribute('hidden', ''); walkTo = null; speed = 0; setGait('walk');
+    wandField?.remove(); wandField = null;
+    pet.classList.remove('is-wiggling');
+    releaseRig(); wandState = null; wandSvg.setAttribute('hidden', ''); walkTo = null; speed = 0; setGait('walk');
     if (busy === 'play') { busy = ''; setLook(0); restPose(); }
+    if (stay) setTimeout(returnHome, 1400); else wandHome = null;
   }
   function kickRange() {
     return form === 'cat' ? W*.365 : H * window.YukiStage.legShape(outfit).reach;
@@ -1724,7 +1833,7 @@
   }
   let lastRub=null;
   hit.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || down || morphing) return;
+    if (e.button !== 0 || down || morphing || wandState) return;   // with the wand out a press is a flick, not a grab
     // A roaming head must stay within reach during the long-press window.
     if (!busy && grounded && !leaping && walkTo!==null) plant();
     const zone=crown(e);
@@ -1743,7 +1852,7 @@
       if (down.patting) { touch.move(zone.x,true); return; }
       if (!down.moved && Math.hypot(dx,dy)>7 && !tucked && !S.out.exhausted) {
         clearTimeout(down.hold);
-        down.moved = true; dragging = true;
+        down.moved = true; dragging = true; wandHome = null;
         if (asleep || pendingSleep) wake(true);
         interrupt(); grounded = false;
         closeMenu(); setPose('drag'); pet.classList.add('is-dragging');
@@ -1759,7 +1868,7 @@
       }
       return;
     }
-    if (event.pointerType==='mouse' && !tucked && !asleep && !pendingSleep) {
+    if (event.pointerType==='mouse' && !tucked && !asleep && !pendingSleep && !wandState) {
       const zone=crown(event);
       if (!zone.over) { lastRub=null; rub=0; return; }
       touch.move(zone.x);
@@ -1797,7 +1906,7 @@
   }
   hit.addEventListener('pointerup', e => releasePet(e));
   for (const type of ['pointercancel','lostpointercapture']) hit.addEventListener(type, e => releasePet(e, true));
-  hit.addEventListener('dblclick', event => { event.preventDefault(); closeMenu(); say(act('trick')); });
+  hit.addEventListener('dblclick', event => { event.preventDefault(); if (wandState) return; closeMenu(); say(act('trick')); });
   hit.addEventListener('contextmenu', event => { event.preventDefault(); if (!dragging && !down) toggleMenu(true); });
   hit.addEventListener('click', event => { if (event.detail === 0) toggleMenu(); });
 
@@ -2812,7 +2921,6 @@
       nap.stop();
       if (song) interrupt();
       if (ballState?.held) { ballState.held = false; ballState.vx = ballState.vy = 0; }
-      wandFinger = null;
       cloth.reset();
       cancelAnimationFrame(raf); last = raf = accumulator = 0;
       if (!tucked) { advance(hiddenAt); save(); }
@@ -2950,6 +3058,7 @@
   window.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     if (layer) { event.preventDefault(); event.stopImmediatePropagation(); closeLayer(); }
+    else if (wandState) { event.preventDefault(); event.stopImmediatePropagation(); putWandAway(); }
     else if (!menu.hidden) { event.preventDefault(); event.stopImmediatePropagation(); closeMenu(true); }
     else if (!chat.hidden && (chat.contains(document.activeElement) || document.activeElement === document.body)) { event.preventDefault(); event.stopImmediatePropagation(); closeChat(); }
   }, true);
@@ -2968,7 +3077,7 @@
     needs: patch => { Object.assign(S, patch); lastCare = now(); onNeeds(checkNeeds()); save(); paintState(); return {...S, out: {...S.out}}; },
     state: () => ({...S, out: {...S.out}, asleep, mood: moodKey(), happiness: S.mood, coax,
       x,y,W,H,vx,vy,slide,grounded,dragging,walkTo,leaping,pose,busy,world:world(),swing,form,tucked,speed,
-      wand: wandState && {...wandState.tip, hits:wandState.swipes,caught:!!wandState.caught},
+      wand: wandState && {...wandState.tip, hits:wandState.swipes,caught:!!wandState.caught,held:wandState.held,score:wandState.score,rest:wandState.rest,bored:wandState.bored},
       ball: ballState && {hits:ballState.kicks, swinging:!!ballState.swing,x: ballState.x, y: ballState.y, held: !!ballState.held, ...world(ballState.r)}})
   };
 
@@ -2991,7 +3100,7 @@
     catWear: () => ({head: catHead, neck: catNeck, worn: catWearIds()}), setCatWear,
     form: () => form, setForm, meow: () => setForm(form === 'cat' ? 'girl' : 'cat'),
     level, rewards: () => REWARDS.map(r => ({...r, unlocked: level() >= r.lv, name: rewardName(r)})),
-    offer: (text, actions) => { if (tucked || asleep) { pushMessage({who: 'yuki', text, links: actions}); return; } say(text, {ms: 12000, actions}); pushMessage({who: 'yuki', text, links: actions}); },
+    offer: (text, actions) => { if (tucked || asleep || wandState) { pushMessage({who: 'yuki', text, links: actions}); return; } say(text, {ms: 12000, actions}); pushMessage({who: 'yuki', text, links: actions}); },
     act, ask, say: (text, kind) => { if (kind === 'poke') poke(); say(text); pushMessage({who: 'yuki', text}); }, openChat, closeChat,
     asleep: () => asleep, dragging: () => dragging,
     summary: () => `${t().moodWords[moodKey()]} · Lv ${level()}`,
