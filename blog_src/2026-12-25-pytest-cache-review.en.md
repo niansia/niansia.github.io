@@ -43,7 +43,7 @@ And what had I just put at the top of the comparison function? An identity check
 
 [I changed just the test](https://github.com/pytest-dev/pytest/commit/1fb1f5d97befb9d0250d72c104731d798fec8a8e). I gave a class called `NeverEqual` an `__eq__` method that always returns `False`. Now I can pass the same instance twice in one case and construct two separate instances in the other. [PyPy passed](https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160152824539).
 
-## One timeout left
+## A hundred runs on each branch
 
 The full local run on Ubuntu had 5,061 passing tests. On GitHub Actions, [a Python 3.10 debugger test](https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160152824494) timed out waiting for EOF from a child process. I ran just that test a hundred times on each revision with four workers.
 
@@ -52,4 +52,6 @@ The full local run on Ubuntu had 5,061 passing tests. On GitHub Actions, [a Pyth
 | Upstream `083dabb1e` | 99 | 1 |
 | PR `1fb1f5d97` | 100 | 0 |
 
-That table alone makes it look as though the timeout went away. But I'd also seen it once on my branch when I ran the debugger test alongside the fixture tests. I [posted the comparison](https://github.com/pytest-dev/pytest/pull/15665#issuecomment-8069655503) and asked for a rerun. As I write this, the PR has an approval and is waiting to be merged.
+That table alone makes it look as though the timeout went away. But I'd also seen it once on my branch when I ran the debugger test alongside the fixture tests. I [posted the comparison](https://github.com/pytest-dev/pytest/pull/15665#issuecomment-8069655503) and asked for a rerun.
+
+At 11:27 p.m. in Taipei, [the same Python 3.10 job passed on the rerun](https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160162231733). I hadn't changed any code in between. As of the evening of December 25, the PR has an approval and [a green CI run](https://github.com/pytest-dev/pytest/actions/runs/51803666680). It hasn't been merged yet.

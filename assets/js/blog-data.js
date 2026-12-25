@@ -526,7 +526,7 @@ window.NIANSIA_BLOG = {
     "title": "pytest 的 PR 核准了，PyPy 卻讓我改了測試",
     "description": "我想測兩個不同的物件，在程式裡寫了兩次 float(\"nan\")。結果在 PyPy 上，a == b 是 False，a is b 卻是 True。",
     "date": "2026-12-25",
-    "minutes": 1,
+    "minutes": 2,
     "tags": [
      "開源貢獻",
      "pytest",
@@ -1044,7 +1044,7 @@ window.NIANSIA_BLOG = {
     "title": "pytest 的 PR 核准了，PyPy 却让我改了测试",
     "description": "我想测两个不同的对象，在程序里写了两次 float(\"nan\")。结果在 PyPy 上，a == b 是 False，a is b 却是 True。",
     "date": "2026-12-25",
-    "minutes": 1,
+    "minutes": 2,
     "tags": [
      "开源贡献",
      "pytest",

@@ -43,7 +43,7 @@ print(a is b)  # True
 
 最後我[只改了測試](https://github.com/pytest-dev/pytest/commit/1fb1f5d97befb9d0250d72c104731d798fec8a8e)，寫了一個 `NeverEqual`，讓它的 `__eq__` 永遠回傳 `False`。要測同一個物件就放兩次同一個實例，要測不同物件就各建一個。[PyPy 這次過了](https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160152824539)。
 
-## 還有一個逾時
+## 同一個測試，兩邊各跑 100 次
 
 Ubuntu 上的完整測試有 5,061 項通過。但 GitHub Actions 上 Python 3.10 的[除錯器測試](https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160152824494)在等待子程序輸出結束時逾時。我把這一項單獨拿出來，用四個 worker 在兩個版本各跑了 100 次。
 
@@ -52,4 +52,6 @@ Ubuntu 上的完整測試有 5,061 項通過。但 GitHub Actions 上 Python 3.1
 | 上游 `083dabb1e` | 99 | 1 |
 | PR `1fb1f5d97` | 100 | 0 |
 
-單看這張表，很容易以為改完就好了。但我把它跟 fixture 測試放在一起跑時，自己的分支也遇過一次相同的逾時。我把[對照結果貼回 PR](https://github.com/pytest-dev/pytest/pull/15665#issuecomment-8069655503)，請維護者幫忙重跑。寫到這裡，這支 PR 已經通過審查，還沒合併。
+單看這張表，很容易以為改完就好了。但我把它跟 fixture 測試放在一起跑時，自己的分支也遇過一次相同的逾時。我把[對照結果貼回 PR](https://github.com/pytest-dev/pytest/pull/15665#issuecomment-8069655503)，請維護者幫忙重跑。
+
+晚上 11 點 27 分，[原本逾時的 Python 3.10 測試重跑後通過了](https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160162231733)。這中間我沒有再改程式。到 12 月 25 日晚間，這支 PR 已通過審查和 [CI](https://github.com/pytest-dev/pytest/actions/runs/51803666680)，還沒合併。
