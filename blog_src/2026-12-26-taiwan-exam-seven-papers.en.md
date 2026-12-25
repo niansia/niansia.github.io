@@ -49,4 +49,6 @@ Each paper got a second pass with the answers removed, within the same AI contex
 
 If you could send out just one survey crew, would you start where the most reports came in, or where there were few reports but a model predicted high risk? What could they find that would change your mind?
 
+All seven papers and their solutions are now in the [GSAT study room](https://niansia.com/exams/116/). To try the two problems in this post, open Math B (數學 B) and select question 14 or 19. Choose 下載自習檔 to practice offline.
+
 This post covers a local preview. The [Taiwan Exam repository](https://github.com/niansia/taiwan-exam) has installation instructions for the public version.

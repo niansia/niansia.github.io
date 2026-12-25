@@ -42,7 +42,7 @@ window.NIANSIA_BLOG = {
     "title": "I ran seven practice exams and found a C in the denominator",
     "description": "On a Taiwan Exam proof, an answer bubble swallowed a corner of a trapezoid. Five questions later, a post could move a lot farther than I had in mind.",
     "date": "2026-12-26",
-    "minutes": 3,
+    "minutes": 4,
     "tags": [
      "Taiwan Exam",
      "GSAT",
