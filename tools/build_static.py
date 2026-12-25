@@ -536,8 +536,8 @@ def build_blog(posts: dict, cfg: dict) -> tuple[list[str], dict]:
 
 
 # ------------------------------------------------------------------------------------------------ Taiwan Exam gallery
-# Shared mock exams, published by tools/exam_gallery.py. The page has no script; every value from the manifest is
-# validated here again and escaped, downloads point at huggingface.co, and previews are images this site rendered itself.
+# Shared mock exams, published by tools/exam_gallery.py. Visitor PDF metadata in gallery.json is
+# validated here again and escaped, visitor downloads point at huggingface.co. Only the curated set has first-party interactive pages.
 EXAM_SUBJECTS = {"chinese": "國綜", "writing": "國寫", "english": "英文", "math-a": "數 A", "math-b": "數 B", "social": "社會", "science": "自然"}
 EXAM_AIS = ("ChatGPT", "Claude", "Gemini", "其他")
 # other ways people write each subject, so the gallery search finds "數學" or "國文" too
@@ -554,12 +554,28 @@ EXAM_UI = {
                        "每份檔案都會先掃毒、移除連結與隱藏內容、檢查個資；不符合的會直接刪除，公開後也可能下架。"],
               "warn": "題目和詳解都是 AI 生成的，可能有錯；請搭配課本和老師的說明使用。發現錯誤、侵權或個資，請按每份考卷下方的「回報問題」來信告訴我。",
               "all": "全部", "all_subjects": "全部科目", "all_ai": "全部 AI", "search": "搜尋考卷：科目、AI、日期或編號", "search_ph": "搜尋考卷…", "sort": "排序", "sort_new": "最新在前", "sort_old": "最早在前", "shown": "顯示 {n} / {t} 份", "nomatch": "找不到符合的考卷。", "reset": "清除篩選", "subject_nav": "依科目篩選", "ai_nav": "依 AI 篩選", "none": "還沒有人分享考卷，歡迎當第一個！", "none_subject": "這一科還沒有考卷。", "q": "題本", "s": "詳解",
-              "pages": "頁", "by": "分享者", "preview": "預覽", "download": "下載", "folder": "開啟資料夾", "set": "第 {n} 份", "report": "回報問題", "sha": "檔案校驗碼（SHA-256）", "dataset": "所有檔案都放在 Hugging Face 資料集",
-              "license": "授權：CC BY-NC 4.0", "count": "共 {n} 份", "back": "Taiwan Exam 作品頁", "te": "Taiwan Exam 原始碼", "author_note": "若對作者的作品與研究有興趣，歡迎到個人網站逛逛。",
+              "pages": "頁", "by": "分享者", "preview": "預覽", "download": "下載", "folder": "開啟資料夾", "set": "第 {n} 份", "report": "回報問題", "sha": "檔案校驗碼（SHA-256）", "dataset": "讀者投稿的 PDF 存放於 Hugging Face",
+              "license": "讀者投稿授權", "count": "共 {n} 份", "back": "Taiwan Exam 作品頁", "te": "Taiwan Exam 原始碼", "author_note": "若對作者的作品與研究有興趣，歡迎到個人網站逛逛。",
               "report_subject": "[考卷回報] {id}", "report_body": "考卷編號：{id}\n問題類型（侵權／個資／答案錯誤／其他）：\n說明："},
 }
 EXAM_UI["zh-CN"] = {k: (T2S.convert(v) if isinstance(v, str) else [T2S.convert(x) for x in v]) for k, v in EXAM_UI["zh-TW"].items()}
 EXAM_CSS = """
+.edition{margin:24px 0 26px;border:1px solid var(--line);border-radius:16px;padding:20px 22px;background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 6%,var(--paper)),var(--paper));scroll-margin-top:18px}
+.ed-top,.ed-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px}
+.edition .ed-top h2{margin:0;padding:0;font-size:1.32rem;line-height:1.5;border:0}
+.ed-all{font-size:14px;font-weight:700}
+.edition>p{font-size:14px;color:var(--muted);line-height:1.75;margin:5px 0 16px}
+.ed-papers{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.ed-papers a{background:var(--paper);border:1px solid var(--line);color:var(--ink);text-decoration:none;border-radius:12px;display:grid;justify-items:center;padding:12px 0 10px;font-size:16px;font-weight:700;line-height:1.5}
+.ed-papers small{font:500 12px/1.75 var(--mono);color:var(--muted)}
+.ed-papers a:hover,.ed-papers a:focus-visible{border-color:var(--accent);color:var(--accent);background:var(--bg)}
+.ed-meta{justify-content:flex-start;margin-top:14px;color:var(--muted);font-size:12.5px}
+.ed-meta span{margin-right:auto}
+.ex.station .act .al small{display:block;margin-left:0}
+.ex.station{border-top:3px solid var(--accent)}
+@media(max-width:620px){.edition{padding:16px}.ed-papers{grid-template-columns:repeat(4,1fr);gap:6px}.ed-papers a{padding:9px 0;font-size:15px}.ed-meta span{flex-basis:100%}.ed-all{padding:3px 0}.ed-top{gap:0 8px}}
+@media(max-width:420px){.ex.station .act{gap:4px}.ex.station .act a{padding:10px 8px}.ex.station .exh{flex-wrap:wrap}}
+
 .upload{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:22px 0 14px;padding:16px 18px;border-radius:16px;background:var(--code);}
 .upload b{display:block;font-size:15.5px;}.upload small{display:block;color:var(--muted);font-size:13px;}
 .upload .btn{flex:none;margin:0;}.upload .btn[aria-disabled]{opacity:.55;pointer-events:none;}
@@ -700,24 +716,102 @@ def community_cards(loc: str) -> str:
     return "".join(cards)
 
 
+def station_papers():
+    """Owner-authored 116 set only. Visitor uploads stay in the external PDF gallery."""
+    import hashlib
+    expected = dict(zip(EXAM_SUBJECTS, ("C", "W", "E", "A", "B", "S", "N"), strict=True))
+    manifest = ROOT / "exam_src/gsat116.json"
+    records = json.loads(manifest.read_text(encoding="utf-8"))
+    if [record.get("subject") for record in records] != list(expected):
+        raise ValueError("gsat116.json must list all seven subjects in order")
+
+    def verify(name, meta):
+        asset = ROOT / "exams/116" / name
+        if (asset.stat().st_size != meta.get("bytes") or
+                hashlib.sha256(asset.read_bytes()).hexdigest() != meta.get("sha256")):
+            raise ValueError(f"Changed 116 paper asset: {name}")
+        return "/exams/116/" + name
+
+    papers = []
+    for record in records:
+        subject = record["subject"]
+        paper = expected[subject] + "116NX"
+        if paper != record.get("paper") or record.get("minutes") not in (90, 100, 110):
+            raise ValueError(f"Invalid 116 paper: {subject}")
+        files = []
+        for role, meta in zip(("questions", "solutions"), record["files"], strict=True):
+            if meta.get("role") != role or not 1 <= meta["pages"] <= 80:
+                raise ValueError(f"Invalid 116 file: {subject}/{role}")
+            files.append(dict(meta, path=verify(f"{paper}-{role}.pdf", meta)))
+        practice = verify(f"{paper}-practice.html", record["study"])
+        papers.append(dict(id=paper, subject=subject, date="2026-12-26", ai="Codex", te_version="2026.12.26.1",
+                           credit="Niansia", preview=f"/exams/116/{paper}.webp", files=files, practice=practice,
+                           minutes=record["minutes"], study_bytes=record["study"]["bytes"]))
+    return papers
+
+
+def study_room(papers, loc):
+    tr = lambda t: t if loc == "zh-TW" else T2S.convert(t)
+    links = "".join(
+        f'<a href="{e(x["practice"])}" aria-label="{e(tr(EXAM_SUBJECTS[x["subject"]] + "，開始自習"))}">'
+        f'{e(tr(EXAM_SUBJECTS[x["subject"]]))}<small>{x["minutes"]} {tr("分")}</small></a>' for x in papers)
+    return (f'<section class="edition" id="gsat116" aria-labelledby="room-title">'
+            f'<div class="ed-top"><h2 id="room-title">{tr("116 學年度・七科自習室")}</h2>'
+            f'<a class="ed-all" href="/exams/116/">{tr("題本、詳解與離線下載")} →</a></div>'
+            f'<p>{tr("選一科開始練習，交卷後可看詳解、重練錯題。進度只存在這個瀏覽器。")}</p>'
+            f'<nav class="ed-papers" aria-label="{tr("直接開始自習")}">{links}</nav>'
+            f'<div class="ed-meta"><span>{tr("站長試作 · 繁體中文模擬卷")}</span>'
+            f'<a href="/exams/116/credits.html">{tr("圖片出處與授權")}</a>'
+            f'<a href="/blog/{"zh-tw" if loc == "zh-TW" else "zh-cn"}/2026-12-26-taiwan-exam-seven-papers/">{tr("命題手記")}</a></div></section>')
+
+
+def station_card(x, loc, position, size, mail):
+    tr = lambda t: t if loc == "zh-TW" else T2S.convert(t)
+    U = EXAM_UI[loc]
+    k = x["subject"]
+    title = tr(EXAM_SUBJECTS[k]) + " · " + x["id"]
+    words = " ".join((EXAM_SUBJECTS[k], T2S.convert(EXAM_SUBJECTS[k]), k, EXAM_ALIASES[k], T2S.convert(EXAM_ALIASES[k]),
+                      x["ai"], x["id"], x["date"], x["credit"], x["te_version"], "116 學測 学测 七科 自習 自习"))
+    rows, checks = [], []
+    for key, meta in zip(("q", "s"), x["files"], strict=True):
+        label = U[key]
+        link = e(meta["path"])
+        rows.append(f'<div class="act"><span class="al">{e(label)}<small>{meta["pages"]} {U["pages"]} · {size(meta["bytes"])}</small></span>'
+                    f'<a class="pv" aria-label="{U["preview"]}{e(title)} {label}" href="{link}" target="_blank" rel="noopener">{U["preview"]}</a>'
+                    f'<a class="dlb" aria-label="{U["download"]}{e(title)} {label}" href="{link}" download>{U["download"]}</a></div>')
+        checks.append(f'<code>{e(label)}  {meta["sha256"]}</code>')
+    return (f'<article class="ex station" id="{x["id"]}" data-ai="Codex" data-o="{position}" data-q="{e(words)}">'
+            f'<img class="thumb" src="{x["preview"]}" alt="" loading="lazy" width="76" height="108"><div class="exb">'
+            f'<div class="exh"><b>{e(title)}</b><span class="ai other">Codex</span></div>'
+            f'<p class="exm">{x["date"]} · Niansia · {x["minutes"]} {tr("分鐘")}</p>{"".join(rows)}'
+            f'<div class="act"><span class="al">{tr("自習")}<small>HTML · {size(x["study_bytes"])}</small></span>'
+            f'<a class="pv" href="{x["practice"]}" aria-label="{tr("開始自習")} {e(title)}">{tr("作答")}</a>'
+            f'<a class="dlb" href="{x["practice"]}" aria-label="{tr("下載自習檔")} {e(title)}" download>{U["download"]}</a></div>'
+            f'<div class="exf"><a href="/exams/116/credits.html">{tr("圖片署名")}</a><a href="{e(mail)}">{U["report"]}</a>'
+            f'<details><summary>SHA-256</summary>{"".join(checks)}</details></div></div></article>')
+
+
 def build_exams(data: dict) -> list[str]:
     from urllib.parse import quote
+    station = station_papers()
+    exams = sorted(data["exams"] + station, key=lambda item: item["date"])
     urls = []
     segs = {"zh-tw": "zh-TW", "zh-cn": "zh-CN"}
     size = lambda b: f"{b / 1048576:.1f} MB" if b >= 1048576 else f"{max(1, round(b / 1024))} KB"
     for seg, loc in segs.items():
         U = EXAM_UI[loc]
-        by_subject = {k: [x for x in data["exams"] if x["subject"] == k] for k in EXAM_SUBJECTS}
+        by_subject = {k: [x for x in exams if x["subject"] == k] for k in EXAM_SUBJECTS}
         up = (f'<a class="btn primary" href="{e(data["form"])}" target="_blank" rel="noopener noreferrer">{e(U["upload_btn"])} ↗</a>' if data["form"]
               else f'<span class="btn" aria-disabled="true">{e(U["upload_soon"])}</span>')
         head = (f'<main><p class="kicker">~/niansia/exams</p><h1>{e(U["title"])}</h1><p class="lede">{e(U["lede"])}</p>'
-                f'<div class="upload"><div><b>{e(U["upload"])}</b><small>{e(U["upload_sub"])}</small></div>{up}</div>'
+                + study_room(station, loc)
+                + f'<div class="upload"><div><b>{e(U["upload"])}</b><small>{e(U["upload_sub"])}</small></div>{up}</div>'
                 + (f'<section class="community" aria-label="{e(U["community"])}"><b>{e(U["community"])}</b><small>{e(U["community_sub"].replace("{total}", total) if (total := community_total()) else U["community_sub"].replace("，合計 {total}+ 位成員", "").replace("，合计 {total}+ 位成员", ""))}</small>'
                    f'<div class="cm-list">{cm}</div></section>' if (cm := community_cards(loc)) else '')
                 + f'<details class="rules"><summary>{e(U["rules"])}</summary><ol>{"".join(f"<li>{e(r)}</li>" for r in U["rule"])}</ol></details>'
                 f'<p class="warnbox">{e(U["warn"])}</p>')
-        nav = (f'<a href="#top" data-subj="" hidden>{e(U["all_subjects"])}<em>{len(data["exams"])}</em></a>'
-               if data["exams"] else "") + "".join(f'<a href="#{k}" data-subj="{k}">{e(EXAM_SUBJECTS[k] if loc == "zh-TW" else T2S.convert(EXAM_SUBJECTS[k]))}<em>{len(v)}</em></a>' for k, v in by_subject.items() if v)
+        nav = (f'<a href="#top" data-subj="" hidden>{e(U["all_subjects"])}<em>{len(exams)}</em></a>'
+               if exams else "") + "".join(f'<a href="#{k}" data-subj="{k}">{e(EXAM_SUBJECTS[k] if loc == "zh-TW" else T2S.convert(EXAM_SUBJECTS[k]))}<em>{len(v)}</em></a>' for k, v in by_subject.items() if v)
         sections = []
         for k, items in by_subject.items():
             if not items:
@@ -726,6 +820,10 @@ def build_exams(data: dict) -> list[str]:
             cards = []
             base = f'https://huggingface.co/datasets/{data["dataset"]}'
             for n, x in reversed(list(enumerate(items, 1))):   # newest first; "set n" keeps the upload order
+                mail = f'mailto:{EMAIL}?subject={quote(U["report_subject"].format(id=x["id"]))}&body={quote(U["report_body"].format(id=x["id"]))}'
+                if "practice" in x:
+                    cards.append(station_card(x, loc, exams.index(x), size, mail))
+                    continue
                 files = {fl["role"]: fl for fl in x["files"]}
                 acts = "".join(
                     f'<div class="act"><span class="al">{e(U["q" if r == "questions" else "s"])}<small>{files[r]["pages"]} {e(U["pages"])} · {size(files[r]["bytes"])}</small></span>'
@@ -736,20 +834,19 @@ def build_exams(data: dict) -> list[str]:
                 meta = " · ".join(v for v in (x["date"], f'Taiwan Exam {x["te_version"]}' if x["te_version"] else "",
                                               f'{U["by"]} {x["credit"]}' if x["credit"] else "") if v)
                 sha = "".join(f'<code>{e(U["q" if fl["role"] == "questions" else "s"])}  {fl["sha256"]}</code>' for fl in x["files"])
-                mail = f'mailto:{EMAIL}?subject={quote(U["report_subject"].format(id=x["id"]))}&body={quote(U["report_body"].format(id=x["id"]))}'
                 img = (f'<img class="thumb" src="{e(x["preview"])}" alt="" loading="lazy" width="76" height="108">'
                        if (ROOT / x["preview"].lstrip("/")).exists() else '<span class="thumb" aria-hidden="true"></span>')
                 folder = f'{base}/tree/main/exams/{x["subject"]}/{x["id"]}'
                 words = " ".join((EXAM_SUBJECTS[k], T2S.convert(EXAM_SUBJECTS[k]), k, EXAM_ALIASES[k], T2S.convert(EXAM_ALIASES[k]), x["ai"], x["id"], x["date"], x["credit"],
                                   x["te_version"], U["set"].format(n=n), T2S.convert(U["set"].format(n=n))))
-                cards.append(f'<article class="ex" id="{x["id"]}" data-ai="{e(x["ai"])}" data-o="{data["exams"].index(x)}" data-q="{e(words)}">{img}<div class="exb">'
+                cards.append(f'<article class="ex" id="{x["id"]}" data-ai="{e(x["ai"])}" data-o="{exams.index(x)}" data-q="{e(words)}">{img}<div class="exb">'
                              f'<div class="exh"><b>{e(name)} · {e(U["set"].format(n=n))}</b><span class="ai {ai_cls}">{e(x["ai"])}</span></div>'
                              f'<p class="exm">{e(meta)}</p>{acts}'
                              f'<div class="exf"><a href="{e(folder)}" target="_blank" rel="noopener noreferrer">{e(U["folder"])} ↗</a>'
                              f'<a href="{e(mail)}">{e(U["report"])}</a><details><summary>SHA-256</summary>{sha}</details></div></div></article>')
             sections.append(f'<section class="subject" id="{k}" data-subj="{k}"><h2>{e(name)} <small class="note">{e(U["count"].format(n=len(items)))}</small></h2>'
                             f'<div class="exams">{"".join(cards)}</div></section>')
-        ai_counts = {a: sum(x["ai"] == a for x in data["exams"]) for a in EXAM_AIS}
+        ai_counts = {a: sum(x["ai"] == a for x in exams) for a in (*EXAM_AIS, "Codex")}
         ai_chips = (f'<button type="button" data-ai="">{e(U["all_ai"])}</button>'
                     + "".join(f'<button type="button" data-ai="{e(a)}">{e(a if loc == "zh-TW" else T2S.convert(a))}<em>{c}</em></button>'
                               for a, c in ai_counts.items() if c))
@@ -768,7 +865,7 @@ def build_exams(data: dict) -> list[str]:
                 + f'<div class="btns"><a class="btn" href="https://github.com/niansia/taiwan-exam" target="_blank" rel="noopener noreferrer">{e(U["te"])} ↗</a>'
                   f'<a class="btn" href="{HOME[loc]}#projects/taiwan-exam">{e(U["back"])}</a></div></main>')
         ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": U["title"], "url": f"{SITE}/exams/{seg}/", "inLanguage": HTML_LANG[loc],
-              "author": PERSON, "license": "https://creativecommons.org/licenses/by-nc/4.0/"}
+              "author": PERSON}
         out = ROOT / "exams" / seg / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(shell(loc=loc, title=f'{U["title"]} · Niansia', desc=U["lede"], url=f"/exams/{seg}/", og=f"/assets/og/exams-{seg}.jpg",

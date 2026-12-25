@@ -1,0 +1,163 @@
+[
+  {
+    "subject": "chinese",
+    "paper": "C116NX",
+    "minutes": 90,
+    "files": [
+      {
+        "role": "questions",
+        "pages": 12,
+        "bytes": 5500694,
+        "sha256": "8fb76ea01e2664bfc02aa46ea0be61376357d8461bfd7aeab48b211d37fa4583"
+      },
+      {
+        "role": "solutions",
+        "pages": 7,
+        "bytes": 446764,
+        "sha256": "af205f9c3b67169a6dcf41d509dc687e1cb050a17ac08cfd3d59be1e1f277715"
+      }
+    ],
+    "study": {
+      "bytes": 8695816,
+      "sha256": "ae15fc14b76a4ed7e3cfa328d2fbc3e7377387a7a8128ba12d7dd493b0615b72"
+    }
+  },
+  {
+    "subject": "writing",
+    "paper": "W116NX",
+    "minutes": 90,
+    "files": [
+      {
+        "role": "questions",
+        "pages": 3,
+        "bytes": 3407090,
+        "sha256": "bf38ee7376f8b3f02ab55995adc02192cad779c86a543362785cc6aa3070349b"
+      },
+      {
+        "role": "solutions",
+        "pages": 2,
+        "bytes": 272317,
+        "sha256": "d34faedb82638430bc96ad5976f56859ed48a209fe916ba1233b2641aa67d3fa"
+      }
+    ],
+    "study": {
+      "bytes": 1980563,
+      "sha256": "08791ce94345fd37ce644c59a3b8d3825b2babbf3c40a90af134174b920d9d93"
+    }
+  },
+  {
+    "subject": "english",
+    "paper": "E116NX",
+    "minutes": 100,
+    "files": [
+      {
+        "role": "questions",
+        "pages": 10,
+        "bytes": 5804741,
+        "sha256": "0605705b0cba6835101ab19d849816d5596ddb3972f9c51832931132d14e2393"
+      },
+      {
+        "role": "solutions",
+        "pages": 9,
+        "bytes": 426993,
+        "sha256": "d850b16c4df934023feb7ad5675f1891ec1f8cf86cd75cea5442b29072b007bc"
+      }
+    ],
+    "study": {
+      "bytes": 6368503,
+      "sha256": "ec6aca62808cb292af10777596350f6db9d130b3d75b415280e5fe6916aee9e4"
+    }
+  },
+  {
+    "subject": "math-a",
+    "paper": "A116NX",
+    "minutes": 100,
+    "files": [
+      {
+        "role": "questions",
+        "pages": 7,
+        "bytes": 3873249,
+        "sha256": "d5c8f2eb3b2db56bc94ab13c9c6c757bd12ea92f093cbb4f4c54cd3838b6ab9c"
+      },
+      {
+        "role": "solutions",
+        "pages": 6,
+        "bytes": 324708,
+        "sha256": "d265e7ebdde19d0f4773701bc52ba62840d42bf76a54a131c933ee85b840513b"
+      }
+    ],
+    "study": {
+      "bytes": 3323470,
+      "sha256": "f024149c945caf97c3c56a7cc6950eee9cb014c1da00c748c33792d7f582991b"
+    }
+  },
+  {
+    "subject": "math-b",
+    "paper": "B116NX",
+    "minutes": 100,
+    "files": [
+      {
+        "role": "questions",
+        "pages": 7,
+        "bytes": 3664488,
+        "sha256": "c05e886d8358cf727b823f7411d735e23bcad37cb6df03765f323c14232ce4bb"
+      },
+      {
+        "role": "solutions",
+        "pages": 5,
+        "bytes": 320849,
+        "sha256": "c8035f9e2abe9a2635394c93219ce0643c9cb1349ddd0d8342c1dc4ad01b83e1"
+      }
+    ],
+    "study": {
+      "bytes": 3328232,
+      "sha256": "57d25cbc241af10907d231c8eeaa92e440bb6770178019e9b6e08b9578656b05"
+    }
+  },
+  {
+    "subject": "social",
+    "paper": "S116NX",
+    "minutes": 110,
+    "files": [
+      {
+        "role": "questions",
+        "pages": 21,
+        "bytes": 6291584,
+        "sha256": "8f19d9b3536586b6b4dfce93fd3738347564e55322c69e7d4b20e063c29ea0ee"
+      },
+      {
+        "role": "solutions",
+        "pages": 13,
+        "bytes": 506587,
+        "sha256": "23fd3d9992298a79f868baab42af7109f81b064864ab5f41c0d57b30b9a7f357"
+      }
+    ],
+    "study": {
+      "bytes": 13331439,
+      "sha256": "8ab632698ce63ec3e5c2f0a557525f0734d199dfc944e0668b3414229b8a96d9"
+    }
+  },
+  {
+    "subject": "science",
+    "paper": "N116NX",
+    "minutes": 110,
+    "files": [
+      {
+        "role": "questions",
+        "pages": 19,
+        "bytes": 8096108,
+        "sha256": "824d533d9f310c02b063b868703ca2071d08536b4d280c3ad3bd64182cbdabbc"
+      },
+      {
+        "role": "solutions",
+        "pages": 11,
+        "bytes": 410449,
+        "sha256": "318eaad4659d483c801b93ef60b30853b19c3ec5aa790de33c817802245f81c1"
+      }
+    ],
+    "study": {
+      "bytes": 10981202,
+      "sha256": "5867160f557e95c8d53dce6cf4539461479a42bcd01a112e0dc834233c45111b"
+    }
+  }
+]

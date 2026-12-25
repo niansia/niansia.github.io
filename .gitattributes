@@ -1,0 +1,4 @@
+# Preserve the exact published bytes used by the GSAT download checksums.
+exams/116/*.html -text
+exams/116/*.pdf binary
+exams/116/*.webp binary
