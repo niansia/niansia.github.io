@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我先問 A，怎麼先收到 B 的語音？ · Niansia</title>
+<meta name="description" content="我把 AstrBot 的分段和串流都關了，兩個問題各回一條語音。第二條還是比第一條早了三秒。要讓它照順序說話，下一題得等多久才能開始想？">
+<link rel="canonical" href="https://niansia.com/blog/zh-tw/2026-12-24-astrbot-reply-order/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-24-astrbot-reply-order/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-24-astrbot-reply-order/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-24-astrbot-reply-order/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-24-astrbot-reply-order/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="我先問 A，怎麼先收到 B 的語音？ · Niansia"><meta property="og:description" content="我把 AstrBot 的分段和串流都關了，兩個問題各回一條語音。第二條還是比第一條早了三秒。要讓它照順序說話，下一題得等多久才能開始想？">
+<meta property="og:url" content="https://niansia.com/blog/zh-tw/2026-12-24-astrbot-reply-order/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-24-astrbot-reply-order-zh-tw.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-24-astrbot-reply-order-zh-tw.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-tw/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "我先問 A，怎麼先收到 B 的語音？", "description": "我把 AstrBot 的分段和串流都關了，兩個問題各回一條語音。第二條還是比第一條早了三秒。要讓它照順序說話，下一題得等多久才能開始想？", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "inLanguage": "zh-Hant", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-tw/2026-12-24-astrbot-reply-order/", "keywords": "開源貢獻, AstrBot, Python, 非同步"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-tw/" title="回到 Niansia 的個人網站" aria-label="回到 Niansia 的個人網站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-tw/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-24-astrbot-reply-order/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-24-astrbot-reply-order/" aria-current="page" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-24-astrbot-reply-order/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">隨筆</p><h1>我先問 A，怎麼先收到 B 的語音？</h1><p class="lede">我把 AstrBot 的分段和串流都關了，兩個問題各回一條語音。第二條還是比第一條早了三秒。要讓它照順序說話，下一題得等多久才能開始想？</p><div class="meta"><time datetime="2026-12-24">2026-12-24</time><span>2 分鐘閱讀</span><span class="tag">開源貢獻</span><span class="tag">AstrBot</span><span class="tag">Python</span><span class="tag">非同步</span></div><article><p>我請 AstrBot 用四句話回答第一題，第二題只要回一句。等它寫完第一題、開始合成語音，我才把第二題送出去。</p>
+<table>
+<thead>
+<tr>
+<th>經過時間</th>
+<th>同一個私聊裡發生的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.00 秒</td>
+<td>送出 A</td>
+</tr>
+<tr>
+<td>0.77 秒</td>
+<td>A 正在合成語音，送出 B</td>
+</tr>
+<tr>
+<td>2.56 秒</td>
+<td>收到 B 的語音</td>
+</tr>
+<tr>
+<td>5.61 秒</td>
+<td>收到 A 的語音</td>
+</tr>
+</tbody>
+</table>
+<p>之前有人回報過<a href="https://github.com/AstrBotDevs/AstrBot/issues/10722" rel="noopener noreferrer">兩段回覆會交錯出現</a>。這次我把分段和串流都關了，每一題只會收到一條完整的語音。結果第二題還是早了 3.05 秒。</p>
+<p>這是我在 Windows 11 上用 Python 3.13.13 跑的本機測試。模型、語音合成服務和 OneBot v11 客戶端都是模擬的，沒有連到 QQ。合成時間跟著字數走，這樣每次都能讓 B 先準備好。<a href="https://github.com/AstrBotDevs/AstrBot/issues/12173" rel="noopener noreferrer">Issue #12173</a> 裡附了重現腳本和當時的紀錄。</p>
+<h2>B 可以先想，等 A 說完再送</h2>
+<p>12 月 23 日開始改的時候，我在意的是表格裡的第 0.77 秒。那時候模型已經寫完 A 了。如果讓它等到第 5.61 秒才開始處理 B，光是等第一條語音就要多花快五秒。</p>
+<p>所以我在隔天送出的 <a href="https://github.com/AstrBotDevs/AstrBot/pull/12174" rel="noopener noreferrer">PR #12174</a> 裡，把順序管在送出回覆的地方。內建 Agent 把一輪對話交給模型處理時，就先替這則回覆排好位置。A 合成語音時，模型可以繼續寫 B。B 就算先寫完，也要等 A 送完才能送。另一個聊天室有自己的順序，兩邊互不影響。</p>
+<p>我又分別測了分段回覆和串流的備援流程。下面每個字母代表客戶端收到的一則訊息。分段的兩組測試裡，A 有四段，B 有三段。</p>
+<table>
+<thead>
+<tr>
+<th>測試情境</th>
+<th>修改前 <code>f20d7008a</code></th>
+<th>修改後</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只開語音合成</td>
+<td><code>BA</code></td>
+<td><code>AB</code></td>
+</tr>
+<tr>
+<td>分段回覆</td>
+<td><code>ABABAAB</code></td>
+<td><code>AAAABBB</code></td>
+</tr>
+<tr>
+<td>串流備援流程</td>
+<td><code>ABABABA</code></td>
+<td><code>AAAABBB</code></td>
+</tr>
+</tbody>
+</table>
+<h2>那我中途打了 <code>/stop</code> 呢？</h2>
+<p>這時 B 可能早就寫好了。模型已經沒在跑，這時只把停止訊號交給模型，排在後面的 B 還是會送出來。</p>
+<p>我讓 B 在輪到自己時再看一次停止訊號。接著又碰到一個更短的時間差。假如 B 還在寫對話紀錄，這時直接離開，清理工作就會把寫入一起取消，連使用者剛問的那句話都可能消失。</p>
+<p>最後讓寫入先收尾。<code>/stop</code> 可以留下已完成的對話紀錄，<code>/reset</code> 則會等寫完再清空，免得舊內容又跑回來。<a href="https://github.com/AstrBotDevs/AstrBot/pull/12174#discussion_r5041346373" rel="noopener noreferrer">這裡有兩種情況的測試紀錄</a>。</p>
+<p>我用 <code>/stop</code>、<code>/reset</code> 和 <code>/new</code> 各跑了一輪。每次都等 A 正在送、B 已經寫好才下指令。已經開始送的 A 仍然會到，排隊的 B 沒有送出。接著我又問了 C，這次有正常收到回覆。</p>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/actions/runs/51495946742" rel="noopener noreferrer">GitHub Actions</a> 在 Ubuntu、macOS 和 Windows 各通過 510 項測試。到 12 月 25 日，五則審查討論都已解決，PR 還在等審查通過。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提問，在這裡回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提問 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-tw/2026-12-25-pytest-cache-review/"><span class="type post">隨筆</span><b>pytest 的 PR 核准了，PyPy 卻讓我改了測試</b><small>我想測兩個不同的物件，在程式裡寫了兩次 float(&quot;nan&quot;)。結果在 PyPy 上，a == b 是 False，a is b 卻是 True。</small></a><a class="card" href="/blog/zh-tw/2026-12-22-astrbot-pnpm-windows/"><span class="type post">隨筆</span><b>pnpm 明明裝好了，Python 怎麼還說找不到檔案？</b><small>我在 Windows 上重現了 AstrBot 打包時可能碰到的 WinError 2。送出 Code Review 後，作者問我，換回原本的 npm 會怎樣？</small></a><a class="card" href="/blog/zh-tw/2026-12-21-astrbot-config-switch/"><span class="type post">隨筆</span><b>AstrBot 回了 HTTP 200，B 的設定檔裡卻寫著 A 的喚醒詞</b><small>我選了 B，一個字都沒改就按儲存。重新讀取 B，喚醒詞卻變成了 /bot-A。12 月 22 日，AstrBot 合併了這個修正。我又試了在儲存途中繼續打字。</small></a><div class="btns"><a class="btn" href="/blog/zh-tw/">全部文章</a><a class="btn primary" href="/zh-tw/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 製作"><a class="an-face" href="/zh-tw/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 製作</b><small>陽明交大資工碩士生，研究 AI 安全、電腦視覺與視覺語言模型。</small></div><a class="btn primary an-go" href="/zh-tw/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有問題或想法？寫信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-tw/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在線 · <b data-stat="total">–</b> 次造訪</span></footer>
+</body>
+</html>

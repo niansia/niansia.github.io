@@ -72,7 +72,7 @@ def test_value(value, expected_type):
 
 這回我才想看到 `3 passed`。同樣是三個綠燈，現在就算只把第二筆的 `True` 偷換成 `1`，測試也會立刻抓到。
 
-寫於 12 月 20 日。這是我第一次向 pytest 送出 PR，仍在等審查。
+12 月 20 日，我第一次向 pytest 送出了 PR。
 
 **當晚補記**　[維護者確認了這個問題](https://github.com/pytest-dev/pytest/issues/15663#issuecomment-7873792750)，還提到一個很容易漏掉的例子。把整數和布林值各放進一個 tuple 裡會怎樣？我試了 `(1,)` 和 `(True,)`，第二筆果然又拿到了 `(1,)`。兩個參數的外層型別都是 tuple，這次的修正分不開它們。我在[原討論裡追問](https://github.com/pytest-dev/pytest/issues/15663#issuecomment-7887182592)，這個例子是否值得另開一題。
 
@@ -102,4 +102,6 @@ test_value[int]  collected (1,)    received (True,)
 
 兩次都是第二筆拿到了第一筆的值。指定 ID 讓人一眼看出是哪筆測試，卻沒改變快取的判斷。拿掉 `scope="module"`，兩種順序就都通過了。
 
-這組對照在 pytest 9.2.0 和 [#15665 的分支](https://github.com/pytest-dev/pytest/commit/615f2487a15b2aad02b0eb7fe76361e363fb4a8c) 上結果相同。直接傳 `1` 和 `True` 時，修正後已經分得開。可是[有人正需要兩個分別建立的 `(1, 2)` 共用同一份 fixture](https://github.com/pytest-dev/pytest/issues/8281#issuecomment-5046122086)。要分開 `(1,)` 和 `(True,)`，又保留前一種用法，該怎麼定義「相同」？這個問題還留在討論裡。
+這組對照在 pytest 9.2.0 和 [#15665 的第一版](https://github.com/pytest-dev/pytest/commit/615f2487a15b2aad02b0eb7fe76361e363fb4a8c) 上結果相同。直接傳 `1` 和 `True` 時，修正後已經分得開。可是[有人正需要兩個分別建立的 `(1, 2)` 共用同一份 fixture](https://github.com/pytest-dev/pytest/issues/8281#issuecomment-5046122086)。要分開 `(1,)` 和 `(True,)`，又保留前一種用法，該怎麼定義「相同」？
+
+**12 月 25 日補記**　後來我把比較做到容器裡面，逐層檢查型別，這兩種用法都保住了。維護者[核准了這支 PR](https://github.com/pytest-dev/pytest/pull/15665#pullrequestreview-6508531270)。後續寫在[〈pytest 的 PR 核准了，PyPy 卻讓我改了測試〉](/blog/zh-tw/2026-12-25-pytest-cache-review/)。

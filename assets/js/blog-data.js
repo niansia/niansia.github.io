@@ -3,6 +3,38 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-25-pytest-cache-review",
+    "type": "post",
+    "title": "My pytest PR got an approval. PyPy caught a bad assumption in my test.",
+    "description": "I needed two distinct objects, so I wrote float(\"nan\") twice. On PyPy, a == b came out False and a is b came out True.",
+    "date": "2026-12-25",
+    "minutes": 3,
+    "tags": [
+     "open source",
+     "pytest",
+     "Python",
+     "testing"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-25-pytest-cache-review/"
+   },
+   {
+    "slug": "2026-12-24-astrbot-reply-order",
+    "type": "post",
+    "title": "I asked A first. Why did AstrBot answer B first?",
+    "description": "I turned off streaming and split replies. Each question got one voice message, and the second still arrived three seconds early. How soon could the model start on B if I wanted A to arrive first?",
+    "date": "2026-12-24",
+    "minutes": 3,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "Python",
+     "asyncio"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-24-astrbot-reply-order/"
+   },
+   {
     "slug": "2026-12-22-astrbot-pnpm-windows",
     "type": "post",
     "title": "I had pnpm installed. Why couldn’t Python find it?",
@@ -489,6 +521,38 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-25-pytest-cache-review",
+    "type": "post",
+    "title": "pytest 的 PR 核准了，PyPy 卻讓我改了測試",
+    "description": "我想測兩個不同的物件，在程式裡寫了兩次 float(\"nan\")。結果在 PyPy 上，a == b 是 False，a is b 卻是 True。",
+    "date": "2026-12-25",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "pytest",
+     "Python",
+     "軟體測試"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-25-pytest-cache-review/"
+   },
+   {
+    "slug": "2026-12-24-astrbot-reply-order",
+    "type": "post",
+    "title": "我先問 A，怎麼先收到 B 的語音？",
+    "description": "我把 AstrBot 的分段和串流都關了，兩個問題各回一條語音。第二條還是比第一條早了三秒。要讓它照順序說話，下一題得等多久才能開始想？",
+    "date": "2026-12-24",
+    "minutes": 2,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Python",
+     "非同步"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-24-astrbot-reply-order/"
+   },
+   {
     "slug": "2026-12-22-astrbot-pnpm-windows",
     "type": "post",
     "title": "pnpm 明明裝好了，Python 怎麼還說找不到檔案？",
@@ -974,6 +1038,38 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-25-pytest-cache-review",
+    "type": "post",
+    "title": "pytest 的 PR 核准了，PyPy 却让我改了测试",
+    "description": "我想测两个不同的对象，在程序里写了两次 float(\"nan\")。结果在 PyPy 上，a == b 是 False，a is b 却是 True。",
+    "date": "2026-12-25",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "pytest",
+     "Python",
+     "软件测试"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-25-pytest-cache-review/"
+   },
+   {
+    "slug": "2026-12-24-astrbot-reply-order",
+    "type": "post",
+    "title": "我先问 A，怎么先收到 B 的语音？",
+    "description": "我把 AstrBot 的分段和串流都关了，两个问题各回一条语音。第二条还是比第一条早了三秒。要让它照顺序说话，下一题得等多久才能开始想？",
+    "date": "2026-12-24",
+    "minutes": 2,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Python",
+     "异步"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-24-astrbot-reply-order/"
+   },
    {
     "slug": "2026-12-22-astrbot-pnpm-windows",
     "type": "post",

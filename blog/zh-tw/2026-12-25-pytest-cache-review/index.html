@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pytest 的 PR 核准了，PyPy 卻讓我改了測試 · Niansia</title>
+<meta name="description" content="我想測兩個不同的物件，在程式裡寫了兩次 float(&quot;nan&quot;)。結果在 PyPy 上，a == b 是 False，a is b 卻是 True。">
+<link rel="canonical" href="https://niansia.com/blog/zh-tw/2026-12-25-pytest-cache-review/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-25-pytest-cache-review/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-25-pytest-cache-review/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-25-pytest-cache-review/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-25-pytest-cache-review/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="pytest 的 PR 核准了，PyPy 卻讓我改了測試 · Niansia"><meta property="og:description" content="我想測兩個不同的物件，在程式裡寫了兩次 float(&quot;nan&quot;)。結果在 PyPy 上，a == b 是 False，a is b 卻是 True。">
+<meta property="og:url" content="https://niansia.com/blog/zh-tw/2026-12-25-pytest-cache-review/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-25-pytest-cache-review-zh-tw.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-25-pytest-cache-review-zh-tw.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-tw/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "pytest 的 PR 核准了，PyPy 卻讓我改了測試", "description": "我想測兩個不同的物件，在程式裡寫了兩次 float(\"nan\")。結果在 PyPy 上，a == b 是 False，a is b 卻是 True。", "datePublished": "2026-12-25", "dateModified": "2026-12-25", "inLanguage": "zh-Hant", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-tw/2026-12-25-pytest-cache-review/", "keywords": "開源貢獻, pytest, Python, 軟體測試"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-tw/" title="回到 Niansia 的個人網站" aria-label="回到 Niansia 的個人網站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-tw/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-25-pytest-cache-review/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-25-pytest-cache-review/" aria-current="page" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-25-pytest-cache-review/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">隨筆</p><h1>pytest 的 PR 核准了，PyPy 卻讓我改了測試</h1><p class="lede">我想測兩個不同的物件，在程式裡寫了兩次 float(&quot;nan&quot;)。結果在 PyPy 上，a == b 是 False，a is b 卻是 True。</p><div class="meta"><time datetime="2026-12-25">2026-12-25</time><span>1 分鐘閱讀</span><span class="tag">開源貢獻</span><span class="tag">pytest</span><span class="tag">Python</span><span class="tag">軟體測試</span></div><article><p><a href="/blog/zh-tw/2026-12-20-pytest-fixture-cache/">上次寫到最後</a>，我還有一個問題沒解決。兩次分別建出來的 <code>(1, 2)</code>，有人希望 pytest 可以共用同一份 fixture。那 <code>(1,)</code> 和 <code>(True,)</code> 呢？Python 說它們相等，但我想測的偏偏就是裡面的型別。</p>
+<p>今天收到<a href="https://github.com/pytest-dev/pytest/pull/15665#pullrequestreview-6499787534" rel="noopener noreferrer">維護者的回覆</a>。這幾天上游剛好把決定「能不能沿用這份 fixture」和「什麼時候該清掉它」的比較邏輯<a href="https://github.com/pytest-dev/pytest/pull/15696" rel="noopener noreferrer">放到同一個函式裡</a>。我把 <a href="https://github.com/pytest-dev/pytest/pull/15665" rel="noopener noreferrer">PR #15665</a> 移到新版的 <code>main</code>，也把<a href="https://github.com/pytest-dev/pytest/issues/15663" rel="noopener noreferrer">最早那三組參數</a>的測試擴大到 13 組。</p>
+<h2>字典裡有兩個地方要看</h2>
+<pre><code class="language-python">a = {1: "x"}
+b = {True: "x"}
+
+print(a == b)         # True
+print(next(iter(a)))  # 1
+print(next(iter(b)))  # True
+</code></pre>
+<p>這次連字典的值都一模一樣。假如只拿著 <code>1</code> 去查另一個字典，照樣找得到 <code>"x"</code>。要分得出來，還得把兩邊實際存的鍵拿出來比。而且調換字典的插入順序，結果也應該一樣。</p>
+<p><a href="https://github.com/pytest-dev/pytest/commit/1793c3f1855e327d941833dbb2c6cb22cc2e962e" rel="noopener noreferrer">這次的改法</a> 先看是不是同一個物件，再比型別。遇到內建的 list、tuple 和 dict，就往裡面逐層比。這樣兩份 <code>(1, 2)</code> 仍然可以共用，<code>([1],)</code> 和 <code>([True],)</code> 也分得開了。還有<a href="https://github.com/pytest-dev/pytest/pull/15733" rel="noopener noreferrer">另一支 PR 提到的正負零</a>，連型別都相同，得另外看浮點數的符號。</p>
+<p>原本的 <code>083dabb1e</code> 在 13 組裡有 7 組拿錯參數。改完 13 組都過了。晚上收到 <a href="https://github.com/pytest-dev/pytest/pull/15665#pullrequestreview-6508531270" rel="noopener noreferrer">Ronny 的核准</a>，他還特別提到字典的插入順序。</p>
+<h2>我寫了兩次，真的是兩個嗎？</h2>
+<p>為了測「同一個物件可以共用，兩個比較起來不相等的物件不能共用」，我在字典裡放了 NaN。結果 PyPy 那一項沒過。我把問題縮到四行，在本機的 PyPy 3.11.16 跑了一次。</p>
+<pre><code class="language-python">a = float("nan")
+b = float("nan")
+print(a == b)  # False
+print(a is b)  # True
+</code></pre>
+<p>偏偏我這次才剛把「是不是同一個物件」放到判斷的第一步。照這個結果，程式當然會在第一步就回傳 <code>True</code>。</p>
+<p>最後我<a href="https://github.com/pytest-dev/pytest/commit/1fb1f5d97befb9d0250d72c104731d798fec8a8e" rel="noopener noreferrer">只改了測試</a>，寫了一個 <code>NeverEqual</code>，讓它的 <code>__eq__</code> 永遠回傳 <code>False</code>。要測同一個物件就放兩次同一個實例，要測不同物件就各建一個。<a href="https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160152824539" rel="noopener noreferrer">PyPy 這次過了</a>。</p>
+<h2>還有一個逾時</h2>
+<p>Ubuntu 上的完整測試有 5,061 項通過。但 GitHub Actions 上 Python 3.10 的<a href="https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160152824494" rel="noopener noreferrer">除錯器測試</a>在等待子程序輸出結束時逾時。我把這一項單獨拿出來，用四個 worker 在兩個版本各跑了 100 次。</p>
+<table>
+<thead>
+<tr>
+<th>Python 3.10.22</th>
+<th>通過</th>
+<th>逾時</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上游 <code>083dabb1e</code></td>
+<td>99</td>
+<td>1</td>
+</tr>
+<tr>
+<td>PR <code>1fb1f5d97</code></td>
+<td>100</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>單看這張表，很容易以為改完就好了。但我把它跟 fixture 測試放在一起跑時，自己的分支也遇過一次相同的逾時。我把<a href="https://github.com/pytest-dev/pytest/pull/15665#issuecomment-8069655503" rel="noopener noreferrer">對照結果貼回 PR</a>，請維護者幫忙重跑。寫到這裡，這支 PR 已經通過審查，還沒合併。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提問，在這裡回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提問 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-tw/2026-12-24-astrbot-reply-order/"><span class="type post">隨筆</span><b>我先問 A，怎麼先收到 B 的語音？</b><small>我把 AstrBot 的分段和串流都關了，兩個問題各回一條語音。第二條還是比第一條早了三秒。要讓它照順序說話，下一題得等多久才能開始想？</small></a><a class="card" href="/blog/zh-tw/2026-12-22-astrbot-pnpm-windows/"><span class="type post">隨筆</span><b>pnpm 明明裝好了，Python 怎麼還說找不到檔案？</b><small>我在 Windows 上重現了 AstrBot 打包時可能碰到的 WinError 2。送出 Code Review 後，作者問我，換回原本的 npm 會怎樣？</small></a><a class="card" href="/blog/zh-tw/2026-12-21-astrbot-config-switch/"><span class="type post">隨筆</span><b>AstrBot 回了 HTTP 200，B 的設定檔裡卻寫著 A 的喚醒詞</b><small>我選了 B，一個字都沒改就按儲存。重新讀取 B，喚醒詞卻變成了 /bot-A。12 月 22 日，AstrBot 合併了這個修正。我又試了在儲存途中繼續打字。</small></a><div class="btns"><a class="btn" href="/blog/zh-tw/">全部文章</a><a class="btn primary" href="/zh-tw/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 製作"><a class="an-face" href="/zh-tw/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 製作</b><small>陽明交大資工碩士生，研究 AI 安全、電腦視覺與視覺語言模型。</small></div><a class="btn primary an-go" href="/zh-tw/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有問題或想法？寫信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-tw/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在線 · <b data-stat="total">–</b> 次造訪</span></footer>
+</body>
+</html>

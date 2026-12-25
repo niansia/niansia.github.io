@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I asked A first. Why did AstrBot answer B first? · Niansia</title>
+<meta name="description" content="I turned off streaming and split replies. Each question got one voice message, and the second still arrived three seconds early. How soon could the model start on B if I wanted A to arrive first?">
+<link rel="canonical" href="https://niansia.com/blog/en/2026-12-24-astrbot-reply-order/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-24-astrbot-reply-order/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-24-astrbot-reply-order/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-24-astrbot-reply-order/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-24-astrbot-reply-order/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="I asked A first. Why did AstrBot answer B first? · Niansia"><meta property="og:description" content="I turned off streaming and split replies. Each question got one voice message, and the second still arrived three seconds early. How soon could the model start on B if I wanted A to arrive first?">
+<meta property="og:url" content="https://niansia.com/blog/en/2026-12-24-astrbot-reply-order/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-24-astrbot-reply-order-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-24-astrbot-reply-order-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "I asked A first. Why did AstrBot answer B first?", "description": "I turned off streaming and split replies. Each question got one voice message, and the second still arrived three seconds early. How soon could the model start on B if I wanted A to arrive first?", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2026-12-24-astrbot-reply-order/", "keywords": "open source, AstrBot, Python, asyncio"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-24-astrbot-reply-order/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-24-astrbot-reply-order/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-24-astrbot-reply-order/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>I asked A first. Why did AstrBot answer B first?</h1><p class="lede">I turned off streaming and split replies. Each question got one voice message, and the second still arrived three seconds early. How soon could the model start on B if I wanted A to arrive first?</p><div class="meta"><time datetime="2026-12-24">2026-12-24</time><span>3 min read</span><span class="tag">open source</span><span class="tag">AstrBot</span><span class="tag">Python</span><span class="tag">asyncio</span></div><article><p>I asked AstrBot for four sentences in reply to A and just one for B. I waited until the model had finished writing A and the speech synthesizer had started before I sent B.</p>
+<table>
+<thead>
+<tr>
+<th>Elapsed time</th>
+<th>What happened in one private chat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.00 s</td>
+<td>I sent A</td>
+</tr>
+<tr>
+<td>0.77 s</td>
+<td>I sent B while A was being converted to speech</td>
+</tr>
+<tr>
+<td>2.56 s</td>
+<td>I received the voice message for B</td>
+</tr>
+<tr>
+<td>5.61 s</td>
+<td>I received the voice message for A</td>
+</tr>
+</tbody>
+</table>
+<p>Someone had already reported <a href="https://github.com/AstrBotDevs/AstrBot/issues/10722" rel="noopener noreferrer">pieces of two answers arriving interleaved</a>. I turned off both streaming and segmented replies so each question would get a single voice message. B still arrived 3.05 seconds ahead of A.</p>
+<p>I ran this locally on Windows 11 with Python 3.13.13. I simulated the model, the speech service and a OneBot v11 client without connecting to QQ. The speech service took longer for longer text, so I could reliably get B ready first. I attached the script and the run log to <a href="https://github.com/AstrBotDevs/AstrBot/issues/12173" rel="noopener noreferrer">issue #12173</a>.</p>
+<h2>How soon can the model start on B?</h2>
+<p>When I started working on this on December 23, the row I kept coming back to was 0.77 seconds. The model had already finished writing A. Making it wait until 5.61 seconds to start on B would cost nearly five seconds in this run.</p>
+<p>In <a href="https://github.com/AstrBotDevs/AstrBot/pull/12174" rel="noopener noreferrer">PR #12174</a>, which I opened the next morning, the built-in agent takes a place in the delivery queue for that chat as soon as it submits a turn. The model can work on B while A is being converted to speech. Even if B is ready first, it waits for A to finish sending. Other chats can send independently.</p>
+<p>I tried segmented replies and the streaming fallback separately. Each letter below is a message the client received. In the last two runs, A had four parts and B had three.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Before (<code>f20d7008a</code>)</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speech only</td>
+<td><code>BA</code></td>
+<td><code>AB</code></td>
+</tr>
+<tr>
+<td>Segmented replies</td>
+<td><code>ABABAAB</code></td>
+<td><code>AAAABBB</code></td>
+</tr>
+<tr>
+<td>Streaming fallback</td>
+<td><code>ABABABA</code></td>
+<td><code>AAAABBB</code></td>
+</tr>
+</tbody>
+</table>
+<h2>What if I type <code>/stop</code>?</h2>
+<p>By then, B might already be written. Stopping the model does nothing to a finished reply waiting for its turn to go out.</p>
+<p>I added a check for the stop signal just before B gets to send. That uncovered a much smaller window. If B was still writing the conversation history, returning early let cleanup cancel the write. Even the question I had just asked could disappear from the conversation.</p>
+<p>I ended up waiting for the write to finish. With <code>/stop</code>, the completed turn can stay in the history. With <code>/reset</code>, the history gets cleared after the write finishes, so old messages can't reappear. I posted <a href="https://github.com/AstrBotDevs/AstrBot/pull/12174#discussion_r5041346373" rel="noopener noreferrer">the checks for both cases</a> in the review.</p>
+<p>I tried <code>/stop</code>, <code>/reset</code> and <code>/new</code> in separate runs, each time with A on its way and B already written. A still arrived, B never did, and I got an answer to my next question, C.</p>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/actions/runs/51495946742" rel="noopener noreferrer">GitHub Actions</a> passed 510 tests on each of Ubuntu, macOS and Windows. As of December 25, all five review threads are resolved and the PR is awaiting approval.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2026-12-25-pytest-cache-review/"><span class="type post">Post</span><b>My pytest PR got an approval. PyPy caught a bad assumption in my test.</b><small>I needed two distinct objects, so I wrote float(&quot;nan&quot;) twice. On PyPy, a == b came out False and a is b came out True.</small></a><a class="card" href="/blog/en/2026-12-22-astrbot-pnpm-windows/"><span class="type post">Post</span><b>I had pnpm installed. Why couldn’t Python find it?</b><small>I reproduced a Windows command lookup failure while reviewing an AstrBot packaging change. The author asked what would happen if I tried the old command, npm.</small></a><a class="card" href="/blog/en/2026-12-21-astrbot-config-switch/"><span class="type post">Post</span><b>AstrBot saved A’s settings to profile B and returned HTTP 200</b><small>I clicked Save without typing a thing and B’s wake word changed to /bot-A. AstrBot merged the fix on December 22. Then I tried typing while the save was in flight.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>

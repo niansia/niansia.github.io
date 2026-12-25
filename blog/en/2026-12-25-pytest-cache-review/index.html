@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My pytest PR got an approval. PyPy caught a bad assumption in my test. · Niansia</title>
+<meta name="description" content="I needed two distinct objects, so I wrote float(&quot;nan&quot;) twice. On PyPy, a == b came out False and a is b came out True.">
+<link rel="canonical" href="https://niansia.com/blog/en/2026-12-25-pytest-cache-review/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-25-pytest-cache-review/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-25-pytest-cache-review/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-25-pytest-cache-review/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-25-pytest-cache-review/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="My pytest PR got an approval. PyPy caught a bad assumption in my test. · Niansia"><meta property="og:description" content="I needed two distinct objects, so I wrote float(&quot;nan&quot;) twice. On PyPy, a == b came out False and a is b came out True.">
+<meta property="og:url" content="https://niansia.com/blog/en/2026-12-25-pytest-cache-review/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-25-pytest-cache-review-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-25-pytest-cache-review-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "My pytest PR got an approval. PyPy caught a bad assumption in my test.", "description": "I needed two distinct objects, so I wrote float(\"nan\") twice. On PyPy, a == b came out False and a is b came out True.", "datePublished": "2026-12-25", "dateModified": "2026-12-25", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2026-12-25-pytest-cache-review/", "keywords": "open source, pytest, Python, testing"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-25-pytest-cache-review/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-25-pytest-cache-review/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-25-pytest-cache-review/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>My pytest PR got an approval. PyPy caught a bad assumption in my test.</h1><p class="lede">I needed two distinct objects, so I wrote float(&quot;nan&quot;) twice. On PyPy, a == b came out False and a is b came out True.</p><div class="meta"><time datetime="2026-12-25">2026-12-25</time><span>3 min read</span><span class="tag">open source</span><span class="tag">pytest</span><span class="tag">Python</span><span class="tag">testing</span></div><article><p>I left <a href="/blog/en/2026-12-20-pytest-fixture-cache/">the previous post</a> with a question. Some people rely on two separately constructed <code>(1, 2)</code> tuples sharing a fixture. What about <code>(1,)</code> and <code>(True,)</code>? Python considers them equal, but the type of the element might be exactly what I'm testing.</p>
+<p><a href="https://github.com/pytest-dev/pytest/pull/15665#pullrequestreview-6499787534" rel="noopener noreferrer">Today's review</a> pointed me to <a href="https://github.com/pytest-dev/pytest/pull/15696" rel="noopener noreferrer">a change that had just landed upstream</a>. The decisions to reuse a fixture and to tear it down now go through the same comparison function. I rebased <a href="https://github.com/pytest-dev/pytest/pull/15665" rel="noopener noreferrer">PR #15665</a> on the new <code>main</code> and expanded <a href="https://github.com/pytest-dev/pytest/issues/15663" rel="noopener noreferrer">the original three cases</a> to thirteen.</p>
+<h2>Which key did the dictionary keep?</h2>
+<pre><code class="language-python">a = {1: "x"}
+b = {True: "x"}
+
+print(a == b)         # True
+print(next(iter(a)))  # 1
+print(next(iter(b)))  # True
+</code></pre>
+<p>Even the values are identical here. Looking up <code>1</code> in the second dictionary gets me <code>"x"</code> just fine. To tell the dictionaries apart, I have to compare the actual keys they stored. And changing the insertion order shouldn't change the answer.</p>
+<p><a href="https://github.com/pytest-dev/pytest/commit/1793c3f1855e327d941833dbb2c6cb22cc2e962e" rel="noopener noreferrer">The new comparison</a> checks identity first, then type. It works its way into built-in lists, tuples and dictionaries. Two copies of <code>(1, 2)</code> can still share a fixture, while <code>([1],)</code> and <code>([True],)</code> get separate ones. <a href="https://github.com/pytest-dev/pytest/pull/15733" rel="noopener noreferrer">Another PR</a> turned up a pair with the same type and equal values, <code>0.0</code> and <code>-0.0</code>. Those need a check for the sign.</p>
+<p>On <code>083dabb1e</code>, seven of the thirteen cases received the wrong parameter. All thirteen passed after the change. <a href="https://github.com/pytest-dev/pytest/pull/15665#pullrequestreview-6508531270" rel="noopener noreferrer">Ronny approved the PR</a> this evening and specifically mentioned the dictionary ordering case.</p>
+<h2>I wrote it twice. Did I get two objects?</h2>
+<p>I wanted to test both reusing the very same object and keeping two unequal objects apart. I put NaN inside a dictionary. The test failed on PyPy, so I cut it down to four lines and tried them locally on PyPy 3.11.16.</p>
+<pre><code class="language-python">a = float("nan")
+b = float("nan")
+print(a == b)  # False
+print(a is b)  # True
+</code></pre>
+<p>And what had I just put at the top of the comparison function? An identity check. Of course it returned <code>True</code> on the first step.</p>
+<p><a href="https://github.com/pytest-dev/pytest/commit/1fb1f5d97befb9d0250d72c104731d798fec8a8e" rel="noopener noreferrer">I changed just the test</a>. I gave a class called <code>NeverEqual</code> an <code>__eq__</code> method that always returns <code>False</code>. Now I can pass the same instance twice in one case and construct two separate instances in the other. <a href="https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160152824539" rel="noopener noreferrer">PyPy passed</a>.</p>
+<h2>One timeout left</h2>
+<p>The full local run on Ubuntu had 5,061 passing tests. On GitHub Actions, <a href="https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160152824494" rel="noopener noreferrer">a Python 3.10 debugger test</a> timed out waiting for EOF from a child process. I ran just that test a hundred times on each revision with four workers.</p>
+<table>
+<thead>
+<tr>
+<th>Python 3.10.22</th>
+<th>Passed</th>
+<th>Timed out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upstream <code>083dabb1e</code></td>
+<td>99</td>
+<td>1</td>
+</tr>
+<tr>
+<td>PR <code>1fb1f5d97</code></td>
+<td>100</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>That table alone makes it look as though the timeout went away. But I'd also seen it once on my branch when I ran the debugger test alongside the fixture tests. I <a href="https://github.com/pytest-dev/pytest/pull/15665#issuecomment-8069655503" rel="noopener noreferrer">posted the comparison</a> and asked for a rerun. As I write this, the PR has an approval and is waiting to be merged.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2026-12-24-astrbot-reply-order/"><span class="type post">Post</span><b>I asked A first. Why did AstrBot answer B first?</b><small>I turned off streaming and split replies. Each question got one voice message, and the second still arrived three seconds early. How soon could the model start on B if I wanted A to arrive first?</small></a><a class="card" href="/blog/en/2026-12-22-astrbot-pnpm-windows/"><span class="type post">Post</span><b>I had pnpm installed. Why couldn’t Python find it?</b><small>I reproduced a Windows command lookup failure while reviewing an AstrBot packaging change. The author asked what would happen if I tried the old command, npm.</small></a><a class="card" href="/blog/en/2026-12-21-astrbot-config-switch/"><span class="type post">Post</span><b>AstrBot saved A’s settings to profile B and returned HTTP 200</b><small>I clicked Save without typing a thing and B’s wake word changed to /bot-A. AstrBot merged the fix on December 22. Then I tried typing while the save was in flight.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>
