@@ -3,6 +3,22 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-26-taiwan-exam-seven-papers",
+    "type": "post",
+    "title": "I ran seven practice exams and found a C in the denominator",
+    "description": "On a Taiwan Exam proof, an answer bubble swallowed a corner of a trapezoid. Five questions later, a post could move a lot farther than I had in mind.",
+    "date": "2026-12-26",
+    "minutes": 3,
+    "tags": [
+     "Taiwan Exam",
+     "GSAT",
+     "PDF layout",
+     "testing"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-26-taiwan-exam-seven-papers/"
+   },
+   {
     "slug": "2026-12-25-pytest-cache-review",
     "type": "post",
     "title": "My pytest PR got an approval. PyPy caught a bad assumption in my test.",
@@ -521,6 +537,22 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-26-taiwan-exam-seven-papers",
+    "type": "post",
+    "title": "跑完七科學測模擬卷，我在分母裡找到一個 C",
+    "description": "Taiwan Exam 試跑七科，數 B 第 14 題的作答圈套住了梯形的頂點。翻到第 19 題，還有一根柱子可以搬得比我想像中遠。",
+    "date": "2026-12-26",
+    "minutes": 2,
+    "tags": [
+     "Taiwan Exam",
+     "學測",
+     "PDF 排版",
+     "軟體測試"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-26-taiwan-exam-seven-papers/"
+   },
+   {
     "slug": "2026-12-25-pytest-cache-review",
     "type": "post",
     "title": "pytest 的 PR 核准了，PyPy 卻讓我改了測試",
@@ -1038,6 +1070,22 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-26-taiwan-exam-seven-papers",
+    "type": "post",
+    "title": "跑完七科学测仿真卷，我在分母里找到一个 C",
+    "description": "Taiwan Exam 试跑七科，数 B 第 14 题的作答圈套住了梯形的顶点。翻到第 19 题，还有一根柱子可以搬得比我想像中远。",
+    "date": "2026-12-26",
+    "minutes": 2,
+    "tags": [
+     "Taiwan Exam",
+     "学测",
+     "PDF 排版",
+     "软件测试"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-26-taiwan-exam-seven-papers/"
+   },
    {
     "slug": "2026-12-25-pytest-cache-review",
     "type": "post",

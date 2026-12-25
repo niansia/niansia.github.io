@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跑完七科學測模擬卷，我在分母裡找到一個 C · Niansia</title>
+<meta name="description" content="Taiwan Exam 試跑七科，數 B 第 14 題的作答圈套住了梯形的頂點。翻到第 19 題，還有一根柱子可以搬得比我想像中遠。">
+<link rel="canonical" href="https://niansia.com/blog/zh-tw/2026-12-26-taiwan-exam-seven-papers/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-26-taiwan-exam-seven-papers/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-26-taiwan-exam-seven-papers/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-26-taiwan-exam-seven-papers/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-26-taiwan-exam-seven-papers/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="跑完七科學測模擬卷，我在分母裡找到一個 C · Niansia"><meta property="og:description" content="Taiwan Exam 試跑七科，數 B 第 14 題的作答圈套住了梯形的頂點。翻到第 19 題，還有一根柱子可以搬得比我想像中遠。">
+<meta property="og:url" content="https://niansia.com/blog/zh-tw/2026-12-26-taiwan-exam-seven-papers/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-26-taiwan-exam-seven-papers-zh-tw.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-26-taiwan-exam-seven-papers-zh-tw.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-tw/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "跑完七科學測模擬卷，我在分母裡找到一個 C", "description": "Taiwan Exam 試跑七科，數 B 第 14 題的作答圈套住了梯形的頂點。翻到第 19 題，還有一根柱子可以搬得比我想像中遠。", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "inLanguage": "zh-Hant", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-tw/2026-12-26-taiwan-exam-seven-papers/", "keywords": "Taiwan Exam, 學測, PDF 排版, 軟體測試"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-tw/" title="回到 Niansia 的個人網站" aria-label="回到 Niansia 的個人網站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-tw/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-26-taiwan-exam-seven-papers/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-26-taiwan-exam-seven-papers/" aria-current="page" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-26-taiwan-exam-seven-papers/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">隨筆</p><h1>跑完七科學測模擬卷，我在分母裡找到一個 C</h1><p class="lede">Taiwan Exam 試跑七科，數 B 第 14 題的作答圈套住了梯形的頂點。翻到第 19 題，還有一根柱子可以搬得比我想像中遠。</p><div class="meta"><time datetime="2026-12-26">2026-12-26</time><span>2 分鐘閱讀</span><span class="tag">Taiwan Exam</span><span class="tag">學測</span><span class="tag">PDF 排版</span><span class="tag">軟體測試</span></div><article><p>先看數學 B 第 14 題。梯形的右上角在哪裡？</p>
+<figure class="fig"><a class="fig-link" href="/assets/media/4ddb719dc1e19173.webp" data-lightbox="1"><picture><source srcset="/assets/media/4ddb719dc1e19173.webp" type="image/webp"><img src="/assets/media/4ddb719dc1e19173.jpg" alt="修正前，梯形右上角的 C 跑進了分母的 14-4 作答圈，底線還穿過梯形。" width="958" height="396" loading="lazy" decoding="async"></picture></a><figcaption>修正前，梯形右上角的 C 跑進了分母的 14-4 作答圈，底線還穿過梯形。</figcaption></figure>
+
+<p>在「14-4」那個圈裡。</p>
+<p>這次更新 <a href="/notes/zh-tw/taiwan-exam-design/">Taiwan Exam</a>，我讓 AI 用本機的 Skill，從命題、解題一路跑到輸出 116 學年度的學測模擬卷。國綜、國寫、英文、數學 A、數學 B、社會、自然，七份題本和七份詳解，加起來 132 頁。上面這張是中途留下來的校樣。</p>
+<h2>一行字到底有多高</h2>
+<p>把梯形單獨打開，C 好端端地待在右上角。把分數的四個作答圈單獨打開，也畫得很整齊。</p>
+<p>兩樣東西排在一起，問題就出來了。分數線大致對著這行字的中間，分母卻往下多占了一截。排版程式接著放圖時，沒替下面那一截留夠空間。</p>
+<p>我把題幹也順了一遍，讓已知的內積和數值待在同一行。至於圖要從哪裡開始畫，現在會把分數作答區往下伸出去的高度算進去。</p>
+<figure class="fig"><a class="fig-link" href="/assets/media/bfd7303be4006ea7.webp" data-lightbox="1"><picture><source srcset="/assets/media/bfd7303be4006ea7.webp" type="image/webp"><img src="/assets/media/bfd7303be4006ea7.jpg" alt="修正後，分母的底線和梯形上緣之間留有空白，D、3、C 可以分別讀到。" width="958" height="466" loading="lazy" decoding="async"></picture></a><figcaption>修正後，分母的底線和梯形上緣之間留有空白，D、3、C 可以分別讀到。</figcaption></figure>
+
+<p>這個錯倒是很適合寫成測試。畫一個分數作答區，底下接一張實心矩形的圖，真的排成 PDF，再讀回兩張圖的位置。只要下一張圖的上緣碰到作答區的下緣，測試就該失敗。矩形裡連一個 C 都不用寫。</p>
+<h2>第 19 題的柱子可以搬多遠</h2>
+<p>同一份卷子，後面有一題講單點透視。走廊沿牆立著兩根等高的柱子 A、B，在畫上分別高 12 和 8 公分。現在在兩柱正中央加一根等高的柱子，三根柱子在畫上的高度會成等差數列嗎？</p>
+<p>初稿接下來問了這一句。</p>
+<blockquote>
+<p>若否，應如何移動中間這根柱子才會成等差數列？</p>
+</blockquote>
+<p>出題時想的是 12、10、8。複核時多問了一句，誰說中間這根搬完還得在中間？</p>
+<p>搬過 B，從近到遠就有機會排出 12、8、4。往另一頭搬過 A，還能排出 16、12、8。「中間這根」只說清楚了要搬哪一根。最後題目補上「仍限在 A、B 之間沿牆移動」，並且要學生交代方向與距離。</p>
+<p>這兩個錯剛好都和位置有關。一個打開 PDF 就能看見，另一個得先試著照題目的字面做一次。</p>
+<h2>交卷以後</h2>
+<p>這次也做了離線自習頁。點題號可以翻到原卷那一頁，交卷以後再切到相對應的詳解。做錯、跳過，或是猜對了但自己有做記號的題目，可以留下來重練。翻譯和作文則留給自己對照評分說明。</p>
+<p>七份卷子都走過同一個 AI 工作脈絡下、另讀無答案題本的重解流程，還沒有找學生試寫。我最想拿去試的是國寫第一題。材料談路殺通報，有一段路沒人通報，和有人去看過、回報什麼都沒發現，差別能有多大？</p>
+<p>如果只能先派一隊人去調查，你會選通報最多的路段，還是通報很少、模型卻預測風險很高的地方？看到什麼結果，會讓你改變主意？</p>
+<p>這篇記錄的是本機預覽版。公開版的安裝方式仍放在 <a href="https://github.com/niansia/taiwan-exam" rel="noopener noreferrer">Taiwan Exam 專案頁</a>。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提問，在這裡回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提問 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-tw/2026-12-25-pytest-cache-review/"><span class="type post">隨筆</span><b>pytest 的 PR 核准了，PyPy 卻讓我改了測試</b><small>我想測兩個不同的物件，在程式裡寫了兩次 float(&quot;nan&quot;)。結果在 PyPy 上，a == b 是 False，a is b 卻是 True。</small></a><a class="card" href="/blog/zh-tw/2026-12-24-astrbot-reply-order/"><span class="type post">隨筆</span><b>我先問 A，怎麼先收到 B 的語音？</b><small>我把 AstrBot 的分段和串流都關了，兩個問題各回一條語音。第二條還是比第一條早了三秒。要讓它照順序說話，下一題得等多久才能開始想？</small></a><a class="card" href="/blog/zh-tw/2026-12-22-astrbot-pnpm-windows/"><span class="type post">隨筆</span><b>pnpm 明明裝好了，Python 怎麼還說找不到檔案？</b><small>我在 Windows 上重現了 AstrBot 打包時可能碰到的 WinError 2。送出 Code Review 後，作者問我，換回原本的 npm 會怎樣？</small></a><div class="btns"><a class="btn" href="/blog/zh-tw/">全部文章</a><a class="btn primary" href="/zh-tw/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 製作"><a class="an-face" href="/zh-tw/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 製作</b><small>陽明交大資工碩士生，研究 AI 安全、電腦視覺與視覺語言模型。</small></div><a class="btn primary an-go" href="/zh-tw/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有問題或想法？寫信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-tw/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在線 · <b data-stat="total">–</b> 次造訪</span></footer>
+</body>
+</html>
