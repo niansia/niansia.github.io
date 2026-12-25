@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>传给 Google ADK 两个参数，Python 怎么收到三个？ · Niansia</title>
+<meta name="description" content="我让一支 Python 脚本印出收到的参数。两个单引号分别跑到不同的字符串里。再把工作目录从 work 换成 work space，这次连第一行都没跑到。">
+<link rel="canonical" href="https://niansia.com/blog/zh-cn/2026-12-26-adk-windows-skills/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-26-adk-windows-skills/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-26-adk-windows-skills/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-26-adk-windows-skills/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-26-adk-windows-skills/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="传给 Google ADK 两个参数，Python 怎么收到三个？ · Niansia"><meta property="og:description" content="我让一支 Python 脚本印出收到的参数。两个单引号分别跑到不同的字符串里。再把工作目录从 work 换成 work space，这次连第一行都没跑到。">
+<meta property="og:url" content="https://niansia.com/blog/zh-cn/2026-12-26-adk-windows-skills/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-26-adk-windows-skills-zh-cn.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-26-adk-windows-skills-zh-cn.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-cn/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "传给 Google ADK 两个参数，Python 怎么收到三个？", "description": "我让一支 Python 脚本印出收到的参数。两个单引号分别跑到不同的字符串里。再把工作目录从 work 换成 work space，这次连第一行都没跑到。", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "inLanguage": "zh-Hans", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-cn/2026-12-26-adk-windows-skills/", "keywords": "开源贡献, Google ADK, Python, Windows, 软件测试"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-cn/" title="回到 Niansia 的个人网站" aria-label="回到 Niansia 的个人网站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-cn/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-26-adk-windows-skills/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-26-adk-windows-skills/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-26-adk-windows-skills/" aria-current="page" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">随笔</p><h1>传给 Google ADK 两个参数，Python 怎么收到三个？</h1><p class="lede">我让一支 Python 脚本印出收到的参数。两个单引号分别跑到不同的字符串里。再把工作目录从 work 换成 work space，这次连第一行都没跑到。</p><div class="meta"><time datetime="2026-12-26">2026-12-26</time><span>2 分钟阅读</span><span class="tag">开源贡献</span><span class="tag">Google ADK</span><span class="tag">Python</span><span class="tag">Windows</span><span class="tag">软件测试</span></div><article><p>前几天在 Windows 上试 <a href="/blog/zh-cn/2026-12-22-astrbot-pnpm-windows/">AstrBot 怎么找 pnpm</a>，连版本号都印不出来。这次换成 Google ADK，程序有跑起来，印出来的东西却有点奇怪。</p>
+<p>我在一个 skill 里放了一支只做一件事的 Python 脚本。</p>
+<pre><code class="language-python">import sys
+print(sys.argv[1:])
+</code></pre>
+<p>交给 <code>RunSkillScriptTool</code> 的是 <code>["hello world", "last"]</code>。拿掉脚本名称之后，我看到的是这三个参数。</p>
+<pre><code class="language-text">["'hello", "world'", 'last']
+</code></pre>
+<p>仔细看第一个字符串，开头还有一个单引号。另一个单引号跑到第二个字符串的尾巴。</p>
+<h2>把空格放到目录里</h2>
+<p><a href="https://github.com/google/adk-python/blob/229e79b64a74cfabbec5672c37380e4289f97979/src/google/adk/tools/skill_toolset.py#L2030-L2047" rel="noopener noreferrer">原本组指令的程序</a>用 <code>shlex.join</code> 把参数接起来。要是交给 POSIX shell，<code>'hello world'</code> 两端的单引号会让中间的空格留在同一个参数里。我这台 Windows 11 上的 <code>LocalEnvironment</code> 用的是 <code>cmd.exe</code>。单引号一路跟进了 Python。</p>
+<p>同一段程序也会替工作目录加上引号，因为运行脚本前要先 <code>cd</code> 到 skill 的文件夹。我只换了目录名称，其他都照旧。</p>
+<pre><code class="language-text">'work' 0 ["'hello", "world'", 'last']
+Script at expected path: True
+'work space' 1 The filename, directory name, or volume label syntax is incorrect.
+Script at expected path: True
+</code></pre>
+<p>两次的文件都在。第二次连目录都切不过去，脚本自然没机会印出参数。用 Python 3.13.13 测，PyPI 的 2.17.1 和当时的 <code>main</code> 各跑了五次，结果都一样。我把<a href="https://github.com/google/adk-python/issues/8950" rel="noopener noreferrer">完整重现程序放在 #8950</a>。</p>
+<h2>换成 Python 3.11，连 True 都变了</h2>
+<p>原本多印最后那行，只是想确认文件有写进去。换到 3.11.15，两次却都印出 <code>False</code>。去找 <code>show.py</code>，才发现路径里重复了一段工作目录。</p>
+<p>把问题缩小，在 Windows 上只要看这两种写法。</p>
+<pre><code class="language-python">import os
+from pathlib import Path, PurePosixPath
+
+p = PurePosixPath("C:/work/skills/demo")
+print(Path(p).is_absolute())
+print(Path(os.fspath(p)).is_absolute())
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Python</th>
+<th><code>Path(p)</code></th>
+<th>先转字符串</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.11.15</td>
+<td><code>False</code></td>
+<td><code>True</code></td>
+</tr>
+<tr>
+<td>3.13.13</td>
+<td><code>True</code></td>
+<td><code>True</code></td>
+</tr>
+</tbody>
+</table>
+<p>3.11 直接转出来的是 <code>C:work\skills\demo</code>，盘符后面少了一个 <code>\</code>。ADK 把它当成相对路径，又在前面接了一次工作目录。只改引号，3.11 还是找不到要跑的文件。</p>
+<p><a href="https://github.com/google/adk-python/pull/8951" rel="noopener noreferrer">这次送出的修改</a>在<a href="https://github.com/google/adk-python/blob/17c3d25cd5e0144b772a395591e58585bc3fb6a9/src/google/adk/environment/_local_environment.py#L245-L257" rel="noopener noreferrer">解析本机路径时</a>先拿到路径字符串。<a href="https://github.com/google/adk-python/blob/17c3d25cd5e0144b772a395591e58585bc3fb6a9/src/google/adk/tools/skill_toolset.py#L1841-L1854" rel="noopener noreferrer">组指令时</a>还多看了一件事。就算 ADK 跑在 Windows 上，脚本也可能是在远程的 POSIX 环境运行。只有 Windows 本机的 <code>LocalEnvironment</code> 会用到 <code>cd /d</code> 和 Windows 的引号处理方式。</p>
+<p>这次我也把 <code>python3</code> 从搜索路径拿掉。虚拟环境里只有 <code>python.exe</code> 时，脚本就用 <code>sys.executable</code> 找到正在跑 ADK 的那一份 Python。两个版本都印出了同样的四行。</p>
+<pre><code class="language-text">'work' 0 ['hello world', 'last']
+Script at expected path: True
+'work space' 0 ['hello world', 'last']
+Script at expected path: True
+</code></pre>
+<h2>另一份少了一项的清单</h2>
+<p>同一天我还回报了 <a href="https://github.com/google/adk-python/issues/8948" rel="noopener noreferrer">#8948</a>。这回少掉的是评估案例里原本要求调用的工具。</p>
+<p>我让实际的对话从头到尾都没查库存，再把 <code>check_stock</code> 加进预期的工具清单。照理说，少查了库存就该失败。结果只要把评估案例存起来再读回来，这段对话就拿到了满分。</p>
+<p>我先用 <code>data.tool_uses.append(call)</code> 加入这次调用，最后再换成 <code>data.tool_uses = [call]</code>，直接指定整份清单。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>预期工具</th>
+<th style="text-align: right;">分数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>存盘前</td>
+<td><code>check_stock</code></td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr>
+<td>追加后存盘再读回</td>
+<td>空清单</td>
+<td style="text-align: right;">1.0</td>
+</tr>
+<tr>
+<td>指定后存盘再读回</td>
+<td><code>check_stock</code></td>
+<td style="text-align: right;">0.0</td>
+</tr>
+</tbody>
+</table>
+<p>存出来的 JSON 里只剩下 <code>"intermediate_data": {}</code>。原地修改默认的空清单，Pydantic 的 <code>model_fields_set</code> 里没有多出 <code>tool_uses</code>。而 <a href="https://github.com/google/adk-python/blob/229e79b64a74cfabbec5672c37380e4289f97979/src/google/adk/evaluation/local_eval_sets_manager.py#L339-L344" rel="noopener noreferrer">ADK 写入文件时</a>刚好用了 <code>exclude_unset=True</code>。这个实验连模型都没接，改变分数的是存盘前后那份答案。</p>
+<p><a href="https://github.com/google/adk-python/issues/8948#issuecomment-8071569752" rel="noopener noreferrer">有人询问能不能接手 #8948</a>，我<a href="https://github.com/google/adk-python/issues/8948#issuecomment-8071653449" rel="noopener noreferrer">回复对方，这题我没有在改</a>。这次我送的是 Windows 那支 PR。</p>
+<p>送出时，两个 Python 版本各有 38 项相关测试通过。整份 <code>test_skill_toolset.py</code> 在 3.11 还有 7 项失败，3.13 有 6 项。我把失败的测试名称逐一跟原版对过，两边都只有一项从失败变成通过，正是原有的 <code>test_run_skill_script_environment_quotes_shell_metacharacters</code>。于是我在 <a href="https://github.com/google/adk-python/pull/8951" rel="noopener noreferrer">#8951 的测试纪录</a>放了修改前后的数字，「新旧测试都通过」那格就留白了。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提问，在这里回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提问 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-cn/2026-12-26-astrbot-kb-telegram/"><span class="type post">随笔</span><b>改个知识库的名字，怎么连文档都切得不一样了？</b><small>这次看了 AstrBot 的两支 PR。一边是 SQLite 明明存了三个短横线，上传时却没用到。另一边是我在 Telegram 跟 Bob 打招呼，机器人也想回话。</small></a><a class="card" href="/blog/zh-cn/2026-12-26-taiwan-exam-seven-papers/"><span class="type post">随笔</span><b>跑完七科学测仿真卷，我在分母里找到一个 C</b><small>Taiwan Exam 试跑七科，数 B 第 14 题的作答圈套住了梯形的顶点。翻到第 19 题，还有一根柱子可以搬得比我想像中远。</small></a><a class="card" href="/blog/zh-cn/2026-12-25-pytest-cache-review/"><span class="type post">随笔</span><b>pytest 的 PR 核准了，PyPy 却让我改了测试</b><small>我想测两个不同的对象，在程序里写了两次 float(&quot;nan&quot;)。结果在 PyPy 上，a == b 是 False，a is b 却是 True。</small></a><div class="btns"><a class="btn" href="/blog/zh-cn/">全部文章</a><a class="btn primary" href="/zh-cn/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 制作"><a class="an-face" href="/zh-cn/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 制作</b><small>阳明交大资工硕士生，研究 AI 安全、电脑视觉与视觉语言模型。</small></div><a class="btn primary an-go" href="/zh-cn/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有问题或想法？写信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-cn/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在线 · <b data-stat="total">–</b> 次造访</span></footer>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why would renaming a knowledge base change how a file gets split? · Niansia</title>
+<meta name="description" content="Two AstrBot reviews. SQLite had the right separator, but the next upload ignored it. In a Telegram group, I said hello to Bob and the bot tried to answer too.">
+<link rel="canonical" href="https://niansia.com/blog/en/2026-12-26-astrbot-kb-telegram/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-26-astrbot-kb-telegram/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-26-astrbot-kb-telegram/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-26-astrbot-kb-telegram/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-26-astrbot-kb-telegram/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="Why would renaming a knowledge base change how a file gets split? · Niansia"><meta property="og:description" content="Two AstrBot reviews. SQLite had the right separator, but the next upload ignored it. In a Telegram group, I said hello to Bob and the bot tried to answer too.">
+<meta property="og:url" content="https://niansia.com/blog/en/2026-12-26-astrbot-kb-telegram/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-26-astrbot-kb-telegram-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-26-astrbot-kb-telegram-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Why would renaming a knowledge base change how a file gets split?", "description": "Two AstrBot reviews. SQLite had the right separator, but the next upload ignored it. In a Telegram group, I said hello to Bob and the bot tried to answer too.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2026-12-26-astrbot-kb-telegram/", "keywords": "open source, AstrBot, code review, SQLite, Telegram"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-26-astrbot-kb-telegram/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-26-astrbot-kb-telegram/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-26-astrbot-kb-telegram/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>Why would renaming a knowledge base change how a file gets split?</h1><p class="lede">Two AstrBot reviews. SQLite had the right separator, but the next upload ignored it. In a Telegram group, I said hello to Bob and the bot tried to answer too.</p><div class="meta"><time datetime="2026-12-26">2026-12-26</time><span>3 min read</span><span class="tag">open source</span><span class="tag">AstrBot</span><span class="tag">code review</span><span class="tag">SQLite</span><span class="tag">Telegram</span></div><article><p>I uploaded the same line twice.</p>
+<pre><code class="language-text">alpha---beta
+</code></pre>
+<p>The first upload sent one chunk to the knowledge base. The second sent two, <code>alpha</code> and <code>beta</code>. I hadn't edited the file or changed the separator between uploads. All I did was call <code>refresh_kb()</code>.</p>
+<h2>The rename request didn't even include a separator</h2>
+<p>AstrBot <a href="https://github.com/AstrBotDevs/AstrBot/pull/12194" rel="noopener noreferrer">PR #12194</a> lets you choose where to split an import. Two short FAQ entries can easily fit in a single chunk. Look up the first one and you get the second one too. With this change you can put <code>---</code> between them and have the importer split there first.</p>
+<p>I wondered what would happen if one person renamed the knowledge base just as someone else saved a new separator. Which setting would the next upload use?</p>
+<p>I ran the requests concurrently ten times and saw nothing unusual. Then I used a temporary SQLite database on <code>ba04870bc</code> and picked the order myself.</p>
+<ol>
+<li>Let the rename read the original settings. There was no separator yet. Pause it there.</li>
+<li>Save <code>---</code> in a second request and wait for it to finish.</li>
+<li>Resume the rename. The only field in that request was <code>kb_name</code>.</li>
+</ol>
+<p>Both requests succeeded. SQLite had <code>---</code> exactly where I expected it. But the helper returned by <code>get_kb()</code> still had <code>None</code> for <code>chunk_separator</code>.</p>
+<p>The rename <a href="https://github.com/AstrBotDevs/AstrBot/blob/ba04870bc78bfc221ee706ff06b06b9dacafb148/astrbot/core/knowledge_base/kb_mgr.py#L245-L268" rel="noopener noreferrer">reads a whole record up front</a>. After committing, it <a href="https://github.com/AstrBotDevs/AstrBot/blob/ba04870bc78bfc221ee706ff06b06b9dacafb148/astrbot/core/knowledge_base/kb_mgr.py#L298-L308" rel="noopener noreferrer">hands that whole record back to the in-memory helper</a>. The helper now has an old copy of a field the rename never touched.</p>
+<p>I left the separator override blank in both uploads and recorded what reached <code>insert_batch</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Upload</th>
+<th>Chunks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>After the rename</td>
+<td><code>["alpha---beta"]</code></td>
+</tr>
+<tr>
+<td>After refresh</td>
+<td><code>["alpha", "beta"]</code></td>
+</tr>
+</tbody>
+</table>
+<p>I <a href="https://github.com/AstrBotDevs/AstrBot/pull/12194#pullrequestreview-6508958166" rel="noopener noreferrer">posted the script and output in my review</a> and asked whether updates to the same <code>kb_id</code> could wait until the previous request had updated both SQLite and the helper before reading the record.</p>
+<h2>I was talking to Bob</h2>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/pull/12198" rel="noopener noreferrer">PR #12198</a> tackles a familiar group chat problem. Ask one bot a question and two bots answer. AstrBot should be able to keep the message in the group history and let the person or bot you mentioned take this turn.</p>
+<p>I simulated a Telegram supergroup locally and set the proactive reply probability to 100% to take chance out of the comparison.</p>
+<p>Both messages made it into the group history. I counted how many times each one triggered <code>request_llm</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Entity</th>
+<th style="text-align: right;">Calls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hello @bob_test</code></td>
+<td><code>mention</code></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td><code>hello Bob</code></td>
+<td><code>text_mention</code></td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Bob in the second row is a mention too. Even when Bob has no username, Telegram can identify him by the user ID in <code>entity.user.id</code>.</p>
+<p>On <code>f07c148</code>, the <a href="https://github.com/AstrBotDevs/AstrBot/blob/f07c14841ced64f4e7152c8ebe0b8fe35b680c41/astrbot/builtin_stars/astrbot/group_chat_context.py#L110-L123" rel="noopener noreferrer">group chat code</a> looks for an <code>At</code> component pointing at someone else. I went back one step to the <a href="https://github.com/AstrBotDevs/AstrBot/blob/f07c14841ced64f4e7152c8ebe0b8fe35b680c41/astrbot/core/platform/sources/telegram/tg_adapter.py#L630-L657" rel="noopener noreferrer">Telegram adapter</a>. Only <code>mention</code> took the branch that built an <code>At</code>. By the time the second message reached the group chat code, all it had was plain text.</p>
+<p>I <a href="https://github.com/AstrBotDevs/AstrBot/pull/12198#pullrequestreview-6509499191" rel="noopener noreferrer">posted the test and output on #12198</a> and suggested we build an <code>At</code> from the user ID for <code>text_mention</code> too, keeping Bob as the display name. That change could go into a separate adapter PR.</p>
+<p>Had I started the test by constructing an <code>At</code> for Bob, both messages would probably have passed. The part I wanted to see was whether Bob ever made it that far.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2026-12-26-adk-windows-skills/"><span class="type post">Post</span><b>I gave Google ADK two arguments. Why did Python get three?</b><small>The opening quote landed in one string and the closing quote in another. Then I renamed the working directory from work to work space, and the script never got to its first line.</small></a><a class="card" href="/blog/en/2026-12-26-taiwan-exam-seven-papers/"><span class="type post">Post</span><b>I ran seven practice exams and found a C in the denominator</b><small>On a Taiwan Exam proof, an answer bubble swallowed a corner of a trapezoid. Five questions later, a post could move a lot farther than I had in mind.</small></a><a class="card" href="/blog/en/2026-12-25-pytest-cache-review/"><span class="type post">Post</span><b>My pytest PR got an approval. PyPy caught a bad assumption in my test.</b><small>I needed two distinct objects, so I wrote float(&quot;nan&quot;) twice. On PyPy, a == b came out False and a is b came out True.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>

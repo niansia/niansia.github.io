@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>改個知識庫的名字，怎麼連文件都切得不一樣了？ · Niansia</title>
+<meta name="description" content="這次看了 AstrBot 的兩支 PR。一邊是 SQLite 明明存了三個短橫線，上傳時卻沒用到。另一邊是我在 Telegram 跟 Bob 打招呼，機器人也想回話。">
+<link rel="canonical" href="https://niansia.com/blog/zh-tw/2026-12-26-astrbot-kb-telegram/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-26-astrbot-kb-telegram/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-26-astrbot-kb-telegram/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-26-astrbot-kb-telegram/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-26-astrbot-kb-telegram/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="改個知識庫的名字，怎麼連文件都切得不一樣了？ · Niansia"><meta property="og:description" content="這次看了 AstrBot 的兩支 PR。一邊是 SQLite 明明存了三個短橫線，上傳時卻沒用到。另一邊是我在 Telegram 跟 Bob 打招呼，機器人也想回話。">
+<meta property="og:url" content="https://niansia.com/blog/zh-tw/2026-12-26-astrbot-kb-telegram/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-26-astrbot-kb-telegram-zh-tw.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-26-astrbot-kb-telegram-zh-tw.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-tw/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "改個知識庫的名字，怎麼連文件都切得不一樣了？", "description": "這次看了 AstrBot 的兩支 PR。一邊是 SQLite 明明存了三個短橫線，上傳時卻沒用到。另一邊是我在 Telegram 跟 Bob 打招呼，機器人也想回話。", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "inLanguage": "zh-Hant", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-tw/2026-12-26-astrbot-kb-telegram/", "keywords": "開源貢獻, AstrBot, Code Review, SQLite, Telegram"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-tw/" title="回到 Niansia 的個人網站" aria-label="回到 Niansia 的個人網站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-tw/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-26-astrbot-kb-telegram/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-26-astrbot-kb-telegram/" aria-current="page" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-26-astrbot-kb-telegram/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">隨筆</p><h1>改個知識庫的名字，怎麼連文件都切得不一樣了？</h1><p class="lede">這次看了 AstrBot 的兩支 PR。一邊是 SQLite 明明存了三個短橫線，上傳時卻沒用到。另一邊是我在 Telegram 跟 Bob 打招呼，機器人也想回話。</p><div class="meta"><time datetime="2026-12-26">2026-12-26</time><span>2 分鐘閱讀</span><span class="tag">開源貢獻</span><span class="tag">AstrBot</span><span class="tag">Code Review</span><span class="tag">SQLite</span><span class="tag">Telegram</span></div><article><p>我把同一行字上傳了兩次。</p>
+<pre><code class="language-text">alpha---beta
+</code></pre>
+<p>第一次，準備寫進知識庫的只有一塊 <code>alpha---beta</code>。第二次，變成了 <code>alpha</code> 和 <code>beta</code> 兩塊。兩次之間我沒動文件，也沒重設分隔符號，只呼叫了一次 <code>refresh_kb()</code>。</p>
+<h2>改名的請求裡根本沒有分隔符號</h2>
+<p>AstrBot 的 <a href="https://github.com/AstrBotDevs/AstrBot/pull/12194" rel="noopener noreferrer">PR #12194</a> 讓人可以自己指定文件要從哪裡切開。假如有兩筆很短的問答，剛好可以一起塞進同一塊，搜尋第一題時就可能連第二題也一起撈回來。現在可以在中間加上 <code>---</code>，匯入時先沿著這條線切開。</p>
+<p>我想知道，同一個知識庫有人在改名字，另一個人剛好存了新的分隔符號，下一份文件會怎麼切？</p>
+<p>直接讓兩個請求同時跑，試了十次都沒碰到問題。後來我在 <code>ba04870bc</code> 上用一個暫存的 SQLite 資料庫，把順序固定下來。</p>
+<ol>
+<li>改名的請求先讀出原本的設定。這時還沒有分隔符號，先讓它等一下。</li>
+<li>另一個請求把分隔符號設成 <code>---</code>，等它存完。</li>
+<li>讓改名繼續。這個請求只傳了 <code>kb_name</code>。</li>
+</ol>
+<p>兩個請求都成功了。打開 SQLite 查，分隔符號也確實是 <code>---</code>。可是透過 <code>get_kb()</code> 拿到的那份設定裡，<code>chunk_separator</code> 還是 <code>None</code>。</p>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/blob/ba04870bc78bfc221ee706ff06b06b9dacafb148/astrbot/core/knowledge_base/kb_mgr.py#L245-L268" rel="noopener noreferrer">改名一開始讀了整筆資料</a>，<a href="https://github.com/AstrBotDevs/AstrBot/blob/ba04870bc78bfc221ee706ff06b06b9dacafb148/astrbot/core/knowledge_base/kb_mgr.py#L298-L308" rel="noopener noreferrer">存完又把整筆交回記憶體裡的 helper</a>。這就解釋了為什麼查資料庫看不出問題，下一次匯入卻還在用舊設定。</p>
+<p>兩次上傳都沒另外指定分隔符號，我記下了交給 <code>insert_batch</code> 的內容。</p>
+<table>
+<thead>
+<tr>
+<th>上傳時機</th>
+<th>送出的區塊</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>改名完成後</td>
+<td><code>["alpha---beta"]</code></td>
+</tr>
+<tr>
+<td>重新整理後</td>
+<td><code>["alpha", "beta"]</code></td>
+</tr>
+</tbody>
+</table>
+<p>我在 <a href="https://github.com/AstrBotDevs/AstrBot/pull/12194#pullrequestreview-6508958166" rel="noopener noreferrer">Review 裡附上腳本和輸出</a>，也問作者，能不能讓同一個 <code>kb_id</code> 的更新等前一個請求把資料庫和 helper 都更新完，再開始讀取。</p>
+<h2>我在叫 Bob，怎麼機器人也要回？</h2>
+<p>另一支 <a href="https://github.com/AstrBotDevs/AstrBot/pull/12198" rel="noopener noreferrer">PR #12198</a> 想解決群組裡兩個機器人搶著回答的問題。訊息裡已經點名了別人，AstrBot 可以把這句話留在群聊上下文裡，這一輪就不用主動接話。</p>
+<p>我在本機模擬 Telegram 超級群組，把主動回覆機率調到 100%，讓兩次測試都不用碰運氣。</p>
+<p>兩句話都有留在群聊上下文。差別在於 AstrBot 呼叫了幾次 <code>request_llm</code>。</p>
+<table>
+<thead>
+<tr>
+<th>訊息</th>
+<th>標記</th>
+<th style="text-align: right;">次數</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hello @bob_test</code></td>
+<td><code>mention</code></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td><code>hello Bob</code></td>
+<td><code>text_mention</code></td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>第二行的 Bob 在測試裡一樣有被標記。即使他沒有使用者名稱，Telegram 仍然知道這個 Bob 是誰，使用者編號就放在 <code>entity.user.id</code>。</p>
+<p>我回頭看 <code>f07c148</code> 的<a href="https://github.com/AstrBotDevs/AstrBot/blob/f07c14841ced64f4e7152c8ebe0b8fe35b680c41/astrbot/builtin_stars/astrbot/group_chat_context.py#L110-L123" rel="noopener noreferrer">群聊判斷</a>，它會找訊息裡有沒有指向其他人的 <code>At</code>。再往前看 <a href="https://github.com/AstrBotDevs/AstrBot/blob/f07c14841ced64f4e7152c8ebe0b8fe35b680c41/astrbot/core/platform/sources/telegram/tg_adapter.py#L630-L657" rel="noopener noreferrer">Telegram 轉換訊息的地方</a>，才發現只有 <code>mention</code> 走進了建立 <code>At</code> 的那一段。輪到第二句，群聊程式只看得到純文字。</p>
+<p>我在 <a href="https://github.com/AstrBotDevs/AstrBot/pull/12198#pullrequestreview-6509499191" rel="noopener noreferrer">#12198 的 Review</a> 裡附了模擬訊息和執行結果，也提議，遇到 <code>text_mention</code> 時也可以用使用者編號建立 <code>At</code>，畫面上仍然顯示 Bob。這是轉接器的工作，也可以跟這次的群聊改動分開處理。</p>
+<p>如果測試一開始就把 Bob 包成 <code>At</code>，兩句話大概都會順利通過。偏偏這次我想看的，就是 Bob 有沒有走到那一步。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提問，在這裡回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提問 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-tw/2026-12-26-adk-windows-skills/"><span class="type post">隨筆</span><b>傳給 Google ADK 兩個參數，Python 怎麼收到三個？</b><small>我讓一支 Python 腳本印出收到的參數。兩個單引號分別跑到不同的字串裡。再把工作目錄從 work 換成 work space，這次連第一行都沒跑到。</small></a><a class="card" href="/blog/zh-tw/2026-12-26-taiwan-exam-seven-papers/"><span class="type post">隨筆</span><b>跑完七科學測模擬卷，我在分母裡找到一個 C</b><small>Taiwan Exam 試跑七科，數 B 第 14 題的作答圈套住了梯形的頂點。翻到第 19 題，還有一根柱子可以搬得比我想像中遠。</small></a><a class="card" href="/blog/zh-tw/2026-12-25-pytest-cache-review/"><span class="type post">隨筆</span><b>pytest 的 PR 核准了，PyPy 卻讓我改了測試</b><small>我想測兩個不同的物件，在程式裡寫了兩次 float(&quot;nan&quot;)。結果在 PyPy 上，a == b 是 False，a is b 卻是 True。</small></a><div class="btns"><a class="btn" href="/blog/zh-tw/">全部文章</a><a class="btn primary" href="/zh-tw/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 製作"><a class="an-face" href="/zh-tw/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 製作</b><small>陽明交大資工碩士生，研究 AI 安全、電腦視覺與視覺語言模型。</small></div><a class="btn primary an-go" href="/zh-tw/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有問題或想法？寫信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-tw/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在線 · <b data-stat="total">–</b> 次造訪</span></footer>
+</body>
+</html>

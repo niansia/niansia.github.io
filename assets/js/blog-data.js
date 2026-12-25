@@ -3,6 +3,40 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-26-adk-windows-skills",
+    "type": "post",
+    "title": "I gave Google ADK two arguments. Why did Python get three?",
+    "description": "The opening quote landed in one string and the closing quote in another. Then I renamed the working directory from work to work space, and the script never got to its first line.",
+    "date": "2026-12-26",
+    "minutes": 4,
+    "tags": [
+     "open source",
+     "Google ADK",
+     "Python",
+     "Windows",
+     "testing"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-26-adk-windows-skills/"
+   },
+   {
+    "slug": "2026-12-26-astrbot-kb-telegram",
+    "type": "post",
+    "title": "Why would renaming a knowledge base change how a file gets split?",
+    "description": "Two AstrBot reviews. SQLite had the right separator, but the next upload ignored it. In a Telegram group, I said hello to Bob and the bot tried to answer too.",
+    "date": "2026-12-26",
+    "minutes": 3,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "code review",
+     "SQLite",
+     "Telegram"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-26-astrbot-kb-telegram/"
+   },
+   {
     "slug": "2026-12-26-taiwan-exam-seven-papers",
     "type": "post",
     "title": "I ran seven practice exams and found a C in the denominator",
@@ -537,6 +571,40 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-26-adk-windows-skills",
+    "type": "post",
+    "title": "傳給 Google ADK 兩個參數，Python 怎麼收到三個？",
+    "description": "我讓一支 Python 腳本印出收到的參數。兩個單引號分別跑到不同的字串裡。再把工作目錄從 work 換成 work space，這次連第一行都沒跑到。",
+    "date": "2026-12-26",
+    "minutes": 2,
+    "tags": [
+     "開源貢獻",
+     "Google ADK",
+     "Python",
+     "Windows",
+     "軟體測試"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-26-adk-windows-skills/"
+   },
+   {
+    "slug": "2026-12-26-astrbot-kb-telegram",
+    "type": "post",
+    "title": "改個知識庫的名字，怎麼連文件都切得不一樣了？",
+    "description": "這次看了 AstrBot 的兩支 PR。一邊是 SQLite 明明存了三個短橫線，上傳時卻沒用到。另一邊是我在 Telegram 跟 Bob 打招呼，機器人也想回話。",
+    "date": "2026-12-26",
+    "minutes": 2,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Code Review",
+     "SQLite",
+     "Telegram"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-26-astrbot-kb-telegram/"
+   },
+   {
     "slug": "2026-12-26-taiwan-exam-seven-papers",
     "type": "post",
     "title": "跑完七科學測模擬卷，我在分母裡找到一個 C",
@@ -1070,6 +1138,40 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-26-adk-windows-skills",
+    "type": "post",
+    "title": "传给 Google ADK 两个参数，Python 怎么收到三个？",
+    "description": "我让一支 Python 脚本印出收到的参数。两个单引号分别跑到不同的字符串里。再把工作目录从 work 换成 work space，这次连第一行都没跑到。",
+    "date": "2026-12-26",
+    "minutes": 2,
+    "tags": [
+     "开源贡献",
+     "Google ADK",
+     "Python",
+     "Windows",
+     "软件测试"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-26-adk-windows-skills/"
+   },
+   {
+    "slug": "2026-12-26-astrbot-kb-telegram",
+    "type": "post",
+    "title": "改个知识库的名字，怎么连文档都切得不一样了？",
+    "description": "这次看了 AstrBot 的两支 PR。一边是 SQLite 明明存了三个短横线，上传时却没用到。另一边是我在 Telegram 跟 Bob 打招呼，机器人也想回话。",
+    "date": "2026-12-26",
+    "minutes": 2,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Code Review",
+     "SQLite",
+     "Telegram"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-26-astrbot-kb-telegram/"
+   },
    {
     "slug": "2026-12-26-taiwan-exam-seven-papers",
     "type": "post",
