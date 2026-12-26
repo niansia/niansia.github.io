@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>改完 pytest，還是 1 failed, 1 passed · Niansia</title>
+<meta name="description" content="我把 NumPy 的 1.0 轉成 Python 的 1.0，測試就失敗了。被捨入的是等號另一邊的 1.0004。">
+<link rel="canonical" href="https://niansia.com/blog/zh-tw/2026-12-26-pytest-approx/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-26-pytest-approx/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-26-pytest-approx/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-26-pytest-approx/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-26-pytest-approx/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="改完 pytest，還是 1 failed, 1 passed · Niansia"><meta property="og:description" content="我把 NumPy 的 1.0 轉成 Python 的 1.0，測試就失敗了。被捨入的是等號另一邊的 1.0004。">
+<meta property="og:url" content="https://niansia.com/blog/zh-tw/2026-12-26-pytest-approx/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-26-pytest-approx-zh-tw.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-26-pytest-approx-zh-tw.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-tw/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "改完 pytest，還是 1 failed, 1 passed", "description": "我把 NumPy 的 1.0 轉成 Python 的 1.0，測試就失敗了。被捨入的是等號另一邊的 1.0004。", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "inLanguage": "zh-Hant", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-tw/2026-12-26-pytest-approx/", "keywords": "開源貢獻, pytest, NumPy, Python, 軟體測試"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-tw/" title="回到 Niansia 的個人網站" aria-label="回到 Niansia 的個人網站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-tw/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-26-pytest-approx/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-26-pytest-approx/" aria-current="page" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-26-pytest-approx/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">隨筆</p><h1>改完 pytest，還是 1 failed, 1 passed</h1><p class="lede">我把 NumPy 的 1.0 轉成 Python 的 1.0，測試就失敗了。被捨入的是等號另一邊的 1.0004。</p><div class="meta"><time datetime="2026-12-26">2026-12-26</time><span>1 分鐘閱讀</span><span class="tag">開源貢獻</span><span class="tag">pytest</span><span class="tag">NumPy</span><span class="tag">Python</span><span class="tag">軟體測試</span></div><article><p><a href="/blog/zh-tw/2026-12-20-pytest-fixture-cache/">上次修 pytest</a>，我想看到的是 <code>2 failed, 1 passed</code>。這次光看最後一行，連我自己都分不出來跑的是哪一版。</p>
+<p>我把下面這兩個測試存成 <code>test_two.py</code>，用 <code>python -m pytest -q test_two.py</code> 分別在 pytest 9.2.0 和我的修正分支上跑了一次。</p>
+<pre><code class="language-python">import numpy as np
+from pytest import approx
+
+value = np.float16(1)
+
+
+def test_outside():
+    assert value == approx(1.0004)
+
+
+def test_inside():
+    assert value == approx(
+        1.0006, abs=0.0007
+    )
+</code></pre>
+<p>兩次都是 <strong>1 failed, 1 passed</strong>。往上看，句點換了一邊。</p>
+<table>
+<thead>
+<tr>
+<th>NumPy 2.5.5</th>
+<th>pytest 的輸出</th>
+<th>失敗的測試</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pytest 9.2.0</td>
+<td><code>.F</code></td>
+<td><code>test_inside</code></td>
+</tr>
+<tr>
+<td>套用修正後</td>
+<td><code>F.</code></td>
+<td><code>test_outside</code></td>
+</tr>
+</tbody>
+</table>
+<p>句點代表通過。第一個測試差了大約 <code>0.0004</code>，而 <code>pytest.approx(1.0004)</code> 預設只容許差 <code>0.0000010004</code>。差距將近容許誤差的 400 倍，竟然過了。第二個差得更多，約 <code>0.0006</code>，但我明明放寬到 <code>0.0007</code> 了，怎麼反而沒過？</p>
+<h2>把 1.0 轉成 1.0</h2>
+<p>我在 <a href="https://github.com/pytest-dev/pytest/issues/15767" rel="noopener noreferrer">Issue #15767</a> 裡放的那組對照更簡單。在 pytest 9.2.0 上，兩次都跟 <code>1.0004</code> 比，第二次把陣列裡唯一的數字拿出來，轉成 Python 的 <code>float</code>。</p>
+<pre><code class="language-python">actual = np.array([1.0], np.float16)
+as_float = float(actual[0])
+target = approx(1.0004)
+
+print(actual == target)    # True
+print(as_float == target)  # False
+</code></pre>
+<p><code>float16</code> 裝得下完整的 <code>1.0</code>。轉型前後，左邊的值一點也沒變。那究竟是哪個數字被捨入了？</p>
+<p>我把 pytest 拿掉，只留下一次比較和兩次減法。</p>
+<pre><code class="language-pycon">&gt;&gt;&gt; print(value == 1.0004)
+True
+&gt;&gt;&gt; float(1.0004 - value)
+0.0
+&gt;&gt;&gt; float(1.0006 - value)
+0.0009765625
+</code></pre>
+<p>照 <a href="https://numpy.org/doc/stable/reference/arrays.promotion.html#detailed-behavior-of-python-scalars" rel="noopener noreferrer">NumPy 2 的型別提升規則</a>，這裡的 Python 浮點數會先被捨入到 <code>float16</code> 的精度。<code>1.0</code> 往上數，下一個能用 <code>float16</code> 表示的數已經是 <code>1.0009765625</code>。</p>
+<p>兩個數的中點是 <strong>1.00048828125</strong>。我挑的兩個預期值剛好分居兩側。<code>1.0004</code> 往下捨入成 <code>1.0</code>，差值就消失了。<code>1.0006</code> 往上捨入，算出來的差值一下子就超過了我給的 <code>0.0007</code>。</p>
+<p>所以，把左邊的 <code>1.0</code> 轉成 Python 的 <code>float</code>，保住的是右邊那幾位小數。</p>
+<h2>少做一次比較也沒用</h2>
+<p><code>approx</code> 會先看兩邊是不是相等。相等就直接回傳 <code>True</code>，連容許誤差都不用算。假如把這一步拿掉呢？上面那行 <code>1.0004 - value</code> 已經算給我看了，差值還是零。</p>
+<p>我和 OpenAI Codex 一起重現了這兩種誤判。在 <a href="https://github.com/pytest-dev/pytest/pull/15769" rel="noopener noreferrer">PR #15769</a> 裡，我用 <code>.item()</code> 把 <code>float16</code>、<code>float32</code> 和 <code>complex64</code> 轉成 Python 的數值再算。兩邊都得處理，因為把 <code>np.float16(1)</code> 寫進 <code>approx()</code> 裡，也會遇到同樣的問題。算相對容許誤差和印出失敗訊息裡的差值時，也得用同樣的精度。</p>
+<p>這次拿來對照的 <code>main</code> 剛好是 <code>b252dc21d</code>，也就是昨晚<a href="/blog/zh-tw/2026-12-25-pytest-cache-review/">那支 fixture 快取的 PR</a> 合併後的版本。<a href="https://github.com/pytest-dev/pytest/pull/15769/files" rel="noopener noreferrer">新增的三個測試</a>在這一版上全都失敗。套用修正後，用 NumPy 2.5.5 在 Windows 和 WSL 裡的 Ubuntu 各跑一次，<code>testing/python/approx.py</code> 的 208 項測試都通過了。</p>
+<p>開頭的 <code>test_outside</code> 要怎麼放進 pytest 自己的測試裡？拿回 Issue 裡的陣列，把原本的 <code>==</code> 換成 <code>!=</code>。</p>
+<pre><code class="language-python">assert actual != approx(1.0004)
+</code></pre>
+<p>這樣哪天 pytest 又讓原本那行 <code>==</code> 通過，這一行就會失敗。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提問，在這裡回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提問 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-tw/2026-12-26-vllm-plamo3/"><span class="type post">隨筆</span><b>兩次都是 {}，vLLM 漏了什麼？</b><small>我讓 PLaMo3 呼叫一個不用填城市的天氣工具。拿掉三個 token，可選的開頭從 4 個變成 107,520 個。連 x 都在裡面。</small></a><a class="card" href="/blog/zh-tw/2026-12-26-adk-windows-skills/"><span class="type post">隨筆</span><b>傳給 Google ADK 兩個參數，Python 怎麼收到三個？</b><small>我讓一支 Python 腳本印出收到的參數。兩個單引號分別跑到不同的字串裡。再把工作目錄從 work 換成 work space，這次連第一行都沒跑到。</small></a><a class="card" href="/blog/zh-tw/2026-12-26-astrbot-kb-telegram/"><span class="type post">隨筆</span><b>改個知識庫的名字，怎麼連文件都切得不一樣了？</b><small>這次看了 AstrBot 的兩支 PR。一邊是 SQLite 明明存了三個短橫線，上傳時卻沒用到。另一邊是我在 Telegram 跟 Bob 打招呼，機器人也想回話。</small></a><div class="btns"><a class="btn" href="/blog/zh-tw/">全部文章</a><a class="btn primary" href="/zh-tw/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 製作"><a class="an-face" href="/zh-tw/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 製作</b><small>陽明交大資工碩士生，研究 AI 安全、電腦視覺與視覺語言模型。</small></div><a class="btn primary an-go" href="/zh-tw/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有問題或想法？寫信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-tw/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在線 · <b data-stat="total">–</b> 次造訪</span></footer>
+</body>
+</html>

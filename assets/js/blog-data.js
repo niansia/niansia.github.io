@@ -3,6 +3,23 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-26-pytest-approx",
+    "type": "post",
+    "title": "I patched pytest. Still 1 failed, 1 passed",
+    "description": "I converted a NumPy 1.0 to a Python 1.0 and a passing test failed. The number getting rounded was on the other side of the comparison.",
+    "date": "2026-12-26",
+    "minutes": 3,
+    "tags": [
+     "open source",
+     "pytest",
+     "NumPy",
+     "Python",
+     "testing"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-26-pytest-approx/"
+   },
+   {
     "slug": "2026-12-26-vllm-plamo3",
     "type": "post",
     "title": "PLaMo3 ranked {} first both times. What did vLLM miss?",
@@ -191,7 +208,7 @@ window.NIANSIA_BLOG = {
     "title": "Three pytest cases passed. I ran them backwards and all three failed.",
     "description": "The case labeled True failed on its own and passed if I ran it after 1. A print statement showed me what actually reached the test.",
     "date": "2026-12-20",
-    "minutes": 4,
+    "minutes": 5,
     "tags": [
      "open source",
      "pytest",
@@ -587,6 +604,23 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-TW": [
+   {
+    "slug": "2026-12-26-pytest-approx",
+    "type": "post",
+    "title": "改完 pytest，還是 1 failed, 1 passed",
+    "description": "我把 NumPy 的 1.0 轉成 Python 的 1.0，測試就失敗了。被捨入的是等號另一邊的 1.0004。",
+    "date": "2026-12-26",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "pytest",
+     "NumPy",
+     "Python",
+     "軟體測試"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-26-pytest-approx/"
+   },
    {
     "slug": "2026-12-26-vllm-plamo3",
     "type": "post",
@@ -1172,6 +1206,23 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-26-pytest-approx",
+    "type": "post",
+    "title": "改完 pytest，还是 1 failed, 1 passed",
+    "description": "我把 NumPy 的 1.0 转成 Python 的 1.0，测试就失败了。被舍入的是等号另一边的 1.0004。",
+    "date": "2026-12-26",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "pytest",
+     "NumPy",
+     "Python",
+     "软件测试"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-26-pytest-approx/"
+   },
    {
     "slug": "2026-12-26-vllm-plamo3",
     "type": "post",

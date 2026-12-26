@@ -54,4 +54,4 @@ The full local run on Ubuntu had 5,061 passing tests. On GitHub Actions, [a Pyth
 
 That table alone makes it look as though the timeout went away. But I'd also seen it once on my branch when I ran the debugger test alongside the fixture tests. I [posted the comparison](https://github.com/pytest-dev/pytest/pull/15665#issuecomment-8069655503) and asked for a rerun.
 
-At 11:27 p.m. in Taipei, [the same Python 3.10 job passed on the rerun](https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160162231733). I hadn't changed any code in between. As of the evening of December 25, the PR has an approval and [a green CI run](https://github.com/pytest-dev/pytest/actions/runs/51803666680). It hasn't been merged yet.
+At 11:27 p.m. in Taipei, [the same Python 3.10 job passed on the rerun](https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160162231733). I hadn't changed any code in between. With [CI green](https://github.com/pytest-dev/pytest/actions/runs/51803666680), [the patch landed on pytest's `main`](https://github.com/pytest-dev/pytest/commit/b252dc21da10c669486b2ace7b052a6b049b7e4b) at 11:34 p.m.
