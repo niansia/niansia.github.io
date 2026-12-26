@@ -1426,7 +1426,7 @@
   }
   /* The feather wand. The visitor holds it: the feather follows the pointer anywhere, stays where it is left, and no timer
      ever takes it back. She watches it, creeps low and pounces, runs after it, swats what is within reach, jumps at what is
-     above her, and lets go again after a catch. It ends when it is put away (the button, Escape) or something else starts.
+     above her, and lets go again after a catch. After the first catch, tapping Yuki goes back to the menu.
      Until somebody takes it an unseen hand waves it a few times, and then it hangs there and both of them wait.
      Everything is in page coordinates so she can chase it along the floor; the rod is drawn in her own box. */
   let wandField = null, wandHome = null;
@@ -1459,7 +1459,21 @@
   // The pointer is the hand. A finger would hide the feather, so there it floats just above the fingertip.
   function takeWand(e) {
     const s = wandState;
-    if (!s || !e.isPrimary || e.target.closest?.('.yk-hud')) return;
+    if (!s || !e.isPrimary) return;
+    // The touch playfield covers Yuki. Check underneath it only when a tap starts.
+    if (e.type === 'pointerdown' && s.score > 0 && e.button === 0 &&
+        (hit.contains(e.target) || (e.target === wandField && document.elementsFromPoint(e.clientX, e.clientY).includes(hit)))) {
+      s.tap = {id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp};
+      return;
+    }
+    const tap = s.tap;
+    if (tap?.id === e.pointerId) {
+      const moved = Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 7;
+      if (e.type === 'pointermove' && !moved) return;
+      s.tap = null;
+      if (e.type === 'pointerup' && !moved && e.timeStamp - tap.t < 420) openPanel();
+    }
+    if (e.type === 'pointerup' || e.type === 'pointercancel' || e.target.closest?.('.yk-hud')) return;
     const at = {x: e.clientX, y: e.clientY - (e.pointerType === 'touch' ? 46 : 0)};
     if (s.held) s.moved += Math.hypot(at.x - s.aim.x, at.y - s.aim.y);
     else { s.swipes = 0; s.moved = 99; }   // taking it over
@@ -1469,7 +1483,7 @@
     if (s.moved >= 40) { s.bored = false; s.tries = s.wait = 0; }
     kick();
   }
-  for (const type of ['pointerdown', 'pointermove']) document.addEventListener(type, takeWand, {passive: true});
+  for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) document.addEventListener(type, takeWand, {passive: true});
   function putWandAway() {
     const s = wandState; if (!s) return;
     const n = s.score;
@@ -1833,7 +1847,7 @@
   }
   let lastRub=null;
   hit.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || down || morphing || wandState) return;   // with the wand out a press is a flick, not a grab
+    if (e.button !== 0 || down || morphing || wandState) return;   // takeWand handles both taps and flicks during play
     // A roaming head must stay within reach during the long-press window.
     if (!busy && grounded && !leaping && walkTo!==null) plant();
     const zone=crown(e);
