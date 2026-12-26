@@ -3,6 +3,23 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-26-astrbot-gemini-address",
+    "type": "post",
+    "title": "Why did {} count as a billing address?",
+    "description": "I gave three addresses the same definition in an AstrBot tool. Only the billing address got away with leaving out the city.",
+    "date": "2026-12-26",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "code review",
+     "Gemini",
+     "JSON Schema"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-26-astrbot-gemini-address/"
+   },
+   {
     "slug": "2026-12-26-pytest-approx",
     "type": "post",
     "title": "I patched pytest. Still 1 failed, 1 passed",
@@ -605,6 +622,23 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-26-astrbot-gemini-address",
+    "type": "post",
+    "title": "帳單地址不能省，填個 {} 卻可以？",
+    "description": "我在 AstrBot 裡試了三個地址。明明共用同一份格式，只有帳單地址拿掉城市以後，還能通過檢查。",
+    "date": "2026-12-26",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Code Review",
+     "Gemini",
+     "JSON Schema"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-26-astrbot-gemini-address/"
+   },
+   {
     "slug": "2026-12-26-pytest-approx",
     "type": "post",
     "title": "改完 pytest，還是 1 failed, 1 passed",
@@ -1206,6 +1240,23 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-26-astrbot-gemini-address",
+    "type": "post",
+    "title": "帐单地址不能省，填个 {} 却可以？",
+    "description": "我在 AstrBot 里试了三个地址。明明共用同一份格式，只有帐单地址拿掉城市以后，还能通过检查。",
+    "date": "2026-12-26",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Code Review",
+     "Gemini",
+     "JSON Schema"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-26-astrbot-gemini-address/"
+   },
    {
     "slug": "2026-12-26-pytest-approx",
     "type": "post",

@@ -60,3 +60,5 @@ AstrBot 的 [PR #12194](https://github.com/AstrBotDevs/AstrBot/pull/12194) 讓�
 我在 [#12198 的 Review](https://github.com/AstrBotDevs/AstrBot/pull/12198#pullrequestreview-6509499191) 裡附了模擬訊息和執行結果，也提議，遇到 `text_mention` 時也可以用使用者編號建立 `At`，畫面上仍然顯示 Bob。這是轉接器的工作，也可以跟這次的群聊改動分開處理。
 
 如果測試一開始就把 Bob 包成 `At`，兩句話大概都會順利通過。偏偏這次我想看的，就是 Bob 有沒有走到那一步。
+
+**12 月 26 日晚間補記**　[#12194 的作者](https://github.com/AstrBotDevs/AstrBot/pull/12194#issuecomment-8082663861)照著腳本重現了問題，後來[讓同一個知識庫的設定更新排隊執行](https://github.com/AstrBotDevs/AstrBot/commit/9becb0d321131954d43b036dde366de1807a0ac6)。[#12198 的作者](https://github.com/AstrBotDevs/AstrBot/pull/12198#issuecomment-8086798884)也[補上了 Telegram 的 `text_mention`](https://github.com/AstrBotDevs/AstrBot/commit/35d6813f4d13a13a8166aeab4ba4ffef2729831a)。他重跑了上面那兩句話，兩句都留在群聊上下文裡，呼叫 `request_llm` 的次數都是零。只說 `hello`，機器人還是會回話。
