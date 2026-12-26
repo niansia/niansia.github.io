@@ -3,6 +3,23 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-26-astrbot-discord-images",
+    "type": "post",
+    "title": "Why did page 12 go out before page 11?",
+    "description": "I switched the last image in an AstrBot Discord test from a URL to a local PNG. All twelve pages made it into the outgoing messages. The ending arrived early.",
+    "date": "2026-12-26",
+    "minutes": 3,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "code review",
+     "Discord",
+     "Python"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-26-astrbot-discord-images/"
+   },
+   {
     "slug": "2026-12-26-astrbot-gemini-address",
     "type": "post",
     "title": "Why did {} count as a billing address?",
@@ -622,6 +639,23 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-26-astrbot-discord-images",
+    "type": "post",
+    "title": "第 12 張圖怎麼跑到第 11 張前面了？",
+    "description": "我在 AstrBot 的 Discord 測試裡，只把最後一張圖從網址換成本機 PNG。十二張一張都沒少，最後兩頁卻得倒著看。",
+    "date": "2026-12-26",
+    "minutes": 2,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Code Review",
+     "Discord",
+     "Python"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-26-astrbot-discord-images/"
+   },
+   {
     "slug": "2026-12-26-astrbot-gemini-address",
     "type": "post",
     "title": "帳單地址不能省，填個 {} 卻可以？",
@@ -1240,6 +1274,23 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-26-astrbot-discord-images",
+    "type": "post",
+    "title": "第 12 张图怎么跑到第 11 张前面了？",
+    "description": "我在 AstrBot 的 Discord 测试里，只把最后一张图从网址换成本机 PNG。十二张一张都没少，最后两页却得倒着看。",
+    "date": "2026-12-26",
+    "minutes": 2,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Code Review",
+     "Discord",
+     "Python"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-26-astrbot-discord-images/"
+   },
    {
     "slug": "2026-12-26-astrbot-gemini-address",
     "type": "post",
