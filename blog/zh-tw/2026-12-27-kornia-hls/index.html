@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>飽和度 1.25 一看就錯，0.75 呢？ · Niansia</title>
+<meta name="description" content="四個像素裡有三個淡紅色，Kornia 卻一個都沒選到。把飽和度限制在 0 到 1，也只找回一個。">
+<link rel="canonical" href="https://niansia.com/blog/zh-tw/2026-12-27-kornia-hls/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-27-kornia-hls/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-27-kornia-hls/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-27-kornia-hls/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-27-kornia-hls/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="飽和度 1.25 一看就錯，0.75 呢？ · Niansia"><meta property="og:description" content="四個像素裡有三個淡紅色，Kornia 卻一個都沒選到。把飽和度限制在 0 到 1，也只找回一個。">
+<meta property="og:url" content="https://niansia.com/blog/zh-tw/2026-12-27-kornia-hls/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-27-kornia-hls-zh-tw.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-27-kornia-hls-zh-tw.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-tw/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "飽和度 1.25 一看就錯，0.75 呢？", "description": "四個像素裡有三個淡紅色，Kornia 卻一個都沒選到。把飽和度限制在 0 到 1，也只找回一個。", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "inLanguage": "zh-Hant", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-tw/2026-12-27-kornia-hls/", "keywords": "開源貢獻, Kornia, PyTorch, 電腦視覺, bfloat16"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-tw/" title="回到 Niansia 的個人網站" aria-label="回到 Niansia 的個人網站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-tw/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-27-kornia-hls/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-27-kornia-hls/" aria-current="page" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-27-kornia-hls/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">隨筆</p><h1>飽和度 1.25 一看就錯，0.75 呢？</h1><p class="lede">四個像素裡有三個淡紅色，Kornia 卻一個都沒選到。把飽和度限制在 0 到 1，也只找回一個。</p><div class="meta"><time datetime="2026-12-27">2026-12-27</time><span>2 分鐘閱讀</span><span class="tag">開源貢獻</span><span class="tag">Kornia</span><span class="tag">PyTorch</span><span class="tag">電腦視覺</span><span class="tag">bfloat16</span></div><article><p>我在 <a href="https://github.com/kornia/kornia/issues/7179" rel="noopener noreferrer">Kornia #7179</a> 裡用來重現問題的圖只有一列，從左到右愈來愈接近白色。</p>
+<table>
+<thead>
+<tr>
+<th>RGB</th>
+<th>用 <code>bfloat16</code> 算出的 HLS 飽和度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(255, 250, 250)</td>
+<td>1.25</td>
+</tr>
+<tr>
+<td>(255, 252, 252)</td>
+<td>0.75</td>
+</tr>
+<tr>
+<td>(255, 254, 254)</td>
+<td>0.00390625</td>
+</tr>
+<tr>
+<td>(255, 255, 255)</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>這麼淡的紅色，飽和度應該有多高？</p>
+<p>在 HLS 裡，固定亮度和色相，看看顏色還能再濃多少。前三個像素的R 值都已經是 255，再往紅色那邊推一點就超出範圍了。所以它們雖然愈來愈亮，<strong>飽和度卻都應該接近 1</strong>。直到最後一格變成純白，飽和度才掉到 0。</p>
+<p>我在 Windows 上跑了 <code>rgb_to_hls</code>，再用 <code>in_range</code> 選出飽和度介於 0.9 和 1 的紅色。上面四個數字，一個太大，三個太小，遮罩是 <code>[0, 0, 0, 0]</code>。</p>
+<p>在飽和度上加一行 <code>clamp(0, 1)</code> 呢？遮罩變成 <code>[1, 0, 0, 0]</code>。第一個像素回來了。第二個本來就在 0 到 1 之間，<code>clamp</code> 根本不會動到它。</p>
+<h2>分子是 3，分母怎麼變成 4？</h2>
+<p>拿第二個像素來算。RGB 除以 255 再轉成 <code>bfloat16</code>，R 是 1，G 和 B 都是 <code>253/256</code>。先略過分母裡很小的 <code>eps</code>，<a href="https://github.com/kornia/kornia/blob/d0a261095a6fbf94b1b07dd26107ec0fe0a2a254/kornia/color/hls.py#L81-L91" rel="noopener noreferrer">Kornia 當時的寫法</a>在亮部算的是這個比值。</p>
+<pre><code class="language-text">      maxc - minc
+S = -----------------
+    2 - (maxc + minc)
+</code></pre>
+<p>把 <code>maxc</code> 換成 1，分子分母都等於 <code>1 - minc</code>。為了看得清楚一點，把兩邊各乘上 256。</p>
+<pre><code class="language-python">import torch
+
+m = torch.tensor(252 / 255, dtype=torch.bfloat16)
+print(float((1 - m) * 256))        # 3.0
+print(float((2 - (1 + m)) * 256))  # 4.0
+</code></pre>
+<p>括號裡的 <code>1 + m</code> 應該是 <code>509/256</code>。在這個位置，<code>bfloat16</code> 能表示的兩個相鄰數是 <code>508/256</code> 和 <code>510/256</code>。剛好落在正中間，按取偶規則往下捨入到 <code>508/256</code>。拿 2 去減，剩下 <code>4/256</code>。表格裡的 <strong>0.75 就是這個 3 除以 4</strong>。</p>
+<p>第三個像素更巧。<code>1 + m</code> 這回往上捨入成 2，分母變成 0。為了避免除以零，Kornia 改用 1 當除數，於是分子的 <code>1/256</code> 就這樣成了飽和度。</p>
+<h2>先把 1 減掉</h2>
+<p>我拿同一批已經捨入到 <code>bfloat16</code> 的像素，用 <code>x.float()</code> 轉成 <code>float32</code> 再跑一次，三個淡紅色就都選到了。轉型補不回先前捨去的位數，但這次連 <code>509/256</code> 都存得下。</p>
+<p>我和 OpenAI Codex 一起追了這個問題。我在 <code>main</code> 上跑了重現程式，Codex 寫了修正和<a href="https://github.com/kornia/kornia/pull/7180/files" rel="noopener noreferrer">兩個回歸測試</a>。我送出的 <a href="https://github.com/kornia/kornia/pull/7180" rel="noopener noreferrer">PR #7180</a> 把亮部的分母改成 <code>1 - ((maxc - 1) + minc)</code>。這三個像素的 <code>maxc</code> 都是 1，第一步就減成了 0。用原來的 <code>bfloat16</code> 再跑，遮罩是 <code>[1, 1, 1, 0]</code>。</p>
+<h2>有五個像素，原本是對的</h2>
+<p>RGB 三個數字都在 0 到 255 之間。只看其中的最大值和最小值，把兩者相等的情形也算進去，一共有 32,896 種組合。每組都用 <code>(最大值, 最小值, 最小值)</code> 做一個像素。先轉成 <code>bfloat16</code>，再用同一批數值以 <code>float64</code> 算一次，看看兩張遮罩有幾格不同。</p>
+<table>
+<thead>
+<tr>
+<th>算法</th>
+<th style="text-align: right;">飽和度超過 1</th>
+<th style="text-align: right;">遮罩不同</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原版</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">228</td>
+</tr>
+<tr>
+<td>原版加上 <code>clamp</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">165</td>
+</tr>
+<tr>
+<td>PR 裡的改法</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">131</td>
+</tr>
+</tbody>
+</table>
+<p>從 228 減到 131，實際上是修好了 102 格，又多錯了 5 格。其中一格是 <code>(249, 142, 142)</code>。參考值約為 0.89916，修正後算出 0.8984375，明明都小於 0.9，為什麼後者會入選？</p>
+<p>跟<a href="/blog/zh-tw/2026-12-26-pytest-approx/">昨天在 pytest 碰到的事</a>很像。這次輪到我寫的門檻被捨入了。<a href="https://github.com/kornia/kornia/blob/d0a261095a6fbf94b1b07dd26107ec0fe0a2a254/kornia/filters/in_range.py#L27-L30" rel="noopener noreferrer"><code>in_range</code> 會把我傳進去的 0.9 也轉成 <code>bfloat16</code></a>。</p>
+<pre><code class="language-python">print(float(torch.tensor(0.9, dtype=torch.bfloat16)))
+# 0.8984375
+</code></pre>
+<p>下限也算在內。這一格剛好壓線。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提問，在這裡回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提問 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-tw/2026-12-26-astrbot-discord-images/"><span class="type post">隨筆</span><b>第 12 張圖怎麼跑到第 11 張前面了？</b><small>我在 AstrBot 的 Discord 測試裡，只把最後一張圖從網址換成本機 PNG。十二張一張都沒少，最後兩頁卻得倒著看。</small></a><a class="card" href="/blog/zh-tw/2026-12-26-astrbot-gemini-address/"><span class="type post">隨筆</span><b>帳單地址不能省，填個 {} 卻可以？</b><small>我在 AstrBot 裡試了三個地址。明明共用同一份格式，只有帳單地址拿掉城市以後，還能通過檢查。</small></a><a class="card" href="/blog/zh-tw/2026-12-26-pytest-approx/"><span class="type post">隨筆</span><b>改完 pytest，還是 1 failed, 1 passed</b><small>我把 NumPy 的 1.0 轉成 Python 的 1.0，測試就失敗了。被捨入的是等號另一邊的 1.0004。</small></a><div class="btns"><a class="btn" href="/blog/zh-tw/">全部文章</a><a class="btn primary" href="/zh-tw/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 製作"><a class="an-face" href="/zh-tw/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 製作</b><small>陽明交大資工碩士生，研究 AI 安全、電腦視覺與視覺語言模型。</small></div><a class="btn primary an-go" href="/zh-tw/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有問題或想法？寫信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-tw/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在線 · <b data-stat="total">–</b> 次造訪</span></footer>
+</body>
+</html>

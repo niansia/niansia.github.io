@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A saturation of 1.25 is wrong. Is 0.75? · Niansia</title>
+<meta name="description" content="I asked Kornia to pick out three shades of red in a row of four pixels. It picked none. Clamping saturation to the range from 0 to 1 got me exactly one pixel back.">
+<link rel="canonical" href="https://niansia.com/blog/en/2026-12-27-kornia-hls/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-27-kornia-hls/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-27-kornia-hls/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-27-kornia-hls/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-27-kornia-hls/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="A saturation of 1.25 is wrong. Is 0.75? · Niansia"><meta property="og:description" content="I asked Kornia to pick out three shades of red in a row of four pixels. It picked none. Clamping saturation to the range from 0 to 1 got me exactly one pixel back.">
+<meta property="og:url" content="https://niansia.com/blog/en/2026-12-27-kornia-hls/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-27-kornia-hls-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-27-kornia-hls-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "A saturation of 1.25 is wrong. Is 0.75?", "description": "I asked Kornia to pick out three shades of red in a row of four pixels. It picked none. Clamping saturation to the range from 0 to 1 got me exactly one pixel back.", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2026-12-27-kornia-hls/", "keywords": "open source, Kornia, PyTorch, computer vision, bfloat16"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-27-kornia-hls/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-27-kornia-hls/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-27-kornia-hls/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>A saturation of 1.25 is wrong. Is 0.75?</h1><p class="lede">I asked Kornia to pick out three shades of red in a row of four pixels. It picked none. Clamping saturation to the range from 0 to 1 got me exactly one pixel back.</p><div class="meta"><time datetime="2026-12-27">2026-12-27</time><span>3 min read</span><span class="tag">open source</span><span class="tag">Kornia</span><span class="tag">PyTorch</span><span class="tag">computer vision</span><span class="tag">bfloat16</span></div><article><p>The image I used to reproduce <a href="https://github.com/kornia/kornia/issues/7179" rel="noopener noreferrer">Kornia #7179</a> has just one row. Start with a very pale red and take two small steps toward white. The last pixel is white.</p>
+<table>
+<thead>
+<tr>
+<th>RGB</th>
+<th>HLS saturation in <code>bfloat16</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(255, 250, 250)</td>
+<td>1.25</td>
+</tr>
+<tr>
+<td>(255, 252, 252)</td>
+<td>0.75</td>
+</tr>
+<tr>
+<td>(255, 254, 254)</td>
+<td>0.00390625</td>
+</tr>
+<tr>
+<td>(255, 255, 255)</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>How saturated can a red that pale be?</p>
+<p>Hold the hue and lightness fixed. How much further toward red can you go? In each of the first three pixels, the red channel is already at 255. Any further and you'd go out of range. So although the pixels get lighter, <strong>all three should have an HLS saturation close to 1</strong>. Only the white pixel should drop to zero.</p>
+<p>I ran <code>rgb_to_hls</code> on Windows and passed the result to <code>in_range</code> to select reds with saturation between 0.9 and 1. One value was too high and three were too low. I got the mask <code>[0, 0, 0, 0]</code>.</p>
+<p>What if I just put a <code>clamp(0, 1)</code> on saturation? The mask became <code>[1, 0, 0, 0]</code>. I got the first pixel back. The second was already between 0 and 1, so the clamp left it alone.</p>
+<h2>Where did the 4 come from?</h2>
+<p>Take that second pixel. After dividing by 255 and converting to <code>bfloat16</code>, the largest channel value is 1 and the smallest is <code>253/256</code>. Leaving out a tiny <code>eps</code> in the denominator, <a href="https://github.com/kornia/kornia/blob/d0a261095a6fbf94b1b07dd26107ec0fe0a2a254/kornia/color/hls.py#L81-L91" rel="noopener noreferrer">Kornia's calculation</a> for a pixel this bright was</p>
+<pre><code class="language-text">      maxc - minc
+S = -----------------
+    2 - (maxc + minc)
+</code></pre>
+<p>Put 1 in for <code>maxc</code> and the numerator and denominator both simplify to <code>1 - minc</code>. Multiply each by 256 to make the numbers easier to read.</p>
+<pre><code class="language-python">import torch
+
+m = torch.tensor(252 / 255, dtype=torch.bfloat16)
+print(float((1 - m) * 256))        # 3.0
+print(float((2 - (1 + m)) * 256))  # 4.0
+</code></pre>
+<p>The sum inside the parentheses should be <code>509/256</code>. That lands exactly halfway between two consecutive values in <code>bfloat16</code>, <code>508/256</code> and <code>510/256</code>. The tie goes to the even significand, so the sum rounds down to <code>508/256</code>. Subtract that from 2 and you have <code>4/256</code>. <strong>There's the 0.75 in the table. It's 3 divided by 4.</strong></p>
+<p>For the third pixel the sum rounds up to 2. That leaves a denominator of zero. Kornia substitutes 1 to avoid dividing by zero, so the numerator, <code>1/256</code>, goes straight through as the saturation.</p>
+<h2>Subtract 1 first</h2>
+<p>I took the pixels I'd already rounded to <code>bfloat16</code> and ran the same code with <code>x.float()</code>. All three reds showed up. Converting to <code>float32</code> couldn't recover any bits I'd lost, but now there was room for <code>509/256</code>.</p>
+<p>I worked on this with OpenAI Codex. I ran the reproducer on <code>main</code>, and Codex wrote the fix and <a href="https://github.com/kornia/kornia/pull/7180/files" rel="noopener noreferrer">two regression tests</a>. The <a href="https://github.com/kornia/kornia/pull/7180" rel="noopener noreferrer">patch I submitted in #7180</a> changes the denominator for bright pixels to <code>1 - ((maxc - 1) + minc)</code>. For all three reds, <code>maxc</code> is 1, so the first subtraction gives zero. Back in <code>bfloat16</code>, the mask came out <code>[1, 1, 1, 0]</code>.</p>
+<h2>Five pixels the old code got right</h2>
+<p>There are 32,896 possible pairs of 8-bit channel maxima and minima, including ties. Make one pixel per pair, <code>(max, min, min)</code>, and convert them all to <code>bfloat16</code>. How often does the mask disagree with one computed in <code>float64</code> on those same rounded inputs?</p>
+<table>
+<thead>
+<tr>
+<th>Calculation</th>
+<th style="text-align: right;">Saturation above 1</th>
+<th style="text-align: right;">Mask disagreements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">228</td>
+</tr>
+<tr>
+<td>Original with <code>clamp</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">165</td>
+</tr>
+<tr>
+<td>PR #7180</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">131</td>
+</tr>
+</tbody>
+</table>
+<p>Going from 228 to 131 meant fixing 102 pixels and getting five new ones wrong. One of the five was <code>(249, 142, 142)</code>. The reference saturation was about 0.89916. The new code gave 0.8984375. Both are below 0.9. How did the second one get in?</p>
+<p><a href="/blog/en/2026-12-26-pytest-approx/">Yesterday I ran into something similar in pytest.</a> This time it was my threshold that got rounded. <a href="https://github.com/kornia/kornia/blob/d0a261095a6fbf94b1b07dd26107ec0fe0a2a254/kornia/filters/in_range.py#L27-L30" rel="noopener noreferrer"><code>in_range</code> converts the 0.9 in my tuple to <code>bfloat16</code> too</a>.</p>
+<pre><code class="language-python">print(float(torch.tensor(0.9, dtype=torch.bfloat16)))
+# 0.8984375
+</code></pre>
+<p>The lower bound is inclusive. That pixel made it in by a tie.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2026-12-26-astrbot-discord-images/"><span class="type post">Post</span><b>Why did page 12 go out before page 11?</b><small>I switched the last image in an AstrBot Discord test from a URL to a local PNG. All twelve pages made it into the outgoing messages. The ending arrived early.</small></a><a class="card" href="/blog/en/2026-12-26-astrbot-gemini-address/"><span class="type post">Post</span><b>Why did {} count as a billing address?</b><small>I gave three addresses the same definition in an AstrBot tool. Only the billing address got away with leaving out the city.</small></a><a class="card" href="/blog/en/2026-12-26-pytest-approx/"><span class="type post">Post</span><b>I patched pytest. Still 1 failed, 1 passed</b><small>I converted a NumPy 1.0 to a Python 1.0 and a passing test failed. The number getting rounded was on the other side of the comparison.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>

@@ -3,6 +3,23 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-27-kornia-hls",
+    "type": "post",
+    "title": "A saturation of 1.25 is wrong. Is 0.75?",
+    "description": "I asked Kornia to pick out three shades of red in a row of four pixels. It picked none. Clamping saturation to the range from 0 to 1 got me exactly one pixel back.",
+    "date": "2026-12-27",
+    "minutes": 3,
+    "tags": [
+     "open source",
+     "Kornia",
+     "PyTorch",
+     "computer vision",
+     "bfloat16"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-27-kornia-hls/"
+   },
+   {
     "slug": "2026-12-26-astrbot-discord-images",
     "type": "post",
     "title": "Why did page 12 go out before page 11?",
@@ -639,6 +656,23 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-27-kornia-hls",
+    "type": "post",
+    "title": "飽和度 1.25 一看就錯，0.75 呢？",
+    "description": "四個像素裡有三個淡紅色，Kornia 卻一個都沒選到。把飽和度限制在 0 到 1，也只找回一個。",
+    "date": "2026-12-27",
+    "minutes": 2,
+    "tags": [
+     "開源貢獻",
+     "Kornia",
+     "PyTorch",
+     "電腦視覺",
+     "bfloat16"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-27-kornia-hls/"
+   },
+   {
     "slug": "2026-12-26-astrbot-discord-images",
     "type": "post",
     "title": "第 12 張圖怎麼跑到第 11 張前面了？",
@@ -1274,6 +1308,23 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-27-kornia-hls",
+    "type": "post",
+    "title": "饱和度 1.25 一看就错，0.75 呢？",
+    "description": "四个像素里有三个淡红色，Kornia 却一个都没选到。把饱和度限制在 0 到 1，也只找回一个。",
+    "date": "2026-12-27",
+    "minutes": 2,
+    "tags": [
+     "开源贡献",
+     "Kornia",
+     "PyTorch",
+     "电脑视觉",
+     "bfloat16"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-27-kornia-hls/"
+   },
    {
     "slug": "2026-12-26-astrbot-discord-images",
     "type": "post",
