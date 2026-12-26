@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两次都是 {}，vLLM 漏了什么？ · Niansia</title>
+<meta name="description" content="我让 PLaMo3 调用一个不用填城市的天气工具。拿掉三个 token，可选的开头从 4 个变成 107,520 个。连 x 都在里面。">
+<link rel="canonical" href="https://niansia.com/blog/zh-cn/2026-12-26-vllm-plamo3/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-26-vllm-plamo3/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-26-vllm-plamo3/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-26-vllm-plamo3/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-26-vllm-plamo3/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="两次都是 {}，vLLM 漏了什么？ · Niansia"><meta property="og:description" content="我让 PLaMo3 调用一个不用填城市的天气工具。拿掉三个 token，可选的开头从 4 个变成 107,520 个。连 x 都在里面。">
+<meta property="og:url" content="https://niansia.com/blog/zh-cn/2026-12-26-vllm-plamo3/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-26-vllm-plamo3-zh-cn.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-26-vllm-plamo3-zh-cn.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-cn/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "两次都是 {}，vLLM 漏了什么？", "description": "我让 PLaMo3 调用一个不用填城市的天气工具。拿掉三个 token，可选的开头从 4 个变成 107,520 个。连 x 都在里面。", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "inLanguage": "zh-Hans", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-cn/2026-12-26-vllm-plamo3/", "keywords": "开源贡献, vLLM, PLaMo3, XGrammar, 软件测试"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-cn/" title="回到 Niansia 的个人网站" aria-label="回到 Niansia 的个人网站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-cn/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-26-vllm-plamo3/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-26-vllm-plamo3/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-26-vllm-plamo3/" aria-current="page" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">随笔</p><h1>两次都是 {}，vLLM 漏了什么？</h1><p class="lede">我让 PLaMo3 调用一个不用填城市的天气工具。拿掉三个 token，可选的开头从 4 个变成 107,520 个。连 x 都在里面。</p><div class="meta"><time datetime="2026-12-26">2026-12-26</time><span>2 分钟阅读</span><span class="tag">开源贡献</span><span class="tag">vLLM</span><span class="tag">PLaMo3</span><span class="tag">XGrammar</span><span class="tag">软件测试</span></div><article><p>两次排第一的都是编号 47665。我去翻 <a href="https://huggingface.co/pfnet/plamo-3-0.8b-fin-instruct/blob/50e894b4a3b319cdffd94177338b15c9a4076292/tokenizer.jsonl" rel="noopener noreferrer">PLaMo3 的词表</a>，那一行写的是 <code>{}</code>。</p>
+<p>这正是我要的答案。为了测 vLLM 怎么限制工具参数，我把 <code>weather</code> 这个工具简化到连城市都不用填。我用 <code>tool_choice="required"</code> 要求模型调用它，开了 <code>strict: true</code>，也在结构定义里禁止额外字段。模型只要交出一个空的 JSON 对象就好。</p>
+<p>如果测试只看第一名，写到这里就可以收工了。</p>
+<h2>空对象有几种开头？</h2>
+<p>我把同一段工具调用逐个 token 喂给 vLLM，停在参数即将开始的地方。这时候 XGrammar 会依照工具的格式，决定下一个位置有哪些 token 可以选。我存下这时的遮罩，照着上面的记号，把还能选的 token 一个个找出来。</p>
+<p>一共有四个。有两个解码后都是左大括号，因为词表里除了 <code>{</code> 本身，还有它的字节写法 <code>0x7B</code>。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Token ID</th>
+<th>词表里的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">123</td>
+<td>左大括号 <code>{</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">507</td>
+<td><code>&lt;0x7B&gt;</code>，也是 <code>{</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">47665</td>
+<td>整个空对象 <code>{}</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">48316</td>
+<td><code>{</code> 后面跟着一个空格</td>
+</tr>
+</tbody>
+</table>
+<p>第二次，我只拿掉了工具调用前的 <code>&lt;|plamo:end_think:plamo|&gt;</code>。再看同一个位置，这次有 <strong>107,520 个</strong>。我回头查了一下词表有多大。刚好也是 107,520。</p>
+<p>所以我挑了个 <code>x</code>。不管左大括号有几种写法，JSON 对象总不可能从 <code>x</code> 开始。</p>
+<h2>两个标记都停在 258</h2>
+<p>PLaMo3 可以在推理途中直接开始调用工具。<a href="https://github.com/vllm-project/vllm/blob/8215411643d993d06e1fbcc9b0806f58b68cdfef/tests/parser/engine/test_plamo3.py#L446-L462" rel="noopener noreferrer">vLLM 已经有测试</a>确认这种写法能读出工具名称和参数。可是往前退一步，回到模型还在选下一个 token 的时候，负责套用格式限制的 <code>StructuredOutputManager</code> 却还停在 <code>reasoning_ended=False</code>。</p>
+<p>我用官方 tokenizer 把两个标记拆开。</p>
+<pre><code class="language-text">end_think
+[257, 21279, 258]
+
+begin_tool_requests
+[256, 13672, 95, 31026, 258]
+</code></pre>
+<p>假设这一步只收到最后的 <code>258</code>，怎么知道前面是哪一串？这里还有个麻烦。读到第一串，可以从它后面开始检查格式。读到第二串，工具调用已经开始了，连前几步收到的那四个 token 都得一起交给 XGrammar。</p>
+<p><a href="https://github.com/vllm-project/vllm/pull/69351" rel="noopener noreferrer">PR #69351</a> 正在处理跨好几个 token 的工具标记。我在那个分支上也重现了同样的问题，于是沿用它回放前面几个 token 的做法，在本机补上 PLaMo3 辨认这两串标记的逻辑。</p>
+<p>我在 <code>main</code>（<code>821541164</code>）、#69351（<code>9b5feed88</code>）和改过的分支上，各数一次第一个位置有几个 token 可以选。</p>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th style="text-align: right;">有结束标记</th>
+<th style="text-align: right;">省略标记</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>main</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">107,520</td>
+</tr>
+<tr>
+<td>#69351</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">107,520</td>
+</tr>
+<tr>
+<td>#69351 加上修正</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table>
+<p>最后一列我把两份遮罩逐位比对过，留下来的正好都是上面那四个。</p>
+<p>我也在 CPU 上用 <a href="https://huggingface.co/pfnet/plamo-3-0.8b-fin-instruct" rel="noopener noreferrer">PLaMo3 0.8B 的权重</a>算了两段前文各自的下一个 token 分数，再套上 vLLM 存下来的遮罩。这就是开头那两个 47665 的由来。这次测试里，我没看到模型生成错误的 JSON。让测试失败的是，少了那三个 token，<code>x</code> 竟然还有机会被选到。</p>
+<p>我把一支不用下载模型就能重现问题的程序放在 <a href="https://github.com/vllm-project/vllm/issues/78078" rel="noopener noreferrer">vLLM Issue #78078</a>。五个添加的测试在原分支上有三个失败。加上本机修正后，PLaMo3 和结构化输出的测试合计 189 项通过，另有一项 Guidance 既有的预期失败。</p>
+<p>这份修正用到了 #69351 还没合并的代码，所以我先在 Issue 里问，PLaMo3 这个案例要一起处理，还是等那份 PR 合并后再补。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提问，在这里回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提问 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-cn/2026-12-26-adk-windows-skills/"><span class="type post">随笔</span><b>传给 Google ADK 两个参数，Python 怎么收到三个？</b><small>我让一支 Python 脚本印出收到的参数。两个单引号分别跑到不同的字符串里。再把工作目录从 work 换成 work space，这次连第一行都没跑到。</small></a><a class="card" href="/blog/zh-cn/2026-12-26-astrbot-kb-telegram/"><span class="type post">随笔</span><b>改个知识库的名字，怎么连文档都切得不一样了？</b><small>这次看了 AstrBot 的两支 PR。一边是 SQLite 明明存了三个短横线，上传时却没用到。另一边是我在 Telegram 跟 Bob 打招呼，机器人也想回话。</small></a><a class="card" href="/blog/zh-cn/2026-12-26-taiwan-exam-seven-papers/"><span class="type post">随笔</span><b>跑完七科学测仿真卷，我在分母里找到一个 C</b><small>Taiwan Exam 试跑七科，数 B 第 14 题的作答圈套住了梯形的顶点。翻到第 19 题，还有一根柱子可以搬得比我想像中远。</small></a><div class="btns"><a class="btn" href="/blog/zh-cn/">全部文章</a><a class="btn primary" href="/zh-cn/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 制作"><a class="an-face" href="/zh-cn/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 制作</b><small>阳明交大资工硕士生，研究 AI 安全、电脑视觉与视觉语言模型。</small></div><a class="btn primary an-go" href="/zh-cn/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有问题或想法？写信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-cn/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在线 · <b data-stat="total">–</b> 次造访</span></footer>
+</body>
+</html>

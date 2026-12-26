@@ -3,6 +3,23 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-26-vllm-plamo3",
+    "type": "post",
+    "title": "PLaMo3 ranked {} first both times. What did vLLM miss?",
+    "description": "I removed three tokens before a weather tool call. The same empty object still came out on top, but now an x could start the arguments too.",
+    "date": "2026-12-26",
+    "minutes": 3,
+    "tags": [
+     "open source",
+     "vLLM",
+     "PLaMo3",
+     "XGrammar",
+     "testing"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-26-vllm-plamo3/"
+   },
+   {
     "slug": "2026-12-26-adk-windows-skills",
     "type": "post",
     "title": "I gave Google ADK two arguments. Why did Python get three?",
@@ -571,6 +588,23 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-26-vllm-plamo3",
+    "type": "post",
+    "title": "兩次都是 {}，vLLM 漏了什麼？",
+    "description": "我讓 PLaMo3 呼叫一個不用填城市的天氣工具。拿掉三個 token，可選的開頭從 4 個變成 107,520 個。連 x 都在裡面。",
+    "date": "2026-12-26",
+    "minutes": 2,
+    "tags": [
+     "開源貢獻",
+     "vLLM",
+     "PLaMo3",
+     "XGrammar",
+     "軟體測試"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-26-vllm-plamo3/"
+   },
+   {
     "slug": "2026-12-26-adk-windows-skills",
     "type": "post",
     "title": "傳給 Google ADK 兩個參數，Python 怎麼收到三個？",
@@ -1138,6 +1172,23 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-26-vllm-plamo3",
+    "type": "post",
+    "title": "两次都是 {}，vLLM 漏了什么？",
+    "description": "我让 PLaMo3 调用一个不用填城市的天气工具。拿掉三个 token，可选的开头从 4 个变成 107,520 个。连 x 都在里面。",
+    "date": "2026-12-26",
+    "minutes": 2,
+    "tags": [
+     "开源贡献",
+     "vLLM",
+     "PLaMo3",
+     "XGrammar",
+     "软件测试"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-26-vllm-plamo3/"
+   },
    {
     "slug": "2026-12-26-adk-windows-skills",
     "type": "post",

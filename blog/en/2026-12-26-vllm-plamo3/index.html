@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLaMo3 ranked {} first both times. What did vLLM miss? · Niansia</title>
+<meta name="description" content="I removed three tokens before a weather tool call. The same empty object still came out on top, but now an x could start the arguments too.">
+<link rel="canonical" href="https://niansia.com/blog/en/2026-12-26-vllm-plamo3/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-26-vllm-plamo3/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-26-vllm-plamo3/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-26-vllm-plamo3/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-26-vllm-plamo3/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="PLaMo3 ranked {} first both times. What did vLLM miss? · Niansia"><meta property="og:description" content="I removed three tokens before a weather tool call. The same empty object still came out on top, but now an x could start the arguments too.">
+<meta property="og:url" content="https://niansia.com/blog/en/2026-12-26-vllm-plamo3/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-26-vllm-plamo3-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-26-vllm-plamo3-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "PLaMo3 ranked {} first both times. What did vLLM miss?", "description": "I removed three tokens before a weather tool call. The same empty object still came out on top, but now an x could start the arguments too.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2026-12-26-vllm-plamo3/", "keywords": "open source, vLLM, PLaMo3, XGrammar, testing"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-26-vllm-plamo3/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-26-vllm-plamo3/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-26-vllm-plamo3/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>PLaMo3 ranked {} first both times. What did vLLM miss?</h1><p class="lede">I removed three tokens before a weather tool call. The same empty object still came out on top, but now an x could start the arguments too.</p><div class="meta"><time datetime="2026-12-26">2026-12-26</time><span>3 min read</span><span class="tag">open source</span><span class="tag">vLLM</span><span class="tag">PLaMo3</span><span class="tag">XGrammar</span><span class="tag">testing</span></div><article><p>Token 47665 came out on top both times. I looked it up in <a href="https://huggingface.co/pfnet/plamo-3-0.8b-fin-instruct/blob/50e894b4a3b319cdffd94177338b15c9a4076292/tokenizer.jsonl" rel="noopener noreferrer">PLaMo3's vocabulary</a>. It was <code>{}</code>.</p>
+<p>Exactly what I wanted. To test how vLLM constrains tool arguments, I'd stripped the <code>weather</code> tool down to the point where it didn't even take a city. I required a call with <code>tool_choice="required"</code>, set <code>strict: true</code> and disallowed extra fields. All the model had to supply was an empty JSON object.</p>
+<p>If I'd checked only the top token, the test would have passed.</p>
+<h2>How many ways can an empty object start?</h2>
+<p>I replayed a tool call one token at a time and stopped just before the arguments. At that point XGrammar can use the tool's schema to narrow down the choices for the next token. I saved the mask and looked up every token it allowed.</p>
+<p>There were four. Two of them decode to the same opening brace. The vocabulary has an entry for the character itself and another for the byte <code>0x7B</code>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Token ID</th>
+<th>What's in the vocabulary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">123</td>
+<td>Opening brace <code>{</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">507</td>
+<td><code>&lt;0x7B&gt;</code>, also <code>{</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">47665</td>
+<td>The whole empty object <code>{}</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">48316</td>
+<td>A brace and a space</td>
+</tr>
+</tbody>
+</table>
+<p>For the second run I removed just the <code>&lt;|plamo:end_think:plamo|&gt;</code> before the tool call. At the same position I now had <strong>107,520 choices</strong>. I went back to check the size of the vocabulary. Also 107,520.</p>
+<p>So I picked an <code>x</code> for the test. However many ways there are to write an opening brace, a JSON object can't start with an <code>x</code>.</p>
+<h2>Both markers end in 258</h2>
+<p>PLaMo3 can go straight from reasoning into a tool call. <a href="https://github.com/vllm-project/vllm/blob/8215411643d993d06e1fbcc9b0806f58b68cdfef/tests/parser/engine/test_plamo3.py#L446-L462" rel="noopener noreferrer">There's already a test in vLLM</a> that reads the tool name and arguments back out of a response like that. But a little earlier, when the model still had to pick the first argument token, <code>StructuredOutputManager</code> had <code>reasoning_ended=False</code>. It was still letting the model reason freely.</p>
+<p>I ran both markers through the official tokenizer.</p>
+<pre><code class="language-text">end_think
+[257, 21279, 258]
+
+begin_tool_requests
+[256, 13672, 95, 31026, 258]
+</code></pre>
+<p>Suppose the only token that arrived on this step was <code>258</code>. Which sequence did it finish? The distinction matters. With the first marker, the grammar can start after it. With the second, we're already five tokens into the tool call. XGrammar needs all five, including the four that arrived on earlier steps.</p>
+<p><a href="https://github.com/vllm-project/vllm/pull/69351" rel="noopener noreferrer">PR #69351</a> already had a way to replay those earlier tokens. I could still reproduce the problem on that branch, so I tried a local change on top of it to teach the PLaMo3 parser to tell the two sequences apart.</p>
+<p>I counted the allowed first tokens on <code>main</code> (<code>821541164</code>), on #69351 (<code>9b5feed88</code>) and again after my change.</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th style="text-align: right;">With marker</th>
+<th style="text-align: right;">Without</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>main</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">107,520</td>
+</tr>
+<tr>
+<td>#69351</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">107,520</td>
+</tr>
+<tr>
+<td>#69351 + fix</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table>
+<p>I compared the two masks in the last row bit for bit. Both kept exactly the four entries above.</p>
+<p>I also ran each prefix through the <a href="https://huggingface.co/pfnet/plamo-3-0.8b-fin-instruct" rel="noopener noreferrer">PLaMo3 0.8B checkpoint</a> on CPU and applied the saved vLLM masks to the next-token scores. That's where the two 47665s came from. I didn't see the model pick malformed JSON. What failed the test was that dropping three tokens left <code>x</code> with a finite score.</p>
+<p>I posted a <a href="https://github.com/vllm-project/vllm/issues/78078" rel="noopener noreferrer">small CPU reproducer in vLLM issue #78078</a>. It runs without model weights. Three of the five new tests failed on the original branch. With the local change, 189 tests passed across the PLaMo3 and structured output suites, with one existing expected failure in Guidance.</p>
+<p>The change depends on code in #69351 that hasn't landed yet, so I asked whether to cover PLaMo3 there or send a follow-up.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2026-12-26-adk-windows-skills/"><span class="type post">Post</span><b>I gave Google ADK two arguments. Why did Python get three?</b><small>The opening quote landed in one string and the closing quote in another. Then I renamed the working directory from work to work space, and the script never got to its first line.</small></a><a class="card" href="/blog/en/2026-12-26-astrbot-kb-telegram/"><span class="type post">Post</span><b>Why would renaming a knowledge base change how a file gets split?</b><small>Two AstrBot reviews. SQLite had the right separator, but the next upload ignored it. In a Telegram group, I said hello to Bob and the bot tried to answer too.</small></a><a class="card" href="/blog/en/2026-12-26-taiwan-exam-seven-papers/"><span class="type post">Post</span><b>I ran seven practice exams and found a C in the denominator</b><small>On a Taiwan Exam proof, an answer bubble swallowed a corner of a trapezoid. Five questions later, a post could move a lot farther than I had in mind.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>
