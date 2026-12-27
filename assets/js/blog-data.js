@@ -3,6 +3,23 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-27-astrbot-reminder",
+    "type": "post",
+    "title": "I changed the minutes. Where did the extra eight hours come from?",
+    "description": "I set two AstrBot reminders for 9 am. One timestamp had an explicit +08:00. The scheduler agreed they were due at the same time until I changed 00 to 05 in the minutes field.",
+    "date": "2026-12-27",
+    "minutes": 3,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "Python",
+     "JavaScript",
+     "time zones"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-27-astrbot-reminder/"
+   },
+   {
     "slug": "2026-12-27-taiwan-exam-double",
     "type": "post",
     "title": "How did a photo of Earth get paired with rocks on the ocean floor?",
@@ -690,6 +707,23 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-27-astrbot-reminder",
+    "type": "post",
+    "title": "只改了五分鐘，提醒怎麼晚了八個鐘頭？",
+    "description": "我在 AstrBot 設了兩個早上九點的提醒，第二個多寫了 +08:00。剛建好時，排程器說兩個會同時響。把分鐘從 00 改成 05，兩個提醒就差了八小時。",
+    "date": "2026-12-27",
+    "minutes": 2,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Python",
+     "JavaScript",
+     "時區"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-27-astrbot-reminder/"
+   },
+   {
     "slug": "2026-12-27-taiwan-exam-double",
     "type": "post",
     "title": "地球被月球遮住了，怎麼會和海底的石頭撞題？",
@@ -1376,6 +1410,23 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-27-astrbot-reminder",
+    "type": "post",
+    "title": "只改了五分钟，提醒怎么晚了八个钟头？",
+    "description": "我在 AstrBot 设了两个早上九点的提醒，第二个多写了 +08:00。刚建好时，调度器说两个会同时响。把分钟从 00 改成 05，两个提醒就差了八小时。",
+    "date": "2026-12-27",
+    "minutes": 2,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Python",
+     "JavaScript",
+     "时区"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-27-astrbot-reminder/"
+   },
    {
     "slug": "2026-12-27-taiwan-exam-double",
     "type": "post",
