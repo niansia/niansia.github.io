@@ -828,30 +828,46 @@
       <section class="pub-section"><h2 class="pub-h">${esc(P.writing)}</h2>${writing}</section>`;
   }
   /* blog/: monthly updates, paper notes, posts and answered questions (blog-data.js, built from blog_src/), together with the
-     research notes and the research log, newest first. The list comes first (the latest monthly update pinned on top as a
-     compact card); a sticky side column holds what is next (with deadline countdowns), the question box and the reading footprint. */
+     research notes and the research log, newest first. The list comes first, under a card that sums up the last 30 days
+     by itself (recent.js); a sticky side column holds what is next (with deadline countdowns), the question box and the reading footprint. */
   const BLOG_KINDS=['all','now','paper','note','log','post','qa'];
   const blogCopy=()=>({
-    en:{title:'Blog',intro:'Monthly updates, notes on the papers I read and what I make of them, and answers to your questions. The research notes and the research log live here too.',
+    en:{title:'Blog',intro:'What I have been up to, notes on the papers I read and what I make of them, and answers to your questions. The research notes and the research log live here too.',
       kinds:{all:'All',now:'Now',paper:'Paper notes',note:'Research notes',log:'Research log',post:'Posts',qa:'Q&A'},kind:{now:'Now',paper:'Paper note',note:'Research note',log:'Log',post:'Post',qa:'Q&A'},
-      count:n=>`${n} post${n===1?'':'s'}`,pinned:'Pinned',nowLabel:'Now',readNow:'Read the update',side:'Blog side panel',
+      count:n=>`${n} post${n===1?'':'s'}`,nowLabel:'Recently',auto:'Auto-updated',autoTip:'Counted from this blog and my public GitHub activity, refreshed several times a day',
+      did:(prs,posts)=>[prs?`${prs} pull request${prs===1?'':'s'} merged`:'',posts?`${posts} post${posts===1?'':'s'} written`:''].filter(Boolean).join(', '),shipped:'New releases are out',
+      merged:(name,n)=>`${name}: ${n} PR${n===1?'':'s'} merged`,released:name=>`New ${name} release`,review:n=>`${n} PR${n===1?'':'s'} in review`,
+      wrote:'Writing about',topicOnly:(name,n,days)=>`${name}: ${n} post${n===1?'':'s'} in the last ${days} days`,showAll:'Show all',
+      activity:'Developer activity',synced:when=>`GitHub data updated ${when}`,monthly:'Read the update',side:'Blog side panel',
+      preparing:'Papers in preparation',reviewing:'Pull requests in review',
       next:'Up next',nextAll:'All submissions',ask:'Ask anonymously',askBtn:'Ask me a question',askSub:'No sign-up needed. Good questions get answered under Q&A.',askSoon:'The question box opens soon',
       qa:'Q&A',rss:'RSS',foot:'Reading footprint',footN:n=>`${n} paper note${n===1?'':'s'} in the last 12 months`,footNone:'The first paper note is on its way.',
       empty:'Nothing here yet.',zh:'中文',min:'min',filter:'Filter posts',page:'Standalone page',depth:{deep:'read closely',skim:'skimmed'}},
-    'zh-TW':{title:'Blog',intro:'每月近況、讀過的論文和我的看法，以及大家問的問題；研究筆記和研究日誌也都整理在這裡。',
+    'zh-TW':{title:'Blog',intro:'近期動態、讀過的論文和我的看法，以及大家問的問題；研究筆記和研究日誌也都整理在這裡。',
       kinds:{all:'全部',now:'近況',paper:'論文筆記',note:'研究筆記',log:'研究日誌',post:'隨筆',qa:'Q&A'},kind:{now:'近況',paper:'論文筆記',note:'研究筆記',log:'日誌',post:'隨筆',qa:'Q&A'},
-      count:n=>`共 ${n} 篇`,pinned:'置頂',nowLabel:'本月近況',readNow:'閱讀近況',side:'Blog 側欄',
+      count:n=>`共 ${n} 篇`,nowLabel:'近期',auto:'自動更新',autoTip:'依照這個 blog 和 GitHub 公開紀錄統計，每天更新數次',
+      did:(prs,posts)=>[prs?`合併了 ${prs} 個 PR`:'',posts?`寫了 ${posts} 篇文章`:''].filter(Boolean).join('，'),shipped:'發布了新版本',
+      merged:(name,n)=>`${name} 合併 ${n} 個 PR`,released:name=>`${name} 發布新版本`,review:n=>`${n} 個 PR 審查中`,
+      wrote:'寫了什麼',topicOnly:(name,n,days)=>`${name}：近 ${days} 天 ${n} 篇`,showAll:'顯示全部',
+      activity:'開發動態',synced:when=>`GitHub 資料 ${when}更新`,monthly:'閱讀近況',side:'Blog 側欄',
+      preparing:'準備中的論文投稿',reviewing:'審查中的 PR',
       next:'接下來',nextAll:'所有投稿進度',ask:'匿名提問',askBtn:'問我一個問題',askSub:'不用註冊；回答後會整理在 Q&A。',askSoon:'提問箱即將開放',
       qa:'Q&A',rss:'RSS 訂閱',foot:'閱讀足跡',footN:n=>`過去 12 個月寫了 ${n} 篇論文筆記`,footNone:'第一篇論文筆記準備中。',
       empty:'這裡還沒有文章。',zh:'中文',min:'分鐘',filter:'篩選文章',page:'獨立頁面',depth:{deep:'精讀',skim:'略讀'}},
-    'zh-CN':{title:'Blog',intro:'每月近况、读过的论文和我的看法，以及大家问的问题；研究笔记和研究日志也都整理在这里。',
+    'zh-CN':{title:'Blog',intro:'近期动态、读过的论文和我的看法，以及大家问的问题；研究笔记和研究日志也都整理在这里。',
       kinds:{all:'全部',now:'近况',paper:'论文笔记',note:'研究笔记',log:'研究日志',post:'随笔',qa:'Q&A'},kind:{now:'近况',paper:'论文笔记',note:'研究笔记',log:'日志',post:'随笔',qa:'Q&A'},
-      count:n=>`共 ${n} 篇`,pinned:'置顶',nowLabel:'本月近况',readNow:'阅读近况',side:'Blog 侧栏',
+      count:n=>`共 ${n} 篇`,nowLabel:'近期',auto:'自动更新',autoTip:'根据这个 blog 和 GitHub 公开记录统计，每天更新数次',
+      did:(prs,posts)=>[prs?`合并了 ${prs} 个 PR`:'',posts?`写了 ${posts} 篇文章`:''].filter(Boolean).join('，'),shipped:'发布了新版本',
+      merged:(name,n)=>`${name} 合并 ${n} 个 PR`,released:name=>`${name} 发布新版本`,review:n=>`${n} 个 PR 审查中`,
+      wrote:'写了什么',topicOnly:(name,n,days)=>`${name}：近 ${days} 天 ${n} 篇`,showAll:'显示全部',
+      activity:'开发动态',synced:when=>`GitHub 数据 ${when}更新`,monthly:'阅读近况',side:'Blog 侧栏',
+      preparing:'准备中的论文投稿',reviewing:'审查中的 PR',
       next:'接下来',nextAll:'所有投稿进度',ask:'匿名提问',askBtn:'问我一个问题',askSub:'不用注册；回答后会整理在 Q&A。',askSoon:'提问箱即将开放',
       qa:'Q&A',rss:'RSS 订阅',foot:'阅读足迹',footN:n=>`过去 12 个月写了 ${n} 篇论文笔记`,footNone:'第一篇论文笔记准备中。',
       empty:'这里还没有文章。',zh:'中文',min:'分钟',filter:'筛选文章',page:'独立页面',depth:{deep:'精读',skim:'略读'}}}[locale]);
   let blogFilter=(()=>{try{return sessionStorage.getItem('niansia-blog-filter')||'all';}catch{return 'all';}})();
   if(!BLOG_KINDS.includes(blogFilter))blogFilter='all';
+  let blogTopic=''; // set by the card's topic chips, only on top of the "all" list
   function blogEntries() {
     const own=(window.NIANSIA_BLOG?.posts?.[locale]||[]).map(p=>({...p}));
     const notes=(window.NIANSIA_NOTES?.[locale]||[]).map(n=>({...n,type:'note'}));
@@ -868,24 +884,58 @@
       <strong>${esc(p.type==='qa'?'「'+p.title+'」':p.title)}</strong>${p.type==='paper'&&p.paper?`<small class="blog-paper" translate="no">${esc(p.paper)}</small>`:''}${p.description?`<small>${esc(p.description)}</small>`:''}${extra?`<span class="blog-meta">${extra}</span>`:''}</span>
       ${p.thumb?`<img class="blog-thumb" src="${esc(p.thumb)}" alt="" loading="lazy">`:`<span class="row-arrow" aria-hidden="true">↗</span>`}</a>`;
   }
-  // The latest monthly update, pinned on top of the full list: title and what got done. What is next lives in the side column.
-  function blogNow(p) {
-    const B=blogCopy(), done=(p.groups||[])[0];
-    const pts=done?.items?.length?`<ul class="blog-now-pts" aria-label="${esc(done.title)}">${done.items.map((pt,i)=>`<li style="--i:${i}">${esc(pt)}</li>`).join('')}</ul>`:p.description?`<small>${esc(p.description)}</small>`:'';
-    return `<a class="blog-now" data-kind="now" href="${esc(p.url)}"><span class="blog-now-k">${icon('spark')}<span>${esc(B.nowLabel)} · ${esc(p.date.slice(0,7))}</span><i class="blog-pin">${esc(B.pinned)}</i></span>
-      <b>${esc(p.title)}</b>${pts}<span class="blog-now-more">${esc(B.readNow)} <span aria-hidden="true">→</span></span></a>`;
+  const recent=()=>window.NiansiaRecent?.summary(blogEntries(),window.NiansiaDeveloper?.latest());
+  // A handwritten monthly update still leads while it is new; after that the card and "up next" run on their own.
+  const freshMonthly=()=>blogEntries().find(p=>p.type==='now'&&Date.now()-Date.parse(p.date+'T00:00:00+08:00')<31*864e5);
+  function ago(iso) {
+    const mins=Math.max(0,Math.round((Date.now()-Date.parse(iso))/6e4)), f=new Intl.RelativeTimeFormat(locale,{numeric:'auto'});
+    return mins<60?f.format(-mins,'minute'):mins<2880?f.format(-Math.round(mins/60),'hour'):f.format(-Math.round(mins/1440),'day');
+  }
+  // The card on top of the list. Merged work links to GitHub; a topic chip narrows the list below to those posts.
+  function blogNow() {
+    const B=blogCopy(), r=recent();
+    if(!r)return '';
+    const day=d=>new Intl.DateTimeFormat(locale,{month:'numeric',day:'numeric',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
+    const mine=repo=>`https://github.com/${repo}/pulls?q=${encodeURIComponent('is:pr is:merged author:niansia')}`;
+    const out=(kind,url,text,tip='')=>({kind,html:`<a href="${esc(url)}"${tip?` title="${esc(tip)}"`:''} target="_blank" rel="noopener noreferrer">${esc(text)}</a>`});
+    const done=[...r.repos.map(g=>out('done',g.rows.length===1?g.rows[0].url:mine(g.rows[0].repo),B.merged(g.name,g.rows.length),g.rows.map(p=>p.title).join('\n'))),
+      ...r.releases.map(x=>out('done',x.url,B.released(x.name),x.tag))].slice(0,6);
+    if(r.open.length)done.push(out('open','https://github.com/search?type=pullrequests&q='+encodeURIComponent('is:pr is:open draft:false author:niansia -user:niansia -user:zerostel'),B.review(r.open.length)));
+    const topics=r.topics.slice(0,6).map(g=>({kind:'topic',html:`<button type="button" data-blog-topic="${esc(g.name)}" aria-pressed="${g.name===blogTopic}"><span translate="no">${esc(g.name)}</span> <em>${g.rows.length}</em></button>`}));
+    const list=(items,from)=>items.map((x,i)=>`<li data-kind="${x.kind}" style="--i:${from+i}">${x.html}</li>`).join('');
+    const monthly=freshMonthly();
+    return `<div class="blog-now" role="region" aria-label="${esc(B.nowLabel)}"><div class="blog-now-k">${icon('spark')}<span>${esc(B.nowLabel)} · <time datetime="${r.from}">${esc(day(r.from))}</time> – <time datetime="${r.to}">${esc(day(r.to))}</time></span><i class="blog-pin" title="${esc(B.autoTip)}">${esc(B.auto)}</i></div>
+      <h2>${esc(B.did(r.merged.length,r.posts.length)||B.shipped)}</h2>
+      ${done.length?`<ul class="blog-now-pts">${list(done,0)}</ul>`:''}
+      ${topics.length>1?`<div class="blog-now-topics"><small id="blog-topics">${esc(B.wrote)}</small><ul class="blog-now-pts" aria-labelledby="blog-topics">${list(topics,done.length)}</ul></div>`:''}
+      <div class="blog-now-foot">${monthly?`<a class="blog-now-more" href="${esc(monthly.url)}">${esc(B.monthly)} →</a>`:''}<button type="button" class="blog-now-more" data-view="activity">${esc(B.activity)} →</button>${r.updatedAt?`<small>${esc(B.synced(ago(r.updatedAt)))}</small>`:''}</div></div>`;
+  }
+  // The GitHub half arrives after the first paint on a cold visit. Leave the card alone while someone is tabbing through it.
+  function refreshRecent() {
+    const dev=window.NiansiaDeveloper, shown=dev?.latest()?.generatedAt;
+    dev?.load().then(d=>{
+      if(view!=='blog'||d.generatedAt===shown)return;
+      const card=$('.blog-now'), next=$('.blog-next');
+      if(card&&!card.contains(document.activeElement))card.outerHTML=blogNow();
+      if(next&&!next.contains(document.activeElement))next.outerHTML=blogNext();
+    }).catch(()=>{}); // The posts still make a card without GitHub.
   }
   function blogList() {
-    const B=blogCopy(), all=blogEntries(), list=blogFilter==='all'?all:all.filter(p=>p.type===blogFilter);
-    const pin=blogFilter==='all'?list.find(p=>p.type==='now'):null;
-    return list.length?(pin?blogNow(pin):'')+list.filter(p=>p!==pin).map(blogRow).join(''):`<p class="blog-empty">${esc(blogFilter==='paper'?B.footNone:B.empty)}</p>`;
+    const B=blogCopy(), all=blogEntries(), r=blogFilter==='all'&&blogTopic?recent():null, topic=r?.topics.find(g=>g.name===blogTopic);
+    const list=topic?topic.rows:blogFilter==='all'?all:all.filter(p=>p.type===blogFilter);
+    const head=(['all','now'].includes(blogFilter)?blogNow():'')+(topic?`<div class="blog-topic" role="status"><span>${esc(B.topicOnly(topic.name,topic.rows.length,r.days))}</span><button type="button" data-blog-topic="">${esc(B.showAll)}</button></div>`:'');
+    return head+(list.length?list.map(blogRow).join(''):`<p class="blog-empty">${esc(blogFilter==='paper'?B.footNone:B.empty)}</p>`);
   }
-  // Up next: the "next" items of the latest monthly update (or the venues being prepared), each with its deadline countdown.
-  function blogNext(now) {
-    const B=blogCopy(), S=subCopy(), venues=subs()?.venues||[];
-    const items=(now?.groups||[])[1]?.items||venues.map(v=>v.venue);
-    if(!items.length)return '';
-    const rows=items.map((name,i)=>{
+  // Up next: papers in preparation (soonest open deadline) and pull requests waiting for review, or the items of a new monthly update.
+  function blogNext() {
+    const B=blogCopy(), S=subCopy(), venues=(subs()?.venues||[]).filter(v=>!v.deadline||Date.parse(v.deadline)>Date.now());
+    const review=recent()?.reviewing||[], waiting=review.reduce((n,g)=>n+g.rows.length,0), due=nextDeadline();
+    const items=(freshMonthly()?.groups||[])[1]?.items;
+    const row=(name,when,topic,dated,i)=>`<li class="${dated?'is-dated':''}" style="--i:${i}"><span class="bn-dot" aria-hidden="true"></span><b class="bn-name">${esc(name)}</b><span class="bn-when">${when}</span>${topic?`<small class="bn-topic" translate="no">${esc(topic)}</small>`:''}</li>`;
+    const auto=[venues.length?[B.preparing,due?`<b data-deadline="${due.deadline}">${countdown(due.deadline)}</b>`:`<small>${esc(S?.tba||'')}</small>`,'',!!due]:null,
+      waiting?[B.reviewing,`<b>${waiting}</b>`,review.map(g=>g.name).join(' · '),false]:null].filter(Boolean);
+    if(!items?.length&&!auto.length)return '';
+    const rows=!items?.length?auto.map((a,i)=>row(...a,i)).join(''):items.map((name,i)=>{
       const v=venues.find(x=>name.startsWith(x.venue)), open=v?.deadline&&Date.parse(v.deadline)>Date.now();
       return `<li class="${open?'is-dated':''}" style="--i:${i}"><span class="bn-dot" aria-hidden="true"></span><b class="bn-name" translate="no">${esc(name)}</b>
         ${v?`<span class="bn-when">${v.deadline?`<b data-deadline="${v.deadline}">${countdown(v.deadline)}</b>`:`<small>${esc(S?.tba||'')}</small>`}</span><small class="bn-topic">${esc(v.topic[locale]||v.topic.en)}${v.deadline?` · ${aoeDate(v.deadline)}`:''}</small>`:''}</li>`;
@@ -905,16 +955,26 @@
       <span class="blog-side-links"><a href="/blog/${seg}/qa/">${esc(B.qa)} →</a><a href="/blog/${seg}/feed.xml">${esc(B.rss)}</a><a href="/blog/${seg}/">${esc(B.page)} ↗</a></span></div>`;
     return `${commandTitle('ls ./blog/')}<div class="directory-heading"><h1>${esc(B.title)}</h1><span class="dir-count" role="status">${esc(B.count(all.length))}</span></div><p class="screen-intro">${esc(B.intro)}</p>
       <div class="blog-layout"><div class="blog-col"><div class="project-filters blog-filters" role="group" aria-label="${esc(B.filter)}">${chips}</div><div class="blog-list">${blogList()}</div></div>
-      <div class="blog-side" role="complementary" aria-label="${esc(B.side)}">${blogNext(all.find(p=>p.type==='now'))}${askCard}${foot}</div></div>`;
+      <div class="blog-side" role="complementary" aria-label="${esc(B.side)}">${blogNext()}${askCard}${foot}</div></div>`;
   }
   function setBlogFilter(key, focus) {
     if(!BLOG_KINDS.includes(key))return false;
-    blogFilter=key; try{sessionStorage.setItem('niansia-blog-filter',key);}catch{}
+    blogFilter=key; blogTopic=''; try{sessionStorage.setItem('niansia-blog-filter',key);}catch{}
     if(view!=='blog')return true;
     root.querySelectorAll('[data-blog-filter]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.blogFilter===key)));
     const list=$('.blog-list'); if(list){ list.innerHTML=blogList(); if(motion()){list.classList.remove('is-filtering');void list.offsetWidth;list.classList.add('is-filtering');} }
     if(focus)root.querySelector(`[data-blog-filter="${key}"]`)?.focus({preventScroll:true});
     return true;
+  }
+  function setBlogTopic(name) {
+    const next=name===blogTopic?'':name;
+    if(blogFilter!=='all')setBlogFilter('all');
+    blogTopic=next;
+    const list=$('.blog-list'); if(!list)return;
+    list.innerHTML=blogList();
+    list.classList.remove('is-filtering'); if(motion()){void list.offsetWidth;list.classList.add('is-filtering');}
+    // "Show all" is gone once it is used, so focus goes back to the chip that was on.
+    (list.querySelector(`[data-blog-topic="${CSS.escape(name)}"]`)||list.querySelector('[data-blog-topic]'))?.focus({preventScroll:true});
   }
   const briefCopy=()=>({en:{chip:'In a hurry? One-page brief',sub:'Research, papers, selected projects and contact on one printable page.',label:'Brief',search:'Search'},
     'zh-TW':{chip:'時間不多？一頁式簡介',sub:'研究方向、論文、代表作品與聯絡方式，一頁看完，也能列印。',label:'快速瀏覽',search:'搜尋'},
@@ -1015,6 +1075,7 @@
     window.NiansiaSeasons?.attach(output);
     if (view==='home') window.NiansiaDeveloper?.preview(output.querySelector('[data-activity-preview]'),locale);
     if (view==='research') initCapstone();
+    if (view==='blog') refreshRecent();
     if (view==='guestbook') window.NIANSIA_GUESTBOOK?.mount(output,locale);
     if (view==='projects' && projectId) initShowcase(projectId);
     output.classList.remove('screen-enter'); if (animate && motion()) { void output.offsetWidth; output.classList.add('screen-enter'); }
@@ -1417,6 +1478,7 @@
     if(target.dataset.journal){journal(target.dataset.journal);return;}
     if(target.dataset.filter){setProjectFilter(target.dataset.filter,true);return;}
     if(target.dataset.blogFilter){setBlogFilter(target.dataset.blogFilter,true);return;}
+    if('blogTopic' in target.dataset){setBlogTopic(target.dataset.blogTopic);return;}
     if(target.dataset.view){event.preventDefault();const anchor=target.dataset.anchor;navigate(target.dataset.view,'',{keyboard:event.detail===0,origin:target,section:target.dataset.section});if(anchor)setTimeout(()=>root.querySelector('#'+CSS.escape(anchor))?.scrollIntoView({behavior:motion()?'smooth':'auto',block:'start'}),700);}
     if(target.dataset.project){event.preventDefault();navigate('projects',target.dataset.project,{keyboard:event.detail===0,origin:target});}
     if(target.dataset.projectStep){const i=projects().findIndex(p=>p.id===projectId),count=projects().length;navigate('projects',projects()[(i+Number(target.dataset.projectStep)+count)%count].id);}
@@ -1561,7 +1623,7 @@
     if(state){
       projectQuery=state.projectQuery||'';
       if(PROJECT_FILTERS.some(([k])=>k===state.projectFilter))projectFilter=state.projectFilter;
-      if(BLOG_KINDS.includes(state.blogFilter))blogFilter=state.blogFilter;
+      if(BLOG_KINDS.includes(state.blogFilter)){blogFilter=state.blogFilter;blogTopic='';}
     }
     if(before!==locale){shell();emit('locale',{locale});}else screen(false);
     $('.terminal-output').scrollTop=state?.top||0;

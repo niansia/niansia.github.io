@@ -79,11 +79,11 @@ format:
           <script src="/assets/js/submissions-data.js?v=yuki-93" defer></script>
           <script src="/assets/js/publications-data.js" defer></script>
           <script src="/assets/js/capstone-data.js?v=yuki-93" defer></script>
-          <script src="/assets/js/terminal-copy.js?v=insights-1" defer></script>
+          <script src="/assets/js/terminal-copy.js?v=recent-1" defer></script>
           <script src="/assets/js/terminal-commands.js?v=journey-1" defer></script>
           <script src="/assets/js/yuki-lines.js?v=yuki-93" defer></script>
           <script src="/assets/js/yuki-brain.js?v=yuki-93" defer></script>
-          <script src="/assets/js/yuki-pro.js?v=journey-1" defer></script>
+          <script src="/assets/js/yuki-pro.js?v=recent-1" defer></script>
           <script src="/assets/js/festivals.js?v=6" defer></script>
           <script src="/assets/js/yuki-journey.js?v=journey-1" defer></script>
           <script src="/assets/js/yuki-atelier.js?v=journey-1" defer></script>
@@ -92,7 +92,8 @@ format:
           <script src="/assets/js/guestbook.js?v=yuki-93" defer></script>
           <script src="/assets/js/atlas-data.js" defer></script>
           <script src="/assets/js/atlas.js" defer></script>
-          <script src="/assets/js/developer.js?v=1" defer></script>
+          <script src="/assets/js/developer.js?v=2" defer></script>
+          <script src="/assets/js/recent.js" defer></script>
           <script src="/assets/js/project-dives.js" defer></script>
           <script src="/assets/js/lab-terminal.js?v=journey-1" defer></script>
           <script src="/assets/js/seasons.js" defer></script>

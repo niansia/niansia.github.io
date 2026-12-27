@@ -55,7 +55,7 @@
       community: (names, total) => `Niansia runs two LINE communities: ${names}, about ${total} members together. Students preparing for the 2027 GSAT and AST are welcome.`,
       search: 'Press Ctrl+K (⌘K on a Mac) to search projects, pages and commands, or type help in the terminal below to see every command.',
       brief: 'In a hurry? The one-page brief has the projects and research on a single page.',
-      log: 'The research log records every release and milestone; the monthly update on the blog sums each month up.',
+      log: 'The research log records every release and milestone; the card on top of the blog sums up the last 30 days.',
       tech: 'The site is generated with Quarto; the main screen is a hand-written terminal in plain JavaScript, hosted on GitHub Pages with the domain on Cloudflare. Both of my models run inside your browser.',
       privacy: 'Our chat is handled inside this page and never sent to a server (the 1.5B model runs on your own graphics card too). The site only keeps anonymous counts of visits and readers online; no cookies, no personal data. Your settings and my state are stored only in your browser.',
       open: 'Open', source: 'Source', try: 'Try it', blog: 'Blog', projects: 'All projects', go: 'Go'
@@ -81,7 +81,7 @@
       community: (names, total) => `Niansia 是兩個 LINE 社群的管理員：${names}，合計約 ${total} 人，準備 116 學測、分科的同學歡迎加入。`,
       search: '按 Ctrl＋K（Mac 是 ⌘K）可以搜尋作品、頁面和指令；也可以在下面的終端輸入 help，看所有指令。',
       brief: '趕時間的話，看「一頁式簡介」，一頁就能讀完作品和研究重點。',
-      log: '「研究日誌」記錄每次上線和重要進度；每個月的近況也會寫在部落格的月報。',
+      log: '「研究日誌」記錄每次上線和重要進度；最近 30 天做了什麼，看部落格最上面的「近期」卡片就知道。',
       tech: '網站用 Quarto 產生，主畫面是自己寫的終端介面（純 JavaScript），放在 GitHub Pages，網域在 Cloudflare。我的兩個模型都在你的瀏覽器裡運作。',
       privacy: '我們的對話都在這個頁面裡處理，不會傳到任何伺服器（1.5B 也是跑在你自己的顯示卡上）。網站只記錄匿名的造訪次數和線上人數，沒有 cookie、不收個資；你的設定和我的狀態只存在你的瀏覽器裡。',
       open: '打開', source: '原始碼', try: '試玩', blog: '部落格', projects: '全部作品', go: '前往'
@@ -107,7 +107,7 @@
       community: (names, total) => `Niansia 是两个 LINE 社群的管理员：${names}，合计约 ${total} 人，准备 116 学测、分科的同学欢迎加入。`,
       search: '按 Ctrl＋K（Mac 是 ⌘K）可以搜索作品、页面和指令；也可以在下面的终端输入 help，看所有指令。',
       brief: '赶时间的话，看“一页式简介”，一页就能读完作品和研究重点。',
-      log: '“研究日志”记录每次上线和重要进度；每个月的近况也会写在博客的月报。',
+      log: '“研究日志”记录每次上线和重要进度；最近 30 天做了什么，看博客最上面的“近期”卡片就知道。',
       tech: '网站用 Quarto 生成，主画面是自己写的终端界面（纯 JavaScript），放在 GitHub Pages，域名在 Cloudflare。我的两个模型都在你的浏览器里运行。',
       privacy: '我们的对话都在这个页面里处理，不会传到任何服务器（1.5B 也是跑在你自己的显卡上）。网站只记录匿名的访问次数和在线人数，没有 cookie、不收个资；你的设置和我的状态只存在你的浏览器里。',
       open: '打开', source: '源代码', try: '试玩', blog: '博客', projects: '全部作品', go: '前往'

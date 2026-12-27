@@ -259,5 +259,5 @@
     refreshData(false);
     return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',check);};
   }
-  window.NiansiaDeveloper={mount,preview,load};
+  window.NiansiaDeveloper={mount,preview,load,latest:()=>cached};
 })();

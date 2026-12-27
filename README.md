@@ -57,6 +57,12 @@ The six subjects stay fixed. The classifier in `assets/js/atlas-data.js` weighs 
 
 For a local rebuild use `python tools/build_static.py --public-content`, `node --test tools/atlas.test.cjs`, then `quarto render`. This CI mode reuses the already sanitized log and statement. Use the regular local build when editing those sources.
 
+## The "Recently" card on the blog
+
+The card on top of `blog/` and the *Up next* panel need no upkeep. `assets/js/recent.js` counts the last 30 days when the page opens: posts and notes from the published feeds, and releases and upstream pull requests (merged and in review) from `assets/data/github-activity.json`. The Pages workflow refreshes that file on every push and four times a day. After a quiet stretch the window widens to 60, 90, 180 and 365 days. Topic chips use a post's first specific tag, so put the project name right after `open source`.
+
+A handwritten `type: now` post is optional. For 31 days it gets a link on the card and its second section fills *Up next*; afterwards both go back to the automatic version. Test with `node --test tools/recent.test.cjs` and `python tools/test_github_activity.py`.
+
 ## Navigation and style
 
 The terminal shares one router between the desktop explorer and the phone tabs. The sidebar button saves its collapsed state. On phones, **More** opens a native dialog with the remaining pages and actions. The paw button (on phones, **More → Companion**) shows or hides the draggable Yuki. Her portrait opens chat directly.

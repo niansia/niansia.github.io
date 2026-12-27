@@ -17,6 +17,7 @@ from urllib.request import Request, urlopen
 
 USER = "niansia"
 BASE = f"https://github.com/{USER}"
+OWN = (USER, "zerostel")  # merging into my own projects is not a contribution elsewhere
 OUT = Path(__file__).resolve().parents[1] / "assets/data/github-activity.json"
 TAIPEI = timezone(timedelta(hours=8))
 UTC = timezone.utc
@@ -75,10 +76,39 @@ class GitHub:
                 return
             page += 1
 
+    def search(self, query, **params):
+        found = []
+        while True:
+            reply = self.get("/search/issues", q=query, page=len(found) // 100 + 1, per_page=100, **params)
+            # A search that timed out on GitHub's side answers 200 with part of the rows.
+            if reply["incomplete_results"]:
+                raise ValueError("Incomplete pull request search")
+            found += reply["items"]
+            if len(reply["items"]) < 100 or len(found) >= min(reply["total_count"], 1000):
+                return found
+
 
 def owned_public(repo):
     return (repo["owner"]["login"].lower() == USER and repo["visibility"] == "public"
             and not repo["private"] and not repo["fork"])
+
+
+def pulls(api, start):
+    """Pull requests to other people's public repositories, for the blog's "Recently" card."""
+    base = f"is:pr is:public author:{USER} " + " ".join(f"-user:{name}" for name in OWN)
+
+    def rows(query, when):
+        out = []
+        for item in api.search(f"{base} {query}"):
+            repo = item["repository_url"].removeprefix("https://api.github.com/repos/")
+            if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo) or repo.partition("/")[0].lower() in OWN:
+                raise ValueError("Unexpected repository in pull request search")
+            out.append({"repo": repo, "number": item["number"], "title": title(item["title"]),
+                        "url": f"https://github.com/{repo}/pull/{item['number']}", "date": when(item)})
+        return sorted(out, key=lambda r: r["date"], reverse=True)
+
+    return {"merged": rows(f"is:merged merged:>={start.date().isoformat()}", lambda i: i["pull_request"]["merged_at"]),
+            "open": rows("is:open draft:false", lambda i: i["created_at"])}
 
 
 def snapshot(api, now):
@@ -143,7 +173,8 @@ def snapshot(api, now):
             "languages": [{"name": k, "bytes": v} for k, v in languages.most_common()],
             "repos": sorted(repos, key=lambda r: r["pushedAt"] or "", reverse=True),
             "commits": sorted(commits, key=lambda c: c["date"], reverse=True)[:20],
-            "releases": sorted(releases, key=lambda r: r["date"], reverse=True)}
+            "releases": sorted(releases, key=lambda r: r["date"], reverse=True),
+            "pulls": pulls(api, start)}
 
 
 def main():

@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
-from github_activity import GitHub, main, snapshot
+from github_activity import GitHub, main, pulls, snapshot
 
 
 def repo(name, **attrs):
@@ -45,6 +45,9 @@ class ActivityTest(unittest.TestCase):
             def get(self, path):
                 return {"Python": 180, "CSS": 20}
 
+            def search(self, query):
+                return []
+
         data = snapshot(API(), datetime(2026, 12, 17, 7, tzinfo=timezone.utc))
         self.assertEqual([r["name"] for r in data["repos"]], ["a", "b"])
         self.assertEqual(data["releases"], [])
@@ -55,6 +58,40 @@ class ActivityTest(unittest.TestCase):
         self.assertEqual(data["repos"][0]["daily"], {"2025-12-18": 1, "2026-12-17": 1})
         self.assertEqual(data["repos"][0]["latest"]["message"], "Fix tests")
         self.assertEqual(data["languages"][0], {"name": "Python", "bytes": 360})
+        self.assertEqual(data["pulls"], {"merged": [], "open": []})
+
+    def test_search_pages_and_partial_results(self):
+        api = GitHub()
+        api.get = Mock(side_effect=[
+            {"incomplete_results": False, "total_count": 101, "items": list(range(100))},
+            {"incomplete_results": False, "total_count": 101, "items": [100]}])
+        self.assertEqual(api.search("is:pr"), list(range(101)))
+        api.get.assert_called_with("/search/issues", q="is:pr", page=2, per_page=100)
+        api.get = Mock(return_value={"incomplete_results": True, "total_count": 9, "items": [1]})
+        with self.assertRaises(ValueError):
+            api.search("is:pr")
+
+    def test_pulls_are_public_and_upstream(self):
+        def item(repo, number, merged=None):
+            return {"repository_url": f"https://api.github.com/repos/{repo}", "number": number,
+                    "title": "Fix me@example.com", "body": "private", "created_at": "2026-12-01T00:00:00Z",
+                    "pull_request": {"merged_at": merged}}
+
+        api = Mock()
+        api.search.side_effect = [[item("a/b", 1, "2026-12-02T00:00:00Z"), item("c/d", 2, "2026-12-03T00:00:00Z")],
+                                  [item("a/b", 3)]]
+        data = pulls(api, datetime(2025, 12, 28, tzinfo=timezone.utc))
+        self.assertEqual([p["number"] for p in data["merged"]], [2, 1])
+        self.assertEqual(data["open"], [{"repo": "a/b", "number": 3, "title": "Fix …",
+                                         "url": "https://github.com/a/b/pull/3", "date": "2026-12-01T00:00:00Z"}])
+        for (query,), _ in api.search.call_args_list:
+            for part in ("is:public", "author:niansia", "-user:niansia", "-user:zerostel"):
+                self.assertIn(part, query)
+        self.assertIn("merged:>=2025-12-28", api.search.call_args_list[0][0][0])
+
+        api.search.side_effect = [[item("niansia/secret", 4, "2026-12-02T00:00:00Z")]]
+        with self.assertRaises(ValueError):
+            pulls(api, datetime(2025, 12, 28, tzinfo=timezone.utc))
 
     def test_no_snapshot_from_empty_response(self):
         with self.assertRaises(ValueError):

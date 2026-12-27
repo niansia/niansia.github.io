@@ -154,7 +154,7 @@ def fallback_projects(prefix: str) -> str:
 
 # Change the feed URLs when their actual contents change. A repeat visitor
 # should never load a new index against yesterday's registry from cache.
-REGISTRIES = ("portfolio-data", "notes-data", "blog-data", "publications-data", "atlas-data", "atlas", "project-dives", "seasons", "engineer-eggs", "lab-terminal", "terminal-commands")
+REGISTRIES = ("portfolio-data", "notes-data", "blog-data", "publications-data", "atlas-data", "atlas", "recent", "project-dives", "seasons", "engineer-eggs", "lab-terminal", "terminal-commands")
 REGISTRY_SCRIPT = re.compile(r'(<script src="(?:\.\./|\./|/)*assets/js/)([\w-]+)\.js(?:\?[^"]*)?"')
 
 
