@@ -127,7 +127,7 @@ window.NIANSIA_BLOG = {
     "title": "PLaMo3 ranked {} first both times. What did vLLM miss?",
     "description": "I removed three tokens before a weather tool call. The same empty object still came out on top, but now an x could start the arguments too.",
     "date": "2026-12-26",
-    "minutes": 4,
+    "minutes": 5,
     "tags": [
      "open source",
      "vLLM",
@@ -831,7 +831,7 @@ window.NIANSIA_BLOG = {
     "title": "兩次都是 {}，vLLM 漏了什麼？",
     "description": "我讓 PLaMo3 呼叫一個不用填城市的天氣工具。拿掉三個 token，可選的開頭從 4 個變成 107,520 個。連 x 都在裡面。",
     "date": "2026-12-26",
-    "minutes": 2,
+    "minutes": 3,
     "tags": [
      "開源貢獻",
      "vLLM",
@@ -1535,7 +1535,7 @@ window.NIANSIA_BLOG = {
     "title": "两次都是 {}，vLLM 漏了什么？",
     "description": "我让 PLaMo3 调用一个不用填城市的天气工具。拿掉三个 token，可选的开头从 4 个变成 107,520 个。连 x 都在里面。",
     "date": "2026-12-26",
-    "minutes": 2,
+    "minutes": 3,
     "tags": [
      "开源贡献",
      "vLLM",
