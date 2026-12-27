@@ -24,4 +24,4 @@ Every claim comes with something that can check it: a held-out test set, an abla
 
 ## Now
 
-Preparing submissions to CVPR, ICCV and COLM 2027 (VLM- and DiT-related). If these questions interest you, I would be glad to hear from you.
+Preparing submissions to ICCV and COLM 2027 (VLM- and DiT-related). If these questions interest you, I would be glad to hear from you.

@@ -76,7 +76,7 @@ format:
           <script src="/assets/js/cv-data.js?v=yuki-93" defer></script>
           <script src="/assets/js/site-stats.js?v=yuki-93" defer></script>
           <script src="/assets/js/hobbies-data.js?v=yuki-93" defer></script>
-          <script src="/assets/js/submissions-data.js?v=yuki-93" defer></script>
+          <script src="/assets/js/submissions-data.js?v=iccv-1" defer></script>
           <script src="/assets/js/publications-data.js" defer></script>
           <script src="/assets/js/capstone-data.js?v=yuki-93" defer></script>
           <script src="/assets/js/terminal-copy.js?v=recent-1" defer></script>
@@ -114,7 +114,7 @@ format:
           <script src="/assets/js/yuki-acts.js?v=wand-1" defer></script>
           <script src="/assets/js/yuki-pet.js?v=wand-2" defer></script>
           <script src="/assets/js/command-palette.js?v=today-1" defer></script>
-          <script src="/assets/js/yuki-tour.js?v=desk-1" defer></script>
+          <script src="/assets/js/yuki-tour.js?v=iccv-1" defer></script>
 
 execute:
   freeze: auto

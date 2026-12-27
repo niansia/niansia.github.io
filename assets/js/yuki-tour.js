@@ -40,7 +40,7 @@
         {view: 'research', target: '.statement-card', title: {en: 'The why, in writing', 'zh-TW': '寫下來的「為什麼」', 'zh-CN': '写下来的“为什么”'},
           body: {en: 'The research statement explains what Niansia studies, why it matters, and what comes next.', 'zh-TW': '研究方向說明解釋了 Niansia 研究什麼、為什麼重要，以及接下來想做什麼。', 'zh-CN': '研究方向说明解释了 Niansia 研究什么、为什么重要，以及接下来想做什么。'}},
         {view: 'papers', target: '.prep-grid', title: {en: 'Papers in preparation', 'zh-TW': '準備中的論文', 'zh-CN': '准备中的论文'},
-          body: {en: 'Manuscripts for CVPR, ICCV and COLM 2027. They stay anonymous here during double-blind review, with a live countdown to each deadline.', 'zh-TW': '準備投稿 CVPR、ICCV 與 COLM 2027 的稿件。雙盲審查期間在這裡保持匿名，旁邊有各會議截止的即時倒數。', 'zh-CN': '准备投稿 CVPR、ICCV 与 COLM 2027 的稿件。双盲评审期间在这里保持匿名，旁边有各会议截止的实时倒数。'}},
+          body: {en: 'Manuscripts for ICCV and COLM 2027. They stay anonymous here during double-blind review, with a live countdown to each deadline.', 'zh-TW': '準備投稿 ICCV 與 COLM 2027 的稿件。雙盲審查期間在這裡保持匿名，旁邊有各會議截止的即時倒數。', 'zh-CN': '准备投稿 ICCV 与 COLM 2027 的稿件。双盲评审期间在这里保持匿名，旁边有各会议截止的实时倒数。'}},
         {view: 'projects', id: 'lumigrid', target: '.lg-table', title: {en: 'Claims come with numbers', 'zh-TW': '每個主張都有數字', 'zh-CN': '每个主张都有数字'},
           body: {en: 'LumiGrid reports 24.57 dB PSNR on 20 held-out NTIRE 2025 pairs, next to every baseline and ablation, with a note on what the number does not mean.', 'zh-TW': 'LumiGrid 在 20 組保留的 NTIRE 2025 測試影像上達到 24.57 dB PSNR，旁邊列出所有基準與消融，也寫明這個數字不代表什麼。', 'zh-CN': 'LumiGrid 在 20 组保留的 NTIRE 2025 测试图像上达到 24.57 dB PSNR，旁边列出所有基准与消融，也写明这个数字不代表什么。'}},
         {view: 'contact', target: '.contact-address', title: {en: 'Say hello', 'zh-TW': '打個招呼', 'zh-CN': '打个招呼'},
