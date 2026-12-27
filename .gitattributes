@@ -2,3 +2,8 @@
 exams/116/*.html -text
 exams/116/*.pdf binary
 exams/116/*.webp binary
+exams/116/ab/*-practice.html -text
+exams/116/ab/*-reading.html -text
+exams/116/ab/*-credits.txt -text
+exams/116/ab/*.pdf binary
+exams/116/ab/*.webp binary

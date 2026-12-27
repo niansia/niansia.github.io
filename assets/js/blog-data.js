@@ -3,6 +3,23 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-27-taiwan-exam-double",
+    "type": "post",
+    "title": "How did a photo of Earth get paired with rocks on the ocean floor?",
+    "description": "I ran Taiwan Exam twice for each of the seven GSAT papers. The checker flagged 208 pairs of science questions for similar settings. After a fix, one pair remained. I kept both questions.",
+    "date": "2026-12-27",
+    "minutes": 4,
+    "tags": [
+     "Taiwan Exam",
+     "GSAT",
+     "Question writing",
+     "Adaptive practice",
+     "Testing"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-27-taiwan-exam-double/"
+   },
+   {
     "slug": "2026-12-27-astrbot-fts",
     "type": "post",
     "title": "Why did a search for apricot return pineapple?",
@@ -673,6 +690,23 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-27-taiwan-exam-double",
+    "type": "post",
+    "title": "地球被月球遮住了，怎麼會和海底的石頭撞題？",
+    "description": "Taiwan Exam 一次排了 116 學測七科的 A、B 卷。光是自然科，程式就列出 208 組相似情境。修好之後剩下一組，我把兩題都留了下來。",
+    "date": "2026-12-27",
+    "minutes": 2,
+    "tags": [
+     "Taiwan Exam",
+     "學測",
+     "命題",
+     "適性練習",
+     "軟體測試"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-27-taiwan-exam-double/"
+   },
+   {
     "slug": "2026-12-27-astrbot-fts",
     "type": "post",
     "title": "搜尋 apricot，怎麼找到的是 pineapple？",
@@ -1342,6 +1376,23 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-27-taiwan-exam-double",
+    "type": "post",
+    "title": "地球被月球遮住了，怎么会和海底的石头撞题？",
+    "description": "Taiwan Exam 一次排了 116 学测七科的 A、B 卷。光是自然科，程序就列出 208 组相似情境。修好之后剩下一组，我把两题都留了下来。",
+    "date": "2026-12-27",
+    "minutes": 2,
+    "tags": [
+     "Taiwan Exam",
+     "学测",
+     "命题",
+     "适性练习",
+     "软件测试"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-27-taiwan-exam-double/"
+   },
    {
     "slug": "2026-12-27-astrbot-fts",
     "type": "post",

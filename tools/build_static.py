@@ -565,15 +565,23 @@ EXAM_CSS = """
 .edition .ed-top h2{margin:0;padding:0;font-size:1.32rem;line-height:1.5;border:0}
 .ed-all{font-size:14px;font-weight:700}
 .edition>p{font-size:14px;color:var(--muted);line-height:1.75;margin:5px 0 16px}
-.ed-papers{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-.ed-papers a{background:var(--paper);border:1px solid var(--line);color:var(--ink);text-decoration:none;border-radius:12px;display:grid;justify-items:center;padding:12px 0 10px;font-size:16px;font-weight:700;line-height:1.5}
-.ed-papers small{font:500 12px/1.75 var(--mono);color:var(--muted)}
-.ed-papers a:hover,.ed-papers a:focus-visible{border-color:var(--accent);color:var(--accent);background:var(--bg)}
+.ed-papers{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.ed-pair{background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:12px;overflow:hidden;text-align:center;line-height:1.45;padding-top:10px}
+.ed-pair b{display:block;font-size:16px}
+.ed-pair small{font:500 12px/1.75 var(--mono);color:var(--muted)}
+.ed-pair>div{margin-top:7px;display:flex;border-top:1px solid var(--line)}
+.ed-pair a{display:grid;flex:1;place-items:center;min-height:42px;text-decoration:none;font:700 14px/1.4 var(--ui);color:var(--accent)}
+.ed-pair a+a{border-left:1px solid var(--line)}
+.ed-pair a:hover,.ed-pair a:focus-visible{background:var(--accent);color:var(--paper)}
+.ed-pair a:focus-visible{outline-offset:-4px}
+@media(max-width:780px){.ed-papers{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:515px){.ed-papers{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ed-pair{padding-top:5px}.ed-pair b{display:inline;margin-right:7px}.ed-pair>div{margin-top:5px}.ed-pair:last-child{grid-column:1/-1}}
+
 .ed-meta{justify-content:flex-start;margin-top:14px;color:var(--muted);font-size:12.5px}
 .ed-meta span{margin-right:auto}
 .ex.station .act .al small{display:block;margin-left:0}
 .ex.station{border-top:3px solid var(--accent)}
-@media(max-width:620px){.edition{padding:16px}.ed-papers{grid-template-columns:repeat(4,1fr);gap:6px}.ed-papers a{padding:9px 0;font-size:15px}.ed-meta span{flex-basis:100%}.ed-all{padding:3px 0}.ed-top{gap:0 8px}}
+@media(max-width:620px){.edition{padding:16px}.ed-meta span{flex-basis:100%}.ed-all{padding:3px 0}.ed-top{gap:0 8px}}
 @media(max-width:420px){.ex.station .act{gap:4px}.ex.station .act a{padding:10px 8px}.ex.station .exh{flex-wrap:wrap}}
 
 .upload{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:22px 0 14px;padding:16px 18px;border-radius:16px;background:var(--code);}
@@ -750,28 +758,86 @@ def station_papers():
     return papers
 
 
+def double_papers():
+    """Site-owned A/B booklets. Each manifest entry is bound to its study page and source notes."""
+    import hashlib
+    src = json.loads((ROOT / "exam_src/gsat116-ab.json").read_text(encoding="utf-8"))
+    pairs = (("CA3", "CB3"), ("WA3", "WB3"), ("EN3A", "EN3B"), ("MA3A", "MA3B"),
+             ("MB3A", "MB3B"), ("SA6", "SB6"), ("NA6", "NB6"))
+    expected = [(k, form, pid) for k, codes in zip(EXAM_SUBJECTS, pairs, strict=True)
+                for form, pid in zip("AB", codes, strict=True)]
+    if [(p["subject"], p["form"], p["paper"]) for p in src["papers"]] != expected:
+        raise ValueError("gsat116-ab.json must list A and B for each subject in order")
+    if src["date"] != "2026-12-27" or src["te_version"] != "2026.12.27.2":
+        raise ValueError("Unexpected GSAT A/B edition")
+    folder = ROOT / "exams/116/ab"
+
+    def verify(name, meta):
+        path = folder / name
+        if path.stat().st_size != meta["bytes"] or hashlib.sha256(path.read_bytes()).hexdigest() != meta["sha256"]:
+            raise ValueError(f"Changed 116 A/B asset: {name}")
+        return "/exams/116/ab/" + name
+
+    papers = []
+    for p in src["papers"]:
+        k, pid = p["subject"], p["paper"]
+        files = []
+        for role, meta in zip(("questions", "solutions"), p["files"], strict=True):
+            if role != meta["role"] or not 1 <= meta["pages"] <= 80:
+                raise ValueError(f"Invalid A/B file: {pid}/{role}")
+            files.append(dict(meta, path=verify(f"{pid}-{role}.pdf", meta)))
+        if not (folder / f"{pid}.webp").is_file() or p["minutes"] not in (90, 100, 110):
+            raise ValueError(f"Invalid A/B paper: {pid}")
+        credits = verify(f"{pid}-credits.txt", p["credits"]) if k in ("english", "science", "social") else ""
+        papers.append(dict(id=pid, subject=k, form=p["form"], date=src["date"], ai="Codex",
+                           te_version=src["te_version"], credit="Niansia", theme=p["theme"],
+                           preview=f"/exams/116/ab/{pid}.webp", files=files,
+                           practice=verify(f"{pid}-practice.html", p["study"]),
+                           minutes=p["minutes"], study_bytes=p["study"]["bytes"],
+                           study_hash=p["study"]["sha256"], reading=verify(f"{pid}-reading.html", p["reading"]),
+                           credits=credits))
+    return papers
+
+
 def study_room(papers, loc):
     tr = lambda t: t if loc == "zh-TW" else T2S.convert(t)
-    links = "".join(
-        f'<a href="{e(x["practice"])}" aria-label="{e(tr(EXAM_SUBJECTS[x["subject"]] + "，開始自習"))}">'
-        f'{e(tr(EXAM_SUBJECTS[x["subject"]]))}<small>{x["minutes"]} {tr("分")}</small></a>' for x in papers)
+    links = []
+    for subject in EXAM_SUBJECTS:
+        name = tr(EXAM_SUBJECTS[subject])
+        forms = [x for x in papers if x["subject"] == subject]
+        actions = "".join(f'<a href="{e(x["practice"])}" aria-label="{e(name)} {x["form"]} {tr("卷，開始自習")}">'
+                          f'{x["form"]} {tr("卷")}</a>' for x in forms)
+        links.append(f'<div class="ed-pair"><b>{e(name)}</b><small>{forms[0]["minutes"]} {tr("分")}</small>'
+                     f'<div>{actions}</div></div>')
+    blog = "zh-tw" if loc == "zh-TW" else "zh-cn"
     return (f'<section class="edition" id="gsat116" aria-labelledby="room-title">'
-            f'<div class="ed-top"><h2 id="room-title">{tr("116 學年度・七科自習室")}</h2>'
-            f'<a class="ed-all" href="/exams/116/">{tr("題本、詳解與離線下載")} →</a></div>'
-            f'<p>{tr("選一科開始練習，交卷後可看詳解、重練錯題。進度只存在這個瀏覽器。")}</p>'
-            f'<nav class="ed-papers" aria-label="{tr("直接開始自習")}">{links}</nav>'
-            f'<div class="ed-meta"><span>{tr("站長試作 · 繁體中文模擬卷")}</span>'
-            f'<a href="/exams/116/credits.html">{tr("圖片出處與授權")}</a>'
-            f'<a href="/blog/{"zh-tw" if loc == "zh-TW" else "zh-cn"}/2026-12-26-taiwan-exam-seven-papers/">{tr("命題手記")}</a></div></section>')
+            f'<div class="ed-top"><h2 id="room-title">{tr("116 學測・七科雙卷")}</h2>'
+            f'<a class="ed-all" href="/exams/116/ab/">{tr("14 份題本、詳解與離線下載")} →</a></div>'
+            f'<p>{tr("選一卷直接開始自習，交卷後核對答案。隔一段時間再做另一卷，看看哪些題型還需要多練。")}</p>'
+            f'<nav class="ed-papers" aria-label="{tr("直接開始自習")}">{"".join(links)}</nav>'
+            f'<div class="ed-meta"><span>{tr("繁體中文模擬卷 · 進度儲存在本機瀏覽器")}</span>'
+            f'<a href="/taiwan-exam/gsat-studio.html">{tr("適性練習")}</a>'
+            f'<a href="/exams/116/ab/#sources">{tr("選材與圖片署名")}</a>'
+            f'<a href="/blog/{blog}/2026-12-27-taiwan-exam-double/">{tr("命題手記")}</a>'
+            f'<a href="/exams/116/">{tr("前一套七科試卷")}</a></div></section>')
+
 
 
 def station_card(x, loc, position, size, mail):
     tr = lambda t: t if loc == "zh-TW" else T2S.convert(t)
     U = EXAM_UI[loc]
     k = x["subject"]
-    title = tr(EXAM_SUBJECTS[k]) + " · " + x["id"]
+    title = tr(EXAM_SUBJECTS[k]) + (f' {x["form"]} {tr("卷")}' if x.get("form") else "") + " · " + x["id"]
+    notes = f'<a href="/exams/116/credits.html">{tr("圖片署名")}</a>'
+    if x.get("reading"):
+        notes = f'<a href="{e(x["reading"])}">{tr("選材來源")}</a>'
+        if x["credits"]:
+            notes += f'<a href="{e(x["credits"])}" download>{tr("照片署名")}</a>'
     words = " ".join((EXAM_SUBJECTS[k], T2S.convert(EXAM_SUBJECTS[k]), k, EXAM_ALIASES[k], T2S.convert(EXAM_ALIASES[k]),
                       x["ai"], x["id"], x["date"], x["credit"], x["te_version"], "116 學測 学测 七科 自習 自习"))
+    if x.get("form"):
+        words += " " + " ".join((title, x["theme"], T2S.convert(x["theme"]), "雙卷 双卷",
+                                  EXAM_SUBJECTS[k] + x["form"] + "卷", T2S.convert(EXAM_SUBJECTS[k]) + x["form"] + "卷"))
     rows, checks = [], []
     for key, meta in zip(("q", "s"), x["files"], strict=True):
         label = U[key]
@@ -780,6 +846,8 @@ def station_card(x, loc, position, size, mail):
                     f'<a class="pv" aria-label="{U["preview"]}{e(title)} {label}" href="{link}" target="_blank" rel="noopener">{U["preview"]}</a>'
                     f'<a class="dlb" aria-label="{U["download"]}{e(title)} {label}" href="{link}" download>{U["download"]}</a></div>')
         checks.append(f'<code>{e(label)}  {meta["sha256"]}</code>')
+    if x.get("study_hash"):
+        checks.append(f'<code>{tr("自習")}  {x["study_hash"]}</code>')
     return (f'<article class="ex station" id="{x["id"]}" data-ai="Codex" data-o="{position}" data-q="{e(words)}">'
             f'<img class="thumb" src="{x["preview"]}" alt="" loading="lazy" width="76" height="108"><div class="exb">'
             f'<div class="exh"><b>{e(title)}</b><span class="ai other">Codex</span></div>'
@@ -787,14 +855,15 @@ def station_card(x, loc, position, size, mail):
             f'<div class="act"><span class="al">{tr("自習")}<small>HTML · {size(x["study_bytes"])}</small></span>'
             f'<a class="pv" href="{x["practice"]}" aria-label="{tr("開始自習")} {e(title)}">{tr("作答")}</a>'
             f'<a class="dlb" href="{x["practice"]}" aria-label="{tr("下載自習檔")} {e(title)}" download>{U["download"]}</a></div>'
-            f'<div class="exf"><a href="/exams/116/credits.html">{tr("圖片署名")}</a><a href="{e(mail)}">{U["report"]}</a>'
+            f'<div class="exf">{notes}<a href="{e(mail)}">{U["report"]}</a>'
             f'<details><summary>SHA-256</summary>{"".join(checks)}</details></div></div></article>')
 
 
 def build_exams(data: dict) -> list[str]:
     from urllib.parse import quote
-    station = station_papers()
-    exams = sorted(data["exams"] + station, key=lambda item: item["date"])
+    pairs = double_papers()
+    # Display A before B in each subject when the default newest-first sort reverses this list.
+    exams = sorted(data["exams"] + station_papers() + pairs[::-1], key=lambda item: item["date"])
     urls = []
     segs = {"zh-tw": "zh-TW", "zh-cn": "zh-CN"}
     size = lambda b: f"{b / 1048576:.1f} MB" if b >= 1048576 else f"{max(1, round(b / 1024))} KB"
@@ -804,7 +873,7 @@ def build_exams(data: dict) -> list[str]:
         up = (f'<a class="btn primary" href="{e(data["form"])}" target="_blank" rel="noopener noreferrer">{e(U["upload_btn"])} ↗</a>' if data["form"]
               else f'<span class="btn" aria-disabled="true">{e(U["upload_soon"])}</span>')
         head = (f'<main><p class="kicker">~/niansia/exams</p><h1>{e(U["title"])}</h1><p class="lede">{e(U["lede"])}</p>'
-                + study_room(station, loc)
+                + study_room(pairs, loc)
                 + f'<div class="upload"><div><b>{e(U["upload"])}</b><small>{e(U["upload_sub"])}</small></div>{up}</div>'
                 + (f'<section class="community" aria-label="{e(U["community"])}"><b>{e(U["community"])}</b><small>{e(U["community_sub"].replace("{total}", total) if (total := community_total()) else U["community_sub"].replace("，合計 {total}+ 位成員", "").replace("，合计 {total}+ 位成员", ""))}</small>'
                    f'<div class="cm-list">{cm}</div></section>' if (cm := community_cards(loc)) else '')
@@ -878,7 +947,7 @@ def build_exams(data: dict) -> list[str]:
         '<meta name="robots" content="noindex,follow"><script>var l=(navigator.language||"").toLowerCase();'
         'location.replace("/exams/"+(/^zh-(cn|sg)/.test(l)?"zh-cn":"zh-tw")+"/");</script></head>'
         '<body><a href="/exams/zh-tw/">繁體中文</a> · <a href="/exams/zh-cn/">简体中文</a></body></html>', encoding="utf-8")
-    return urls
+    return urls + ["/exams/116/ab/"]
 
 
 # ------------------------------------------------------------------------------------------------ shared data for brief / papers

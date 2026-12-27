@@ -1,0 +1,464 @@
+{
+  "date": "2026-12-27",
+  "te_version": "2026.12.27.2",
+  "papers": [
+    {
+      "subject": "chinese",
+      "paper": "CA3",
+      "form": "A",
+      "minutes": 90,
+      "points": 100,
+      "units": 39,
+      "theme": "蛙鳴紀錄與古今聲音描寫",
+      "files": [
+        {
+          "role": "questions",
+          "pages": 13,
+          "bytes": 17417188,
+          "sha256": "271fee8f8868e4761f14b0de84d028e47ca735e7b0bbf8a0912dc763126c99a4"
+        },
+        {
+          "role": "solutions",
+          "pages": 8,
+          "bytes": 514970,
+          "sha256": "626ea041857d929b5481a1600573197ae3d7cf97e5fe84553eb113f5a8f04642"
+        }
+      ],
+      "study": {
+        "bytes": 8438465,
+        "sha256": "46acc77ca7a8fbd431e1cd9e2e211e42b91682611c3ce3622029e761a0e13bae"
+      },
+      "reading": {
+        "bytes": 8021,
+        "sha256": "10512be491fa6a348899ab0f717d14f74b8345cc37aaae7cd968023185436687"
+      }
+    },
+    {
+      "subject": "chinese",
+      "paper": "CB3",
+      "form": "B",
+      "minutes": 90,
+      "points": 100,
+      "units": 39,
+      "theme": "歌仔冊與淡水河鳥類調查",
+      "files": [
+        {
+          "role": "questions",
+          "pages": 13,
+          "bytes": 17417176,
+          "sha256": "2a2436ce242791630d6fd2d568bdf7291c402d01b64178841831a975d95d2819"
+        },
+        {
+          "role": "solutions",
+          "pages": 8,
+          "bytes": 494527,
+          "sha256": "c7ff23ea075d2afad10266c5a29d803ce81e1819a62fe8c23160bdd492c8a3ca"
+        }
+      ],
+      "study": {
+        "bytes": 8069029,
+        "sha256": "8b872ef8b8d10ef69ee9fb626afa7fbb53c45b3a9703c869165a8cfb4f6d52db"
+      },
+      "reading": {
+        "bytes": 7264,
+        "sha256": "e22a97d5a2ef1e35e158321e826c09df2fbbe0e98512895449bef6c985d236fa"
+      }
+    },
+    {
+      "subject": "writing",
+      "paper": "WA3",
+      "form": "A",
+      "minutes": 90,
+      "points": 50,
+      "units": 3,
+      "theme": "老建築的去留與共用衣櫃",
+      "files": [
+        {
+          "role": "questions",
+          "pages": 3,
+          "bytes": 17319765,
+          "sha256": "1e62559448941183d64756c67e714676bd23424fb42e29f7cc3fef40990a5730"
+        },
+        {
+          "role": "solutions",
+          "pages": 2,
+          "bytes": 323820,
+          "sha256": "c13e8742dbf70392d7998950e3af9df932848e92c3fca260f2af7a646120f283"
+        }
+      ],
+      "study": {
+        "bytes": 1920525,
+        "sha256": "b53f342cc2ecf1f16246621798c9f9aa42f051471c98bfa7e68bb4d0d9217cbb"
+      },
+      "reading": {
+        "bytes": 3269,
+        "sha256": "0537e09a1352a11eb3daf715eeb76fcf93d14bbdb9c57904469e8bb161f2178b"
+      }
+    },
+    {
+      "subject": "writing",
+      "paper": "WB3",
+      "form": "B",
+      "minutes": 90,
+      "points": 50,
+      "units": 3,
+      "theme": "物資分享與潮汐書寫",
+      "files": [
+        {
+          "role": "questions",
+          "pages": 3,
+          "bytes": 17319720,
+          "sha256": "1033c11f6cbb0f70543eea429a57b1642b35e2d393b5ecaa52ca9b074b3156fb"
+        },
+        {
+          "role": "solutions",
+          "pages": 2,
+          "bytes": 315854,
+          "sha256": "b592f16840a289f489ced202772aebf21b54209cc9502a4ece3c895210a948a7"
+        }
+      ],
+      "study": {
+        "bytes": 1894861,
+        "sha256": "13282748fbeced2859268e66bcc4c1e7ecc7a40936faee57ed99cd01cdce1329"
+      },
+      "reading": {
+        "bytes": 3167,
+        "sha256": "a6fd5138c635d713096d282b75c64422aea8560ad1291c23a7f5644db45f3f40"
+      }
+    },
+    {
+      "subject": "english",
+      "paper": "EN3A",
+      "form": "A",
+      "minutes": 100,
+      "points": 100,
+      "units": 53,
+      "theme": "船舶升降機與渡輪班表",
+      "files": [
+        {
+          "role": "questions",
+          "pages": 10,
+          "bytes": 21178902,
+          "sha256": "1d95b191fd40b440086cf34b681a1b3917ad0575d597bdbcc327d2c94cb8cd22"
+        },
+        {
+          "role": "solutions",
+          "pages": 10,
+          "bytes": 481375,
+          "sha256": "7b14546fdcf67dd12bcd2aa79b1c565cdd5a67ad018f912c167815ddf8a4d1c6"
+        }
+      ],
+      "study": {
+        "bytes": 7278532,
+        "sha256": "3c129ea0507d40f17e364564fae4e882d9d0e552970257676c52f7b97a6bbcf8"
+      },
+      "credits": {
+        "bytes": 299,
+        "sha256": "a053be523248add1645d148fd32c8fa733d42a21d203327df8c9d20d2b3c5a65"
+      },
+      "reading": {
+        "bytes": 4121,
+        "sha256": "836d9665081b03a21087281a767993891a88f8beae9e1409765f84d0cd86c478"
+      }
+    },
+    {
+      "subject": "english",
+      "paper": "EN3B",
+      "form": "B",
+      "minutes": 100,
+      "points": 100,
+      "units": 53,
+      "theme": "校門動線與劇場場次",
+      "files": [
+        {
+          "role": "questions",
+          "pages": 10,
+          "bytes": 20377888,
+          "sha256": "5f1adfff49e37ef55dbf6a0b679b11ef9fb888716a50586e9184d03ffb454301"
+        },
+        {
+          "role": "solutions",
+          "pages": 10,
+          "bytes": 480083,
+          "sha256": "d1f27f2fc21e7d21c9640bac89a99a9d341f09c03d8e08ffffd1738fd1fca052"
+        }
+      ],
+      "study": {
+        "bytes": 7140935,
+        "sha256": "c5527c51cd6a8ced6296765c2cb78677255f411ef5e85a314f5a7f276f14d604"
+      },
+      "credits": {
+        "bytes": 274,
+        "sha256": "346fc0dfb6d24a602567bf55f5da7f59ca211cab91f4f503b4a3f2d89d8bcd5f"
+      },
+      "reading": {
+        "bytes": 6566,
+        "sha256": "f27d9d159eedb6335dbc6552b81b6bb2e643f97e89d3ad89993c0b7725e552c6"
+      }
+    },
+    {
+      "subject": "math-a",
+      "paper": "MA3A",
+      "form": "A",
+      "minutes": 100,
+      "points": 100,
+      "units": 20,
+      "theme": "棒球賽果與繞月任務",
+      "files": [
+        {
+          "role": "questions",
+          "pages": 7,
+          "bytes": 17472127,
+          "sha256": "0fa037cb455eb3c1278e4a3b811b2fb1aca039d4e48e6f86da56441d1467c06e"
+        },
+        {
+          "role": "solutions",
+          "pages": 5,
+          "bytes": 331003,
+          "sha256": "c6b0e16f98935c052703a606979dae13d51619d2c39ba950e1992113a9ffa437"
+        }
+      ],
+      "study": {
+        "bytes": 3180848,
+        "sha256": "0a025447e00d1bf3fc803d3d956e492f9167f4ed5082a1e243f300b881e2bb40"
+      },
+      "reading": {
+        "bytes": 2310,
+        "sha256": "972b83d8447477399fd8b75954f4c2f07fa1b713183353b47854ce5c36a8c85d"
+      }
+    },
+    {
+      "subject": "math-a",
+      "paper": "MA3B",
+      "form": "B",
+      "minutes": 100,
+      "points": 100,
+      "units": 20,
+      "theme": "舊書交換與數學推論",
+      "files": [
+        {
+          "role": "questions",
+          "pages": 7,
+          "bytes": 17466496,
+          "sha256": "ac59d6b4d1b40f4c78261b0be9f4debdbc107e395242a29c19113c23a248e2c2"
+        },
+        {
+          "role": "solutions",
+          "pages": 6,
+          "bytes": 337853,
+          "sha256": "7c579981d53891ad77d52d347aecfc29e2405539553cce031b67ebf71eeb41fd"
+        }
+      ],
+      "study": {
+        "bytes": 3268987,
+        "sha256": "aae3e584904d1ba68fa7329e1b43699bcfb676d2acb8aa99cddae26893bb6fff"
+      },
+      "reading": {
+        "bytes": 2333,
+        "sha256": "ec5b823223c07a34b20dbcd5b56dad89fa45cff71f171b8c347d8cd0e666cf42"
+      }
+    },
+    {
+      "subject": "math-b",
+      "paper": "MB3A",
+      "form": "A",
+      "minutes": 100,
+      "points": 100,
+      "units": 20,
+      "theme": "文化幣與觀影選擇",
+      "files": [
+        {
+          "role": "questions",
+          "pages": 7,
+          "bytes": 17472357,
+          "sha256": "d38a4f7fb54d599361c9db16c65b14127e28de8c545b285ffee677dbabc9ddb4"
+        },
+        {
+          "role": "solutions",
+          "pages": 5,
+          "bytes": 328318,
+          "sha256": "52a9b15f842a6dbcf61ec97391ea2fd186929802f7fc72b2a790e4752cefc749"
+        }
+      ],
+      "study": {
+        "bytes": 3259601,
+        "sha256": "9fea7b029e7ecf7b890c48c41ad11d7be3d2387c22ee55ccafdb78c2ea4c8310"
+      },
+      "reading": {
+        "bytes": 2612,
+        "sha256": "ef877d99a9c0a16a0f98224a5cae062fcd920edf06289fab247a599568d0b5cb"
+      }
+    },
+    {
+      "subject": "math-b",
+      "paper": "MB3B",
+      "form": "B",
+      "minutes": 100,
+      "points": 100,
+      "units": 20,
+      "theme": "月全食與生活決策",
+      "files": [
+        {
+          "role": "questions",
+          "pages": 7,
+          "bytes": 17481216,
+          "sha256": "4b9cd02ded2fa8470cfa76263dd74543ce8b58a36d6dfbcf6641b118280999b6"
+        },
+        {
+          "role": "solutions",
+          "pages": 5,
+          "bytes": 339532,
+          "sha256": "2a765b7f13c4fb5223607332dc89f95dc7ae64cf52bc0531b2c7c7d4418d2e10"
+        }
+      ],
+      "study": {
+        "bytes": 3385435,
+        "sha256": "f96bd0c0fa52c6ee80164411e743459c4ee189c76421c517e6e5c3ab3a8c96b5"
+      },
+      "reading": {
+        "bytes": 2448,
+        "sha256": "da7b27e1cdce1470cdc6da176c327facd7f84f78bbf940a7eb2a72713c090cf2"
+      }
+    },
+    {
+      "subject": "social",
+      "paper": "SA6",
+      "form": "A",
+      "minutes": 110,
+      "points": 144,
+      "units": 68,
+      "theme": "石滬、鹽田與勞動市場",
+      "files": [
+        {
+          "role": "questions",
+          "pages": 19,
+          "bytes": 23119979,
+          "sha256": "84615a93184b6604a8f47a1014cd5f658d70afa020fa6a730efc0978ac14e234"
+        },
+        {
+          "role": "solutions",
+          "pages": 13,
+          "bytes": 541227,
+          "sha256": "13be85feaf18f8919273464b1f50392b02cbec6d94f74d4d26c5ff2eba5ca02b"
+        }
+      ],
+      "study": {
+        "bytes": 12373585,
+        "sha256": "e29a97a50a0045c67f2157998a892d2e0e12109130f5bca28ac515428c1cace3"
+      },
+      "credits": {
+        "bytes": 869,
+        "sha256": "d4eeb994f488fa0dc61792359761178e37215fb2e74157378174a6b5a91d2631"
+      },
+      "reading": {
+        "bytes": 12554,
+        "sha256": "8e3f3cff229db794a307376ef81bd419397be206ad5fb79aac9e7b84e522c03e"
+      }
+    },
+    {
+      "subject": "social",
+      "paper": "SB6",
+      "form": "B",
+      "minutes": 110,
+      "points": 144,
+      "units": 68,
+      "theme": "柏林圍牆、通勤與外送報酬",
+      "files": [
+        {
+          "role": "questions",
+          "pages": 19,
+          "bytes": 22139589,
+          "sha256": "65f8efc389431203703ad83a3582f1f6e96976f6bba332bc113fee78b773ba28"
+        },
+        {
+          "role": "solutions",
+          "pages": 14,
+          "bytes": 532598,
+          "sha256": "4e8b8eb341d15e8bb30ab3be2fa73e935576bf7171e97bd7f6866327ee75d095"
+        }
+      ],
+      "study": {
+        "bytes": 12781877,
+        "sha256": "9e60725d7ca542208557e68f8a632c181c8c9d7c65169e316ed13892bf0ab969"
+      },
+      "credits": {
+        "bytes": 720,
+        "sha256": "5782e587eb836fc0babdf7ec9d5c8a62ed4d3a1ffacbdf5448004a6810f5f183"
+      },
+      "reading": {
+        "bytes": 10220,
+        "sha256": "0e0c66f089b3fdffef5d7afcb30ce8f4652efc2104d0f530ca1d164149eae471"
+      }
+    },
+    {
+      "subject": "science",
+      "paper": "NA6",
+      "form": "A",
+      "minutes": 110,
+      "points": 128,
+      "units": 67,
+      "theme": "風電、月面觀測與潮位",
+      "files": [
+        {
+          "role": "questions",
+          "pages": 19,
+          "bytes": 18954900,
+          "sha256": "a22a123984ba18df59b9b9dad38a7d5f79d4d24cbb90f4dd886c04dfd534c360"
+        },
+        {
+          "role": "solutions",
+          "pages": 11,
+          "bytes": 471196,
+          "sha256": "72155cd2247f8dfa5661ed5b3973f8a30a368afd1644baec61ec104c4571b9e0"
+        }
+      ],
+      "study": {
+        "bytes": 10641073,
+        "sha256": "84f5de5b820667db647f284037ce0067357a59a6502534d726359e32630aef03"
+      },
+      "credits": {
+        "bytes": 203,
+        "sha256": "a118a9db2d613b245453a0a78da22ba8f5751359bde399c45df115f153396c41"
+      },
+      "reading": {
+        "bytes": 5236,
+        "sha256": "ddf241b7ec676554090a57258680a1ddb37ae6df7bb717c788cdf936748049de"
+      }
+    },
+    {
+      "subject": "science",
+      "paper": "NB6",
+      "form": "B",
+      "minutes": 110,
+      "points": 128,
+      "units": 67,
+      "theme": "鋪面排水、塑膠分選與星跡",
+      "files": [
+        {
+          "role": "questions",
+          "pages": 20,
+          "bytes": 21951388,
+          "sha256": "e2ddb31191d6f7275437a74bf8875b1a2269624b2284687fb373b648a4d8e7d4"
+        },
+        {
+          "role": "solutions",
+          "pages": 11,
+          "bytes": 467618,
+          "sha256": "758bb27b756a4b7884463a3a29c3d2aa993d76b4e979b73726009b1b0adb2ae5"
+        }
+      ],
+      "study": {
+        "bytes": 10641754,
+        "sha256": "3904df15a1f31d8386831b2b7e19c9b6ddd31a345022ead343cbcd6bec5f249c"
+      },
+      "credits": {
+        "bytes": 200,
+        "sha256": "4058e9b45a25b7963c1559827f7e6b5a02d2bdd4bcbeceb30f78255384d15de9"
+      },
+      "reading": {
+        "bytes": 5815,
+        "sha256": "a826fdca1afecc72b3cca9a7ee79dd4fa14d539e3a7770fd7d5b2a3df3326928"
+      }
+    }
+  ]
+}
