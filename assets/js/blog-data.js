@@ -3,6 +3,23 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-27-astrbot-fts",
+    "type": "post",
+    "title": "Why did a search for apricot return pineapple?",
+    "description": "I edited the only chunk in an AstrBot knowledge base. The save succeeded and vector search found the new text. After a restart, keyword search could only find it by its old name.",
+    "date": "2026-12-27",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "code review",
+     "SQLite",
+     "FTS5"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-27-astrbot-fts/"
+   },
+   {
     "slug": "2026-12-27-kornia-hls",
     "type": "post",
     "title": "A saturation of 1.25 is wrong. Is 0.75?",
@@ -656,6 +673,23 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-27-astrbot-fts",
+    "type": "post",
+    "title": "搜尋 apricot，怎麼找到的是 pineapple？",
+    "description": "AstrBot 的知識庫裡只有一個文字區塊。我把它改成 pineapple，儲存成功，向量搜尋也找得到。重開之後，關鍵字搜尋卻只認得舊的 apricot。",
+    "date": "2026-12-27",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Code Review",
+     "SQLite",
+     "FTS5"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-27-astrbot-fts/"
+   },
+   {
     "slug": "2026-12-27-kornia-hls",
     "type": "post",
     "title": "飽和度 1.25 一看就錯，0.75 呢？",
@@ -1308,6 +1342,23 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-27-astrbot-fts",
+    "type": "post",
+    "title": "搜索 apricot，怎么找到的是 pineapple？",
+    "description": "AstrBot 的知识库里只有一个文本区块。我把它改成 pineapple，保存成功，矢量搜索也找得到。重开之后，关键字搜索却只认得旧的 apricot。",
+    "date": "2026-12-27",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Code Review",
+     "SQLite",
+     "FTS5"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-27-astrbot-fts/"
+   },
    {
     "slug": "2026-12-27-kornia-hls",
     "type": "post",
