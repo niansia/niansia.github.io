@@ -35,7 +35,7 @@ tags: [Taiwan Exam, 學測, 命題, 適性練習, 軟體測試]
 
 ## 把照片印成兩倍大呢？
 
-想先試一道，可以把這段話貼到裝有 [Taiwan Exam 新版 Skill](https://github.com/niansia/taiwan-exam/releases/tag/hosted-2026.12.27.2) 的對話裡。
+想先試一道，可以把這段話貼到裝有 [Taiwan Exam 新版 Skill](https://github.com/niansia/taiwan-exam/releases/tag/hosted-2026.12.27.3) 的對話裡。
 
 > 幫我出一道學測自然單選題。相機原本的水平視野是 6 度。甲把整張照片等比例放大兩倍，乙只留正中央一半的寬度，再把照片放大到和甲一樣寬。兩張都看得到完整的月亮。假設角度和原圖上的水平長度成正比，讓我判斷兩人怎麼從照片算出月亮的視直徑。數字要好算，先等我作答，再拆解每個選項。
 

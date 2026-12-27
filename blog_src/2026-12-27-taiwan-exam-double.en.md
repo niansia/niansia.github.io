@@ -35,7 +35,7 @@ I kept both. A asks what the light and shadow tell you about the direction of th
 
 ## What if I print it twice as large?
 
-To try a variation, paste this into a chat with the [updated Taiwan Exam skill](https://github.com/niansia/taiwan-exam/releases/tag/hosted-2026.12.27.2) installed.
+To try a variation, paste this into a chat with the [updated Taiwan Exam skill](https://github.com/niansia/taiwan-exam/releases/tag/hosted-2026.12.27.3) installed.
 
 > Write one GSAT science question with a single correct choice. A camera has a horizontal field of view of 6 degrees. One student doubles the size of the whole photograph. Another crops it to the middle half of its width, then enlarges the result to the same width as the first print. Both prints show the entire Moon. Assume angles are proportional to horizontal distances on the original image. Ask how each student should estimate the Moon’s angular diameter. Keep the arithmetic easy. Wait for my answer before explaining each choice.
 
