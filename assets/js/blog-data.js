@@ -59,7 +59,7 @@ window.NIANSIA_BLOG = {
     "title": "I patched pytest. Still 1 failed, 1 passed",
     "description": "I converted a NumPy 1.0 to a Python 1.0 and a passing test failed. The number getting rounded was on the other side of the comparison.",
     "date": "2026-12-26",
-    "minutes": 3,
+    "minutes": 4,
     "tags": [
      "open source",
      "pytest",
@@ -76,7 +76,7 @@ window.NIANSIA_BLOG = {
     "title": "PLaMo3 ranked {} first both times. What did vLLM miss?",
     "description": "I removed three tokens before a weather tool call. The same empty object still came out on top, but now an x could start the arguments too.",
     "date": "2026-12-26",
-    "minutes": 3,
+    "minutes": 4,
     "tags": [
      "open source",
      "vLLM",
@@ -712,7 +712,7 @@ window.NIANSIA_BLOG = {
     "title": "改完 pytest，還是 1 failed, 1 passed",
     "description": "我把 NumPy 的 1.0 轉成 Python 的 1.0，測試就失敗了。被捨入的是等號另一邊的 1.0004。",
     "date": "2026-12-26",
-    "minutes": 1,
+    "minutes": 2,
     "tags": [
      "開源貢獻",
      "pytest",
@@ -1365,7 +1365,7 @@ window.NIANSIA_BLOG = {
     "title": "改完 pytest，还是 1 failed, 1 passed",
     "description": "我把 NumPy 的 1.0 转成 Python 的 1.0，测试就失败了。被舍入的是等号另一边的 1.0004。",
     "date": "2026-12-26",
-    "minutes": 1,
+    "minutes": 2,
     "tags": [
      "开源贡献",
      "pytest",

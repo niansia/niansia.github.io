@@ -75,7 +75,7 @@ True
 
 我和 OpenAI Codex 一起重現了這兩種誤判。在 [PR #15769](https://github.com/pytest-dev/pytest/pull/15769) 裡，我用 `.item()` 把 `float16`、`float32` 和 `complex64` 轉成 Python 的數值再算。兩邊都得處理，因為把 `np.float16(1)` 寫進 `approx()` 裡，也會遇到同樣的問題。算相對容許誤差和印出失敗訊息裡的差值時，也得用同樣的精度。
 
-這次拿來對照的 `main` 剛好是 `b252dc21d`，也就是昨晚[那支 fixture 快取的 PR](/blog/zh-tw/2026-12-25-pytest-cache-review/) 合併後的版本。[新增的三個測試](https://github.com/pytest-dev/pytest/pull/15769/files)在這一版上全都失敗。套用修正後，用 NumPy 2.5.5 在 Windows 和 WSL 裡的 Ubuntu 各跑一次，`testing/python/approx.py` 的 208 項測試都通過了。
+這次拿來對照的 `main` 剛好是 `b252dc21d`，也就是昨晚[那支 fixture 快取的 PR](/blog/zh-tw/2026-12-25-pytest-cache-review/) 合併後的版本。[新增的三個測試](https://github.com/pytest-dev/pytest/pull/15769/commits/1ee159680db1c77672eddf5d3f1cad9f361ff847)在這一版上全都失敗。套用修正後，用 NumPy 2.5.5 在 Windows 和 WSL 裡的 Ubuntu 各跑一次，`testing/python/approx.py` 的 208 項測試都通過了。
 
 開頭的 `test_outside` 要怎麼放進 pytest 自己的測試裡？拿回 Issue 裡的陣列，把原本的 `==` 換成 `!=`。
 
@@ -84,3 +84,24 @@ assert actual != approx(1.0004)
 ```
 
 這樣哪天 pytest 又讓原本那行 `==` 通過，這一行就會失敗。
+
+## 12 月 27 日補記
+
+[shihchengwei-lab 在 PR 裡留了一個例子](https://github.com/pytest-dev/pytest/pull/15769#issuecomment-8112839713)。這回 `==` 該失敗，也確實失敗了。往下讀兩行，pytest 卻說兩個數差了零。
+
+```python
+actual = np.array(1.0, dtype=np.float16)
+expected = np.array(1 + 2**-12)
+assert actual == approx(expected)
+```
+
+```text
+Max absolute difference: 0.0
+Max relative difference: 0.0
+```
+
+跟前面的 `np.array([1.0], np.float16)` 比，這裡少了一對中括號。陣列裡還是只有一個數，取出它的索引卻從 `(0,)` 變成了 `()`。印失敗訊息時，pytest 會照著索引逐層取值。碰到空的 `()`，迴圈一次也沒跑，整個零維陣列就這樣原封不動地拿去做減法了。
+
+我[改用 NumPy 自己的索引](https://github.com/pytest-dev/pytest/pull/15769/commits/53a544262a8a557f15571e346502474a603765c5)。`actual[()]` 取出來的是 `float16`，前面寫的 `.item()` 終於用得上了。[把等號兩邊對調再跑一次](https://github.com/pytest-dev/pytest/pull/15769#issuecomment-8119922345)，兩次印出的絕對差和相對差都是 `0.000244140625`。
+
+這次光把 `==` 換成 `!=`，改之前就會過。所以新加的測試還得核對那兩行。用 NumPy 2.5.5 在 Windows 上重跑，這回是 209 項全過。

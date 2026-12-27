@@ -75,7 +75,7 @@ Converting the `1.0` on the left to a Python `float` saved the extra digits on t
 
 I worked with OpenAI Codex to reproduce both cases. In [PR #15769](https://github.com/pytest-dev/pytest/pull/15769) I used `.item()` to get a Python number from a `float16`, `float32` or `complex64` before doing the arithmetic. I had to do this on both sides. Putting the `np.float16(1)` inside `approx()` triggers the same bug. The relative tolerance and the differences printed in a failure report need the same precision too.
 
-The tip of `main` when I started was `b252dc21d`, the very commit that landed [my fixture cache fix](/blog/en/2026-12-25-pytest-cache-review/) the night before. [All three new tests](https://github.com/pytest-dev/pytest/pull/15769/files) failed on that revision. With the patch and NumPy 2.5.5, all 208 tests in `testing/python/approx.py` passed on both Windows and Ubuntu under WSL.
+The tip of `main` when I started was `b252dc21d`, the very commit that landed [my fixture cache fix](/blog/en/2026-12-25-pytest-cache-review/) the night before. [All three new tests](https://github.com/pytest-dev/pytest/pull/15769/commits/1ee159680db1c77672eddf5d3f1cad9f361ff847) failed on that revision. With the patch and NumPy 2.5.5, all 208 tests in `testing/python/approx.py` passed on both Windows and Ubuntu under WSL.
 
 So how do I put `test_outside` into pytest's own test suite? I went back to the array from the issue and swapped `==` for `!=`.
 
@@ -84,3 +84,24 @@ assert actual != approx(1.0004)
 ```
 
 If pytest ever lets the original `==` pass again, this line will fail.
+
+## December 27 update
+
+[shihchengwei-lab posted a case on the PR](https://github.com/pytest-dev/pytest/pull/15769#issuecomment-8112839713) where the `==` failed just as it should. Two lines further down, pytest told me the numbers differed by zero.
+
+```python
+actual = np.array(1.0, dtype=np.float16)
+expected = np.array(1 + 2**-12)
+assert actual == approx(expected)
+```
+
+```text
+Max absolute difference: 0.0
+Max relative difference: 0.0
+```
+
+Compare that first line with `np.array([1.0], np.float16)` above. Take away the square brackets and there's still one number in the array, but its index goes from `(0,)` to `()`. To print the failure, pytest walked the index one dimension at a time. With an empty tuple the loop ran zero times, so the subtraction got the whole 0-D array.
+
+I [let NumPy do the indexing](https://github.com/pytest-dev/pytest/pull/15769/commits/53a544262a8a557f15571e346502474a603765c5). Now `actual[()]` gives me a `float16` that the earlier `.item()` call can handle. [I tried the comparison both ways](https://github.com/pytest-dev/pytest/pull/15769#issuecomment-8119922345) and got `0.000244140625` for both differences each time.
+
+Swapping `==` for `!=` would have passed even before this fix. So the new test checks those two lines too. I reran the file on Windows with NumPy 2.5.5. This time all 209 tests passed.
