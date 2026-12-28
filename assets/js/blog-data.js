@@ -3,6 +3,23 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-29-vllm-block-fp8",
+    "type": "post",
+    "title": "Why did vLLM want just one scale per row?",
+    "description": "My input had 256 values per row and one scale for every 128 values. Two scales seemed about right. What puzzled me was that the number of outputs had a say in it.",
+    "date": "2026-12-29",
+    "minutes": 3,
+    "tags": [
+     "open source",
+     "vLLM",
+     "FP8",
+     "CUTLASS",
+     "Triton"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-29-vllm-block-fp8/"
+   },
+   {
     "slug": "2026-12-28-astrbot-weixin-quote",
     "type": "post",
     "title": "I quoted myself in WeChat. AstrBot quoted itself.",
@@ -723,6 +740,23 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-29-vllm-block-fp8",
+    "type": "post",
+    "title": "vLLM 拿到兩個縮放值，怎麼只肯收一個？",
+    "description": "輸入有 256 個數，每 128 個共用一個縮放值。算出兩個剛剛好。奇怪的是，決定 vLLM 肯不肯收下它們的，竟然是輸出有幾個。",
+    "date": "2026-12-29",
+    "minutes": 2,
+    "tags": [
+     "開源貢獻",
+     "vLLM",
+     "FP8",
+     "CUTLASS",
+     "Triton"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-29-vllm-block-fp8/"
+   },
+   {
     "slug": "2026-12-28-astrbot-weixin-quote",
     "type": "post",
     "title": "我在微信引用了自己，AstrBot 也引用了自己",
@@ -1442,6 +1476,23 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-29-vllm-block-fp8",
+    "type": "post",
+    "title": "vLLM 拿到两个缩放值，怎么只肯收一个？",
+    "description": "输入有 256 个数，每 128 个共用一个缩放值。算出两个刚刚好。奇怪的是，决定 vLLM 肯不肯收下它们的，竟然是输出有几个。",
+    "date": "2026-12-29",
+    "minutes": 2,
+    "tags": [
+     "开源贡献",
+     "vLLM",
+     "FP8",
+     "CUTLASS",
+     "Triton"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-29-vllm-block-fp8/"
+   },
    {
     "slug": "2026-12-28-astrbot-weixin-quote",
     "type": "post",

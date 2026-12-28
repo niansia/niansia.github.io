@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vLLM 拿到兩個縮放值，怎麼只肯收一個？ · Niansia</title>
+<meta name="description" content="輸入有 256 個數，每 128 個共用一個縮放值。算出兩個剛剛好。奇怪的是，決定 vLLM 肯不肯收下它們的，竟然是輸出有幾個。">
+<link rel="canonical" href="https://niansia.com/blog/zh-tw/2026-12-29-vllm-block-fp8/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-29-vllm-block-fp8/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-29-vllm-block-fp8/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-29-vllm-block-fp8/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-29-vllm-block-fp8/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="vLLM 拿到兩個縮放值，怎麼只肯收一個？ · Niansia"><meta property="og:description" content="輸入有 256 個數，每 128 個共用一個縮放值。算出兩個剛剛好。奇怪的是，決定 vLLM 肯不肯收下它們的，竟然是輸出有幾個。">
+<meta property="og:url" content="https://niansia.com/blog/zh-tw/2026-12-29-vllm-block-fp8/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-29-vllm-block-fp8-zh-tw.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-29-vllm-block-fp8-zh-tw.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-tw/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "vLLM 拿到兩個縮放值，怎麼只肯收一個？", "description": "輸入有 256 個數，每 128 個共用一個縮放值。算出兩個剛剛好。奇怪的是，決定 vLLM 肯不肯收下它們的，竟然是輸出有幾個。", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "inLanguage": "zh-Hant", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-tw/2026-12-29-vllm-block-fp8/", "keywords": "開源貢獻, vLLM, FP8, CUTLASS, Triton"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-tw/" title="回到 Niansia 的個人網站" aria-label="回到 Niansia 的個人網站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-tw/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-29-vllm-block-fp8/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-29-vllm-block-fp8/" aria-current="page" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-29-vllm-block-fp8/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">隨筆</p><h1>vLLM 拿到兩個縮放值，怎麼只肯收一個？</h1><p class="lede">輸入有 256 個數，每 128 個共用一個縮放值。算出兩個剛剛好。奇怪的是，決定 vLLM 肯不肯收下它們的，竟然是輸出有幾個。</p><div class="meta"><time datetime="2026-12-29">2026-12-29</time><span>2 分鐘閱讀</span><span class="tag">開源貢獻</span><span class="tag">vLLM</span><span class="tag">FP8</span><span class="tag">CUTLASS</span><span class="tag">Triton</span></div><article><pre><code class="language-python">assert scale_a.shape[1] == 1
+</code></pre>
+<p>我在 <a href="https://github.com/vllm-project/vllm/issues/78522" rel="noopener noreferrer">vLLM Issue #78522</a> 貼的錯誤訊息裡，最讓我困惑的是這半行。程式要我每列只給一個縮放值，可是我算了幾次，都覺得應該給兩個。</p>
+<p>這次用的是分塊 FP8。為了把數字存進 8 位元，每一組會依照自己的數值範圍挑一個縮放值。假設一列輸入裡，前半段最大的數是 1，後半段最大的是 3，分開縮放，兩邊都能用足 FP8 的範圍。</p>
+<p>一列有 256 個數，每 128 個一組。重現程式一共送了四列，縮放值排成 <code>(4, 2)</code>，正好。</p>
+<p>那個 1 是從哪裡來的？</p>
+<h2>只改輸出有幾個</h2>
+<p>我把輸入寬度固定在 256，只改線性層的輸出數量 <code>N</code>，分別試了 130 和 144。權重每 128 列分一塊，兩種尺寸到第二塊都填不滿。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">輸出數量</th>
+<th style="text-align: right;">最後一塊有幾列</th>
+<th>CUTLASS 的選擇器放行嗎？</th>
+<th>能被 16 整除嗎？</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">130</td>
+<td style="text-align: right;">2</td>
+<td>放行</td>
+<td>否</td>
+</tr>
+<tr>
+<td style="text-align: right;">144</td>
+<td style="text-align: right;">16</td>
+<td>放行</td>
+<td>是</td>
+</tr>
+</tbody>
+</table>
+<p>在這次測的非 SM12x 路徑上，選擇器兩次都說可以用 CUTLASS。真正要做矩陣乘法時，<a href="https://github.com/vllm-project/vllm/blob/7e8f855cd08588859790d3ba0ae602149aad6999/vllm/_custom_ops.py#L823-L829" rel="noopener noreferrer">另一處程式碼</a>還會看輸入和輸出兩個維度能不能被 16 整除。</p>
+<p>130 在這裡轉進了通用的 <code>triton_scaled_mm</code>。開頭那行<a href="https://github.com/vllm-project/vllm/blob/7e8f855cd08588859790d3ba0ae602149aad6999/vllm/model_executor/layers/quantization/compressed_tensors/triton_scaled_mm.py#L216-L221" rel="noopener noreferrer">檢查</a>就寫在裡面。它只收一欄縮放值。vLLM 另外有支援分塊縮放的 Triton 實作，這次卻沒走到那裡。</p>
+<p>我在 <a href="https://github.com/vllm-project/vllm/pull/78523" rel="noopener noreferrer">PR #78523</a> 裡，讓選擇器在挑後端時就先做同樣的整除檢查。遇到 130，選擇器就能繼續問下一個候選。測試裡特地留著 <strong>144</strong>，因為要是順手要求所有裝置都得湊滿 128 列，這一組也會被擋掉。</p>
+<h2>把 3 和 4 對調</h2>
+<p>第一版測試只問 CUTLASS 接不接受這個尺寸。<a href="https://github.com/vllm-project/vllm/pull/78523#discussion_r5075753441" rel="noopener noreferrer">Codex 在審查時追問</a>，換了後端，模型到底算出了什麼？</p>
+<p>我和 Codex <a href="https://github.com/vllm-project/vllm/pull/78523/commits/bbea9c742e9c268b9fdfa3c6bdcf6e13df0652e1" rel="noopener noreferrer">補了一個單層的 OPT 模型</a>。它的權重是為了這個測試排的。給它 token <code>3</code>，應該接 <code>4</code>。給它 <code>4</code>，應該接 <code>3</code>。</p>
+<p>兩個 token 在輸入向量裡各有兩個非零值，剛好相隔 128 格。一個是先 1 後 3，另一個是先 3 後 1。第一層投影的權重矩陣裡，第 1 列和第 130 列各讀其中一個位置。下一層再把它們交叉送回去。這樣一來，最後那塊只剩兩列的權重，漏算第 130 列就看得出來。</p>
+<p>我在 CPU 上用 Triton 直譯器做了幾次對照。每次都先餵 <code>3</code>，再餵 <code>4</code>。</p>
+<table>
+<thead>
+<tr>
+<th>改了什麼</th>
+<th>兩次各自接出的 token</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>保留原本的權重和縮放值</td>
+<td><code>[4, 3]</code></td>
+</tr>
+<tr>
+<td>把第一列權重清成零</td>
+<td><code>[4, 4]</code></td>
+</tr>
+<tr>
+<td>把最後一列權重清成零</td>
+<td><code>[3, 3]</code></td>
+</tr>
+<tr>
+<td>交換兩組輸入的縮放值</td>
+<td><code>[3, 4]</code></td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://github.com/vllm-project/vllm/pull/78523#discussion_r5076045773" rel="noopener noreferrer">回覆審查時</a>，我也寫明了這次能測到哪裡。本機模擬 CUTLASS 和分塊 Triton 這兩個候選都可用，舊版會停在開頭的斷言，改過的版本通過了兩個提示的機率檢查。這個測試還沒在支援 CUTLASS 分塊 FP8 的 GPU 上跑過。</p>
+<p>我最喜歡表格最後一列。兩個縮放值都在，矩陣乘法也算完了。要是測試只看程式有沒有跑完，就會漏掉模型把兩個數字原封不動地念了回來。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提問，在這裡回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提問 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-tw/2026-12-28-astrbot-weixin-quote/"><span class="type post">隨筆</span><b>我在微信引用了自己，AstrBot 也引用了自己</b><small>我先後引用自己傳的 AAA 和 CCC，送出同一句 /help。第一則對了，第二則的原文和發話人都換了。兩次引用裡，微信給的訊息 ID 都對得上。</small></a><a class="card" href="/blog/zh-tw/2026-12-27-astrbot-reminder/"><span class="type post">隨筆</span><b>只改了五分鐘，提醒怎麼晚了八個鐘頭？</b><small>我在 AstrBot 設了兩個早上九點的提醒，第二個多寫了 +08:00。剛建好時，排程器說兩個會同時響。把分鐘從 00 改成 05，兩個提醒就差了八小時。</small></a><a class="card" href="/blog/zh-tw/2026-12-27-taiwan-exam-double/"><span class="type post">隨筆</span><b>地球被月球遮住了，怎麼會和海底的石頭撞題？</b><small>Taiwan Exam 一次排了 116 學測七科的 A、B 卷。光是自然科，程式就列出 208 組相似情境。修好之後剩下一組，我把兩題都留了下來。</small></a><div class="btns"><a class="btn" href="/blog/zh-tw/">全部文章</a><a class="btn primary" href="/zh-tw/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 製作"><a class="an-face" href="/zh-tw/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 製作</b><small>陽明交大資工碩士生，研究 AI 安全、電腦視覺與視覺語言模型。</small></div><a class="btn primary an-go" href="/zh-tw/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有問題或想法？寫信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-tw/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在線 · <b data-stat="total">–</b> 次造訪</span></footer>
+</body>
+</html>

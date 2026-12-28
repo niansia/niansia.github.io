@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why did vLLM want just one scale per row? · Niansia</title>
+<meta name="description" content="My input had 256 values per row and one scale for every 128 values. Two scales seemed about right. What puzzled me was that the number of outputs had a say in it.">
+<link rel="canonical" href="https://niansia.com/blog/en/2026-12-29-vllm-block-fp8/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-29-vllm-block-fp8/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-29-vllm-block-fp8/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-29-vllm-block-fp8/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-29-vllm-block-fp8/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="Why did vLLM want just one scale per row? · Niansia"><meta property="og:description" content="My input had 256 values per row and one scale for every 128 values. Two scales seemed about right. What puzzled me was that the number of outputs had a say in it.">
+<meta property="og:url" content="https://niansia.com/blog/en/2026-12-29-vllm-block-fp8/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-29-vllm-block-fp8-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-29-vllm-block-fp8-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Why did vLLM want just one scale per row?", "description": "My input had 256 values per row and one scale for every 128 values. Two scales seemed about right. What puzzled me was that the number of outputs had a say in it.", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2026-12-29-vllm-block-fp8/", "keywords": "open source, vLLM, FP8, CUTLASS, Triton"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-29-vllm-block-fp8/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-29-vllm-block-fp8/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-29-vllm-block-fp8/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>Why did vLLM want just one scale per row?</h1><p class="lede">My input had 256 values per row and one scale for every 128 values. Two scales seemed about right. What puzzled me was that the number of outputs had a say in it.</p><div class="meta"><time datetime="2026-12-29">2026-12-29</time><span>3 min read</span><span class="tag">open source</span><span class="tag">vLLM</span><span class="tag">FP8</span><span class="tag">CUTLASS</span><span class="tag">Triton</span></div><article><pre><code class="language-python">assert scale_a.shape[1] == 1
+</code></pre>
+<p>This is the first half of the assertion I hit in <a href="https://github.com/vllm-project/vllm/issues/78522" rel="noopener noreferrer">vLLM issue #78522</a>. I kept counting how many scales I owed it and coming up with two.</p>
+<p>With block FP8, each group of values gets its own scale. Say the largest magnitude in the first half of a row is 1 and the largest in the second half is 3. Scaling them separately lets both halves use the full range of an eight-bit number.</p>
+<p>I had 256 values per row, in groups of 128. Four rows gave me a perfectly reasonable <code>(4, 2)</code> array of scales.</p>
+<p>Where did that 1 come from?</p>
+<h2>Change only the number of outputs</h2>
+<p>I kept the input width at 256 and tried two values for <code>N</code>, the number of outputs of the linear layer. The weights come in blocks of 128 rows. Neither shape fills the second block.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Outputs</th>
+<th style="text-align: right;">Rows in the last block</th>
+<th>CUTLASS eligible?</th>
+<th>Divisible by 16?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">130</td>
+<td style="text-align: right;">2</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td style="text-align: right;">144</td>
+<td style="text-align: right;">16</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>Outside the stricter SM12x path, the selector accepted both shapes. But just before the matrix multiply, <a href="https://github.com/vllm-project/vllm/blob/7e8f855cd08588859790d3ba0ae602149aad6999/vllm/_custom_ops.py#L823-L829" rel="noopener noreferrer">the wrapper checks again</a>. Both dimensions have to be multiples of 16.</p>
+<p>At 130, the wrapper handed the inputs to the generic <code>triton_scaled_mm</code>. That's where <a href="https://github.com/vllm-project/vllm/blob/7e8f855cd08588859790d3ba0ae602149aad6999/vllm/model_executor/layers/quantization/compressed_tensors/triton_scaled_mm.py#L216-L221" rel="noopener noreferrer">the assertion</a> lives. That function takes a single column of scales. vLLM has a separate Triton implementation for block scales, but we never got there.</p>
+<p>In <a href="https://github.com/vllm-project/vllm/pull/78523" rel="noopener noreferrer">PR #78523</a> I added the same divisibility check to the selector. At 130 it can now move on to the next candidate. I kept <strong>144</strong> in the test because a tempting fix, requiring full blocks of 128 on every device, would rule that one out too.</p>
+<h2>Getting 3 and 4 to trade places</h2>
+<p>My first tests asked whether CUTLASS would accept the shape. <a href="https://github.com/vllm-project/vllm/pull/78523#discussion_r5075753441" rel="noopener noreferrer">Codex pointed out in review</a> that they said nothing about what the model would produce with the replacement kernel.</p>
+<p>With Codex's help I <a href="https://github.com/vllm-project/vllm/pull/78523/commits/bbea9c742e9c268b9fdfa3c6bdcf6e13df0652e1" rel="noopener noreferrer">added a tiny, one-layer OPT model</a>. Its weights are set up for one trick. Give it token <code>3</code> and it should predict <code>4</code>. Give it <code>4</code> and it should predict <code>3</code>.</p>
+<p>Each token has just two nonzero entries in its embedding, 128 positions apart. One has 1 followed by 3, the other 3 followed by 1. Rows 1 and 130 of the first projection's weight matrix pick up those two positions. The next projection swaps them on the way back. Now the answer depends on the very last row of that two-row block.</p>
+<p>I tried a few variations with the Triton interpreter on CPU. Each time I fed in <code>3</code> and <code>4</code> as two separate prompts, in that order.</p>
+<table>
+<thead>
+<tr>
+<th>What I changed</th>
+<th>Next tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nothing</td>
+<td><code>[4, 3]</code></td>
+</tr>
+<tr>
+<td>Zeroed the first weight row</td>
+<td><code>[4, 4]</code></td>
+</tr>
+<tr>
+<td>Zeroed the last weight row</td>
+<td><code>[3, 3]</code></td>
+</tr>
+<tr>
+<td>Swapped the two activation scales</td>
+<td><code>[3, 4]</code></td>
+</tr>
+</tbody>
+</table>
+<p>As I mentioned in <a href="https://github.com/vllm-project/vllm/pull/78523#discussion_r5076045773" rel="noopener noreferrer">my reply</a>, I simulated the availability of CUTLASS and block Triton locally. The old selector hit the assertion at the top of this post. With the fix, both prompts passed the next-token log probability checks. I haven't run this on a GPU with CUTLASS block FP8 support yet.</p>
+<p>The last row of the table is my favorite. Both scales are there. The matrix multiply finishes. If I'd only checked that the model ran, I'd have missed it echoing both numbers right back at me.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2026-12-28-astrbot-weixin-quote/"><span class="type post">Post</span><b>I quoted myself in WeChat. AstrBot quoted itself.</b><small>I sent /help twice, first quoting AAA and then CCC. The first quote was fine. The second had the wrong text and the wrong sender, even though WeChat supplied the right message ID both times.</small></a><a class="card" href="/blog/en/2026-12-27-astrbot-reminder/"><span class="type post">Post</span><b>I changed the minutes. Where did the extra eight hours come from?</b><small>I set two AstrBot reminders for 9 am. One timestamp had an explicit +08:00. The scheduler agreed they were due at the same time until I changed 00 to 05 in the minutes field.</small></a><a class="card" href="/blog/en/2026-12-27-taiwan-exam-double/"><span class="type post">Post</span><b>How did a photo of Earth get paired with rocks on the ocean floor?</b><small>I ran Taiwan Exam twice for each of the seven GSAT papers. The checker flagged 208 pairs of science questions for similar settings. After a fix, one pair remained. I kept both questions.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>
