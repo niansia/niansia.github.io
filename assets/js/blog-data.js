@@ -3,6 +3,22 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-28-astrbot-weixin-quote",
+    "type": "post",
+    "title": "I quoted myself in WeChat. AstrBot quoted itself.",
+    "description": "I sent /help twice, first quoting AAA and then CCC. The first quote was fine. The second had the wrong text and the wrong sender, even though WeChat supplied the right message ID both times.",
+    "date": "2026-12-28",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "WeChat",
+     "Python"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-28-astrbot-weixin-quote/"
+   },
+   {
     "slug": "2026-12-27-astrbot-reminder",
     "type": "post",
     "title": "I changed the minutes. Where did the extra eight hours come from?",
@@ -707,6 +723,22 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-28-astrbot-weixin-quote",
+    "type": "post",
+    "title": "我在微信引用了自己，AstrBot 也引用了自己",
+    "description": "我先後引用自己傳的 AAA 和 CCC，送出同一句 /help。第一則對了，第二則的原文和發話人都換了。兩次引用裡，微信給的訊息 ID 都對得上。",
+    "date": "2026-12-28",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "微信",
+     "Python"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-28-astrbot-weixin-quote/"
+   },
+   {
     "slug": "2026-12-27-astrbot-reminder",
     "type": "post",
     "title": "只改了五分鐘，提醒怎麼晚了八個鐘頭？",
@@ -1410,6 +1442,22 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-28-astrbot-weixin-quote",
+    "type": "post",
+    "title": "我在微信引用了自己，AstrBot 也引用了自己",
+    "description": "我先后引用自己传的 AAA 和 CCC，送出同一句 /help。第一则对了，第二则的原文和发话人都换了。两次引用里，微信给的消息 ID 都对得上。",
+    "date": "2026-12-28",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "微信",
+     "Python"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-28-astrbot-weixin-quote/"
+   },
    {
     "slug": "2026-12-27-astrbot-reminder",
     "type": "post",
