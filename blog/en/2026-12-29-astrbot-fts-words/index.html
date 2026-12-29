@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why did SQLite split my words again? · Niansia</title>
+<meta name="description" content="I put two different words in an AstrBot knowledge base. Full-text search returned both documents for either word. The in-memory fallback could tell them apart.">
+<link rel="canonical" href="https://niansia.com/blog/en/2026-12-29-astrbot-fts-words/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-29-astrbot-fts-words/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-29-astrbot-fts-words/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-29-astrbot-fts-words/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-29-astrbot-fts-words/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="Why did SQLite split my words again? · Niansia"><meta property="og:description" content="I put two different words in an AstrBot knowledge base. Full-text search returned both documents for either word. The in-memory fallback could tell them apart.">
+<meta property="og:url" content="https://niansia.com/blog/en/2026-12-29-astrbot-fts-words/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-29-astrbot-fts-words-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-29-astrbot-fts-words-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Why did SQLite split my words again?", "description": "I put two different words in an AstrBot knowledge base. Full-text search returned both documents for either word. The in-memory fallback could tell them apart.", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2026-12-29-astrbot-fts-words/", "keywords": "open source, AstrBot, Code Review, SQLite, FTS5"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-29-astrbot-fts-words/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-29-astrbot-fts-words/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-29-astrbot-fts-words/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>Why did SQLite split my words again?</h1><p class="lede">I put two different words in an AstrBot knowledge base. Full-text search returned both documents for either word. The in-memory fallback could tell them apart.</p><div class="meta"><time datetime="2026-12-29">2026-12-29</time><span>2 min read</span><span class="tag">open source</span><span class="tag">AstrBot</span><span class="tag">Code Review</span><span class="tag">SQLite</span><span class="tag">FTS5</span></div><article><p><a href="/blog/en/2026-12-27-astrbot-fts/">The last time I searched for apricot and got pineapple</a>, I'd at least edited the chunk. This time I didn't even do that.</p>
+<p>I put a single Hindi word, <code>दान</code>, in a fresh knowledge base. A search for <code>दिन</code> found it.</p>
+<p>Here they are on separate lines. Look at the mark next to the first letter.</p>
+<pre><code class="language-text">दान
+दिन
+</code></pre>
+<p>I was reading <a href="https://github.com/AstrBotDevs/AstrBot/pull/12253" rel="noopener noreferrer">AstrBot PR #12253</a>. The author gave a Russian example. The old tokenizer split <code>кот</code> into three letters, so a search for it could turn up <code>Ток</code>. The patch keeps words like these together. I tried that pair at <code>28618d3</code> and got no hits, just as I'd hoped.</p>
+<p>For the Hindi pair, I indexed each word in a fresh database. I checked what <a href="https://github.com/AstrBotDevs/AstrBot/blob/28618d3329aa0186a7623ea83073761ad4543882/astrbot/core/knowledge_base/retrieval/tokenizer.py#L37-L56" rel="noopener noreferrer"><code>tokenize_text()</code></a> returned, then asked SQLite's <code>fts5vocab</code> what actually made it into the index.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Python tokens</th>
+<th>Terms in FTS5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>दान</code></td>
+<td><code>दान</code></td>
+<td><code>द</code>, <code>न</code></td>
+</tr>
+<tr>
+<td><code>दिन</code></td>
+<td><code>दिन</code></td>
+<td><code>द</code>, <code>न</code></td>
+</tr>
+</tbody>
+</table>
+<h2>The query already had quotes around it</h2>
+<p>AstrBot joins the tokens with spaces and sends the string to <a href="https://github.com/AstrBotDevs/AstrBot/blob/28618d3329aa0186a7623ea83073761ad4543882/astrbot/core/db/vec_db/faiss_impl/document_storage.py#L152-L172" rel="noopener noreferrer">a full-text table</a>. The table specifies <code>unicode61</code>, so SQLite gets another turn at splitting the text. The vowel signs that distinguish the two words are both missing from the last column.</p>
+<p>I went back to <a href="https://github.com/AstrBotDevs/AstrBot/blob/28618d3329aa0186a7623ea83073761ad4543882/astrbot/core/knowledge_base/retrieval/tokenizer.py#L59-L65" rel="noopener noreferrer">the query builder</a>. It already puts each word in double quotes. FTS5 treats the quoted text as <a href="https://www.sqlite.org/fts5.html#fts5_phrases" rel="noopener noreferrer">a phrase</a>, so the resulting terms have to appear next to each other, in order. These two words even have that in common.</p>
+<p>After <a href="https://github.com/AstrBotDevs/AstrBot/pull/12253#pullrequestreview-6538508714" rel="noopener noreferrer">posting my review</a>, I put both words in the same database, one per document. This time I asked for the position of each term. Both documents had <code>द</code> at position 0 and <code>न</code> at position 1.</p>
+<table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Documents found by FTS5</th>
+<th>In-memory BM25 fallback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>दान</code></td>
+<td><code>दान</code>, <code>दिन</code></td>
+<td><code>दान</code></td>
+</tr>
+<tr>
+<td><code>दिन</code></td>
+<td><code>दान</code>, <code>दिन</code></td>
+<td><code>दिन</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Back to the Persian example in the PR</h2>
+<p>One of the <a href="https://github.com/AstrBotDevs/AstrBot/blob/28618d3329aa0186a7623ea83073761ad4543882/tests/unit/test_sparse_retriever.py#L125-L136" rel="noopener noreferrer">new test cases</a> uses the Persian word <code>می‌رود</code>. There's an invisible character in the middle, a zero-width non-joiner (<code>U+200C</code>). Searching for just the last part, <code>رود</code>, should give no results.</p>
+<p>That test exercises the in-memory BM25 fallback. When I tried the same example with FTS5 enabled, the document came back. In the index, the last part had a term all to itself.</p>
+<p>I attached five cases and their output to the review and asked if the FTS5 tests could cover both examples too. Looking up each whole word in its own document worked in both Hindi and Persian. The question that caught the problem was <strong>what else would find it?</strong></p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2026-12-29-astrbot-qq-faces/"><span class="type post">Post</span><b>Two QQ emoji went missing. Typing OK brought them back.</b><small>I tested what AstrBot passes along when a follow-up arrives mid-reply. Same photo, same mention, same two emoji. Only one message kept the emoji.</small></a><a class="card" href="/blog/en/2026-12-29-vllm-block-fp8/"><span class="type post">Post</span><b>Why did vLLM want just one scale per row?</b><small>My input had 256 values per row and one scale for every 128 values. Two scales seemed about right. What puzzled me was that the number of outputs had a say in it.</small></a><a class="card" href="/blog/en/2026-12-28-astrbot-weixin-quote/"><span class="type post">Post</span><b>I quoted myself in WeChat. AstrBot quoted itself.</b><small>I sent /help twice, first quoting AAA and then CCC. The first quote was fine. The second had the wrong text and the wrong sender, even though WeChat supplied the right message ID both times.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>

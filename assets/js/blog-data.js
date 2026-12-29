@@ -3,6 +3,40 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-29-astrbot-qq-faces",
+    "type": "post",
+    "title": "Two QQ emoji went missing. Typing OK brought them back.",
+    "description": "I tested what AstrBot passes along when a follow-up arrives mid-reply. Same photo, same mention, same two emoji. Only one message kept the emoji.",
+    "date": "2026-12-29",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "Code Review",
+     "QQ",
+     "Python"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-29-astrbot-qq-faces/"
+   },
+   {
+    "slug": "2026-12-29-astrbot-fts-words",
+    "type": "post",
+    "title": "Why did SQLite split my words again?",
+    "description": "I put two different words in an AstrBot knowledge base. Full-text search returned both documents for either word. The in-memory fallback could tell them apart.",
+    "date": "2026-12-29",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "Code Review",
+     "SQLite",
+     "FTS5"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-29-astrbot-fts-words/"
+   },
+   {
     "slug": "2026-12-29-vllm-block-fp8",
     "type": "post",
     "title": "Why did vLLM want just one scale per row?",
@@ -740,6 +774,40 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-29-astrbot-qq-faces",
+    "type": "post",
+    "title": "在兩個 QQ 表情中間加個 OK，表情就回來了",
+    "description": "我模擬了兩則追加給 AstrBot 的訊息。引用同一張照片，傳同一對表情，只差兩個字母。一次收到兩個表情，一次只剩下引文。",
+    "date": "2026-12-29",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Code Review",
+     "QQ",
+     "Python"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-29-astrbot-qq-faces/"
+   },
+   {
+    "slug": "2026-12-29-astrbot-fts-words",
+    "type": "post",
+    "title": "AstrBot 分好詞，SQLite 怎麼又拆了？",
+    "description": "我把兩個印地語詞放進同一個知識庫。用 FTS5，搜哪個詞都會找到兩筆。換成記憶體裡的 BM25，兩次都只找到我要的那一筆。",
+    "date": "2026-12-29",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Code Review",
+     "SQLite",
+     "FTS5"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-29-astrbot-fts-words/"
+   },
+   {
     "slug": "2026-12-29-vllm-block-fp8",
     "type": "post",
     "title": "vLLM 拿到兩個縮放值，怎麼只肯收一個？",
@@ -1476,6 +1544,40 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-29-astrbot-qq-faces",
+    "type": "post",
+    "title": "在两个 QQ 表情中间加个 OK，表情就回来了",
+    "description": "我仿真了两则追加给 AstrBot 的消息。引用同一张照片，传同一对表情，只差两个字母。一次收到两个表情，一次只剩下引文。",
+    "date": "2026-12-29",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Code Review",
+     "QQ",
+     "Python"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-29-astrbot-qq-faces/"
+   },
+   {
+    "slug": "2026-12-29-astrbot-fts-words",
+    "type": "post",
+    "title": "AstrBot 分好词，SQLite 怎么又拆了？",
+    "description": "我把两个印地语词放进同一个知识库。用 FTS5，搜哪个词都会找到两笔。换成内存里的 BM25，两次都只找到我要的那一笔。",
+    "date": "2026-12-29",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Code Review",
+     "SQLite",
+     "FTS5"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-29-astrbot-fts-words/"
+   },
    {
     "slug": "2026-12-29-vllm-block-fp8",
     "type": "post",

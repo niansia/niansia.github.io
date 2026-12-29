@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AstrBot 分好詞，SQLite 怎麼又拆了？ · Niansia</title>
+<meta name="description" content="我把兩個印地語詞放進同一個知識庫。用 FTS5，搜哪個詞都會找到兩筆。換成記憶體裡的 BM25，兩次都只找到我要的那一筆。">
+<link rel="canonical" href="https://niansia.com/blog/zh-tw/2026-12-29-astrbot-fts-words/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-29-astrbot-fts-words/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-29-astrbot-fts-words/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-29-astrbot-fts-words/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-29-astrbot-fts-words/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="AstrBot 分好詞，SQLite 怎麼又拆了？ · Niansia"><meta property="og:description" content="我把兩個印地語詞放進同一個知識庫。用 FTS5，搜哪個詞都會找到兩筆。換成記憶體裡的 BM25，兩次都只找到我要的那一筆。">
+<meta property="og:url" content="https://niansia.com/blog/zh-tw/2026-12-29-astrbot-fts-words/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-29-astrbot-fts-words-zh-tw.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-29-astrbot-fts-words-zh-tw.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-tw/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "AstrBot 分好詞，SQLite 怎麼又拆了？", "description": "我把兩個印地語詞放進同一個知識庫。用 FTS5，搜哪個詞都會找到兩筆。換成記憶體裡的 BM25，兩次都只找到我要的那一筆。", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "inLanguage": "zh-Hant", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-tw/2026-12-29-astrbot-fts-words/", "keywords": "開源貢獻, AstrBot, Code Review, SQLite, FTS5"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-tw/" title="回到 Niansia 的個人網站" aria-label="回到 Niansia 的個人網站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-tw/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-29-astrbot-fts-words/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-29-astrbot-fts-words/" aria-current="page" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-29-astrbot-fts-words/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">隨筆</p><h1>AstrBot 分好詞，SQLite 怎麼又拆了？</h1><p class="lede">我把兩個印地語詞放進同一個知識庫。用 FTS5，搜哪個詞都會找到兩筆。換成記憶體裡的 BM25，兩次都只找到我要的那一筆。</p><div class="meta"><time datetime="2026-12-29">2026-12-29</time><span>1 分鐘閱讀</span><span class="tag">開源貢獻</span><span class="tag">AstrBot</span><span class="tag">Code Review</span><span class="tag">SQLite</span><span class="tag">FTS5</span></div><article><p><a href="/blog/zh-tw/2026-12-27-astrbot-fts/">上次搜尋杏桃找到鳳梨</a>，我至少還改過那筆資料。這次我連編輯都省了。</p>
+<p>我在空的知識庫裡放了一個印地語詞 <code>दान</code>，然後搜尋 <code>दिन</code>。找到了。</p>
+<p>兩個詞長得很像。把它們各放在一行，留意第一個字母旁邊那一筆。</p>
+<pre><code class="language-text">दान
+दिन
+</code></pre>
+<p>我在看 AstrBot 的 <a href="https://github.com/AstrBotDevs/AstrBot/pull/12253" rel="noopener noreferrer">PR #12253</a>。作者舉了一個俄文例子。搜尋 <code>кот</code> 時，原本的分詞方式把它拆成三個字母，連 <code>Ток</code> 都能搜到。這次改動讓這類詞在分詞時保持完整。我在 <code>28618d3</code> 上試了這一組，確實搜不到了。</p>
+<p>那兩個印地語詞呢？我把它們分別存進兩個全新的資料庫，先看 <a href="https://github.com/AstrBotDevs/AstrBot/blob/28618d3329aa0186a7623ea83073761ad4543882/astrbot/core/knowledge_base/retrieval/tokenizer.py#L37-L56" rel="noopener noreferrer"><code>tokenize_text()</code></a> 交出了什麼，再用 SQLite 的 <code>fts5vocab</code> 查索引裡到底有什麼。</p>
+<table>
+<thead>
+<tr>
+<th>放進去的詞</th>
+<th>Python 分詞結果</th>
+<th>FTS5 索引裡的詞</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>दान</code></td>
+<td><code>दान</code></td>
+<td><code>द</code>、<code>न</code></td>
+</tr>
+<tr>
+<td><code>दिन</code></td>
+<td><code>दिन</code></td>
+<td><code>द</code>、<code>न</code></td>
+</tr>
+</tbody>
+</table>
+<h2>搜尋詞已經加了雙引號</h2>
+<p>AstrBot 把分好的詞用空格接起來，送進 <a href="https://github.com/AstrBotDevs/AstrBot/blob/28618d3329aa0186a7623ea83073761ad4543882/astrbot/core/db/vec_db/faiss_impl/document_storage.py#L152-L172" rel="noopener noreferrer">SQLite 的全文索引</a>。表裡指定了 <code>unicode61</code>，所以 SQLite 還會再分一次詞。兩個詞用來區分母音的記號，到了右邊那欄都不見了。</p>
+<p>我回頭看<a href="https://github.com/AstrBotDevs/AstrBot/blob/28618d3329aa0186a7623ea83073761ad4543882/astrbot/core/knowledge_base/retrieval/tokenizer.py#L59-L65" rel="noopener noreferrer">搜尋時送給 SQLite 的字串</a>，每個詞外面都已經加了雙引號。SQLite 會把引號內的內容當成<a href="https://www.sqlite.org/fts5.html#fts5_phrases" rel="noopener noreferrer">一個片語</a>，要求分出來的詞按順序相鄰。可是這兩筆連順序都一樣。</p>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/pull/12253#pullrequestreview-6538508714" rel="noopener noreferrer">送出 Review</a> 之後，我把兩個詞放進同一個資料庫，各佔一筆。這次直接看索引裡每個詞的位置。兩筆都是位置 0 存 <code>द</code>，位置 1 存 <code>न</code>。</p>
+<table>
+<thead>
+<tr>
+<th>搜尋</th>
+<th>FTS5 找到的文件</th>
+<th>記憶體裡的 BM25 備援</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>दान</code></td>
+<td><code>दान</code>、<code>दिन</code></td>
+<td><code>दान</code></td>
+</tr>
+<tr>
+<td><code>दिन</code></td>
+<td><code>दान</code>、<code>दिन</code></td>
+<td><code>दिन</code></td>
+</tr>
+</tbody>
+</table>
+<h2>再試一次 PR 裡的波斯語例子</h2>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/blob/28618d3329aa0186a7623ea83073761ad4543882/tests/unit/test_sparse_retriever.py#L125-L136" rel="noopener noreferrer">新加的測試</a>有一個波斯語詞 <code>می‌رود</code>。中間藏了一個看不見的字元 <code>U+200C</code>。測試要求，只搜後半段 <code>رود</code> 時，這一筆不該出現。</p>
+<p>這個測試走的是記憶體裡的 BM25 備援。我用同一份資料再走一次 FTS5，整個詞就被搜出來了。打開索引看，後半段已經有了自己的位置。</p>
+<p>我在 Review 裡附上五組測試和輸出，問作者能不能讓 FTS5 也跑這兩組例子。要是只拿完整的詞去查自己，印地語和波斯語都會過。得多問一句，<strong>還有什麼也能把它搜出來？</strong></p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提問，在這裡回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提問 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-tw/2026-12-29-astrbot-qq-faces/"><span class="type post">隨筆</span><b>在兩個 QQ 表情中間加個 OK，表情就回來了</b><small>我模擬了兩則追加給 AstrBot 的訊息。引用同一張照片，傳同一對表情，只差兩個字母。一次收到兩個表情，一次只剩下引文。</small></a><a class="card" href="/blog/zh-tw/2026-12-29-vllm-block-fp8/"><span class="type post">隨筆</span><b>vLLM 拿到兩個縮放值，怎麼只肯收一個？</b><small>輸入有 256 個數，每 128 個共用一個縮放值。算出兩個剛剛好。奇怪的是，決定 vLLM 肯不肯收下它們的，竟然是輸出有幾個。</small></a><a class="card" href="/blog/zh-tw/2026-12-28-astrbot-weixin-quote/"><span class="type post">隨筆</span><b>我在微信引用了自己，AstrBot 也引用了自己</b><small>我先後引用自己傳的 AAA 和 CCC，送出同一句 /help。第一則對了，第二則的原文和發話人都換了。兩次引用裡，微信給的訊息 ID 都對得上。</small></a><div class="btns"><a class="btn" href="/blog/zh-tw/">全部文章</a><a class="btn primary" href="/zh-tw/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 製作"><a class="an-face" href="/zh-tw/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 製作</b><small>陽明交大資工碩士生，研究 AI 安全、電腦視覺與視覺語言模型。</small></div><a class="btn primary an-go" href="/zh-tw/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有問題或想法？寫信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-tw/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在線 · <b data-stat="total">–</b> 次造訪</span></footer>
+</body>
+</html>
