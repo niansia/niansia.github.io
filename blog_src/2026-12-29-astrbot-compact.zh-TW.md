@@ -37,4 +37,4 @@ The remaining tasks are
 
 當晚，作者在 [`efed4ef`](https://github.com/AstrBotDevs/AstrBot/commit/efed4ef2acf5ad13b262b13ae80c724b7333fe90) 把用完上下文空間也列為截斷。新的[回歸測試](https://github.com/AstrBotDevs/AstrBot/blob/efed4ef2acf5ad13b262b13ae80c724b7333fe90/tests/unit/test_conversation_restart.py#L500-L541)把這個停止原因和 `--all` 配成一組，檢查原來的對話還在不在。
 
-上表記的是修改前的結果。那半句還是沒寫完，至少下一次可以回頭翻那四則訊息了。
+上表記的是修改前的結果。[作者照著我的例子重測](https://github.com/AstrBotDevs/AstrBot/pull/12278#issuecomment-8191016408)，確認完整摘要仍能正常儲存。再給它那句 `The remaining tasks are`，無論這次碰到的是輸出上限還是上下文上限，從 SQLite 讀回來的都是原來那四則訊息。

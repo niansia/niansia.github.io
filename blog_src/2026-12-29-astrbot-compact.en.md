@@ -37,4 +37,4 @@ I posted [the script and all three results in my review](https://github.com/Astr
 
 Later that evening, the author added context exhaustion to the truncation check in [`efed4ef`](https://github.com/AstrBotDevs/AstrBot/commit/efed4ef2acf5ad13b262b13ae80c724b7333fe90). The new [regression case](https://github.com/AstrBotDevs/AstrBot/blob/efed4ef2acf5ad13b262b13ae80c724b7333fe90/tests/unit/test_conversation_restart.py#L500-L541) pairs that stop reason with `--all` and checks that the conversation survives.
 
-The table above is from before that change. The summary still ends at “are.” The point of keeping the four messages is that you can go back and find the rest.
+The table above is from before that change. [The author repeated the three cases](https://github.com/AstrBotDevs/AstrBot/pull/12278#issuecomment-8191016408) and confirmed that a complete summary still saves. When the text stops at “The remaining tasks are,” hitting either limit now leaves all four original messages in SQLite.
