@@ -16,6 +16,8 @@ import hashlib
 import json
 import os
 import re
+import subprocess
+from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 
@@ -174,8 +176,20 @@ def build_dives() -> None:
     (OUT / "assets/js/project-dives.js").write_text(output, encoding="utf-8")
 
 
+def site_updated_meta() -> str:
+    """Scheduled dashboard rebuilds should not change the site's revision time."""
+    if not (ROOT / ".git").exists():
+        return ""
+    seconds = subprocess.check_output(
+        ["git", "log", "-1", "--format=%ct"], cwd=ROOT, text=True
+    ).strip()
+    taipei = datetime.fromtimestamp(int(seconds), timezone(timedelta(hours=8)))
+    return f'<meta name="site-updated" content="{taipei.isoformat()}">'
+
+
 def main() -> None:
     build_dives()
+    updated = site_updated_meta()
     versions = {name: hashlib.sha256((OUT / "assets/js" / f"{name}.js").read_bytes()).hexdigest()[:12]
                 for name in REGISTRIES}
 
@@ -205,7 +219,7 @@ def main() -> None:
             html = re.sub(r"<!--projects-->.*?<!--/projects-->",
                           lambda _: f"<!--projects-->{fallback_projects(prefix)}<!--/projects-->", html, flags=re.S)
             url = f"{SITE}/{prefix}{page}"
-            block = f'{MARK}<link rel="canonical" href="{url}"><meta property="og:url" content="{url}">{links}{MARK}\n'
+            block = f'{MARK}<link rel="canonical" href="{url}"><meta property="og:url" content="{url}">{links}{updated}{MARK}\n'
             path.write_text(html.replace("</head>", block + "</head>", 1), encoding="utf-8")
     sitemap = OUT / "sitemap.xml"
     if sitemap.is_file():

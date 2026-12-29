@@ -257,6 +257,17 @@
   const shortPrompt=matchMedia('(max-width: 374px)');
   const commandHint=()=>shortPrompt.matches?{en:'Ask Yuki…','zh-TW':'指令或問 Yuki…','zh-CN':'命令或问 Yuki…'}[locale]:t().desk.prompt;
   shortPrompt.addEventListener('change',()=>{const field=$('#terminal-command');if(field)field.placeholder=commandHint();});
+  function siteUpdated() {
+    const iso = document.querySelector('meta[name="site-updated"]')?.content;
+    if (!iso) return '';
+    const label = {en:'Last updated', 'zh-TW':'近期更新時間', 'zh-CN':'近期更新时间'}[locale];
+    return `<div class="site-updated">
+      <span>${icon('clock')}${label}</span>
+      <time datetime="${esc(iso)}" translate="no">${esc(iso.slice(0,19).replace('T',' '))}</time>
+      <small translate="no">UTC+8</small>
+    </div>`;
+  }
+
   function shell() {
     const c = t();
     document.documentElement.lang = locale;
@@ -309,6 +320,7 @@
           </form>
           <button type="button" class="desk-chat" data-action="chat" aria-label="${c.chatTitle}"><i class="chat-avatar" aria-hidden="true"></i><b>${c.askTitle}</b>${icon('chat')}</button>
           <button type="button" class="icon-button desk-pet" data-action="companion" title="${c.companion}" aria-label="${c.companion}">${icon('paw')}</button>
+          ${siteUpdated()}
         </footer>
         ${mobileMenu(c)}
       </div>

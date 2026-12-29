@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vLLM brought back the second chunk. Where did the first one go? · Niansia</title>
+<meta name="description" content="Four tokens were already in the CPU cache. Another four made it back. The scheduler still put all nine tokens of B&#x27;s prompt on the schedule for the next step.">
+<link rel="canonical" href="https://niansia.com/blog/en/2026-12-30-vllm-prefix-eviction/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-30-vllm-prefix-eviction/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-30-vllm-prefix-eviction/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-30-vllm-prefix-eviction/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-30-vllm-prefix-eviction/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="vLLM brought back the second chunk. Where did the first one go? · Niansia"><meta property="og:description" content="Four tokens were already in the CPU cache. Another four made it back. The scheduler still put all nine tokens of B&#x27;s prompt on the schedule for the next step.">
+<meta property="og:url" content="https://niansia.com/blog/en/2026-12-30-vllm-prefix-eviction/"><meta property="og:image" content="https://niansia.com/assets/og/blog-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "vLLM brought back the second chunk. Where did the first one go?", "description": "Four tokens were already in the CPU cache. Another four made it back. The scheduler still put all nine tokens of B's prompt on the schedule for the next step.", "datePublished": "2026-12-30", "dateModified": "2026-12-30", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2026-12-30-vllm-prefix-eviction/", "keywords": "open source, vLLM, Code Review, KV cache, Python"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-30-vllm-prefix-eviction/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-30-vllm-prefix-eviction/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-30-vllm-prefix-eviction/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>vLLM brought back the second chunk. Where did the first one go?</h1><p class="lede">Four tokens were already in the CPU cache. Another four made it back. The scheduler still put all nine tokens of B&#x27;s prompt on the schedule for the next step.</p><div class="meta"><time datetime="2026-12-30">2026-12-30</time><span>2 min read</span><span class="tag">open source</span><span class="tag">vLLM</span><span class="tag">Code Review</span><span class="tag">KV cache</span><span class="tag">Python</span></div><article><pre><code class="language-text">next step {'id-3': 1, 'id-2': 9}
+</code></pre>
+<p>I had to look twice at that <code>9</code>. Request B, or <code>id-2</code>, had a nine-token prompt. The KV cache for the first eight tokens fit into two chunks of four. The first chunk was already on the CPU. The second had just made it back from the next storage tier.</p>
+<p>Why was the scheduler starting B over?</p>
+<h2>Four slots should be enough</h2>
+<p>In the test in <a href="https://github.com/vllm-project/vllm/pull/78809" rel="noopener noreferrer">vLLM PR #78809</a>, A and B each need to bring one chunk back to the CPU. Making room for A could evict the chunk B already had there. The PR lets each promotion see what the other one needs to keep.</p>
+<p>I increased the CPU cache from three slots to four and let a third request, C, store a new chunk in the same step. Here's everything that needed to fit.</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Keep on the CPU</th>
+<th>Bring in this step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Nothing</td>
+<td>First chunk</td>
+</tr>
+<tr>
+<td>B</td>
+<td>First chunk</td>
+<td>Second chunk</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Nothing</td>
+<td>Newly computed chunk</td>
+</tr>
+</tbody>
+</table>
+<p>At the start of the step, the three slots besides B's first chunk held data none of these requests needed. Evicting those three would have been enough.</p>
+<h2>Which write evicted it?</h2>
+<p>I checked <code>evicted_keys</code> as soon as C's <code>prepare_store()</code> returned. <strong>B's first chunk was already on the list.</strong> Both promotions were still in the queue.</p>
+<p>The <a href="https://github.com/vllm-project/vllm/blob/7a45dd7486bff56802c9da31823760c025b8d0e0/vllm/distributed/kv_transfer/kv_connector/v1/offloading/scheduler.py#L2552-L2601" rel="noopener noreferrer">scheduler</a> handles C's regular store before <code>on_schedule_end()</code>. By the time <a href="https://github.com/vllm-project/vllm/blob/7a45dd7486bff56802c9da31823760c025b8d0e0/vllm/v1/kv_offload/tiering/manager.py#L1289-L1313" rel="noopener noreferrer">the promotion allocator</a> includes B's first chunk in <code>extra_protected</code>, it's gone. Both promotions succeed, but B can't reuse a prefix that starts at the second chunk.</p>
+<p>I replayed the step on the CPU with vLLM's scheduler and simulated worker output. Without C, all three chunks for A and B were hits on the next step. Adding C gave me the line at the top of this post with both LRU and ARC. The nine tokens are what the scheduler assigned to B. I didn't run a model on a GPU.</p>
+<p>I attached <a href="https://github.com/vllm-project/vllm/pull/78809#pullrequestreview-6547711322" rel="noopener noreferrer">the test and scheduler replay to my review</a> and asked whether regular stores could account for those pending requests too, or if that would make more sense as a follow-up.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2026-12-29-vllm-shard-order/"><span class="type post">Post</span><b>I renamed a file and vLLM stopped loading the checkpoint</b><small>The file I renamed contained one tensor. It had a different name from the weight that showed up twice in the loader output.</small></a><a class="card" href="/blog/en/2026-12-29-astrbot-gemini-cny/"><span class="type post">Post</span><b>Both fields require CNY. Why does the second one ask for an integer?</b><small>I reversed the order of two types in a tool declaration. By the time the Gemini SDK built the request, one of the two required fields could no longer take its only valid value.</small></a><a class="card" href="/blog/en/2026-12-29-astrbot-compact/"><span class="type post">Post</span><b>Four AstrBot messages became half a sentence</b><small>I gave AstrBot the same unfinished summary twice. One run left all four messages in SQLite. The other replaced them. Only the reason for stopping had changed.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>

@@ -3,6 +3,23 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-30-vllm-prefix-eviction",
+    "type": "post",
+    "title": "vLLM brought back the second chunk. Where did the first one go?",
+    "description": "Four tokens were already in the CPU cache. Another four made it back. The scheduler still put all nine tokens of B's prompt on the schedule for the next step.",
+    "date": "2026-12-30",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "vLLM",
+     "Code Review",
+     "KV cache",
+     "Python"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-30-vllm-prefix-eviction/"
+   },
+   {
     "slug": "2026-12-29-vllm-shard-order",
     "type": "post",
     "title": "I renamed a file and vLLM stopped loading the checkpoint",
@@ -825,6 +842,23 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-30-vllm-prefix-eviction",
+    "type": "post",
+    "title": "vLLM 把後半段搬回來了，前半段去哪了？",
+    "description": "B 的提示詞只有 9 個 token，前 4 個已經在 CPU 快取裡。後面 4 個也搬回來了，排程器卻把 9 個全排進了下一輪。",
+    "date": "2026-12-30",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "vLLM",
+     "Code Review",
+     "KV cache",
+     "Python"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-30-vllm-prefix-eviction/"
+   },
+   {
     "slug": "2026-12-29-vllm-shard-order",
     "type": "post",
     "title": "把 aaa 改成 zzz，vLLM 怎麼就報錯了？",
@@ -1646,6 +1680,23 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-30-vllm-prefix-eviction",
+    "type": "post",
+    "title": "vLLM 把后半段搬回来了，前半段去哪了？",
+    "description": "B 的提示词只有 9 个 token，前 4 个已经在 CPU 缓存里。后面 4 个也搬回来了，调度器却把 9 个全排进了下一轮。",
+    "date": "2026-12-30",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "vLLM",
+     "Code Review",
+     "KV cache",
+     "Python"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-30-vllm-prefix-eviction/"
+   },
    {
     "slug": "2026-12-29-vllm-shard-order",
     "type": "post",
