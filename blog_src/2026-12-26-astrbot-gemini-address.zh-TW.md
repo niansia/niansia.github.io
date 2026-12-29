@@ -73,3 +73,7 @@ return merge(
 我把[重現腳本和前後兩次輸出](https://github.com/AstrBotDevs/AstrBot/pull/12168#pullrequestreview-6514842350)附在這次的 Review 裡。腳本只跑到 `ToolSet.google_schema()`，再用同一個驗證器檢查兩份規則。整個過程沒送出任何 Gemini 請求。
 
 要重現這個問題，記得刪掉奧斯陸，留下那對大括號。
+
+## 12 月 29 日補記
+
+[作者把這組地址加進了測試](https://github.com/AstrBotDevs/AstrBot/pull/12168#issuecomment-8122797336)。在 [`a700acb`](https://github.com/AstrBotDevs/AstrBot/commit/a700acb04c9e0678e02bb1553d18f0d831390bf3) 裡，展開 `$ref` 指向的內容時才把這個引用加進紀錄。旁邊的欄位沿用原來的紀錄，所以 `shipping.billing` 再用一次相同的地址格式，就不會被當成遞迴。作者確認新案例在舊版失敗，改完後檔案裡的 15 個測試全過。

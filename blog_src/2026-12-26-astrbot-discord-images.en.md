@@ -42,3 +42,7 @@ After posting the review, I tried one more thing. I kept the eleven URLs in orde
 I tried all twelve positions on both send paths. **Twelve arrangements, one way of splitting them.** The first message always got the first ten URLs and the PNG. The second always got the last URL on its own.
 
 Putting the PNG first and putting it last handed the `for` loop exactly the same two lists. How could changing the slices inside that loop ever tell those cases apart?
+
+## December 29 update
+
+[The author followed up](https://github.com/AstrBotDevs/AstrBot/pull/12155#issuecomment-8158991620) with [`806bad6`](https://github.com/AstrBotDevs/AstrBot/commit/806bad6bf59379a17c8d80939a0d54c7201b5470). Both the channel and the interaction follow-up now walk the original message in order. A new batch starts when the next item would put the message over the file or embed limit. By the time the loop gets to the PNG, it still knows where the image belongs.

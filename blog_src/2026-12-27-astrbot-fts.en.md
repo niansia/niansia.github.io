@@ -49,3 +49,7 @@ On reopening, FTS5 worked again. AstrBot [compared the row counts](https://githu
 In the review I asked whether an edit that skips indexing could record that fact in the same transaction as the text change. The next time FTS5 is available, AstrBot would know to rebuild the index.
 
 After running `rebuild_fts_index()` by hand, I counted again. One document, one index entry. This time I could find the pineapple.
+
+## December 29 update
+
+[The author reproduced it with a second SQLite connection](https://github.com/AstrBotDevs/AstrBot/pull/12229#issuecomment-8120783997). In [`2e17315`](https://github.com/AstrBotDevs/AstrBot/commit/2e17315fdac77280765e90c7e0daa22e07268ef1), when AstrBot skips an index write, it records the need for a rebuild in the same transaction as the text edit. The first keyword search checks that flag once FTS5 is available again. After reopening the database, the author got no hits for `apricot` and found the edited chunk with `pineapple`, without rebuilding the index by hand.

@@ -3,12 +3,63 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-29-vllm-shard-order",
+    "type": "post",
+    "title": "I renamed a file and vLLM stopped loading the checkpoint",
+    "description": "The file I renamed contained one tensor. It had a different name from the weight that showed up twice in the loader output.",
+    "date": "2026-12-29",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "vLLM",
+     "Code Review",
+     "safetensors",
+     "Python"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-29-vllm-shard-order/"
+   },
+   {
+    "slug": "2026-12-29-astrbot-gemini-cny",
+    "type": "post",
+    "title": "Both fields require CNY. Why does the second one ask for an integer?",
+    "description": "I reversed the order of two types in a tool declaration. By the time the Gemini SDK built the request, one of the two required fields could no longer take its only valid value.",
+    "date": "2026-12-29",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "Code Review",
+     "Gemini",
+     "JSON Schema"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-29-astrbot-gemini-cny/"
+   },
+   {
+    "slug": "2026-12-29-astrbot-compact",
+    "type": "post",
+    "title": "Four AstrBot messages became half a sentence",
+    "description": "I gave AstrBot the same unfinished summary twice. One run left all four messages in SQLite. The other replaced them. Only the reason for stopping had changed.",
+    "date": "2026-12-29",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "Code Review",
+     "Anthropic",
+     "SQLite"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-29-astrbot-compact/"
+   },
+   {
     "slug": "2026-12-29-astrbot-qq-faces",
     "type": "post",
     "title": "Two QQ emoji went missing. Typing OK brought them back.",
     "description": "I tested what AstrBot passes along when a follow-up arrives mid-reply. Same photo, same mention, same two emoji. Only one message kept the emoji.",
     "date": "2026-12-29",
-    "minutes": 2,
+    "minutes": 3,
     "tags": [
      "open source",
      "AstrBot",
@@ -25,7 +76,7 @@ window.NIANSIA_BLOG = {
     "title": "Why did SQLite split my words again?",
     "description": "I put two different words in an AstrBot knowledge base. Full-text search returned both documents for either word. The in-memory fallback could tell them apart.",
     "date": "2026-12-29",
-    "minutes": 2,
+    "minutes": 3,
     "tags": [
      "open source",
      "AstrBot",
@@ -109,7 +160,7 @@ window.NIANSIA_BLOG = {
     "title": "Why did a search for apricot return pineapple?",
     "description": "I edited the only chunk in an AstrBot knowledge base. The save succeeded and vector search found the new text. After a restart, keyword search could only find it by its old name.",
     "date": "2026-12-27",
-    "minutes": 2,
+    "minutes": 3,
     "tags": [
      "open source",
      "AstrBot",
@@ -160,7 +211,7 @@ window.NIANSIA_BLOG = {
     "title": "Why did {} count as a billing address?",
     "description": "I gave three addresses the same definition in an AstrBot tool. Only the billing address got away with leaving out the city.",
     "date": "2026-12-26",
-    "minutes": 2,
+    "minutes": 3,
     "tags": [
      "open source",
      "AstrBot",
@@ -774,12 +825,63 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-29-vllm-shard-order",
+    "type": "post",
+    "title": "把 aaa 改成 zzz，vLLM 怎麼就報錯了？",
+    "description": "同一份權重讀了兩次。我改了另一個檔案的名字，再讀一次，這回載入器直接報錯。那個檔案裡根本沒有這份權重。",
+    "date": "2026-12-29",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "vLLM",
+     "Code Review",
+     "safetensors",
+     "Python"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-29-vllm-shard-order/"
+   },
+   {
+    "slug": "2026-12-29-astrbot-gemini-cny",
+    "type": "post",
+    "title": "同樣只能填 CNY，為什麼第二格要填整數？",
+    "description": "兩個必填欄位只差型別的排列順序。我把 Gemini SDK 送出前的 JSON 印出來，第二格連 CNY 這三個字母都不見了。",
+    "date": "2026-12-29",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Code Review",
+     "Gemini",
+     "JSON Schema"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-29-astrbot-gemini-cny/"
+   },
+   {
+    "slug": "2026-12-29-astrbot-compact",
+    "type": "post",
+    "title": "AstrBot 把四則對話換成了半句話",
+    "description": "同一句沒寫完的摘要，一次讓四則原文都留了下來，一次卻取代了它們。我在 SQLite 裡看到的差別，來自模型停筆的原因。",
+    "date": "2026-12-29",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Code Review",
+     "Anthropic",
+     "SQLite"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-29-astrbot-compact/"
+   },
+   {
     "slug": "2026-12-29-astrbot-qq-faces",
     "type": "post",
     "title": "在兩個 QQ 表情中間加個 OK，表情就回來了",
     "description": "我模擬了兩則追加給 AstrBot 的訊息。引用同一張照片，傳同一對表情，只差兩個字母。一次收到兩個表情，一次只剩下引文。",
     "date": "2026-12-29",
-    "minutes": 1,
+    "minutes": 2,
     "tags": [
      "開源貢獻",
      "AstrBot",
@@ -796,7 +898,7 @@ window.NIANSIA_BLOG = {
     "title": "AstrBot 分好詞，SQLite 怎麼又拆了？",
     "description": "我把兩個印地語詞放進同一個知識庫。用 FTS5，搜哪個詞都會找到兩筆。換成記憶體裡的 BM25，兩次都只找到我要的那一筆。",
     "date": "2026-12-29",
-    "minutes": 1,
+    "minutes": 2,
     "tags": [
      "開源貢獻",
      "AstrBot",
@@ -880,7 +982,7 @@ window.NIANSIA_BLOG = {
     "title": "搜尋 apricot，怎麼找到的是 pineapple？",
     "description": "AstrBot 的知識庫裡只有一個文字區塊。我把它改成 pineapple，儲存成功，向量搜尋也找得到。重開之後，關鍵字搜尋卻只認得舊的 apricot。",
     "date": "2026-12-27",
-    "minutes": 1,
+    "minutes": 2,
     "tags": [
      "開源貢獻",
      "AstrBot",
@@ -931,7 +1033,7 @@ window.NIANSIA_BLOG = {
     "title": "帳單地址不能省，填個 {} 卻可以？",
     "description": "我在 AstrBot 裡試了三個地址。明明共用同一份格式，只有帳單地址拿掉城市以後，還能通過檢查。",
     "date": "2026-12-26",
-    "minutes": 1,
+    "minutes": 2,
     "tags": [
      "開源貢獻",
      "AstrBot",
@@ -1545,12 +1647,63 @@ window.NIANSIA_BLOG = {
   ],
   "zh-CN": [
    {
+    "slug": "2026-12-29-vllm-shard-order",
+    "type": "post",
+    "title": "把 aaa 改成 zzz，vLLM 怎么就报错了？",
+    "description": "同一份权重读了两次。我改了另一个文件的名字，再读一次，这回加载器直接报错。那个文件里根本没有这份权重。",
+    "date": "2026-12-29",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "vLLM",
+     "Code Review",
+     "safetensors",
+     "Python"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-29-vllm-shard-order/"
+   },
+   {
+    "slug": "2026-12-29-astrbot-gemini-cny",
+    "type": "post",
+    "title": "同样只能填 CNY，为什么第二格要填整数？",
+    "description": "两个必填字段只差类型的排列顺序。我把 Gemini SDK 送出前的 JSON 印出来，第二格连 CNY 这三个字母都不见了。",
+    "date": "2026-12-29",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Code Review",
+     "Gemini",
+     "JSON Schema"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-29-astrbot-gemini-cny/"
+   },
+   {
+    "slug": "2026-12-29-astrbot-compact",
+    "type": "post",
+    "title": "AstrBot 把四则对话换成了半句话",
+    "description": "同一句没写完的摘要，一次让四则原文都留了下来，一次却取代了它们。我在 SQLite 里看到的差别，来自模型停笔的原因。",
+    "date": "2026-12-29",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Code Review",
+     "Anthropic",
+     "SQLite"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-29-astrbot-compact/"
+   },
+   {
     "slug": "2026-12-29-astrbot-qq-faces",
     "type": "post",
     "title": "在两个 QQ 表情中间加个 OK，表情就回来了",
     "description": "我仿真了两则追加给 AstrBot 的消息。引用同一张照片，传同一对表情，只差两个字母。一次收到两个表情，一次只剩下引文。",
     "date": "2026-12-29",
-    "minutes": 1,
+    "minutes": 2,
     "tags": [
      "开源贡献",
      "AstrBot",
@@ -1567,7 +1720,7 @@ window.NIANSIA_BLOG = {
     "title": "AstrBot 分好词，SQLite 怎么又拆了？",
     "description": "我把两个印地语词放进同一个知识库。用 FTS5，搜哪个词都会找到两笔。换成内存里的 BM25，两次都只找到我要的那一笔。",
     "date": "2026-12-29",
-    "minutes": 1,
+    "minutes": 2,
     "tags": [
      "开源贡献",
      "AstrBot",
@@ -1651,7 +1804,7 @@ window.NIANSIA_BLOG = {
     "title": "搜索 apricot，怎么找到的是 pineapple？",
     "description": "AstrBot 的知识库里只有一个文本区块。我把它改成 pineapple，保存成功，矢量搜索也找得到。重开之后，关键字搜索却只认得旧的 apricot。",
     "date": "2026-12-27",
-    "minutes": 1,
+    "minutes": 2,
     "tags": [
      "开源贡献",
      "AstrBot",
@@ -1702,7 +1855,7 @@ window.NIANSIA_BLOG = {
     "title": "帐单地址不能省，填个 {} 却可以？",
     "description": "我在 AstrBot 里试了三个地址。明明共用同一份格式，只有帐单地址拿掉城市以后，还能通过检查。",
     "date": "2026-12-26",
-    "minutes": 1,
+    "minutes": 2,
     "tags": [
      "开源贡献",
      "AstrBot",

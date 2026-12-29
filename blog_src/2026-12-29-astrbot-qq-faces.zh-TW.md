@@ -45,3 +45,7 @@ AstrBot 可以把新訊息追加到進行中的對話。我在 `e51dc1a` 上照�
 後來我又把「讚」和「笑哭」的順序對調。組正文的函式跟著調換了兩個編號，送往 `chat.steer()` 的文字卻跟開頭那三行一字不差。
 
 再加回 `OK`，這次就看得出來，我是先按讚，還是先笑了。
+
+## 12 月 29 日補記
+
+[作者在同一版重現了這個問題](https://github.com/AstrBotDevs/AstrBot/pull/12244#issuecomment-8173584500)，又用 OneBot 離線回放確認 [`10e266d`](https://github.com/AstrBotDevs/AstrBot/commit/10e266ddede58b0edf7c83c21082eab303f6bf28) 的結果。現在引用別人時，只要正文有 `Face`，就算沒打字也會保留。兩個表情緊挨著、中間加上 `OK`、只 @ 機器人，這三組都進了回歸測試。作者回報，修改前一組失敗，修改後三組全過。

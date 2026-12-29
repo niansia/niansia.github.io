@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I renamed a file and vLLM stopped loading the checkpoint · Niansia</title>
+<meta name="description" content="The file I renamed contained one tensor. It had a different name from the weight that showed up twice in the loader output.">
+<link rel="canonical" href="https://niansia.com/blog/en/2026-12-29-vllm-shard-order/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-29-vllm-shard-order/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-29-vllm-shard-order/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-29-vllm-shard-order/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-29-vllm-shard-order/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="I renamed a file and vLLM stopped loading the checkpoint · Niansia"><meta property="og:description" content="The file I renamed contained one tensor. It had a different name from the weight that showed up twice in the loader output.">
+<meta property="og:url" content="https://niansia.com/blog/en/2026-12-29-vllm-shard-order/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-29-vllm-shard-order-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-29-vllm-shard-order-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "I renamed a file and vLLM stopped loading the checkpoint", "description": "The file I renamed contained one tensor. It had a different name from the weight that showed up twice in the loader output.", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2026-12-29-vllm-shard-order/", "keywords": "open source, vLLM, Code Review, safetensors, Python"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-29-vllm-shard-order/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-29-vllm-shard-order/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-29-vllm-shard-order/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>I renamed a file and vLLM stopped loading the checkpoint</h1><p class="lede">The file I renamed contained one tensor. It had a different name from the weight that showed up twice in the loader output.</p><div class="meta"><time datetime="2026-12-29">2026-12-29</time><span>2 min read</span><span class="tag">open source</span><span class="tag">vLLM</span><span class="tag">Code Review</span><span class="tag">safetensors</span><span class="tag">Python</span></div><article><p>The only number in <code>aaa.safetensors</code> was <code>3.0</code>. Both copies of the weight I was looking for were in the other two files.</p>
+<p>In <a href="https://github.com/vllm-project/vllm/issues/73786" rel="noopener noreferrer">vLLM issue #73786</a>, two shards contained a weight with the same name. The copy full of zeros loaded last. The model finished loading and the problem showed up during generation. <a href="https://github.com/vllm-project/vllm/pull/78573" rel="noopener noreferrer">PR #78573</a> picks up <a href="https://github.com/vllm-project/vllm/pull/54230" rel="noopener noreferrer">#54230</a> and checks individual tensors against the checkpoint's <code>weight_map</code>.</p>
+<p>I made each tensor small enough to print as a single number.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+<th>What the index assigns to it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model-1.safetensors</code></td>
+<td><code>main.weight = 1.0</code></td>
+<td><code>main.weight</code></td>
+</tr>
+<tr>
+<td><code>model-2.safetensors</code></td>
+<td><code>main.weight = 0.0</code>, <code>ple.weight = 2.0</code></td>
+<td><code>ple.weight</code></td>
+</tr>
+<tr>
+<td><code>aaa.safetensors</code></td>
+<td><code>extra.weight = 3.0</code></td>
+<td>No entry</td>
+</tr>
+</tbody>
+</table>
+<h2>How did the third file get in?</h2>
+<p>With the default file selection I got just <code>1.0</code> and <code>2.0</code>, exactly as the index specified.</p>
+<p>Some models supply their own filename patterns. I borrowed <a href="https://github.com/vllm-project/vllm/blob/87c9dfc20d6b57b89ade4acef1a2a44b430b3f3e/vllm/models/hy_v4/nvidia/dfly.py#L519-L524" rel="noopener noreferrer">the one from HYV4DFlyForCausalLM</a> and set <code>allow_patterns_overrides=["*.safetensors"]</code> on the source. All three files matched.</p>
+<p>In my test directory, <code>glob</code> returned <code>aaa.safetensors</code> first. Here's what the loader yielded, in order.</p>
+<pre><code class="language-text">extra.weight  3.0
+main.weight   1.0
+main.weight   0.0
+ple.weight    2.0
+</code></pre>
+<p>I renamed <code>aaa.safetensors</code> to <code>zzz.safetensors</code>. It came last this time. The loader stopped when it got there.</p>
+<pre><code class="language-text">ValueError: Safetensors shard 'zzz.safetensors' is not present in the checkpoint index
+</code></pre>
+<h2>Two ways out of the loop</h2>
+<p>The <a href="https://github.com/vllm-project/vllm/blob/87c9dfc20d6b57b89ade4acef1a2a44b430b3f3e/vllm/model_executor/model_loader/weight_utils.py#L644-L653" rel="noopener noreferrer">loop that decides whether to filter tensors</a> returns <code>None</code> as soon as it finds a file outside the index. That turns off filtering for both indexed shards too.</p>
+<p>If the loop reaches the second shard before the unlisted file, it spots the extra copy of <code>main.weight</code> and returns the entire lookup table. Now the loader expects an entry for every file, including the third one.</p>
+<p>Renaming a file won't necessarily move it on another filesystem. So I ran a second check that <strong>kept all three filenames and changed only the order returned by <code>glob</code></strong>. Both <code>lazy</code> and <code>eager</code> loading reproduced the same two outcomes.</p>
+<p>I attached <a href="https://github.com/vllm-project/vllm/pull/78573#pullrequestreview-6547315216" rel="noopener noreferrer">both scripts and their output to my review</a> and asked about filtering the two indexed shards while loading the extra file as is. Where the <code>3.0</code> shows up shouldn't decide whether the <code>0.0</code> gets through.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2026-12-29-astrbot-gemini-cny/"><span class="type post">Post</span><b>Both fields require CNY. Why does the second one ask for an integer?</b><small>I reversed the order of two types in a tool declaration. By the time the Gemini SDK built the request, one of the two required fields could no longer take its only valid value.</small></a><a class="card" href="/blog/en/2026-12-29-astrbot-compact/"><span class="type post">Post</span><b>Four AstrBot messages became half a sentence</b><small>I gave AstrBot the same unfinished summary twice. One run left all four messages in SQLite. The other replaced them. Only the reason for stopping had changed.</small></a><a class="card" href="/blog/en/2026-12-29-astrbot-qq-faces/"><span class="type post">Post</span><b>Two QQ emoji went missing. Typing OK brought them back.</b><small>I tested what AstrBot passes along when a follow-up arrives mid-reply. Same photo, same mention, same two emoji. Only one message kept the emoji.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>

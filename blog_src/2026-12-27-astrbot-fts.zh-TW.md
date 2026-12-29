@@ -49,3 +49,7 @@ FROM vocab v JOIN documents d ON v.doc = d.id;
 我在 Review 裡問，假如這次沒更新到索引，能不能在儲存文字的同時把這件事也記進資料庫，等 FTS5 恢復時再重建？
 
 手動跑完 `rebuild_fts_index()`，我又數了一次。文件一筆，索引一筆。這一次，終於搜得到鳳梨了。
+
+## 12 月 29 日補記
+
+[作者用第二條 SQLite 連線重現了這個問題](https://github.com/AstrBotDevs/AstrBot/pull/12229#issuecomment-8120783997)。在 [`2e17315`](https://github.com/AstrBotDevs/AstrBot/commit/2e17315fdac77280765e90c7e0daa22e07268ef1) 裡，跳過索引寫入時，AstrBot 會在儲存文字的同一筆交易裡記下「需要重建」。FTS5 恢復後，第一次關鍵字搜尋會先看這個記號。作者重開資料庫再查，`apricot` 沒有結果，`pineapple` 找到了更新後的內容。這次不用手動重建了。

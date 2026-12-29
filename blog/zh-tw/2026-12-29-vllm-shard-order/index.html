@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把 aaa 改成 zzz，vLLM 怎麼就報錯了？ · Niansia</title>
+<meta name="description" content="同一份權重讀了兩次。我改了另一個檔案的名字，再讀一次，這回載入器直接報錯。那個檔案裡根本沒有這份權重。">
+<link rel="canonical" href="https://niansia.com/blog/zh-tw/2026-12-29-vllm-shard-order/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-29-vllm-shard-order/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-29-vllm-shard-order/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-29-vllm-shard-order/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-29-vllm-shard-order/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="把 aaa 改成 zzz，vLLM 怎麼就報錯了？ · Niansia"><meta property="og:description" content="同一份權重讀了兩次。我改了另一個檔案的名字，再讀一次，這回載入器直接報錯。那個檔案裡根本沒有這份權重。">
+<meta property="og:url" content="https://niansia.com/blog/zh-tw/2026-12-29-vllm-shard-order/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-29-vllm-shard-order-zh-tw.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-29-vllm-shard-order-zh-tw.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-tw/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "把 aaa 改成 zzz，vLLM 怎麼就報錯了？", "description": "同一份權重讀了兩次。我改了另一個檔案的名字，再讀一次，這回載入器直接報錯。那個檔案裡根本沒有這份權重。", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "inLanguage": "zh-Hant", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-tw/2026-12-29-vllm-shard-order/", "keywords": "開源貢獻, vLLM, Code Review, safetensors, Python"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-tw/" title="回到 Niansia 的個人網站" aria-label="回到 Niansia 的個人網站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-tw/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-29-vllm-shard-order/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-29-vllm-shard-order/" aria-current="page" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-29-vllm-shard-order/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">隨筆</p><h1>把 aaa 改成 zzz，vLLM 怎麼就報錯了？</h1><p class="lede">同一份權重讀了兩次。我改了另一個檔案的名字，再讀一次，這回載入器直接報錯。那個檔案裡根本沒有這份權重。</p><div class="meta"><time datetime="2026-12-29">2026-12-29</time><span>1 分鐘閱讀</span><span class="tag">開源貢獻</span><span class="tag">vLLM</span><span class="tag">Code Review</span><span class="tag">safetensors</span><span class="tag">Python</span></div><article><p><code>aaa.safetensors</code> 裡只有一個數字，<code>3.0</code>。我關心的那份權重放在另外兩個檔案裡。</p>
+<p>在 vLLM 的 <a href="https://github.com/vllm-project/vllm/issues/73786" rel="noopener noreferrer">Issue #73786</a> 裡，有人遇到兩個分片都存了同名權重，後讀到的那份剛好全是零。模型一路載入完畢，生成的結果卻出了問題。<a href="https://github.com/vllm-project/vllm/pull/78573" rel="noopener noreferrer">PR #78573</a> 接手了 <a href="https://github.com/vllm-project/vllm/pull/54230" rel="noopener noreferrer">#54230</a> 的修正，讓載入器讀取每個分片時，先核對索引裡的 <code>weight_map</code>。</p>
+<p>我把例子縮到每份權重都只有一個數字，這樣就看得出哪一份被讀了出來。</p>
+<table>
+<thead>
+<tr>
+<th>檔案</th>
+<th>實際存了什麼</th>
+<th>索引指定從這裡讀什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model-1.safetensors</code></td>
+<td><code>main.weight = 1.0</code></td>
+<td><code>main.weight</code></td>
+</tr>
+<tr>
+<td><code>model-2.safetensors</code></td>
+<td><code>main.weight = 0.0</code>、<code>ple.weight = 2.0</code></td>
+<td><code>ple.weight</code></td>
+</tr>
+<tr>
+<td><code>aaa.safetensors</code></td>
+<td><code>extra.weight = 3.0</code></td>
+<td>沒列在索引裡</td>
+</tr>
+</tbody>
+</table>
+<h2>什麼時候會讀到第三個檔案？</h2>
+<p>照預設方式載入，只拿到 <code>1.0</code> 和 <code>2.0</code>，跟索引一致。</p>
+<p>有些模型會自己指定要讀哪些檔案。我借了 <a href="https://github.com/vllm-project/vllm/blob/87c9dfc20d6b57b89ade4acef1a2a44b430b3f3e/vllm/models/hy_v4/nvidia/dfly.py#L519-L524" rel="noopener noreferrer">HYV4DFlyForCausalLM 的設定</a>，在來源上設了 <code>allow_patterns_overrides=["*.safetensors"]</code>。這次三個檔案都符合條件。</p>
+<p>在我的測試目錄裡，<code>glob</code> 先列出 <code>aaa.safetensors</code>。把載入器依序交出來的值印出來，看到這四筆。</p>
+<pre><code class="language-text">extra.weight  3.0
+main.weight   1.0
+main.weight   0.0
+ple.weight    2.0
+</code></pre>
+<p>我只把 <code>aaa.safetensors</code> 改名為 <code>zzz.safetensors</code>。這次它排到最後，載入器讀到它就停了。</p>
+<pre><code class="language-text">ValueError: Safetensors shard 'zzz.safetensors' is not present in the checkpoint index
+</code></pre>
+<h2>兩個提早結束的地方</h2>
+<p>我回頭看<a href="https://github.com/vllm-project/vllm/blob/87c9dfc20d6b57b89ade4acef1a2a44b430b3f3e/vllm/model_executor/model_loader/weight_utils.py#L644-L653" rel="noopener noreferrer">決定要不要過濾權重的迴圈</a>。先遇見索引沒列的檔案，函式就回傳 <code>None</code>，後面兩個分片也跟著跳過過濾。先讀到第二個分片裡多出來的 <code>main.weight</code>，函式就交出整份對照表。輪到第三個檔案時，表裡查不到它。</p>
+<p>換台電腦，改檔名未必會讓檔案換位置。所以我又做了一個對照，<strong>連檔名都保留，只換 <code>glob</code> 交回來的順序</strong>。不論用 <code>lazy</code> 還是 <code>eager</code>，都能重現這兩種結果。</p>
+<p>我把<a href="https://github.com/vllm-project/vllm/pull/78573#pullrequestreview-6547315216" rel="noopener noreferrer">兩支腳本和輸出貼在 Review 裡</a>。我的問題是，能不能讓前兩個分片照索引讀，另外選進來的檔案照原樣載入？畢竟裝著 <code>3.0</code> 的檔案排在哪裡，都不該決定那個 <code>0.0</code> 能不能混進來。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提問，在這裡回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提問 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-tw/2026-12-29-astrbot-gemini-cny/"><span class="type post">隨筆</span><b>同樣只能填 CNY，為什麼第二格要填整數？</b><small>兩個必填欄位只差型別的排列順序。我把 Gemini SDK 送出前的 JSON 印出來，第二格連 CNY 這三個字母都不見了。</small></a><a class="card" href="/blog/zh-tw/2026-12-29-astrbot-compact/"><span class="type post">隨筆</span><b>AstrBot 把四則對話換成了半句話</b><small>同一句沒寫完的摘要，一次讓四則原文都留了下來，一次卻取代了它們。我在 SQLite 裡看到的差別，來自模型停筆的原因。</small></a><a class="card" href="/blog/zh-tw/2026-12-29-astrbot-qq-faces/"><span class="type post">隨筆</span><b>在兩個 QQ 表情中間加個 OK，表情就回來了</b><small>我模擬了兩則追加給 AstrBot 的訊息。引用同一張照片，傳同一對表情，只差兩個字母。一次收到兩個表情，一次只剩下引文。</small></a><div class="btns"><a class="btn" href="/blog/zh-tw/">全部文章</a><a class="btn primary" href="/zh-tw/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 製作"><a class="an-face" href="/zh-tw/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 製作</b><small>陽明交大資工碩士生，研究 AI 安全、電腦視覺與視覺語言模型。</small></div><a class="btn primary an-go" href="/zh-tw/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有問題或想法？寫信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-tw/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在線 · <b data-stat="total">–</b> 次造訪</span></footer>
+</body>
+</html>

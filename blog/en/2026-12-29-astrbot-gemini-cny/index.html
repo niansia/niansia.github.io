@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Both fields require CNY. Why does the second one ask for an integer? · Niansia</title>
+<meta name="description" content="I reversed the order of two types in a tool declaration. By the time the Gemini SDK built the request, one of the two required fields could no longer take its only valid value.">
+<link rel="canonical" href="https://niansia.com/blog/en/2026-12-29-astrbot-gemini-cny/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-29-astrbot-gemini-cny/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-29-astrbot-gemini-cny/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-29-astrbot-gemini-cny/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-29-astrbot-gemini-cny/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="Both fields require CNY. Why does the second one ask for an integer? · Niansia"><meta property="og:description" content="I reversed the order of two types in a tool declaration. By the time the Gemini SDK built the request, one of the two required fields could no longer take its only valid value.">
+<meta property="og:url" content="https://niansia.com/blog/en/2026-12-29-astrbot-gemini-cny/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-29-astrbot-gemini-cny-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-29-astrbot-gemini-cny-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Both fields require CNY. Why does the second one ask for an integer?", "description": "I reversed the order of two types in a tool declaration. By the time the Gemini SDK built the request, one of the two required fields could no longer take its only valid value.", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2026-12-29-astrbot-gemini-cny/", "keywords": "open source, AstrBot, Code Review, Gemini, JSON Schema"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-29-astrbot-gemini-cny/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-29-astrbot-gemini-cny/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-29-astrbot-gemini-cny/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>Both fields require CNY. Why does the second one ask for an integer?</h1><p class="lede">I reversed the order of two types in a tool declaration. By the time the Gemini SDK built the request, one of the two required fields could no longer take its only valid value.</p><div class="meta"><time datetime="2026-12-29">2026-12-29</time><span>2 min read</span><span class="tag">open source</span><span class="tag">AstrBot</span><span class="tag">Code Review</span><span class="tag">Gemini</span><span class="tag">JSON Schema</span></div><article><p>I gave two currency fields the same answer, <code>"CNY"</code>. Both passed. I tried <code>"USD"</code> and then the integer <code>1</code>. Both fields rejected both answers.</p>
+<p>I was looking at <a href="https://github.com/AstrBotDevs/AstrBot/pull/12284" rel="noopener noreferrer">AstrBot PR #12284</a>, which carries constant tool arguments over to Gemini. If a currency must be <code>"CNY"</code>, the idea is to give the model a list with just that one choice.</p>
+<p>I used Pydantic's <code>primitive_type_array</code> format and added <code>const</code> through <code>json_schema_extra</code>. With the titles left out, here are the two properties.</p>
+<pre><code class="language-json">{
+  "first":  {"type": ["string", "integer"], "const": "CNY"},
+  "second": {"type": ["integer", "string"], "const": "CNY"}
+}
+</code></pre>
+<p>Those first three checks used a JSON Schema validator. Either type list allows a string or an integer. The constant narrows both down to one possible answer.</p>
+<h2>What went into the request?</h2>
+<p><a href="/blog/en/2026-12-26-astrbot-gemini-address/">Last time I looked at an address field in Gemini</a>, I stopped at <code>ToolSet.google_schema()</code>. This time I wanted to see what survived once the SDK serialized the tool declaration.</p>
+<p>I passed the two type lists directly to the converter and caught the request locally with <code>httpx.MockTransport</code>. No model call was needed. Here's what came through in <code>properties</code>.</p>
+<pre><code class="language-json">{
+  "first":  {"enum": ["CNY"], "type": "STRING"},
+  "second": {"type": "INTEGER"}
+}
+</code></pre>
+<p>Both fields were still in <code>required</code>. <strong>The second field had to be filled in, and its only valid answer no longer fit.</strong></p>
+<p>The <a href="https://github.com/AstrBotDevs/AstrBot/blob/a0846dedd3da7e5943945df9a28da2d684ab692c/astrbot/core/agent/tool.py#L358-L416" rel="noopener noreferrer">converter on <code>a0846de</code></a> picks the first non-null type in the list. By the time it checks the constant in the second field, the only question left is whether <code>"CNY"</code> is an integer. It fails that check and the converter leaves out the enum.</p>
+<p>I tried a local change. When there's a <code>const</code>, try the declared types in order and pick the first one that accepts the value. Keep the old fallback if none do. The six existing tests still passed, and the two new ones went from red to green.</p>
+<p>I attached <a href="https://github.com/AstrBotDevs/AstrBot/pull/12284#pullrequestreview-6546845408" rel="noopener noreferrer">both outputs to my review</a>. Side by side, the first field looks exactly the same. The second one finally gets its list of one.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2026-12-29-vllm-shard-order/"><span class="type post">Post</span><b>I renamed a file and vLLM stopped loading the checkpoint</b><small>The file I renamed contained one tensor. It had a different name from the weight that showed up twice in the loader output.</small></a><a class="card" href="/blog/en/2026-12-29-astrbot-compact/"><span class="type post">Post</span><b>Four AstrBot messages became half a sentence</b><small>I gave AstrBot the same unfinished summary twice. One run left all four messages in SQLite. The other replaced them. Only the reason for stopping had changed.</small></a><a class="card" href="/blog/en/2026-12-29-astrbot-qq-faces/"><span class="type post">Post</span><b>Two QQ emoji went missing. Typing OK brought them back.</b><small>I tested what AstrBot passes along when a follow-up arrives mid-reply. Same photo, same mention, same two emoji. Only one message kept the emoji.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>

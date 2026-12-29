@@ -47,3 +47,7 @@ One of the [new test cases](https://github.com/AstrBotDevs/AstrBot/blob/28618d33
 That test exercises the in-memory BM25 fallback. When I tried the same example with FTS5 enabled, the document came back. In the index, the last part had a term all to itself.
 
 I attached five cases and their output to the review and asked if the FTS5 tests could cover both examples too. Looking up each whole word in its own document worked in both Hindi and Persian. The question that caught the problem was **what else would find it?**
+
+## December 29 update
+
+[The author confirmed the second split](https://github.com/AstrBotDevs/AstrBot/pull/12253#issuecomment-8171704517) and changed the character categories in [`8ed9f91`](https://github.com/AstrBotDevs/AstrBot/commit/8ed9f91b166f57b53f3254cf0d4cae395ed31c3d) so `unicode61` keeps vowel marks and the zero-width non-joiner inside words. Both examples are now in the FTS5 tests. The author also noted that the first search rebuilds the index for databases created on earlier revisions of the branch.

@@ -73,3 +73,7 @@ Now all four edits in the table failed validation. Putting Oslo back made the ex
 I attached [the script and both sets of output to my review](https://github.com/AstrBotDevs/AstrBot/pull/12168#pullrequestreview-6514842350). The script only goes as far as `ToolSet.google_schema()`, then checks both schemas with the same validator. It never sends a request to Gemini.
 
 You can leave Oslo out of the reproduction. Just make sure to keep the braces.
+
+## December 29 update
+
+[The author added these addresses to the test suite](https://github.com/AstrBotDevs/AstrBot/pull/12168#issuecomment-8122797336). In [`a700acb`](https://github.com/AstrBotDevs/AstrBot/commit/a700acb04c9e0678e02bb1553d18f0d831390bf3), only the expansion of the `$ref` target adds that reference to the chain. Sibling fields get the original chain, so reusing the address definition for `shipping.billing` no longer looks recursive. The author reported that the new case failed on the earlier revision and all 15 tests in the file passed after the change.

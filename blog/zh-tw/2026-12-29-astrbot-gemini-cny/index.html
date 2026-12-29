@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同樣只能填 CNY，為什麼第二格要填整數？ · Niansia</title>
+<meta name="description" content="兩個必填欄位只差型別的排列順序。我把 Gemini SDK 送出前的 JSON 印出來，第二格連 CNY 這三個字母都不見了。">
+<link rel="canonical" href="https://niansia.com/blog/zh-tw/2026-12-29-astrbot-gemini-cny/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-29-astrbot-gemini-cny/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-29-astrbot-gemini-cny/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-29-astrbot-gemini-cny/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-29-astrbot-gemini-cny/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="同樣只能填 CNY，為什麼第二格要填整數？ · Niansia"><meta property="og:description" content="兩個必填欄位只差型別的排列順序。我把 Gemini SDK 送出前的 JSON 印出來，第二格連 CNY 這三個字母都不見了。">
+<meta property="og:url" content="https://niansia.com/blog/zh-tw/2026-12-29-astrbot-gemini-cny/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-29-astrbot-gemini-cny-zh-tw.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-29-astrbot-gemini-cny-zh-tw.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-tw/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "同樣只能填 CNY，為什麼第二格要填整數？", "description": "兩個必填欄位只差型別的排列順序。我把 Gemini SDK 送出前的 JSON 印出來，第二格連 CNY 這三個字母都不見了。", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "inLanguage": "zh-Hant", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-tw/2026-12-29-astrbot-gemini-cny/", "keywords": "開源貢獻, AstrBot, Code Review, Gemini, JSON Schema"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-tw/" title="回到 Niansia 的個人網站" aria-label="回到 Niansia 的個人網站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-tw/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-29-astrbot-gemini-cny/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-29-astrbot-gemini-cny/" aria-current="page" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-29-astrbot-gemini-cny/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">隨筆</p><h1>同樣只能填 CNY，為什麼第二格要填整數？</h1><p class="lede">兩個必填欄位只差型別的排列順序。我把 Gemini SDK 送出前的 JSON 印出來，第二格連 CNY 這三個字母都不見了。</p><div class="meta"><time datetime="2026-12-29">2026-12-29</time><span>1 分鐘閱讀</span><span class="tag">開源貢獻</span><span class="tag">AstrBot</span><span class="tag">Code Review</span><span class="tag">Gemini</span><span class="tag">JSON Schema</span></div><article><p>假設有兩格都要填幣別，而且都只收人民幣。我把 <code>"CNY"</code> 填進去，兩格都過。換成 <code>"USD"</code> 或整數 <code>1</code>，兩格都不過。</p>
+<p>我在看 AstrBot 的 <a href="https://github.com/AstrBotDevs/AstrBot/pull/12284" rel="noopener noreferrer">PR #12284</a>。這次作者想讓工具參數裡的常數傳到 Gemini 那邊。比方說，幣別只准填 <code>"CNY"</code>，就給模型一張只有 <code>"CNY"</code> 的選單。</p>
+<p>我用 Pydantic 的 <code>primitive_type_array</code> 產生型別清單，再透過 <code>json_schema_extra</code> 加上 <code>const</code>。拿掉欄位標題以後，兩格的規則長這樣。</p>
+<pre><code class="language-json">{
+  "first":  {"type": ["string", "integer"], "const": "CNY"},
+  "second": {"type": ["integer", "string"], "const": "CNY"}
+}
+</code></pre>
+<p>開頭那三次試填用的是 JSON Schema 驗證器。兩個欄位都允許字串或整數，再加上值必須等於 <code>"CNY"</code> 這個條件，就只剩一個答案。</p>
+<h2>再看一次 SDK 送出的內容</h2>
+<p><a href="/blog/zh-tw/2026-12-26-astrbot-gemini-address/">上一次看 Gemini 的地址欄位</a>時，我查到 <code>ToolSet.google_schema()</code> 就停了。這次我想多看一步，確認 SDK 把工具宣告寫成 JSON 時，兩格還剩下什麼。</p>
+<p>我把同一對型別清單直接交給轉換器，用 <code>httpx.MockTransport</code> 在本機接住請求。沒有呼叫線上模型。下面是 <code>properties</code> 裡的兩個欄位。</p>
+<pre><code class="language-json">{
+  "first":  {"enum": ["CNY"], "type": "STRING"},
+  "second": {"type": "INTEGER"}
+}
+</code></pre>
+<p>兩格都還在 <code>required</code> 裡。<strong>第二格必填，原本唯一合法的答案卻填不進去了。</strong></p>
+<p>在 <a href="https://github.com/AstrBotDevs/AstrBot/blob/a0846dedd3da7e5943945df9a28da2d684ab692c/astrbot/core/agent/tool.py#L358-L416" rel="noopener noreferrer"><code>a0846de</code> 的轉換程式</a>裡，遇到型別清單會先挑第一個不是 <code>null</code> 的型別。等到要檢查常數時，第二格只剩整數可以試。<code>"CNY"</code> 當然過不了，程式也就沒寫進那張選單。</p>
+<p>我在本機把順序改了一下。有 <code>const</code> 時，先讓清單裡的型別依序試這個值，選第一個符合的。都不符合才沿用原來的做法。原有六個測試照樣通過，新增的兩個測試也從失敗變成通過。</p>
+<p>我把<a href="https://github.com/AstrBotDevs/AstrBot/pull/12284#pullrequestreview-6546845408" rel="noopener noreferrer">兩份輸出附在 Review 裡</a>。現在把修改前後的請求並排看，第一格一個字都沒變。第二格終於也有了那張只有一個選項的選單。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提問，在這裡回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提問 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-tw/2026-12-29-vllm-shard-order/"><span class="type post">隨筆</span><b>把 aaa 改成 zzz，vLLM 怎麼就報錯了？</b><small>同一份權重讀了兩次。我改了另一個檔案的名字，再讀一次，這回載入器直接報錯。那個檔案裡根本沒有這份權重。</small></a><a class="card" href="/blog/zh-tw/2026-12-29-astrbot-compact/"><span class="type post">隨筆</span><b>AstrBot 把四則對話換成了半句話</b><small>同一句沒寫完的摘要，一次讓四則原文都留了下來，一次卻取代了它們。我在 SQLite 裡看到的差別，來自模型停筆的原因。</small></a><a class="card" href="/blog/zh-tw/2026-12-29-astrbot-qq-faces/"><span class="type post">隨筆</span><b>在兩個 QQ 表情中間加個 OK，表情就回來了</b><small>我模擬了兩則追加給 AstrBot 的訊息。引用同一張照片，傳同一對表情，只差兩個字母。一次收到兩個表情，一次只剩下引文。</small></a><div class="btns"><a class="btn" href="/blog/zh-tw/">全部文章</a><a class="btn primary" href="/zh-tw/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 製作"><a class="an-face" href="/zh-tw/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 製作</b><small>陽明交大資工碩士生，研究 AI 安全、電腦視覺與視覺語言模型。</small></div><a class="btn primary an-go" href="/zh-tw/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有問題或想法？寫信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-tw/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在線 · <b data-stat="total">–</b> 次造訪</span></footer>
+</body>
+</html>

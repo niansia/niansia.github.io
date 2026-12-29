@@ -45,3 +45,7 @@ I attached the [script and both outputs to my review](https://github.com/AstrBot
 Afterwards I swapped the thumbs-up and the laughing face. The renderer dutifully swapped the IDs. The text passed to `chat.steer()` was identical, right down to the last line break.
 
 I put `OK` back in. Now I could even tell which came first.
+
+## December 29 update
+
+[The author reproduced it on the same revision](https://github.com/AstrBotDevs/AstrBot/pull/12244#issuecomment-8173584500) and checked [`10e266d`](https://github.com/AstrBotDevs/AstrBot/commit/10e266ddede58b0edf7c83c21082eab303f6bf28) with an offline OneBot replay. A quoted follow-up now keeps its rendered body if it contains a `Face`, even when the user typed nothing. The author added three tests for adjacent faces, faces with `OK` in between and a bare mention. One failed before the change. All three passed afterwards.
