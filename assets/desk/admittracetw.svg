@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">AdmitTraceTW 捧著答案卡的粉紅貓頭鷹</title>
+  <g stroke="#642e4c" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 耳羽與校色外輪廓 -->
+    <path fill="#f681a5" d="M15 42Q10 28 13 12Q14 6 20 10L39 21Q64 12 89 21L108 10Q114 6 115 12Q118 28 113 42C126 67 115 100 97 110Q64 127 31 110C13 100 2 67 15 42Z"/>
+    <path fill="#ffb8ca" stroke="none" d="M17 36L17 16L36 27Z M111 36L111 16L92 27Z"/>
+    <!-- 兩個圓弧連成心形臉盤 -->
+    <path fill="#fff8ec" stroke="none" d="M64 46C45 18 11 35 16 63C19 79 40 86 64 95C88 86 109 79 112 63C117 35 83 18 64 46Z"/>
+    <g fill="#4d273f" stroke="none">
+      <ellipse cx="42" cy="56" rx="10" ry="12"/>
+      <ellipse cx="86" cy="56" rx="10" ry="12"/>
+      <g fill="#fff"><circle cx="45" cy="52" r="3.4"/><circle cx="89" cy="52" r="3.4"/></g>
+      <g fill="#ffacb7"><ellipse cx="30" cy="69" rx="7" ry="4"/><ellipse cx="98" cy="69" rx="7" ry="4"/></g>
+    </g>
+    <path fill="#ffbf55" stroke-width="3.3" d="M57 64Q64 57 71 64L64 73Z"/>
+    <!-- 摺頁與填答記號 -->
+    <path fill="#c2b7fa" d="M64 89L20 79L21 111Q43 110 61 120H67Q85 110 107 111L108 79Z"/>
+    <path fill="#fffafa" d="M64 113Q49 103 26 103V75Q48 74 64 84Q80 74 102 75V103Q79 103 64 113Z"/>
+    <path fill="none" stroke-width="3.5" d="M64 85V112"/>
+    <path fill="none" stroke="#cc4775" stroke-width="5.5" d="M40 90L46 96L55 85"/>
+    <path fill="none" stroke="#9783cf" stroke-width="4" d="M74 90L87 87 M74 98L84 96"/>
+    <path fill="#ff98b3" d="M17 76C5 77 3 96 13 103C20 108 27 97 31 89C34 82 23 76 17 76Z M111 76C123 77 125 96 115 103C108 108 101 97 97 89C94 82 105 76 111 76Z"/>
+    <path fill="#ffcf73" stroke-width="3" d="M64 6Q66 22 79 24Q66 26 64 39Q62 26 49 24Q62 22 64 6Z"/>
+  </g>
+</svg>

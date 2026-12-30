@@ -1,4 +1,28 @@
 {
+  "admittracetw": {
+    "en": {
+      "question": "Why does the department page show a score the calculator skips?",
+      "story": "Look up Electrical Engineering at National Taiwan University for the 2022 intake (111). The last screening cutoff was 43 across English, Math A and Natural Sciences. Scroll down and you’ll see a 15 for Math A in the tiebreaks. Where did that number come from?",
+      "steps": [
+        ["Check the published cutoff", "The admissions committee’s table gives the 43 and says the department broke a tie. It doesn’t give the score that settled it."],
+        ["Read the rules for that year", "The department compared the three-subject total first, then Math A, Natural Sciences and English. Only applicants still tied at each step went on to the next."],
+        ["Count the reports", "The 15 for Math A comes from one student report. You can read it alongside the official figures, but the calculator leaves that step unresolved."]
+      ],
+      "technical": "I keep the year, department and comparison order together. The calculator uses a reported threshold only when the order has been checked and at least three reports agree. Your browser compares the scores locally, so entering a grade doesn’t send it to the server.",
+      "limit": "The 2027 estimate covers the initial requirements and first-round score cutoffs. It leaves out tiebreaks, interviews and the rest of the second round."
+    },
+    "zh-TW": {
+      "question": "校系頁明明寫著數 A 15 級分，試算怎麼沒用到？",
+      "story": "打開台大電機，選 111 學年度。最後一關看英文、數 A、自然，合計最低 43 級分。往下滑，超額篩選那一欄還寫著數 A 15 級分。這個 15 是從哪來的？",
+      "steps": [
+        ["先查甄選會的表", "表上查得到三科合計 43，也看得出當年有超篩。至於同分的人最後比到幾級分，甄選會沒有公布。"],
+        ["翻回當年的分則", "這一年先比英數 A 自的總和，再依序比數 A、自然、英文。每一項比完，仍然同分的人才往下一項比。"],
+        ["看數字旁邊的筆數", "數 A 的 15 只有一筆學生回報。我把它留在校系頁供大家參考，試算遇到這一關就先停下來。"]
+      ],
+      "technical": "我把每筆回報對回當年的校系和比序。順序核對過，同一項又有至少三筆回報一致，試算才會採用這個門檻。劃卡後，瀏覽器直接拿級分和門檻比對，成績留在自己的裝置上。",
+      "limit": "116 學年度的落點分析只估算檢定和倍率篩選的達標機率。同分超篩、面試等後續關卡都沒有算進去。"
+    }
+  },
   "zerostel": {
     "en": {
       "question": "Which turn made that folder disappear?",

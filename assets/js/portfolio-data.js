@@ -1,6 +1,17 @@
 window.NIANSIA_PROJECTS = {
   "en": [
     {
+      "id": "admittracetw",
+      "name": "AdmitTraceTW",
+      "url": "https://github.com/niansia/AdmitTraceTW",
+      "category": "Education",
+      "status": "Live",
+      "description": "Compare your GSAT scores with each step of Taiwan’s university application screening process. Look up a department’s past cutoffs, see how it broke ties and practise with past interview questions.",
+      "evidence": "The 2026 intake covers 2,296 program entries at 64 universities. The calculator uses a reported tiebreak score only when at least three students agree and the order of comparisons has been verified.",
+      "reference": "https://admittracetw.com/",
+      "referenceLabel": "Explore AdmitTraceTW"
+    },
+    {
       "id": "zerostel",
       "name": "Zerostel",
       "url": "https://github.com/zerostel/zerostel",
@@ -135,6 +146,17 @@ window.NIANSIA_PROJECTS = {
   ],
   "zh-TW": [
     {
+      "id": "admittracetw",
+      "name": "AdmitTraceTW",
+      "url": "https://github.com/niansia/AdmitTraceTW",
+      "category": "教育工具",
+      "status": "正式上線",
+      "description": "填入學測級分，逐關對照大學申請入學第一階段的歷年門檻。點開校系就能看最後一關同分時怎麼比，也能查落點分析、練習歷屆面試題。",
+      "evidence": "115 學年度收錄 64 校、2,296 個系組的倍率門檻。超篩級分來自學生回報，至少 3 筆一致且核對過當年的比序，才會納入試算。",
+      "reference": "https://admittracetw.com/",
+      "referenceLabel": "前往 AdmitTraceTW"
+    },
+    {
       "id": "zerostel",
       "name": "Zerostel",
       "url": "https://github.com/zerostel/zerostel",
@@ -268,6 +290,17 @@ window.NIANSIA_PROJECTS = {
     }
   ],
   "zh-CN": [
+    {
+      "id": "admittracetw",
+      "name": "AdmitTraceTW",
+      "url": "https://github.com/niansia/AdmitTraceTW",
+      "category": "教育工具",
+      "status": "正式上线",
+      "description": "填入学测级分，逐关对照台湾各大学申请入学第一阶段的历年门槛。点开院系就能看最后一关同分时怎么比，也能查看落点分析、练习历届面试题。",
+      "evidence": "115 学年度收录了 64 所学校、2,296 个系组的倍率门槛。超额筛选的级分来自学生反馈，至少 3 条一致且核实过当年的比较顺序，才会纳入试算。",
+      "reference": "https://admittracetw.com/",
+      "referenceLabel": "前往 AdmitTraceTW"
+    },
     {
       "id": "zerostel",
       "name": "Zerostel",

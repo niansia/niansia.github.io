@@ -3,6 +3,22 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-31-admittracetw",
+    "type": "post",
+    "title": "AdmitTraceTW is live! Three students scored 43. Which subject got the 15?",
+    "description": "Give three applicants a 15 and two 14s on Taiwan's GSAT. Move the 15 from one subject to another and see who still has a tie to break at NTU Finance.",
+    "date": "2026-12-31",
+    "minutes": 2,
+    "tags": [
+     "AdmitTraceTW",
+     "GSAT",
+     "University admissions",
+     "Taiwan"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-31-admittracetw/"
+   },
+   {
     "slug": "2026-12-30-vllm-prefix-eviction",
     "type": "post",
     "title": "vLLM brought back the second chunk. Where did the first one go?",
@@ -842,6 +858,22 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-31-admittracetw",
+    "type": "post",
+    "title": "AdmitTraceTW 上線了！台大財金同樣 43 級分，15 級分在哪一科有差嗎？",
+    "description": "把國文、英文、數 A 的 15、14、14 換個位置，三張成績單加起來都是 43。拿去對照 115 學年度台大財金的一階門檻，為什麼只有兩張要比超篩？",
+    "date": "2026-12-31",
+    "minutes": 1,
+    "tags": [
+     "AdmitTraceTW",
+     "學測",
+     "申請入學",
+     "超額篩選"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-31-admittracetw/"
+   },
+   {
     "slug": "2026-12-30-vllm-prefix-eviction",
     "type": "post",
     "title": "vLLM 把後半段搬回來了，前半段去哪了？",
@@ -1680,6 +1712,22 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-31-admittracetw",
+    "type": "post",
+    "title": "AdmitTraceTW 上线了！台大财金同样 43 级分，15 级分在哪一科有差吗？",
+    "description": "把国文、英文、数 A 的 15、14、14 换个位置，三张成绩单加起来都是 43。拿去对照 115 学年度台大财金的一阶门槛，为什么只有两张要比超筛？",
+    "date": "2026-12-31",
+    "minutes": 1,
+    "tags": [
+     "AdmitTraceTW",
+     "学测",
+     "申请入学",
+     "超额筛选"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-31-admittracetw/"
+   },
    {
     "slug": "2026-12-30-vllm-prefix-eviction",
     "type": "post",

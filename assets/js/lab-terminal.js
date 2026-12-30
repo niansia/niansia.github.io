@@ -428,6 +428,13 @@
     const title = c.name.replace('Niansia', '<span translate="no">Niansia</span>');
     const group = (label, symbol, path) => `<div class="desk-heading"><h2>${icon(symbol)}${esc(label)}</h2>
       ${path?`<a href="${route(path)}" data-view="${path}" aria-label="${esc(d.all+' · '+shortLabel(path))}">${d.all} ${icon('arrow')}</a>`:''}</div>`;
+    const admissions=projects().find(p=>p.id==='admittracetw');
+    const launch=admissions?`<div class="desk-launch">
+      <img src="/assets/desk/admittracetw.svg" alt="" width="52" height="52">
+      <a data-project="${admissions.id}" href="/p/${admissions.id}/${pubSeg()}"><strong translate="no">${esc(admissions.name)}</strong>
+        <em>${esc(admissions.status)}</em><small>${esc(d.admissions)}</small></a>
+      <a class="launch-visit" href="${esc(admissions.reference)}" target="_blank" rel="noopener">${esc(d.visitAdmissions)}${icon('upRight')}</a>
+    </div>`:'';
     const featured = ['zerostel','lumigrid','taiwan-exam'].map((id,i)=>{
       const p=projects().find(p=>p.id===id);
       return p?`<a class="cover-link" data-project="${id}" href="/p/${id}/${pubSeg()}">
@@ -461,7 +468,7 @@
         </div>
       </section>
       <div class="desk-feed">
-        ${group(d.featured,'folder','projects')}<div class="cover-list">${featured}</div>
+        ${group(d.featured,'folder','projects')}${launch}<div class="cover-list">${featured}</div>
         ${window.NiansiaAtlas?.home(locale,route)||''}
         <div class="desk-columns"><section>${group(d.writing,'pen','blog')}${latest}</section>
           <section>${group(d.labs,'research')}${demos}</section></div>
@@ -1001,7 +1008,7 @@
   /* Project filters: a project can sit in several groups (Adversarial Lab is both vision and security). */
   const PROJECT_FILTERS=[['all',null],['vision',['lumigrid','chromarecover','adversarial-lab']],['security',['zerostel','adversarial-lab','contextsec','merriv','ai-repo-gardener']],
     ['agents',['zerostel','taiwan-exam','contextsec','ai-repo-gardener','psg','noveltyaudit','research-meeting-coach']],['research',['noveltyaudit','research-meeting-coach']],
-    ['systems',['zerostel','kcrashlab','merriv','psg']],['demo',['adversarial-lab','lumigrid','chromarecover']]];
+    ['systems',['zerostel','kcrashlab','merriv','psg']],['demo',['admittracetw','adversarial-lab','lumigrid','chromarecover']]];
   const filterCopy=()=>({en:{all:'All',vision:'Computer vision',security:'AI security & trust',agents:'Agents & Skills',research:'Research tools',systems:'Reliability & evidence',demo:'Try in the browser',label:'Filter projects',of:(a,b)=>`${a} of ${b} ${t().directory}`},
     'zh-TW':{all:'全部',vision:'電腦視覺',security:'AI 安全與可信',agents:'Agent Skill 與 AI 代理',research:'研究工具',systems:'可靠性與證據',demo:'可以線上試玩',label:'篩選作品',of:(a,b)=>`${a} / ${b} 項作品`},
     'zh-CN':{all:'全部',vision:'计算机视觉',security:'AI 安全与可信',agents:'Agent Skill 与 AI 代理',research:'研究工具',systems:'可靠性与证据',demo:'可以在线试玩',label:'筛选作品',of:(a,b)=>`${a} / ${b} 项作品`}}[locale]);

@@ -22,7 +22,8 @@ async function visit(browser,path,mobile,articles) {
   await title.waitFor();
   await page.evaluate(()=>document.fonts.ready);
   const ids=await page.evaluate(()=>window.NIANSIA_APP.projects().map(p=>p.id));
-  assert.equal(new Set(ids).size,12);
+  assert.equal(new Set(ids).size,ids.length);
+  assert.ok(ids.includes('admittracetw'));
   assert.ok(ids.includes('lumigrid'));
 
   for (const id of ['lumigrid',...ids.filter(i=>i!=='lumigrid')]) {

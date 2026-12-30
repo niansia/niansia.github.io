@@ -7,6 +7,7 @@
   const PROJECT_ALIASES = {
     zerostel:['zerostel','zero stel','時光機','时光机','行車紀錄器','行车记录仪'],
     'adversarial-lab':['adversarial lab','adversarial-lab','對抗實驗室','对抗实验室'], lumigrid:['lumigrid','lumi grid','lumi-grid'],
+    admittracetw:['admittracetw','admit trace tw','admittrace','admit trace','申請入學','申请入学','落點分析','落点分析','一階篩選','一阶筛选','劃卡試算','划卡试算'],
     'taiwan-exam':['taiwan exam','taiwan-exam','taiwanexam','學測','学测','模擬考','模拟考','學測模擬考'],
     kcrashlab:['kcrashlab','kcrash lab','kcrash','crashlab'], contextsec:['contextsec','context sec','context-sec'],
     merriv:['merriv'], 'ai-repo-gardener':['ai repo gardener','ai-repo-gardener','repo gardener','gardener'],
@@ -18,6 +19,7 @@
   const PROJECT_TOPICS = {
     zerostel:'agent agents coding agent claude code codex undo rewind rollback snapshot checkpoint timeline zero trust 復原 還原 回溯 快照 時間軸 零信任 刪檔 代理',
     'adversarial-lab':'adversarial attack attacks robustness classifier fgsm pgd perturbation mnist 對抗 攻擊 擾動 穩健 分類器 試玩',
+    admittracetw:'university admissions Taiwan GSAT screening cutoffs tie breaks 大學 申請入學 一階篩選 校系 級分 歷年門檻 倍率 超篩 同分 落點分析 劃卡試算',
     'taiwan-exam':'exam exams test gsat cap education pdf 考試 考卷 學測 會考 出題 題目 教育 模擬考 試題',
     kcrashlab:'windows driver drivers kernel crash reliability reproducible simulation 驅動 驅動程式 核心 當機 可靠性 模擬 重現',
     contextsec:'security ai security coding agent agents controls risk product security 安全 資安 程式代理 風險 控制',

@@ -1356,7 +1356,8 @@ def lint_sources_and_output() -> None:
 
 
 # ------------------------------------------------------------------------------------------------ share pages
-HERO = {"zerostel": "/assets/work/zerostel-demo.png", "adversarial-lab": "/assets/og/adversarial-demo.jpg", "lumigrid": "/assets/work/cards/lumigrid.jpg", "taiwan-exam": "/assets/work/taiwan-exam-social-preview.png", "kcrashlab": "/assets/work/cards/kcrashlab.jpg",
+HERO = {"admittracetw": "/assets/work/admittracetw.png",
+        "zerostel": "/assets/work/zerostel-demo.png", "adversarial-lab": "/assets/og/adversarial-demo.jpg", "lumigrid": "/assets/work/cards/lumigrid.jpg", "taiwan-exam": "/assets/work/taiwan-exam-social-preview.png", "kcrashlab": "/assets/work/cards/kcrashlab.jpg",
         "contextsec": "/assets/work/contextsec-decision-flow.svg", "merriv": "/assets/work/cards/merriv.jpg", "ai-repo-gardener": "/assets/work/ai-repo-gardener-demo.gif",
         "noveltyaudit": "/assets/work/cards/noveltyaudit.jpg", "research-meeting-coach": "/assets/work/research-meeting-coach.png", "chromarecover": "/assets/work/cards/chromarecover.jpg"}
 EXTRA = {"zerostel": [("site", "https://zerostel.com")],

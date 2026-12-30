@@ -23,6 +23,7 @@
 <url><loc>https://niansia.com/notes/zh-cn/lumigrid-in-the-browser/</loc><lastmod>2026-10-20</lastmod></url>
 <url><loc>https://niansia.com/notes/zh-cn/taiwan-exam-design/</loc><lastmod>2026-10-20</lastmod></url>
 <url><loc>https://niansia.com/notes/zh-cn/</loc><lastmod>2026-10-20</lastmod></url>
+<url><loc>https://niansia.com/p/admittracetw/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://niansia.com/p/zerostel/</loc><lastmod>2026-10-20</lastmod></url>
 <url><loc>https://niansia.com/p/adversarial-lab/</loc><lastmod>2026-10-20</lastmod></url>
 <url><loc>https://niansia.com/p/lumigrid/</loc><lastmod>2026-10-20</lastmod></url>
@@ -35,6 +36,7 @@
 <url><loc>https://niansia.com/p/noveltyaudit/</loc><lastmod>2026-10-20</lastmod></url>
 <url><loc>https://niansia.com/p/research-meeting-coach/</loc><lastmod>2026-10-20</lastmod></url>
 <url><loc>https://niansia.com/p/chromarecover/</loc><lastmod>2026-10-20</lastmod></url>
+<url><loc>https://niansia.com/p/admittracetw/zh-tw/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://niansia.com/p/zerostel/zh-tw/</loc><lastmod>2026-10-20</lastmod></url>
 <url><loc>https://niansia.com/p/adversarial-lab/zh-tw/</loc><lastmod>2026-10-20</lastmod></url>
 <url><loc>https://niansia.com/p/lumigrid/zh-tw/</loc><lastmod>2026-10-20</lastmod></url>
@@ -47,6 +49,7 @@
 <url><loc>https://niansia.com/p/noveltyaudit/zh-tw/</loc><lastmod>2026-10-20</lastmod></url>
 <url><loc>https://niansia.com/p/research-meeting-coach/zh-tw/</loc><lastmod>2026-10-20</lastmod></url>
 <url><loc>https://niansia.com/p/chromarecover/zh-tw/</loc><lastmod>2026-10-20</lastmod></url>
+<url><loc>https://niansia.com/p/admittracetw/zh-cn/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://niansia.com/p/zerostel/zh-cn/</loc><lastmod>2026-10-20</lastmod></url>
 <url><loc>https://niansia.com/p/adversarial-lab/zh-cn/</loc><lastmod>2026-10-20</lastmod></url>
 <url><loc>https://niansia.com/p/lumigrid/zh-cn/</loc><lastmod>2026-10-20</lastmod></url>
@@ -59,9 +62,9 @@
 <url><loc>https://niansia.com/p/noveltyaudit/zh-cn/</loc><lastmod>2026-10-20</lastmod></url>
 <url><loc>https://niansia.com/p/research-meeting-coach/zh-cn/</loc><lastmod>2026-10-20</lastmod></url>
 <url><loc>https://niansia.com/p/chromarecover/zh-cn/</loc><lastmod>2026-10-20</lastmod></url>
-<url><loc>https://niansia.com/brief/</loc><lastmod>2026-10-20</lastmod></url>
-<url><loc>https://niansia.com/brief/zh-tw/</loc><lastmod>2026-10-20</lastmod></url>
-<url><loc>https://niansia.com/brief/zh-cn/</loc><lastmod>2026-10-20</lastmod></url>
+<url><loc>https://niansia.com/brief/</loc><lastmod>2026-12-31</lastmod></url>
+<url><loc>https://niansia.com/brief/zh-tw/</loc><lastmod>2026-12-31</lastmod></url>
+<url><loc>https://niansia.com/brief/zh-cn/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://niansia.com/blog/en/2026-12-29-vllm-shard-order/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://niansia.com/blog/en/2026-12-29-astrbot-gemini-cny/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://niansia.com/blog/en/2026-12-29-astrbot-compact/</loc><lastmod>2026-12-29</lastmod></url>
@@ -109,8 +112,9 @@
 <url><loc>https://niansia.com/blog/en/2026-07-31-vtc-r1/</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://niansia.com/blog/en/2026-07-31-visionpulse/</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://niansia.com/blog/en/2026-07-26-vskip/</loc><lastmod>2026-12-25</lastmod></url>
+<url><loc>https://niansia.com/blog/en/2026-12-31-admittracetw/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://niansia.com/blog/en/2026-12-30-vllm-prefix-eviction/</loc><lastmod>2026-12-30</lastmod></url>
-<url><loc>https://niansia.com/blog/en/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://niansia.com/blog/en/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-tw/2026-12-29-vllm-shard-order/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-tw/2026-12-29-astrbot-gemini-cny/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-tw/2026-12-29-astrbot-compact/</loc><lastmod>2026-12-29</lastmod></url>
@@ -158,8 +162,9 @@
 <url><loc>https://niansia.com/blog/zh-tw/2026-07-31-vtc-r1/</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-tw/2026-07-31-visionpulse/</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-tw/2026-07-26-vskip/</loc><lastmod>2026-12-25</lastmod></url>
+<url><loc>https://niansia.com/blog/zh-tw/2026-12-31-admittracetw/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-tw/2026-12-30-vllm-prefix-eviction/</loc><lastmod>2026-12-30</lastmod></url>
-<url><loc>https://niansia.com/blog/zh-tw/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://niansia.com/blog/zh-tw/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-cn/2026-12-29-vllm-shard-order/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-cn/2026-12-29-astrbot-gemini-cny/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-cn/2026-12-29-astrbot-compact/</loc><lastmod>2026-12-29</lastmod></url>
@@ -207,8 +212,9 @@
 <url><loc>https://niansia.com/blog/zh-cn/2026-07-31-vtc-r1/</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-cn/2026-07-31-visionpulse/</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-cn/2026-07-26-vskip/</loc><lastmod>2026-12-25</lastmod></url>
+<url><loc>https://niansia.com/blog/zh-cn/2026-12-31-admittracetw/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://niansia.com/blog/zh-cn/2026-12-30-vllm-prefix-eviction/</loc><lastmod>2026-12-30</lastmod></url>
-<url><loc>https://niansia.com/blog/zh-cn/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://niansia.com/blog/zh-cn/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://niansia.com/exams/116/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://niansia.com/exams/116/ab/</loc><lastmod>2026-12-27</lastmod></url>
 </urlset>

@@ -280,6 +280,10 @@ window.YUKI_LINES = {
    "LumiGrid lifts dark photos to 24.57 dB PSNR. The old course pipeline got 16.48 dB!",
    "Only 2.1 M parameters, yet it handles 24-megapixel photos on a laptop GPU. Drag the slider~"
   ],
+  "proj-admittracetw": [
+   "Got a department in mind? AdmitTraceTW covers all 64 universities for Taiwan’s academic year 115.",
+   "Tied at the cutoff? Check which subject broke the tie that year. The rules can change!"
+  ],
   "proj-taiwan-exam": [
    "Taiwan Exam writes original GSAT practice exams for seven subjects, with separate worked solutions.",
    "Students share the mock exams they made in the exam gallery. Want to try one?"
@@ -654,6 +658,10 @@ window.YUKI_LINES = {
    "LumiGrid 把暗照片提升到 24.57 dB PSNR，原本的課堂作法只有 16.48 dB 喔！",
    "只有 210 萬參數，筆電顯卡就能處理 2400 萬畫素的照片。拖拖看中間的滑桿～"
   ],
+  "proj-admittracetw": [
+   "想查哪個校系呀？AdmitTraceTW 收齊了 115 學年度 64 校的一階篩選資料喔！",
+   "剛好跟門檻同分嗎？看看那一年超篩先比哪一科，每年規則可能不一樣喔。"
+  ],
   "proj-taiwan-exam": [
    "Taiwan Exam 可以出學測七科的原創模擬考，還會附上分開的詳解。",
    "考卷分享區有大家用它做的模擬考，要不要挑一份寫寫看？"
@@ -1027,6 +1035,10 @@ window.YUKI_LINES = {
   "proj-lumigrid": [
    "LumiGrid 把暗照片提升到 24.57 dB PSNR，原本的课堂作法只有 16.48 dB 喔！",
    "只有 210 万参数，笔电显卡就能处理 2400 万像素的照片。拖拖看中间的滑杆～"
+  ],
+  "proj-admittracetw": [
+   "想查哪个校系呀？AdmitTraceTW 收齐了 115 学年度 64 校的一阶筛选数据喔！",
+   "刚好跟门槛同分吗？看看那一年超筛先比哪一科，每年规则可能不一样喔。"
   ],
   "proj-taiwan-exam": [
    "Taiwan Exam 可以出学测七科的原创仿真考，还会附上分开的详解。",
