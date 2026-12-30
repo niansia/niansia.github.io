@@ -187,9 +187,29 @@ def site_updated_meta() -> str:
     return f'<meta name="site-updated" content="{taipei.isoformat()}">'
 
 
+def add_web_analytics(html: str, site_id: str) -> str:
+    """Use the same public pages as the Firebase counter, including prebuilt articles."""
+    if not site_id or "assets/js/site-stats.js" not in html or "data-cf-beacon=" in html:
+        return html
+    if not re.fullmatch(r"[0-9a-f]{32}", site_id):
+        raise ValueError("Expected a Cloudflare Web Analytics site ID")
+    src = "https://static.cloudflareinsights.com/beacon.min.js"
+    # Only extend the two directives on pages that load this script. Some
+    # sections are copied from prebuilt HTML instead of regenerated in CI.
+    def allow_beacon(match: re.Match) -> str:
+        policy = match[0].replace("script-src 'self'", f"script-src 'self' {src}")
+        return policy.replace("connect-src 'self'", "connect-src 'self' https://cloudflareinsights.com")
+
+    html = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', allow_beacon, html, count=1)
+    config = json.dumps({"token": site_id})
+    tag = f"""<script type="module" src="{src}" data-cf-beacon='{config}'></script>"""
+    return html.replace("</body>", tag + "\n</body>", 1)
+
+
 def main() -> None:
     build_dives()
     updated = site_updated_meta()
+    analytics_id = os.environ.get("CF_WEB_ANALYTICS_SITE_ID", "")
     versions = {name: hashlib.sha256((OUT / "assets/js" / f"{name}.js").read_bytes()).hexdigest()[:12]
                 for name in REGISTRIES}
 
@@ -198,10 +218,13 @@ def main() -> None:
         return f'{m[1]}{m[2]}.js?v={version}"' if version else m[0]
 
     for path in OUT.rglob("*.html"):
-        html = path.read_text(encoding="utf-8")
+        original = path.read_text(encoding="utf-8")
+        html = add_web_analytics(original, analytics_id)
         if ('id="quarto-bootstrap"' in html and "assets/js/lab-terminal.js" in html
                 and UNUSED.search(html)):
-            path.write_text(trim_unused(html), encoding="utf-8")
+            html = trim_unused(html)
+        if html != original:
+            path.write_text(html, encoding="utf-8")
     purge_css()
     for page in PAGES:
         links = "".join(f'<link rel="alternate" hreflang="{code}" href="{SITE}/{prefix}{page}">' for code, prefix in LANGS)
