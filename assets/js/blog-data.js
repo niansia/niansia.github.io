@@ -3,6 +3,40 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2027-01-01-astrbot-runtime-options",
+    "type": "post",
+    "title": "I picked model A twice. Why did the last two messages end up together?",
+    "description": "I sent three messages through AstrBot's test runtime. Changing get to pop opened an extra session on the second message and put the third one in it.",
+    "date": "2027-01-01",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "Code Review",
+     "Python",
+     "AgentRuntime"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2027-01-01-astrbot-runtime-options/"
+   },
+   {
+    "slug": "2027-01-01-astrbot-adapter-status",
+    "type": "post",
+    "title": "Why did sleep(0) make the startup error show up?",
+    "description": "The same AstrBot test adapter logged one error in every run. I changed how I started it and got three different statuses.",
+    "date": "2027-01-01",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "Code Review",
+     "Python",
+     "asyncio"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2027-01-01-astrbot-adapter-status/"
+   },
+   {
     "slug": "2026-12-31-astrbot-qq-welcome",
     "type": "post",
     "title": "Who did the QQ welcome message quote?",
@@ -892,6 +926,40 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2027-01-01-astrbot-runtime-options",
+    "type": "post",
+    "title": "前兩句都選了模型 A，怎麼是後兩句接在一起？",
+    "description": "我在 AstrBot 的測試裡連發三則訊息。只把讀取模型設定的 get 換成 pop，第二句就另開了對話，第三句反而接了上去。",
+    "date": "2027-01-01",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Code Review",
+     "Python",
+     "AgentRuntime"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2027-01-01-astrbot-runtime-options/"
+   },
+   {
+    "slug": "2027-01-01-astrbot-adapter-status",
+    "type": "post",
+    "title": "加了 sleep(0)，AstrBot 才顯示平台啟動失敗",
+    "description": "同一個測試用的介面卡記了一次錯誤。我改用 AstrBot 平常的方式啟動它，錯誤次數還是 1，狀態卻從 error 變成 stopped。開了 webhook，又變成 running。",
+    "date": "2027-01-01",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Code Review",
+     "Python",
+     "asyncio"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2027-01-01-astrbot-adapter-status/"
+   },
+   {
     "slug": "2026-12-31-astrbot-qq-welcome",
     "type": "post",
     "title": "新人還沒說話，QQ 的歡迎詞引用了誰？",
@@ -1780,6 +1848,40 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2027-01-01-astrbot-runtime-options",
+    "type": "post",
+    "title": "前两句都选了模型 A，怎么是后两句接在一起？",
+    "description": "我在 AstrBot 的测试里连发三则消息。只把读取模型设置的 get 换成 pop，第二句就另开了对话，第三句反而接了上去。",
+    "date": "2027-01-01",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Code Review",
+     "Python",
+     "AgentRuntime"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2027-01-01-astrbot-runtime-options/"
+   },
+   {
+    "slug": "2027-01-01-astrbot-adapter-status",
+    "type": "post",
+    "title": "加了 sleep(0)，AstrBot 才显示平台启动失败",
+    "description": "同一个测试用的适配器记了一次错误。我改用 AstrBot 平常的方式启动它，错误次数还是 1，状态却从 error 变成 stopped。开了 webhook，又变成 running。",
+    "date": "2027-01-01",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Code Review",
+     "Python",
+     "asyncio"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2027-01-01-astrbot-adapter-status/"
+   },
    {
     "slug": "2026-12-31-astrbot-qq-welcome",
     "type": "post",

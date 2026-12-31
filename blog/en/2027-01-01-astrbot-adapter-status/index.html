@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why did sleep(0) make the startup error show up? · Niansia</title>
+<meta name="description" content="The same AstrBot test adapter logged one error in every run. I changed how I started it and got three different statuses.">
+<link rel="canonical" href="https://niansia.com/blog/en/2027-01-01-astrbot-adapter-status/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2027-01-01-astrbot-adapter-status/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2027-01-01-astrbot-adapter-status/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2027-01-01-astrbot-adapter-status/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2027-01-01-astrbot-adapter-status/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="Why did sleep(0) make the startup error show up? · Niansia"><meta property="og:description" content="The same AstrBot test adapter logged one error in every run. I changed how I started it and got three different statuses.">
+<meta property="og:url" content="https://niansia.com/blog/en/2027-01-01-astrbot-adapter-status/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2027-01-01-astrbot-adapter-status-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2027-01-01-astrbot-adapter-status-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Why did sleep(0) make the startup error show up?", "description": "The same AstrBot test adapter logged one error in every run. I changed how I started it and got three different statuses.", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2027-01-01-astrbot-adapter-status/", "keywords": "open source, AstrBot, Code Review, Python, asyncio"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2027-01-01-astrbot-adapter-status/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2027-01-01-astrbot-adapter-status/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2027-01-01-astrbot-adapter-status/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>Why did sleep(0) make the startup error show up?</h1><p class="lede">The same AstrBot test adapter logged one error in every run. I changed how I started it and got three different statuses.</p><div class="meta"><time datetime="2027-01-01">2027-01-01</time><span>2 min read</span><span class="tag">open source</span><span class="tag">AstrBot</span><span class="tag">Code Review</span><span class="tag">Python</span><span class="tag">asyncio</span></div><article><p>I added <code>await asyncio.sleep(0)</code> just before the adapter recorded an error. The test passed.</p>
+<p>I took the line out and ran it again. The error count was still 1. The status had gone from <code>error</code> back to <code>stopped</code>.</p>
+<p>I was looking at <a href="https://github.com/AstrBotDevs/AstrBot/pull/12314" rel="noopener noreferrer">AstrBot #12314</a>. An adapter could finish its <code>run()</code> method and still show up as running in the dashboard. The patch marked it as stopped on a clean return. There was one wrinkle. An adapter can record a failure itself and return without raising an exception. I'd want to see that failure in the dashboard.</p>
+<h2>Same adapter, three statuses</h2>
+<p>The PR already had a test for that case. I borrowed its <code>_StubPlatform(record_error_then_return=True)</code> and read <code>get_stats()</code> after each run.</p>
+<table>
+<thead>
+<tr>
+<th>How I started it</th>
+<th>Status</th>
+<th>Error count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Awaited <code>_task_wrapper</code> directly, as in the test</td>
+<td><code>error</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>Called <code>_start_platform_task</code></td>
+<td><code>stopped</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>Called it with webhook mode on</td>
+<td><code>running</code></td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>The last row puzzled me. The patch specifically left webhook adapters alone. What had changed the status back to <code>running</code>?</p>
+<h2>Who gets to run first?</h2>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/blob/3d85daff457cdb19c2e1cc4f228ea7479e7f9ee9/astrbot/core/platform/manager.py#L61-L69" rel="noopener noreferrer">The startup code</a> schedules the adapter first, then the wrapper that tracks its status. My stub recorded the error and returned without ever yielding. When the wrapper got its turn, <a href="https://github.com/AstrBotDevs/AstrBot/blob/3d85daff457cdb19c2e1cc4f228ea7479e7f9ee9/astrbot/core/platform/manager.py#L298-L302" rel="noopener noreferrer">one of the first things it did</a> was set the status to <code>RUNNING</code>.</p>
+<p>By the time it <a href="https://github.com/AstrBotDevs/AstrBot/blob/3d85daff457cdb19c2e1cc4f228ea7479e7f9ee9/astrbot/core/platform/manager.py#L325-L330" rel="noopener noreferrer">checked whether to set STOPPED</a>, the error was already gone. The ordinary adapter got marked as stopped. The webhook adapter kept the <code>running</code> it had just been given.</p>
+<p>That explained the zero-second sleep. It gave the wrapper a turn before the stub recorded the error.</p>
+<p>I took the sleep out and tried setting <code>RUNNING</code> only if the status was still <code>PENDING</code>. Both failures now showed up as <code>error</code>. I also let the stub return normally. I still got <code>stopped</code> for the ordinary adapter and <code>running</code> for the webhook one.</p>
+<p>I attached <a href="https://github.com/AstrBotDevs/AstrBot/pull/12314#pullrequestreview-6576850178" rel="noopener noreferrer">the script and both sets of results to my review</a>. All six cases used the PR's stub on a local event loop. No live bot was involved.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2027-01-01-astrbot-runtime-options/"><span class="type post">Post</span><b>I picked model A twice. Why did the last two messages end up together?</b><small>I sent three messages through AstrBot&#x27;s test runtime. Changing get to pop opened an extra session on the second message and put the third one in it.</small></a><a class="card" href="/blog/en/2026-12-31-astrbot-qq-welcome/"><span class="type post">Post</span><b>Who did the QQ welcome message quote?</b><small>The new member hadn’t said a word. I turned on automatic quotes in AstrBot and found a message ID on the way out. Even deleting the event ID left a quote behind.</small></a><a class="card" href="/blog/en/2026-12-31-astrbot-misskey-resize/"><span class="type post">Post</span><b>How did I get the width wrong? I only typed /resize</b><small>Same photo, same command. A Misskey direct message got the default width of 512. In a room, AstrBot rejected the argument before the handler could run.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>

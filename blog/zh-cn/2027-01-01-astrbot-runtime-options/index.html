@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>前两句都选了模型 A，怎么是后两句接在一起？ · Niansia</title>
+<meta name="description" content="我在 AstrBot 的测试里连发三则消息。只把读取模型设置的 get 换成 pop，第二句就另开了对话，第三句反而接了上去。">
+<link rel="canonical" href="https://niansia.com/blog/zh-cn/2027-01-01-astrbot-runtime-options/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2027-01-01-astrbot-runtime-options/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2027-01-01-astrbot-runtime-options/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2027-01-01-astrbot-runtime-options/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2027-01-01-astrbot-runtime-options/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="前两句都选了模型 A，怎么是后两句接在一起？ · Niansia"><meta property="og:description" content="我在 AstrBot 的测试里连发三则消息。只把读取模型设置的 get 换成 pop，第二句就另开了对话，第三句反而接了上去。">
+<meta property="og:url" content="https://niansia.com/blog/zh-cn/2027-01-01-astrbot-runtime-options/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2027-01-01-astrbot-runtime-options-zh-cn.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2027-01-01-astrbot-runtime-options-zh-cn.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-cn/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "前两句都选了模型 A，怎么是后两句接在一起？", "description": "我在 AstrBot 的测试里连发三则消息。只把读取模型设置的 get 换成 pop，第二句就另开了对话，第三句反而接了上去。", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "inLanguage": "zh-Hans", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-cn/2027-01-01-astrbot-runtime-options/", "keywords": "开源贡献, AstrBot, Code Review, Python, AgentRuntime"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-cn/" title="回到 Niansia 的个人网站" aria-label="回到 Niansia 的个人网站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-cn/">blog</a></span><span class="langs"><a href="/blog/en/2027-01-01-astrbot-runtime-options/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2027-01-01-astrbot-runtime-options/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2027-01-01-astrbot-runtime-options/" aria-current="page" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">随笔</p><h1>前两句都选了模型 A，怎么是后两句接在一起？</h1><p class="lede">我在 AstrBot 的测试里连发三则消息。只把读取模型设置的 get 换成 pop，第二句就另开了对话，第三句反而接了上去。</p><div class="meta"><time datetime="2027-01-01">2027-01-01</time><span>1 分钟阅读</span><span class="tag">开源贡献</span><span class="tag">AstrBot</span><span class="tag">Code Review</span><span class="tag">Python</span><span class="tag">AgentRuntime</span></div><article><p>我送了三则消息，内容就叫 <code>one</code>、<code>two</code>、<code>three</code>。前两则都指定模型 A，第三则留空，想让它用默认模型。</p>
+<p>跑完一看，<code>one</code> 自己一个对话，<code>two</code> 和 <code>three</code> 在另一个。三则记下的模型都是 A。</p>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/pull/12330" rel="noopener noreferrer">AstrBot #12330</a> 让插件可以替每一则消息选择运行环境，顺便带上设置。<a href="https://github.com/AstrBotDevs/AstrBot/pull/12330#discussion_r5108874283" rel="noopener noreferrer">作者刚改过会话的比对方式</a>，让同一个聊天里设置相同的消息接着聊，设置不同的另开对话。我想试试看，runtime 把设置拿来用之后，还找不找得到原本的对话。</p>
+<h2>取出模型名称，再把剩下的设置往下传</h2>
+<p>我用 PR 里的 <code>memory</code> runtime，在创建会话时记下模型名称。先用第一行跑一轮，再换成第二行。</p>
+<pre><code class="language-python">model = config.get("model", "default")  # 第一次
+model = config.pop("model", "default")  # 第二次，替换上一行
+</code></pre>
+<p>两种写法都拿得到 A。用 <code>pop</code> 的话，接下来就能把其余选项交给下一个函数，不必再传一次 <code>model</code>。</p>
+<table>
+<thead>
+<tr>
+<th>读取方式</th>
+<th>one，指定 A</th>
+<th>two，指定 A</th>
+<th>three，留空</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get</code></td>
+<td>对话 1，A</td>
+<td>对话 1，A</td>
+<td>对话 2，默认</td>
+</tr>
+<tr>
+<td><code>pop</code></td>
+<td>对话 1，A</td>
+<td>对话 2，A</td>
+<td>对话 2，A</td>
+</tr>
+</tbody>
+</table>
+<h2>同一份设置，算了两次</h2>
+<p>第一则消息进来时，AstrBot <a href="https://github.com/AstrBotDevs/AstrBot/blob/480a6e65b09576740e014cd0598573d8b659e886/astrbot/core/agent_service.py#L618-L625" rel="noopener noreferrer">拿设置去找会话</a>，这时候字典里还有 <code>"model": "A"</code>。没找到，于是调用 <code>open_session()</code> 创建一个。</p>
+<p>等到<a href="https://github.com/AstrBotDevs/AstrBot/blob/480a6e65b09576740e014cd0598573d8b659e886/astrbot/core/agent_service.py#L393-L396" rel="noopener noreferrer">把新会话记下来</a>，AstrBot 又读了一次那份字典。<code>pop</code> 已经把唯一的字段取走了，于是模型 A 的对话被记在空设置底下。</p>
+<p>第二句又拿 A 去找，当然找不到。新开的对话 2 又写进空设置的位置。到第三句，我第一次真的传了空设置，刚好找到对话 2。</p>
+<p>我在本机把第一次查找用的 key 留下来，存回去时直接沿用。再跑那三则消息，两行结果都跟表格第一行一样了。PR 添加的三个测试也都通过。</p>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/pull/12330#pullrequestreview-6576876412" rel="noopener noreferrer">我的 review 里有重现脚本和完整输出</a>。表里的 A 是测试时替会话记下的标签，没有真的调用模型。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提问，在这里回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提问 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-cn/2027-01-01-astrbot-adapter-status/"><span class="type post">随笔</span><b>加了 sleep(0)，AstrBot 才显示平台启动失败</b><small>同一个测试用的适配器记了一次错误。我改用 AstrBot 平常的方式启动它，错误次数还是 1，状态却从 error 变成 stopped。开了 webhook，又变成 running。</small></a><a class="card" href="/blog/zh-cn/2026-12-31-astrbot-qq-welcome/"><span class="type post">随笔</span><b>新人还没说话，QQ 的欢迎词引用了谁？</b><small>我让 AstrBot 在有人入群时回一句 Welcome。打开自动引用后，送出前的请求多了一个消息编号。把入群事件的编号拿掉，还是有。</small></a><a class="card" href="/blog/zh-cn/2026-12-31-astrbot-misskey-resize/"><span class="type post">随笔</span><b>我只打了 /resize，怎么会填错宽度？</b><small>同一张 photo.png 配上同一句指令，私讯拿到默认的 512，到了 Misskey 聊天室却连指令都没跑起来。拿掉照片，或多打三个数字，两种做法都让错误消失了。</small></a><div class="btns"><a class="btn" href="/blog/zh-cn/">全部文章</a><a class="btn primary" href="/zh-cn/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 制作"><a class="an-face" href="/zh-cn/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 制作</b><small>阳明交大资工硕士生，研究 AI 安全、电脑视觉与视觉语言模型。</small></div><a class="btn primary an-go" href="/zh-cn/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有问题或想法？写信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-cn/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在线 · <b data-stat="total">–</b> 次造访</span></footer>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>加了 sleep(0)，AstrBot 才显示平台启动失败 · Niansia</title>
+<meta name="description" content="同一个测试用的适配器记了一次错误。我改用 AstrBot 平常的方式启动它，错误次数还是 1，状态却从 error 变成 stopped。开了 webhook，又变成 running。">
+<link rel="canonical" href="https://niansia.com/blog/zh-cn/2027-01-01-astrbot-adapter-status/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2027-01-01-astrbot-adapter-status/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2027-01-01-astrbot-adapter-status/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2027-01-01-astrbot-adapter-status/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2027-01-01-astrbot-adapter-status/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="加了 sleep(0)，AstrBot 才显示平台启动失败 · Niansia"><meta property="og:description" content="同一个测试用的适配器记了一次错误。我改用 AstrBot 平常的方式启动它，错误次数还是 1，状态却从 error 变成 stopped。开了 webhook，又变成 running。">
+<meta property="og:url" content="https://niansia.com/blog/zh-cn/2027-01-01-astrbot-adapter-status/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2027-01-01-astrbot-adapter-status-zh-cn.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2027-01-01-astrbot-adapter-status-zh-cn.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-cn/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "加了 sleep(0)，AstrBot 才显示平台启动失败", "description": "同一个测试用的适配器记了一次错误。我改用 AstrBot 平常的方式启动它，错误次数还是 1，状态却从 error 变成 stopped。开了 webhook，又变成 running。", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "inLanguage": "zh-Hans", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-cn/2027-01-01-astrbot-adapter-status/", "keywords": "开源贡献, AstrBot, Code Review, Python, asyncio"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-cn/" title="回到 Niansia 的个人网站" aria-label="回到 Niansia 的个人网站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-cn/">blog</a></span><span class="langs"><a href="/blog/en/2027-01-01-astrbot-adapter-status/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2027-01-01-astrbot-adapter-status/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2027-01-01-astrbot-adapter-status/" aria-current="page" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">随笔</p><h1>加了 sleep(0)，AstrBot 才显示平台启动失败</h1><p class="lede">同一个测试用的适配器记了一次错误。我改用 AstrBot 平常的方式启动它，错误次数还是 1，状态却从 error 变成 stopped。开了 webhook，又变成 running。</p><div class="meta"><time datetime="2027-01-01">2027-01-01</time><span>1 分钟阅读</span><span class="tag">开源贡献</span><span class="tag">AstrBot</span><span class="tag">Code Review</span><span class="tag">Python</span><span class="tag">asyncio</span></div><article><p>把 <code>await asyncio.sleep(0)</code> 加在记录错误的前一行，测试就过了。</p>
+<p>我把它拿掉，又跑了一次。错误次数还是 1，平台状态却从 <code>error</code> 变回 <code>stopped</code>。</p>
+<p>我在看 <a href="https://github.com/AstrBotDevs/AstrBot/pull/12314" rel="noopener noreferrer">AstrBot #12314</a>。有些适配器的 <code>run()</code> 结束了，后台还以为它在跑。这篇 PR 想让后台显示它已经停了。不过，适配器也可能自己记下错误就返回，没有往外丢例外。这时候我想在后台看到它启动失败。</p>
+<h2>我只换了启动方式</h2>
+<p>PR 已经有测试涵盖这个情况。我沿用里面的 <code>_StubPlatform(record_error_then_return=True)</code>，每次跑完都读一次 <code>get_stats()</code>。</p>
+<table>
+<thead>
+<tr>
+<th>怎么启动</th>
+<th>状态</th>
+<th>错误次数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>跟测试一样，直接等 <code>_task_wrapper</code></td>
+<td><code>error</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>由 <code>_start_platform_task</code> 启动</td>
+<td><code>stopped</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>同上，打开 webhook</td>
+<td><code>running</code></td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>第三列让我有点好奇。PR 里明明特别避开了 webhook，怎么还会有东西把 <code>error</code> 改成 <code>running</code>？</p>
+<h2>先跑的是哪一行？</h2>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/blob/3d85daff457cdb19c2e1cc4f228ea7479e7f9ee9/astrbot/core/platform/manager.py#L61-L69" rel="noopener noreferrer">启动平台时</a>，AstrBot 先排入运行适配器的工作，再排入负责追踪状态的 wrapper。我的测试适配器一开始就记录错误，还没把运行权交出去就结束了。轮到 wrapper，它做的<a href="https://github.com/AstrBotDevs/AstrBot/blob/3d85daff457cdb19c2e1cc4f228ea7479e7f9ee9/astrbot/core/platform/manager.py#L298-L302" rel="noopener noreferrer">第一件事</a>是写入 <code>RUNNING</code>。</p>
+<p>这就说得通了。等到<a href="https://github.com/AstrBotDevs/AstrBot/blob/3d85daff457cdb19c2e1cc4f228ea7479e7f9ee9/astrbot/core/platform/manager.py#L325-L330" rel="noopener noreferrer">判断要不要写入 STOPPED</a> 时，早就看不到 <code>ERROR</code>。一般适配器被标成已停止，webhook 则保留了刚才写进去的运行中。</p>
+<p>加上那行 <code>sleep(0)</code>，适配器会先让出运行权，wrapper 就有机会先写入 <code>RUNNING</code>。后面才记下的错误留住了。</p>
+<p>我把 <code>sleep(0)</code> 拿掉，改成只在状态还是 <code>PENDING</code> 时才写入 <code>RUNNING</code>。这次两种启动失败都显示 <code>error</code>。再让适配器正常返回，一般模式是 <code>stopped</code>，webhook 仍是 <code>running</code>。</p>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/pull/12314#pullrequestreview-6576850178" rel="noopener noreferrer">重现脚本和两次的输出都附在我的 review 里</a>。整个测试只用了 PR 里的仿真适配器，没有连上实际平台。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提问，在这里回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提问 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-cn/2027-01-01-astrbot-runtime-options/"><span class="type post">随笔</span><b>前两句都选了模型 A，怎么是后两句接在一起？</b><small>我在 AstrBot 的测试里连发三则消息。只把读取模型设置的 get 换成 pop，第二句就另开了对话，第三句反而接了上去。</small></a><a class="card" href="/blog/zh-cn/2026-12-31-astrbot-qq-welcome/"><span class="type post">随笔</span><b>新人还没说话，QQ 的欢迎词引用了谁？</b><small>我让 AstrBot 在有人入群时回一句 Welcome。打开自动引用后，送出前的请求多了一个消息编号。把入群事件的编号拿掉，还是有。</small></a><a class="card" href="/blog/zh-cn/2026-12-31-astrbot-misskey-resize/"><span class="type post">随笔</span><b>我只打了 /resize，怎么会填错宽度？</b><small>同一张 photo.png 配上同一句指令，私讯拿到默认的 512，到了 Misskey 聊天室却连指令都没跑起来。拿掉照片，或多打三个数字，两种做法都让错误消失了。</small></a><div class="btns"><a class="btn" href="/blog/zh-cn/">全部文章</a><a class="btn primary" href="/zh-cn/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 制作"><a class="an-face" href="/zh-cn/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 制作</b><small>阳明交大资工硕士生，研究 AI 安全、电脑视觉与视觉语言模型。</small></div><a class="btn primary an-go" href="/zh-cn/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有问题或想法？写信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-cn/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在线 · <b data-stat="total">–</b> 次造访</span></footer>
+</body>
+</html>
