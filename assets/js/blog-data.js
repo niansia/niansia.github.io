@@ -3,6 +3,40 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2026-12-31-astrbot-qq-welcome",
+    "type": "post",
+    "title": "Who did the QQ welcome message quote?",
+    "description": "The new member hadn’t said a word. I turned on automatic quotes in AstrBot and found a message ID on the way out. Even deleting the event ID left a quote behind.",
+    "date": "2026-12-31",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "Code Review",
+     "QQ",
+     "Python"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-31-astrbot-qq-welcome/"
+   },
+   {
+    "slug": "2026-12-31-astrbot-misskey-resize",
+    "type": "post",
+    "title": "How did I get the width wrong? I only typed /resize",
+    "description": "Same photo, same command. A Misskey direct message got the default width of 512. In a room, AstrBot rejected the argument before the handler could run.",
+    "date": "2026-12-31",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "Code Review",
+     "Misskey",
+     "Python"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2026-12-31-astrbot-misskey-resize/"
+   },
+   {
     "slug": "2026-12-31-admittracetw",
     "type": "post",
     "title": "AdmitTraceTW is live! Three students scored 43. Which subject got the 15?",
@@ -858,6 +892,40 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2026-12-31-astrbot-qq-welcome",
+    "type": "post",
+    "title": "新人還沒說話，QQ 的歡迎詞引用了誰？",
+    "description": "我讓 AstrBot 在有人入群時回一句 Welcome。開啟自動引用後，送出前的請求多了一個訊息編號。把入群事件的編號拿掉，還是有。",
+    "date": "2026-12-31",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Code Review",
+     "QQ",
+     "Python"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-31-astrbot-qq-welcome/"
+   },
+   {
+    "slug": "2026-12-31-astrbot-misskey-resize",
+    "type": "post",
+    "title": "我只打了 /resize，怎麼會填錯寬度？",
+    "description": "同一張 photo.png 配上同一句指令，私訊拿到預設的 512，到了 Misskey 聊天室卻連指令都沒跑起來。拿掉照片，或多打三個數字，兩種做法都讓錯誤消失了。",
+    "date": "2026-12-31",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Code Review",
+     "Misskey",
+     "Python"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2026-12-31-astrbot-misskey-resize/"
+   },
+   {
     "slug": "2026-12-31-admittracetw",
     "type": "post",
     "title": "AdmitTraceTW 上線了！台大財金同樣 43 級分，15 級分在哪一科有差嗎？",
@@ -1712,6 +1780,40 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2026-12-31-astrbot-qq-welcome",
+    "type": "post",
+    "title": "新人还没说话，QQ 的欢迎词引用了谁？",
+    "description": "我让 AstrBot 在有人入群时回一句 Welcome。打开自动引用后，送出前的请求多了一个消息编号。把入群事件的编号拿掉，还是有。",
+    "date": "2026-12-31",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Code Review",
+     "QQ",
+     "Python"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-31-astrbot-qq-welcome/"
+   },
+   {
+    "slug": "2026-12-31-astrbot-misskey-resize",
+    "type": "post",
+    "title": "我只打了 /resize，怎么会填错宽度？",
+    "description": "同一张 photo.png 配上同一句指令，私讯拿到默认的 512，到了 Misskey 聊天室却连指令都没跑起来。拿掉照片，或多打三个数字，两种做法都让错误消失了。",
+    "date": "2026-12-31",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Code Review",
+     "Misskey",
+     "Python"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2026-12-31-astrbot-misskey-resize/"
+   },
    {
     "slug": "2026-12-31-admittracetw",
     "type": "post",
