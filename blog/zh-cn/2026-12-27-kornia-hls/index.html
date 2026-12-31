@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>饱和度 1.25 一看就错，0.75 呢？ · Niansia</title>
-<meta name="description" content="四个像素里有三个淡红色，Kornia 却一个都没选到。把饱和度限制在 0 到 1，也只找回一个。">
+<meta name="description" content="Kornia 在 12 月 31 日合并了修正。三个淡红色都找回来了。不过，同一批像素，我的遮罩跟参考值有 131 格不同，维护者怎么只剩 17 格？">
 <link rel="canonical" href="https://niansia.com/blog/zh-cn/2026-12-27-kornia-hls/">
 <link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2026-12-27-kornia-hls/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2026-12-27-kornia-hls/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2026-12-27-kornia-hls/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2026-12-27-kornia-hls/">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
-<meta property="og:title" content="饱和度 1.25 一看就错，0.75 呢？ · Niansia"><meta property="og:description" content="四个像素里有三个淡红色，Kornia 却一个都没选到。把饱和度限制在 0 到 1，也只找回一个。">
+<meta property="og:title" content="饱和度 1.25 一看就错，0.75 呢？ · Niansia"><meta property="og:description" content="Kornia 在 12 月 31 日合并了修正。三个淡红色都找回来了。不过，同一批像素，我的遮罩跟参考值有 131 格不同，维护者怎么只剩 17 格？">
 <meta property="og:url" content="https://niansia.com/blog/zh-cn/2026-12-27-kornia-hls/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2026-12-27-kornia-hls-zh-cn.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2026-12-27-kornia-hls-zh-cn.jpg">
@@ -43,14 +43,14 @@
 .ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
 .ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
 </style>
-<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-cn/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "饱和度 1.25 一看就错，0.75 呢？", "description": "四个像素里有三个淡红色，Kornia 却一个都没选到。把饱和度限制在 0 到 1，也只找回一个。", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "inLanguage": "zh-Hans", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-cn/2026-12-27-kornia-hls/", "keywords": "开源贡献, Kornia, PyTorch, 电脑视觉, bfloat16"}</script>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-cn/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "饱和度 1.25 一看就错，0.75 呢？", "description": "Kornia 在 12 月 31 日合并了修正。三个淡红色都找回来了。不过，同一批像素，我的遮罩跟参考值有 131 格不同，维护者怎么只剩 17 格？", "datePublished": "2026-12-27", "dateModified": "2026-12-27", "inLanguage": "zh-Hans", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-cn/2026-12-27-kornia-hls/", "keywords": "开源贡献, Kornia, PyTorch, 电脑视觉, bfloat16"}</script>
 <script defer src="/assets/js/site-stats.js?v=3"></script>
 <script defer src="/assets/js/lightbox.js"></script>
 
 </head>
 <body>
 <header class="top"><a class="me" href="/zh-cn/" title="回到 Niansia 的个人网站" aria-label="回到 Niansia 的个人网站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-cn/">blog</a></span><span class="langs"><a href="/blog/en/2026-12-27-kornia-hls/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2026-12-27-kornia-hls/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2026-12-27-kornia-hls/" aria-current="page" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
-<main><p class="kicker">随笔</p><h1>饱和度 1.25 一看就错，0.75 呢？</h1><p class="lede">四个像素里有三个淡红色，Kornia 却一个都没选到。把饱和度限制在 0 到 1，也只找回一个。</p><div class="meta"><time datetime="2026-12-27">2026-12-27</time><span>2 分钟阅读</span><span class="tag">开源贡献</span><span class="tag">Kornia</span><span class="tag">PyTorch</span><span class="tag">电脑视觉</span><span class="tag">bfloat16</span></div><article><p>我在 <a href="https://github.com/kornia/kornia/issues/7179" rel="noopener noreferrer">Kornia #7179</a> 里用来重现问题的图只有一列，从左到右愈来愈接近白色。</p>
+<main><p class="kicker">随笔</p><h1>饱和度 1.25 一看就错，0.75 呢？</h1><p class="lede">Kornia 在 12 月 31 日合并了修正。三个淡红色都找回来了。不过，同一批像素，我的遮罩跟参考值有 131 格不同，维护者怎么只剩 17 格？</p><div class="meta"><time datetime="2026-12-27">2026-12-27</time><span>2 分钟阅读</span><span class="tag">开源贡献</span><span class="tag">Kornia</span><span class="tag">PyTorch</span><span class="tag">电脑视觉</span><span class="tag">bfloat16</span></div><article><p>我在 <a href="https://github.com/kornia/kornia/issues/7179" rel="noopener noreferrer">Kornia #7179</a> 里用来重现问题的图只有一列，从左到右愈来愈接近白色。</p>
 <table>
 <thead>
 <tr>
@@ -78,7 +78,7 @@
 </tbody>
 </table>
 <p>这么淡的红色，饱和度应该有多高？</p>
-<p>在 HLS 里，固定亮度和色相，看看颜色还能再浓多少。前三个像素的R 值都已经是 255，再往红色那边推一点就超出范围了。所以它们虽然愈来愈亮，<strong>饱和度却都应该接近 1</strong>。直到最后一格变成纯白，饱和度才掉到 0。</p>
+<p>在 HLS 里，固定亮度和色相，看看颜色还能再浓多少。前三个像素的 R 值都已经是 255，再往红色那边推一点就超出范围了。所以它们虽然愈来愈亮，<strong>饱和度却都应该接近 1</strong>。直到最后一格变成纯白，饱和度才掉到 0。</p>
 <p>我在 Windows 上跑了 <code>rgb_to_hls</code>，再用 <code>in_range</code> 选出饱和度介于 0.9 和 1 的红色。上面四个数字，一个太大，三个太小，遮罩是 <code>[0, 0, 0, 0]</code>。</p>
 <p>在饱和度上加一行 <code>clamp(0, 1)</code> 呢？遮罩变成 <code>[1, 0, 0, 0]</code>。第一个像素回来了。第二个本来就在 0 到 1 之间，<code>clamp</code> 根本不会动到它。</p>
 <h2>分子是 3，分母怎么变成 4？</h2>
@@ -98,7 +98,7 @@ print(float((2 - (1 + m)) * 256))  # 4.0
 <p>第三个像素更巧。<code>1 + m</code> 这回往上舍入成 2，分母变成 0。为了避免除以零，Kornia 改用 1 当除数，于是分子的 <code>1/256</code> 就这样成了饱和度。</p>
 <h2>先把 1 减掉</h2>
 <p>我拿同一批已经舍入到 <code>bfloat16</code> 的像素，用 <code>x.float()</code> 转成 <code>float32</code> 再跑一次，三个淡红色就都选到了。转型补不回先前舍去的位数，但这次连 <code>509/256</code> 都存得下。</p>
-<p>我和 OpenAI Codex 一起追了这个问题。我在 <code>main</code> 上跑了重现程序，Codex 写了修正和<a href="https://github.com/kornia/kornia/pull/7180/files" rel="noopener noreferrer">两个回归测试</a>。我送出的 <a href="https://github.com/kornia/kornia/pull/7180" rel="noopener noreferrer">PR #7180</a> 把亮部的分母改成 <code>1 - ((maxc - 1) + minc)</code>。这三个像素的 <code>maxc</code> 都是 1，第一步就减成了 0。用原来的 <code>bfloat16</code> 再跑，遮罩是 <code>[1, 1, 1, 0]</code>。</p>
+<p>我和 OpenAI Codex 一起追了这个问题。我在 <code>main</code> 上跑了重现程序，Codex 写了修正和<a href="https://github.com/kornia/kornia/pull/7180/files" rel="noopener noreferrer">最初的两个回归测试</a>。我送出的 <a href="https://github.com/kornia/kornia/pull/7180" rel="noopener noreferrer">PR #7180</a> 把亮部的分母改成 <code>1 - ((maxc - 1) + minc)</code>。这三个像素的 <code>maxc</code> 都是 1，第一步就减成了 0。用原来的 <code>bfloat16</code> 再跑，遮罩是 <code>[1, 1, 1, 0]</code>。</p>
 <h2>有五个像素，原本是对的</h2>
 <p>RGB 三个数字都在 0 到 255 之间。只看其中的最大值和最小值，把两者相等的情形也算进去，一共有 32,896 种组合。每组都用 <code>(最大值, 最小值, 最小值)</code> 做一个像素。先转成 <code>bfloat16</code>，再用同一批数值以 <code>float64</code> 算一次，看看两张遮罩有几格不同。</p>
 <table>
@@ -132,7 +132,13 @@ print(float((2 - (1 + m)) * 256))  # 4.0
 <pre><code class="language-python">print(float(torch.tensor(0.9, dtype=torch.bfloat16)))
 # 0.8984375
 </code></pre>
-<p>下限也算在内。这一格刚好压线。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提问，在这里回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提问 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-cn/2027-01-01-astrbot-runtime-options/"><span class="type post">随笔</span><b>前两句都选了模型 A，怎么是后两句接在一起？</b><small>我在 AstrBot 的测试里连发三则消息。只把读取模型设置的 get 换成 pop，第二句就另开了对话，第三句反而接了上去。</small></a><a class="card" href="/blog/zh-cn/2027-01-01-astrbot-adapter-status/"><span class="type post">随笔</span><b>加了 sleep(0)，AstrBot 才显示平台启动失败</b><small>同一个测试用的适配器记了一次错误。我改用 AstrBot 平常的方式启动它，错误次数还是 1，状态却从 error 变成 stopped。开了 webhook，又变成 running。</small></a><a class="card" href="/blog/zh-cn/2026-12-31-astrbot-qq-welcome/"><span class="type post">随笔</span><b>新人还没说话，QQ 的欢迎词引用了谁？</b><small>我让 AstrBot 在有人入群时回一句 Welcome。打开自动引用后，送出前的请求多了一个消息编号。把入群事件的编号拿掉，还是有。</small></a><div class="btns"><a class="btn" href="/blog/zh-cn/">全部文章</a><a class="btn primary" href="/zh-cn/#blog">回到作品集</a></div></main>
+<p>下限也算在内。这一格刚好压线。</p>
+<h2>12 月 31 日补记</h2>
+<p><a href="https://github.com/kornia/kornia/commit/c5ff67f796351aaa6ebf3f8bc4f8cacc94e3e496" rel="noopener noreferrer">Kornia 把 #7180 合并进了 <code>main</code></a>，<a href="https://github.com/kornia/kornia/issues/7179" rel="noopener noreferrer">原本的 Issue</a> 也关了。看完<a href="https://github.com/kornia/kornia/pull/7180#pullrequestreview-6573901903" rel="noopener noreferrer">维护者的测试结果</a>，我又回头看了一次刚才那格压线的像素。</p>
+<p>同样是 32,896 组，维护者在 CPU 和 MPS 上都看到超出上限的 63 格归零。不过，遮罩跟参考值不同的格子从 118 格降到 17 格。为什么我这里还有 131 格？</p>
+<p>差别就在那个 0.9。我把范围直接传给 <code>in_range</code>，门槛跟着图像一起用 <code>bfloat16</code>。维护者用 <code>float32</code> 设门槛。刚才的 0.8984375 在我这里刚好入选，换成后者就落在门槛外了。</p>
+<p>合并前，我也照着<a href="https://github.com/kornia/kornia/issues/7179#issuecomment-8183859904" rel="noopener noreferrer">讨论里的建议</a>补了<a href="https://github.com/kornia/kornia/blob/c5ff67f796351aaa6ebf3f8bc4f8cacc94e3e496/tests/color/test_hls.py#L191-L222" rel="noopener noreferrer">互补色测试</a>。假设从 1 往下走一格的距离是 <code>q</code>，就拿几乎是白色的 <code>(1, 1-q, 1-q)</code> 和几乎是黑色的 <code>(0, q, q)</code> 来比。把 <code>eps</code> 也设成 <code>q</code>，两边的饱和度都得是 <code>q / (q + q)</code>，正好一半。灰色则得是 0。</p>
+<p>最早那张只有四个像素的图也留在测试里。从 <code>rgb_to_hls</code> 一路跑到 <code>in_range</code>，最后要看到的就是 <code>[1, 1, 1, 0]</code>。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提问，在这里回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提问 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-cn/2027-01-01-astrbot-epub-code/"><span class="type post">随笔</span><b>AstrBot 把加法题的答案当成了页码</b><small>我做了一本只有一道加法题的 EPUB。导入 AstrBot 后，范例输入和输出的标题都在，123、234 和 357 却一起消失了。连这两个代码区块的结尾也不见了。</small></a><a class="card" href="/blog/zh-cn/2027-01-01-astrbot-runtime-options/"><span class="type post">随笔</span><b>前两句都选了模型 A，怎么是后两句接在一起？</b><small>我在 AstrBot 的测试里连发三则消息。只把读取模型设置的 get 换成 pop，第二句就另开了对话，第三句反而接了上去。</small></a><a class="card" href="/blog/zh-cn/2027-01-01-astrbot-adapter-status/"><span class="type post">随笔</span><b>加了 sleep(0)，AstrBot 才显示平台启动失败</b><small>同一个测试用的适配器记了一次错误。我改用 AstrBot 平常的方式启动它，错误次数还是 1，状态却从 error 变成 stopped。开了 webhook，又变成 running。</small></a><div class="btns"><a class="btn" href="/blog/zh-cn/">全部文章</a><a class="btn primary" href="/zh-cn/#blog">回到作品集</a></div></main>
 <aside class="author" aria-label="由 Niansia 制作"><a class="an-face" href="/zh-cn/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 制作</b><small>阳明交大资工硕士生，研究 AI 安全、电脑视觉与视觉语言模型。</small></div><a class="btn primary an-go" href="/zh-cn/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
 <footer>有问题或想法？写信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-cn/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在线 · <b data-stat="total">–</b> 次造访</span></footer>
 </body>

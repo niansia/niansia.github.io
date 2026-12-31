@@ -3,6 +3,23 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2027-01-01-astrbot-epub-code",
+    "type": "post",
+    "title": "AstrBot read the answer as a page number",
+    "description": "I put one addition problem in an EPUB. AstrBot kept the headings for the sample input and output, but 123, 234 and 357 all disappeared. So did the closing code fences.",
+    "date": "2027-01-01",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "Python",
+     "EPUB",
+     "knowledge base"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2027-01-01-astrbot-epub-code/"
+   },
+   {
     "slug": "2027-01-01-astrbot-runtime-options",
     "type": "post",
     "title": "I picked model A twice. Why did the last two messages end up together?",
@@ -276,9 +293,9 @@ window.NIANSIA_BLOG = {
     "slug": "2026-12-27-kornia-hls",
     "type": "post",
     "title": "A saturation of 1.25 is wrong. Is 0.75?",
-    "description": "I asked Kornia to pick out three shades of red in a row of four pixels. It picked none. Clamping saturation to the range from 0 to 1 got me exactly one pixel back.",
+    "description": "Kornia merged the fix on December 31. All three reds are back. So why did my mask still disagree with the reference on 131 pixels when the maintainer counted just 17?",
     "date": "2026-12-27",
-    "minutes": 3,
+    "minutes": 5,
     "tags": [
      "open source",
      "Kornia",
@@ -926,6 +943,23 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2027-01-01-astrbot-epub-code",
+    "type": "post",
+    "title": "AstrBot 把加法題的答案當成了頁碼",
+    "description": "我做了一本只有一道加法題的 EPUB。匯入 AstrBot 後，範例輸入和輸出的標題都在，123、234 和 357 卻一起消失了。連這兩個程式碼區塊的結尾也不見了。",
+    "date": "2027-01-01",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Python",
+     "EPUB",
+     "知識庫"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2027-01-01-astrbot-epub-code/"
+   },
+   {
     "slug": "2027-01-01-astrbot-runtime-options",
     "type": "post",
     "title": "前兩句都選了模型 A，怎麼是後兩句接在一起？",
@@ -1199,7 +1233,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-12-27-kornia-hls",
     "type": "post",
     "title": "飽和度 1.25 一看就錯，0.75 呢？",
-    "description": "四個像素裡有三個淡紅色，Kornia 卻一個都沒選到。把飽和度限制在 0 到 1，也只找回一個。",
+    "description": "Kornia 在 12 月 31 日合併了修正。三個淡紅色都找回來了。不過，同一批像素，我的遮罩跟參考值有 131 格不同，維護者怎麼只剩 17 格？",
     "date": "2026-12-27",
     "minutes": 2,
     "tags": [
@@ -1849,6 +1883,23 @@ window.NIANSIA_BLOG = {
   ],
   "zh-CN": [
    {
+    "slug": "2027-01-01-astrbot-epub-code",
+    "type": "post",
+    "title": "AstrBot 把加法题的答案当成了页码",
+    "description": "我做了一本只有一道加法题的 EPUB。导入 AstrBot 后，范例输入和输出的标题都在，123、234 和 357 却一起消失了。连这两个代码区块的结尾也不见了。",
+    "date": "2027-01-01",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Python",
+     "EPUB",
+     "知识库"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2027-01-01-astrbot-epub-code/"
+   },
+   {
     "slug": "2027-01-01-astrbot-runtime-options",
     "type": "post",
     "title": "前两句都选了模型 A，怎么是后两句接在一起？",
@@ -2122,7 +2173,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-12-27-kornia-hls",
     "type": "post",
     "title": "饱和度 1.25 一看就错，0.75 呢？",
-    "description": "四个像素里有三个淡红色，Kornia 却一个都没选到。把饱和度限制在 0 到 1，也只找回一个。",
+    "description": "Kornia 在 12 月 31 日合并了修正。三个淡红色都找回来了。不过，同一批像素，我的遮罩跟参考值有 131 格不同，维护者怎么只剩 17 格？",
     "date": "2026-12-27",
     "minutes": 2,
     "tags": [

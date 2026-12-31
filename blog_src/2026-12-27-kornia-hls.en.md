@@ -3,7 +3,7 @@ type: post
 title: A saturation of 1.25 is wrong. Is 0.75?
 date: 2026-12-27
 rss_time: 00:45:00+08:00
-description: I asked Kornia to pick out three shades of red in a row of four pixels. It picked none. Clamping saturation to the range from 0 to 1 got me exactly one pixel back.
+description: Kornia merged the fix on December 31. All three reds are back. So why did my mask still disagree with the reference on 131 pixels when the maintainer counted just 17?
 tags: [open source, Kornia, PyTorch, computer vision, bfloat16]
 ---
 
@@ -52,7 +52,7 @@ For the third pixel the sum rounds up to 2. That leaves a denominator of zero. K
 
 I took the pixels I'd already rounded to `bfloat16` and ran the same code with `x.float()`. All three reds showed up. Converting to `float32` couldn't recover any bits I'd lost, but now there was room for `509/256`.
 
-I worked on this with OpenAI Codex. I ran the reproducer on `main`, and Codex wrote the fix and [two regression tests](https://github.com/kornia/kornia/pull/7180/files). The [patch I submitted in #7180](https://github.com/kornia/kornia/pull/7180) changes the denominator for bright pixels to `1 - ((maxc - 1) + minc)`. For all three reds, `maxc` is 1, so the first subtraction gives zero. Back in `bfloat16`, the mask came out `[1, 1, 1, 0]`.
+I worked on this with OpenAI Codex. I ran the reproducer on `main`, and Codex wrote the fix and [the first two regression tests](https://github.com/kornia/kornia/pull/7180/files). The [patch I submitted in #7180](https://github.com/kornia/kornia/pull/7180) changes the denominator for bright pixels to `1 - ((maxc - 1) + minc)`. For all three reds, `maxc` is 1, so the first subtraction gives zero. Back in `bfloat16`, the mask came out `[1, 1, 1, 0]`.
 
 ## Five pixels the old code got right
 
@@ -74,3 +74,15 @@ print(float(torch.tensor(0.9, dtype=torch.bfloat16)))
 ```
 
 The lower bound is inclusive. That pixel made it in by a tie.
+
+## December 31 update
+
+[Kornia merged #7180 into `main`](https://github.com/kornia/kornia/commit/c5ff67f796351aaa6ebf3f8bc4f8cacc94e3e496) and [closed the issue](https://github.com/kornia/kornia/issues/7179). Reading [the maintainer’s results](https://github.com/kornia/kornia/pull/7180#pullrequestreview-6573901903) sent me back to that last pixel.
+
+Across the same 32,896 pairs, the maintainer saw all 63 out-of-range values disappear on both CPU and MPS. But the mask disagreements went from 118 to 17. Why did I still have 131?
+
+It came down to where we put 0.9. I passed the bounds straight to `in_range`, so they ended up in `bfloat16` along with the image. The maintainer used `float32` thresholds. The very same 0.8984375 that squeezed into my mask falls just short of that cutoff.
+
+Before the merge I added [a test with complementary colors](https://github.com/kornia/kornia/blob/c5ff67f796351aaa6ebf3f8bc4f8cacc94e3e496/tests/color/test_hls.py#L191-L222) following [the discussion on the issue](https://github.com/kornia/kornia/issues/7179#issuecomment-8183859904). Let `q` be the distance from 1 to the next representable number below it. Pair a nearly white pixel `(1, 1-q, 1-q)` with its nearly black complement `(0, q, q)`. Set `eps` to `q` too, and both saturations should be `q / (q + q)`, exactly one half. Gray should still give zero.
+
+The original four pixels made it into the tests too. They go all the way through `rgb_to_hls` and `in_range`, and the last thing the test checks is the mask I wanted in the first place, `[1, 1, 1, 0]`.
