@@ -3,7 +3,7 @@ type: post
 title: I changed the minutes. Where did the extra eight hours come from?
 date: 2026-12-27
 rss_time: 21:33:00+08:00
-description: I set two AstrBot reminders for 9 am. One timestamp had an explicit +08:00. The scheduler agreed they were due at the same time until I changed 00 to 05 in the minutes field.
+description: Two 9 am reminders ended up eight hours apart. AstrBot merged the fix on December 31. I tried it with a date in 1900, when Kolkata’s UTC offset included ten extra seconds.
 tags: [open source, AstrBot, Python, JavaScript, time zones]
 ---
 
@@ -30,7 +30,7 @@ Changing the minutes sends the whole timestamp back. This time it came back as `
 
 ## What goes after nine o’clock?
 
-In [PR #12242](https://github.com/AstrBotDevs/AstrBot/pull/12242), I filled in the missing offset when returning a one-shot reminder to the dashboard. The offset comes from the job’s time zone on that date. Explicit offsets and the original string in the database stay as they were.
+In [PR #12242](https://github.com/AstrBotDevs/AstrBot/pull/12242), I filled in the missing offset when returning a one-shot reminder to the dashboard. The offset comes from the job’s time zone on that date. The reminder with `+08:00` goes through unchanged. Both original strings stay in the database.
 
 I paused APScheduler and compared the next run times using a temporary SQLite database. I ran the Vue component’s time functions in Node. That saved me a wait until 2099. With the change, both reminders moved from 01:00 to 01:05 UTC.
 
@@ -47,3 +47,13 @@ The scheduler got 03:38:50 UTC. Feeding that string to the same `new Date(value)
 To reproduce [the other review comment](https://github.com/AstrBotDevs/AstrBot/pull/12242#discussion_r5066511745), I had to put a time zone of the wrong type directly into SQLite. The regular dashboard form writes a string. Both cases came up after I submitted the first patch.
 
 I went in looking for eight hours. Now I’m keeping an eye on those last ten seconds, too. Dropping them would put nine o’clock ten seconds off.
+
+## December 31 update
+
+AstrBot merged [PR #12242](https://github.com/AstrBotDevs/AstrBot/pull/12242) into `master` this morning and [closed #12241](https://github.com/AstrBotDevs/AstrBot/issues/12241).
+
+In my Kolkata test, I’d let the server look up the offset for that date. What if the stored timestamp already ended in `+05:21:10`? [RC-CHN caught that case before the merge](https://github.com/AstrBotDevs/AstrBot/commit/7ca390d0b7e8841b79bcfab7b0e3d0e3999ddd20) and also covered older reminders that kept the time only in `cron_expression`.
+
+I ran [the merged `serialize_job()`](https://github.com/AstrBotDevs/AstrBot/blob/4bb6524e6040000f62ef0bd659eb67d0950ea7fe/astrbot/dashboard/services/cron_service.py#L30-L82) in isolation and passed the timestamps to Node. With or without the explicit offset, `new Date()` read nine in Kolkata as 03:38:50 UTC. Trimming the ten seconds off the offset would have given me 03:39:00.
+
+I went back to the two Shanghai reminders and changed the minutes to `05` again. [Both landed at 9:05 am](/assets/data/astrbot-reminder-2026-12-31.txt).

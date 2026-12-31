@@ -157,9 +157,9 @@ window.NIANSIA_BLOG = {
     "slug": "2026-12-27-astrbot-reminder",
     "type": "post",
     "title": "I changed the minutes. Where did the extra eight hours come from?",
-    "description": "I set two AstrBot reminders for 9 am. One timestamp had an explicit +08:00. The scheduler agreed they were due at the same time until I changed 00 to 05 in the minutes field.",
+    "description": "Two 9 am reminders ended up eight hours apart. AstrBot merged the fix on December 31. I tried it with a date in 1900, when Kolkata’s UTC offset included ten extra seconds.",
     "date": "2026-12-27",
-    "minutes": 3,
+    "minutes": 4,
     "tags": [
      "open source",
      "AstrBot",
@@ -1012,7 +1012,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-12-27-astrbot-reminder",
     "type": "post",
     "title": "只改了五分鐘，提醒怎麼晚了八個鐘頭？",
-    "description": "我在 AstrBot 設了兩個早上九點的提醒，第二個多寫了 +08:00。剛建好時，排程器說兩個會同時響。把分鐘從 00 改成 05，兩個提醒就差了八小時。",
+    "description": "兩個早上九點的提醒，改完分鐘卻差了八小時。12 月 31 日，AstrBot 合併了這個修正。我又拿 1900 年的加爾各答試了一次，這回要看的是最後十秒。",
     "date": "2026-12-27",
     "minutes": 2,
     "tags": [
@@ -1867,7 +1867,7 @@ window.NIANSIA_BLOG = {
     "slug": "2026-12-27-astrbot-reminder",
     "type": "post",
     "title": "只改了五分钟，提醒怎么晚了八个钟头？",
-    "description": "我在 AstrBot 设了两个早上九点的提醒，第二个多写了 +08:00。刚建好时，调度器说两个会同时响。把分钟从 00 改成 05，两个提醒就差了八小时。",
+    "description": "两个早上九点的提醒，改完分钟却差了八小时。12 月 31 日，AstrBot 合并了这个修正。我又拿 1900 年的加尔各答试了一次，这回要看的是最后十秒。",
     "date": "2026-12-27",
     "minutes": 2,
     "tags": [
