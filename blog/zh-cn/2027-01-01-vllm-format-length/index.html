@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vLLM 说会忽略 format，为什么还挡下了 SecretStr？ · Niansia</title>
+<meta name="description" content="SecretStr 可以用，要求字符串至少八个字符也可以。把两个条件写在同一个字段，vLLM 却说 xgrammar 不支持。我拿七个字符和八个字符直接试了一次。">
+<link rel="canonical" href="https://niansia.com/blog/zh-cn/2027-01-01-vllm-format-length/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2027-01-01-vllm-format-length/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2027-01-01-vllm-format-length/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2027-01-01-vllm-format-length/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2027-01-01-vllm-format-length/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="vLLM 说会忽略 format，为什么还挡下了 SecretStr？ · Niansia"><meta property="og:description" content="SecretStr 可以用，要求字符串至少八个字符也可以。把两个条件写在同一个字段，vLLM 却说 xgrammar 不支持。我拿七个字符和八个字符直接试了一次。">
+<meta property="og:url" content="https://niansia.com/blog/zh-cn/2027-01-01-vllm-format-length/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2027-01-01-vllm-format-length-zh-cn.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2027-01-01-vllm-format-length-zh-cn.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-cn/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "vLLM 说会忽略 format，为什么还挡下了 SecretStr？", "description": "SecretStr 可以用，要求字符串至少八个字符也可以。把两个条件写在同一个字段，vLLM 却说 xgrammar 不支持。我拿七个字符和八个字符直接试了一次。", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "inLanguage": "zh-Hans", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-cn/2027-01-01-vllm-format-length/", "keywords": "开源贡献, vLLM, Code Review, Python, Pydantic, xgrammar"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-cn/" title="回到 Niansia 的个人网站" aria-label="回到 Niansia 的个人网站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-cn/">blog</a></span><span class="langs"><a href="/blog/en/2027-01-01-vllm-format-length/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2027-01-01-vllm-format-length/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2027-01-01-vllm-format-length/" aria-current="page" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">随笔</p><h1>vLLM 说会忽略 format，为什么还挡下了 SecretStr？</h1><p class="lede">SecretStr 可以用，要求字符串至少八个字符也可以。把两个条件写在同一个字段，vLLM 却说 xgrammar 不支持。我拿七个字符和八个字符直接试了一次。</p><div class="meta"><time datetime="2027-01-01">2027-01-01</time><span>1 分钟阅读</span><span class="tag">开源贡献</span><span class="tag">vLLM</span><span class="tag">Code Review</span><span class="tag">Python</span><span class="tag">Pydantic</span><span class="tag">xgrammar</span></div><article><pre><code class="language-python">value: SecretStr = Field(min_length=8)
+</code></pre>
+<p>这行有两种改法可以让 vLLM 接受。拿掉 <code>Field(min_length=8)</code>，或是把 <code>SecretStr</code> 换成普通的 <code>str</code>。</p>
+<p>我在看 <a href="https://github.com/vllm-project/vllm/pull/78347" rel="noopener noreferrer">vLLM #78347</a>。Pydantic 把 <code>SecretStr</code> 转成 JSON Schema 时，会多写一个 <code>"format": "password"</code>。这篇 PR 让 xgrammar 遇到不认得的格式时，可以把字段当成一般字符串处理。</p>
+<p>那么，一般字符串能设的长度限制，换成这个字段应该也能用吧？</p>
+<h2>七个字符和八个字符</h2>
+<p>我在 <code>488cd08</code> 指定使用 xgrammar，把那行字段声明产生的 schema 交给 vLLM 验证。它说里面有 xgrammar 不支持的功能。换成 <code>bytes</code>，再加上 <code>max_length=16</code>，也得到同样的错误。</p>
+<p>我把字段的字符串规则单独抽出来，直接交给 xgrammar 0.2.9，看看它究竟接受哪些字符串。</p>
+<table>
+<thead>
+<tr>
+<th>格式与限制</th>
+<th>试的字符串</th>
+<th>xgrammar 接受吗？</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>password，至少 8 个字符</td>
+<td><code>1234567</code></td>
+<td>否</td>
+</tr>
+<tr>
+<td>password，至少 8 个字符</td>
+<td><code>12345678</code></td>
+<td>是</td>
+</tr>
+<tr>
+<td>binary，最多 16 个字符</td>
+<td>16 个 x</td>
+<td>是</td>
+</tr>
+<tr>
+<td>binary，最多 16 个字符</td>
+<td>17 个 x</td>
+<td>否</td>
+</tr>
+<tr>
+<td>email，至少 20 个字符</td>
+<td><code>a@b.co</code></td>
+<td>是</td>
+</tr>
+</tbody>
+</table>
+<p>最后一列让我想保留原来的检查。xgrammar 认得 <code>email</code>，这次却让六个字符过了关。反倒是它不认得的两个格式，长度刚好差一个字符就能分出来。</p>
+<h2>同一个 format 看了两次</h2>
+<p>我回头看 <a href="https://github.com/vllm-project/vllm/blob/488cd089f024e0cb69971f8b8ca0a82e1ea6260b/vllm/v1/structured_output/backend_xgrammar.py#L380-L396" rel="noopener noreferrer">vLLM 的验证流程</a>。前面才印出警告说会忽略这个格式，后面的 <a href="https://github.com/vllm-project/vllm/blob/488cd089f024e0cb69971f8b8ca0a82e1ea6260b/vllm/v1/structured_output/backend_xgrammar.py#L336-L339" rel="noopener noreferrer">长度检查</a> 看到 <code>format</code> 还在，就把字段挡了下来。</p>
+<p>我在 Python 端试着只在检查用的副本里拿掉要忽略的格式。这次两个字段都通过，<code>email</code> 和 <code>pattern</code> 搭配长度限制的案例仍然会被挡下。</p>
+<p>这个组合在原本的 <code>main</code> 就过不了。我把<a href="https://github.com/vllm-project/vllm/pull/78347#pullrequestreview-6583598679" rel="noopener noreferrer">程序、输出和试改的差异附在 Review 里</a>，建议把开头那一行也放进测试。Rust 端有类似的判断，这次只读了代码，实际跑的是 Python。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提问，在这里回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提问 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-cn/2027-01-01-vllm-image-retry/"><span class="type post">随笔</span><b>同一个 UUID，vLLM 怎么又要我传一次图片？</b><small>我把两张图放进同一笔被退回的请求。一张引擎早就收到了，另一张还没送出去。清完缓存，两张的纪录都没了。</small></a><a class="card" href="/blog/zh-cn/2027-01-01-astrbot-epub-code/"><span class="type post">随笔</span><b>AstrBot 把加法题的答案当成了页码</b><small>我做了一本只有一道加法题的 EPUB。导入 AstrBot 后，范例输入和输出的标题都在，123、234 和 357 却一起消失了。连这两个代码区块的结尾也不见了。</small></a><a class="card" href="/blog/zh-cn/2027-01-01-astrbot-runtime-options/"><span class="type post">随笔</span><b>前两句都选了模型 A，怎么是后两句接在一起？</b><small>我在 AstrBot 的测试里连发三则消息。只把读取模型设置的 get 换成 pop，第二句就另开了对话，第三句反而接了上去。</small></a><div class="btns"><a class="btn" href="/blog/zh-cn/">全部文章</a><a class="btn primary" href="/zh-cn/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 制作"><a class="an-face" href="/zh-cn/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 制作</b><small>阳明交大资工硕士生，研究 AI 安全、电脑视觉与视觉语言模型。</small></div><a class="btn primary an-go" href="/zh-cn/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有问题或想法？写信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-cn/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在线 · <b data-stat="total">–</b> 次造访</span></footer>
+</body>
+</html>

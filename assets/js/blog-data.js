@@ -3,6 +3,41 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2027-01-01-vllm-format-length",
+    "type": "post",
+    "title": "Why does an eight-character minimum trip up vLLM?",
+    "description": "A SecretStr field worked. So did an eight-character minimum on a plain string. Put them together and vLLM said xgrammar couldn't handle the schema. I tried seven characters, then eight.",
+    "date": "2027-01-01",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "vLLM",
+     "Code Review",
+     "Python",
+     "Pydantic",
+     "xgrammar"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2027-01-01-vllm-format-length/"
+   },
+   {
+    "slug": "2027-01-01-vllm-image-retry",
+    "type": "post",
+    "title": "Why did vLLM ask for the same image twice?",
+    "description": "A rejected request contained two images. The engine already had one and had never seen the other. Both entries disappeared from the sender cache.",
+    "date": "2027-01-01",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "vLLM",
+     "Code Review",
+     "multimodal",
+     "Python"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2027-01-01-vllm-image-retry/"
+   },
+   {
     "slug": "2027-01-01-astrbot-epub-code",
     "type": "post",
     "title": "AstrBot read the answer as a page number",
@@ -943,6 +978,41 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2027-01-01-vllm-format-length",
+    "type": "post",
+    "title": "vLLM 說會忽略 format，為什麼還擋下了 SecretStr？",
+    "description": "SecretStr 可以用，要求字串至少八個字元也可以。把兩個條件寫在同一個欄位，vLLM 卻說 xgrammar 不支援。我拿七個字元和八個字元直接試了一次。",
+    "date": "2027-01-01",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "vLLM",
+     "Code Review",
+     "Python",
+     "Pydantic",
+     "xgrammar"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2027-01-01-vllm-format-length/"
+   },
+   {
+    "slug": "2027-01-01-vllm-image-retry",
+    "type": "post",
+    "title": "同一個 UUID，vLLM 怎麼又要我傳一次圖片？",
+    "description": "我把兩張圖放進同一筆被退回的請求。一張引擎早就收到了，另一張還沒送出去。清完快取，兩張的紀錄都沒了。",
+    "date": "2027-01-01",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "vLLM",
+     "Code Review",
+     "多模態",
+     "Python"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2027-01-01-vllm-image-retry/"
+   },
+   {
     "slug": "2027-01-01-astrbot-epub-code",
     "type": "post",
     "title": "AstrBot 把加法題的答案當成了頁碼",
@@ -1882,6 +1952,41 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2027-01-01-vllm-format-length",
+    "type": "post",
+    "title": "vLLM 说会忽略 format，为什么还挡下了 SecretStr？",
+    "description": "SecretStr 可以用，要求字符串至少八个字符也可以。把两个条件写在同一个字段，vLLM 却说 xgrammar 不支持。我拿七个字符和八个字符直接试了一次。",
+    "date": "2027-01-01",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "vLLM",
+     "Code Review",
+     "Python",
+     "Pydantic",
+     "xgrammar"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2027-01-01-vllm-format-length/"
+   },
+   {
+    "slug": "2027-01-01-vllm-image-retry",
+    "type": "post",
+    "title": "同一个 UUID，vLLM 怎么又要我传一次图片？",
+    "description": "我把两张图放进同一笔被退回的请求。一张引擎早就收到了，另一张还没送出去。清完缓存，两张的纪录都没了。",
+    "date": "2027-01-01",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "vLLM",
+     "Code Review",
+     "多模态",
+     "Python"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2027-01-01-vllm-image-retry/"
+   },
    {
     "slug": "2027-01-01-astrbot-epub-code",
     "type": "post",

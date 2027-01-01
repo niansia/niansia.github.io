@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一个 UUID，vLLM 怎么又要我传一次图片？ · Niansia</title>
+<meta name="description" content="我把两张图放进同一笔被退回的请求。一张引擎早就收到了，另一张还没送出去。清完缓存，两张的纪录都没了。">
+<link rel="canonical" href="https://niansia.com/blog/zh-cn/2027-01-01-vllm-image-retry/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2027-01-01-vllm-image-retry/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2027-01-01-vllm-image-retry/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2027-01-01-vllm-image-retry/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2027-01-01-vllm-image-retry/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="同一个 UUID，vLLM 怎么又要我传一次图片？ · Niansia"><meta property="og:description" content="我把两张图放进同一笔被退回的请求。一张引擎早就收到了，另一张还没送出去。清完缓存，两张的纪录都没了。">
+<meta property="og:url" content="https://niansia.com/blog/zh-cn/2027-01-01-vllm-image-retry/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2027-01-01-vllm-image-retry-zh-cn.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2027-01-01-vllm-image-retry-zh-cn.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-cn/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "同一个 UUID，vLLM 怎么又要我传一次图片？", "description": "我把两张图放进同一笔被退回的请求。一张引擎早就收到了，另一张还没送出去。清完缓存，两张的纪录都没了。", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "inLanguage": "zh-Hans", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-cn/2027-01-01-vllm-image-retry/", "keywords": "开源贡献, vLLM, Code Review, 多模态, Python"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-cn/" title="回到 Niansia 的个人网站" aria-label="回到 Niansia 的个人网站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-cn/">blog</a></span><span class="langs"><a href="/blog/en/2027-01-01-vllm-image-retry/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2027-01-01-vllm-image-retry/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2027-01-01-vllm-image-retry/" aria-current="page" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">随笔</p><h1>同一个 UUID，vLLM 怎么又要我传一次图片？</h1><p class="lede">我把两张图放进同一笔被退回的请求。一张引擎早就收到了，另一张还没送出去。清完缓存，两张的纪录都没了。</p><div class="meta"><time datetime="2027-01-01">2027-01-01</time><span>1 分钟阅读</span><span class="tag">开源贡献</span><span class="tag">vLLM</span><span class="tag">Code Review</span><span class="tag">多模态</span><span class="tag">Python</span></div><article><p>连着收到两次 HTTP 400，第二次才让我觉得奇怪。</p>
+<p>我先传了一张图，替它取了个 <code>uuid</code>。接下来只送这个 <code>uuid</code>，vLLM 也认得这张图。然后我多带了 <code>logprobs=true</code> 和 <code>top_logprobs=50</code>。这台测试服务器的上限是 20，第一次 400 在预期内。</p>
+<p>把这两个参数拿掉，照刚刚成功的方式再送一遍，这次 vLLM 要我把图补回去。</p>
+<pre><code class="language-text">Cache miss for image at index 0 but data is not provided.
+</code></pre>
+<p>我用 <code>tiny-random/qwen3-vl</code> 在 CPU 上跑了同一组请求。最后一次重试，<code>main</code> 的 <code>01fe3ae</code> 回 200，<a href="https://github.com/vllm-project/vllm/pull/76715" rel="noopener noreferrer">PR #76715</a> 的 <code>60756f8</code> 回 400。</p>
+<h2>如果同一笔请求里有两张图呢？</h2>
+<p>这篇 PR 要处理的情况是，前端准备好图片后，会先记下这张图已经送过。万一请求在送到引擎之前就被退回，下次前端可能省略图片数据，这时引擎根本找不到图。</p>
+<p>我把两种情况放进同一笔请求。A（<code>warm</code>）之前就传成功了，这次只带 UUID。B（<code>fresh</code>）是第一次出现，还带着图片数据。让请求被退回，再把排队等着清除的纪录处理完，检查前端的 LRU 缓存。</p>
+<table>
+<thead>
+<tr>
+<th>图片</th>
+<th>分支共同起点</th>
+<th>PR 版本</th>
+<th>我预期的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A，引擎已经收过</td>
+<td>留下</td>
+<td>移除</td>
+<td>留下</td>
+</tr>
+<tr>
+<td>B，这次才加入</td>
+<td>留下</td>
+<td>移除</td>
+<td>移除</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://github.com/vllm-project/vllm/blob/60756f8e293cd51b2b37ba5b2b5f6482d5701965/vllm/v1/engine/input_processor.py#L55-L72" rel="noopener noreferrer">取出图片哈希值的函数</a> 把两个值都交了出去。光看这份清单，已经分不出哪张图是这次才要送的。</p>
+<p>我在本机试着跳过已经命中、没有附上图片数据的项目。重跑后，缓存里只剩 <code>warm</code>。单独送 A、单独送 B 和两张一起送，三个案例都符合预期。</p>
+<p>我在 <a href="https://github.com/vllm-project/vllm/pull/76715#pullrequestreview-6583555895" rel="noopener noreferrer">Review 里附上两个重现案例和一小段修改</a>，问作者能不能让测试同时放进一张命中缓存的图和一张新图。这样，测试要过，重送 A 时得认得旧的 UUID，重送 B 时也得记得把图片带上。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提问，在这里回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提问 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-cn/2027-01-01-vllm-format-length/"><span class="type post">随笔</span><b>vLLM 说会忽略 format，为什么还挡下了 SecretStr？</b><small>SecretStr 可以用，要求字符串至少八个字符也可以。把两个条件写在同一个字段，vLLM 却说 xgrammar 不支持。我拿七个字符和八个字符直接试了一次。</small></a><a class="card" href="/blog/zh-cn/2027-01-01-astrbot-epub-code/"><span class="type post">随笔</span><b>AstrBot 把加法题的答案当成了页码</b><small>我做了一本只有一道加法题的 EPUB。导入 AstrBot 后，范例输入和输出的标题都在，123、234 和 357 却一起消失了。连这两个代码区块的结尾也不见了。</small></a><a class="card" href="/blog/zh-cn/2027-01-01-astrbot-runtime-options/"><span class="type post">随笔</span><b>前两句都选了模型 A，怎么是后两句接在一起？</b><small>我在 AstrBot 的测试里连发三则消息。只把读取模型设置的 get 换成 pop，第二句就另开了对话，第三句反而接了上去。</small></a><div class="btns"><a class="btn" href="/blog/zh-cn/">全部文章</a><a class="btn primary" href="/zh-cn/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 制作"><a class="an-face" href="/zh-cn/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 制作</b><small>阳明交大资工硕士生，研究 AI 安全、电脑视觉与视觉语言模型。</small></div><a class="btn primary an-go" href="/zh-cn/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有问题或想法？写信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-cn/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在线 · <b data-stat="total">–</b> 次造访</span></footer>
+</body>
+</html>

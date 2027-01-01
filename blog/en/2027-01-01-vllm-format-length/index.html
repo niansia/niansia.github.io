@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why does an eight-character minimum trip up vLLM? · Niansia</title>
+<meta name="description" content="A SecretStr field worked. So did an eight-character minimum on a plain string. Put them together and vLLM said xgrammar couldn&#x27;t handle the schema. I tried seven characters, then eight.">
+<link rel="canonical" href="https://niansia.com/blog/en/2027-01-01-vllm-format-length/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2027-01-01-vllm-format-length/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2027-01-01-vllm-format-length/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2027-01-01-vllm-format-length/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2027-01-01-vllm-format-length/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="Why does an eight-character minimum trip up vLLM? · Niansia"><meta property="og:description" content="A SecretStr field worked. So did an eight-character minimum on a plain string. Put them together and vLLM said xgrammar couldn&#x27;t handle the schema. I tried seven characters, then eight.">
+<meta property="og:url" content="https://niansia.com/blog/en/2027-01-01-vllm-format-length/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2027-01-01-vllm-format-length-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2027-01-01-vllm-format-length-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Why does an eight-character minimum trip up vLLM?", "description": "A SecretStr field worked. So did an eight-character minimum on a plain string. Put them together and vLLM said xgrammar couldn't handle the schema. I tried seven characters, then eight.", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2027-01-01-vllm-format-length/", "keywords": "open source, vLLM, Code Review, Python, Pydantic, xgrammar"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2027-01-01-vllm-format-length/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2027-01-01-vllm-format-length/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2027-01-01-vllm-format-length/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>Why does an eight-character minimum trip up vLLM?</h1><p class="lede">A SecretStr field worked. So did an eight-character minimum on a plain string. Put them together and vLLM said xgrammar couldn&#x27;t handle the schema. I tried seven characters, then eight.</p><div class="meta"><time datetime="2027-01-01">2027-01-01</time><span>2 min read</span><span class="tag">open source</span><span class="tag">vLLM</span><span class="tag">Code Review</span><span class="tag">Python</span><span class="tag">Pydantic</span><span class="tag">xgrammar</span></div><article><pre><code class="language-python">value: SecretStr = Field(min_length=8)
+</code></pre>
+<p>I could get vLLM to accept that line two ways. Drop <code>Field(min_length=8)</code>, or change <code>SecretStr</code> to a plain <code>str</code>.</p>
+<p>I was reading <a href="https://github.com/vllm-project/vllm/pull/78347" rel="noopener noreferrer">vLLM PR #78347</a>. When Pydantic turns a <code>SecretStr</code> field into JSON Schema, it adds <code>"format": "password"</code>. The PR lets the xgrammar backend treat a string with an unfamiliar format as a plain string.</p>
+<p>So could I give it the same length limit I'd put on any other string?</p>
+<h2>Seven characters, then eight</h2>
+<p>On <code>488cd08</code>, I selected xgrammar explicitly and passed the schema from that field to vLLM's validator. It told me the schema used features xgrammar didn't support. I got the same error with a <code>bytes</code> field and <code>max_length=16</code>.</p>
+<p>I took the individual string schemas straight to xgrammar 0.2.9 to see which strings it would accept.</p>
+<table>
+<thead>
+<tr>
+<th>Format and length limit</th>
+<th>Input</th>
+<th>Accepted?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>password, at least 8</td>
+<td><code>1234567</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td>password, at least 8</td>
+<td><code>12345678</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>binary, at most 16</td>
+<td>16 copies of x</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>binary, at most 16</td>
+<td>17 copies of x</td>
+<td>No</td>
+</tr>
+<tr>
+<td>email, at least 20</td>
+<td><code>a@b.co</code></td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>That last row is why I'd keep the check for formats xgrammar knows. It recognized <code>email</code> and let a six-character address through. For the two unfamiliar formats, a single character on either side of the limit made the difference.</p>
+<h2>Two checks on the same field</h2>
+<p>In <a href="https://github.com/vllm-project/vllm/blob/488cd089f024e0cb69971f8b8ca0a82e1ea6260b/vllm/v1/structured_output/backend_xgrammar.py#L380-L396" rel="noopener noreferrer">vLLM's validator</a>, the warning says the format will be ignored. A few lines later, <a href="https://github.com/vllm-project/vllm/blob/488cd089f024e0cb69971f8b8ca0a82e1ea6260b/vllm/v1/structured_output/backend_xgrammar.py#L336-L339" rel="noopener noreferrer">the length check</a> still sees a <code>format</code> key. That's enough to reject the field.</p>
+<p>I tried dropping the ignored format from a local copy of the schema during validation. Both fields passed. The validator still rejected <code>email</code> and <code>pattern</code> paired with length limits.</p>
+<p>The combination already failed on <code>main</code>. I attached <a href="https://github.com/vllm-project/vllm/pull/78347#pullrequestreview-6583598679" rel="noopener noreferrer">the repro, output and a small Python diff to my review</a> and asked about adding that first line to the tests. I saw a similar check in the Rust frontend. I only ran the Python side.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2027-01-01-vllm-image-retry/"><span class="type post">Post</span><b>Why did vLLM ask for the same image twice?</b><small>A rejected request contained two images. The engine already had one and had never seen the other. Both entries disappeared from the sender cache.</small></a><a class="card" href="/blog/en/2027-01-01-astrbot-epub-code/"><span class="type post">Post</span><b>AstrBot read the answer as a page number</b><small>I put one addition problem in an EPUB. AstrBot kept the headings for the sample input and output, but 123, 234 and 357 all disappeared. So did the closing code fences.</small></a><a class="card" href="/blog/en/2027-01-01-astrbot-runtime-options/"><span class="type post">Post</span><b>I picked model A twice. Why did the last two messages end up together?</b><small>I sent three messages through AstrBot&#x27;s test runtime. Changing get to pop opened an extra session on the second message and put the third one in it.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>
