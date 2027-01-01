@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I gave Kornia two images and got the left one back · Niansia</title>
+<meta name="description" content="Two 16-pixel images overlap by eight pixels. With four matches I got the left image back. A fifth match gave me all 24 pixels. What did that extra point tell RANSAC?">
+<link rel="canonical" href="https://niansia.com/blog/en/2027-01-01-kornia-stitcher/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2027-01-01-kornia-stitcher/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2027-01-01-kornia-stitcher/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2027-01-01-kornia-stitcher/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2027-01-01-kornia-stitcher/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="I gave Kornia two images and got the left one back · Niansia"><meta property="og:description" content="Two 16-pixel images overlap by eight pixels. With four matches I got the left image back. A fifth match gave me all 24 pixels. What did that extra point tell RANSAC?">
+<meta property="og:url" content="https://niansia.com/blog/en/2027-01-01-kornia-stitcher/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2027-01-01-kornia-stitcher-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2027-01-01-kornia-stitcher-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "I gave Kornia two images and got the left one back", "description": "Two 16-pixel images overlap by eight pixels. With four matches I got the left image back. A fifth match gave me all 24 pixels. What did that extra point tell RANSAC?", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2027-01-01-kornia-stitcher/", "keywords": "open source, Kornia, PyTorch, computer vision, RANSAC"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2027-01-01-kornia-stitcher/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2027-01-01-kornia-stitcher/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2027-01-01-kornia-stitcher/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>I gave Kornia two images and got the left one back</h1><p class="lede">Two 16-pixel images overlap by eight pixels. With four matches I got the left image back. A fifth match gave me all 24 pixels. What did that extra point tell RANSAC?</p><div class="meta"><time datetime="2027-01-01">2027-01-01</time><span>2 min read</span><span class="tag">open source</span><span class="tag">Kornia</span><span class="tag">PyTorch</span><span class="tag">computer vision</span><span class="tag">RANSAC</span></div><article><pre><code class="language-text">4 ransac 16 True
+5 ransac 24 False
+4 vanilla 24 False
+</code></pre>
+<p>I ran <a href="https://github.com/kornia/kornia/issues/7272" rel="noopener noreferrer">the example from #7272</a> on Kornia's <code>main</code>. That first <code>True</code> came from calling <code>torch.equal</code> on the panorama and the left image. <strong>I sent in two images and got every pixel of the left one back, unchanged.</strong></p>
+<p>Each image was 16 pixels wide. I had the matcher supply the four corners of the overlap directly. Move each point in the right image eight pixels to the right and it lines up with its partner in the left image. That should give me a panorama 24 pixels wide.</p>
+<p>All I added for the second line was one more example of the same shift. The point <code>(3, 8)</code> on the right matches <code>(11, 8)</code> on the left.</p>
+<h2>Four points to fit, one more to check</h2>
+<p>Those four corners determine the homography in this example. The <code>vanilla</code> estimator fits it directly, which explains the 24 on the third line.</p>
+<p>The default estimator, RANSAC, also has to decide whether to trust the fit. If you use four matches to fit a model and check it against the same four matches, who else agrees with it? <a href="https://github.com/kornia/kornia/blob/cc30560c662fa6ff2ec8c095c8d0c072feb883c8/kornia/geometry/ransac.py#L800-L806" rel="noopener noreferrer">Kornia requires more inliers than the number of points in the sample</a>.</p>
+<p>With no consensus, RANSAC returned a zero matrix and an all-false inlier mask. <a href="https://github.com/kornia/kornia/blob/cc30560c662fa6ff2ec8c095c8d0c072feb883c8/kornia/contrib/image_stitching.py#L104-L114" rel="noopener noreferrer">The stitcher discarded the mask</a> and used the matrix to warp the right image. The call finished without an error. Nothing from the right image made it into the panorama.</p>
+<h2>Give it a bad fifth match</h2>
+<p>Raising the minimum to five would still let both of these cases through.</p>
+<table>
+<thead>
+<tr>
+<th>Five matches</th>
+<th>Fifth match</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The four corners shift eight pixels</td>
+<td>Also shifts eight pixels</td>
+<td>A 24-pixel panorama</td>
+</tr>
+<tr>
+<td>The four corners stay put</td>
+<td>Pairs <code>(30, 45)</code> with <code>(80, 16)</code></td>
+<td>No consensus</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://github.com/kornia/kornia/pull/7273" rel="noopener noreferrer">Draft PR #7273</a> leaves RANSAC's decision alone. The stitcher checks the mask before warping and reports which sample failed. In the batch test the second pair of images fails, so the message has to name <code>sample 1</code>.</p>
+<p>Codex also ran SIFT on two crops of a synthetic texture. All four matches had the same displacement of <code>(64, 0)</code>. Before the fix the default stitcher returned the 192-pixel left crop. With <code>vanilla</code>, all 256 pixels of the original were there.</p>
+<p>I reran the opening example and filed the issue and draft PR. Codex helped find the bug, write the fix and run the tests. All 61 stitcher tests passed on CPU with both PyTorch 2.14.0 and 2.5.1.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2027-01-01-vllm-format-length/"><span class="type post">Post</span><b>Why does an eight-character minimum trip up vLLM?</b><small>A SecretStr field worked. So did an eight-character minimum on a plain string. Put them together and vLLM said xgrammar couldn&#x27;t handle the schema. I tried seven characters, then eight.</small></a><a class="card" href="/blog/en/2027-01-01-vllm-image-retry/"><span class="type post">Post</span><b>Why did vLLM ask for the same image twice?</b><small>A rejected request contained two images. The engine already had one and had never seen the other. Both entries disappeared from the sender cache.</small></a><a class="card" href="/blog/en/2027-01-01-astrbot-epub-code/"><span class="type post">Post</span><b>AstrBot read the answer as a page number</b><small>I put one addition problem in an EPUB. AstrBot kept the headings for the sample input and output, but 123, 234 and 357 all disappeared. So did the closing code fences.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拼完两张图，Kornia 只还我左边那张 · Niansia</title>
+<meta name="description" content="两张图各宽 16 像素，重叠 8 像素。同一个平移，给四组配对只拿回左图，多给一组就拼出完整的 24 像素。第五组点到底多告诉了 RANSAC 什么？">
+<link rel="canonical" href="https://niansia.com/blog/zh-cn/2027-01-01-kornia-stitcher/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2027-01-01-kornia-stitcher/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2027-01-01-kornia-stitcher/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2027-01-01-kornia-stitcher/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2027-01-01-kornia-stitcher/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="拼完两张图，Kornia 只还我左边那张 · Niansia"><meta property="og:description" content="两张图各宽 16 像素，重叠 8 像素。同一个平移，给四组配对只拿回左图，多给一组就拼出完整的 24 像素。第五组点到底多告诉了 RANSAC 什么？">
+<meta property="og:url" content="https://niansia.com/blog/zh-cn/2027-01-01-kornia-stitcher/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2027-01-01-kornia-stitcher-zh-cn.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2027-01-01-kornia-stitcher-zh-cn.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-cn/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "拼完两张图，Kornia 只还我左边那张", "description": "两张图各宽 16 像素，重叠 8 像素。同一个平移，给四组配对只拿回左图，多给一组就拼出完整的 24 像素。第五组点到底多告诉了 RANSAC 什么？", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "inLanguage": "zh-Hans", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-cn/2027-01-01-kornia-stitcher/", "keywords": "开源贡献, Kornia, PyTorch, 电脑视觉, RANSAC"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-cn/" title="回到 Niansia 的个人网站" aria-label="回到 Niansia 的个人网站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-cn/">blog</a></span><span class="langs"><a href="/blog/en/2027-01-01-kornia-stitcher/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2027-01-01-kornia-stitcher/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2027-01-01-kornia-stitcher/" aria-current="page" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">随笔</p><h1>拼完两张图，Kornia 只还我左边那张</h1><p class="lede">两张图各宽 16 像素，重叠 8 像素。同一个平移，给四组配对只拿回左图，多给一组就拼出完整的 24 像素。第五组点到底多告诉了 RANSAC 什么？</p><div class="meta"><time datetime="2027-01-01">2027-01-01</time><span>1 分钟阅读</span><span class="tag">开源贡献</span><span class="tag">Kornia</span><span class="tag">PyTorch</span><span class="tag">电脑视觉</span><span class="tag">RANSAC</span></div><article><pre><code class="language-text">4 ransac 16 True
+5 ransac 24 False
+4 vanilla 24 False
+</code></pre>
+<p>我在 Kornia 的 <code>main</code> 上跑了 <a href="https://github.com/kornia/kornia/issues/7272" rel="noopener noreferrer">#7272 的范例</a>。第一行最后那个 <code>True</code>，是我拿拼接结果跟左图做 <code>torch.equal</code> 得到的。<strong>两张图送进去，回来的每个像素都跟左图一样。</strong></p>
+<p>测试里的两张图各宽 16 像素。我让配对器直接给出重叠区域的四个角，右图的点往右移 8 像素，就会对上左图的点。拼完应该有 24 像素宽。</p>
+<p>第二次多给的那一对点，也只说了同一件事。右图的 <code>(3, 8)</code> 对上左图的 <code>(11, 8)</code>。</p>
+<h2>四个点用来算，第五个点用来验算</h2>
+<p>在这个例子里，四个角就能决定两张图之间的投影变换。选 <code>vanilla</code>，用这四对点直接算，就得到第三行的 24。</p>
+<p>默认的 RANSAC 还要判断这个变换值不值得信。拿四对点去算，再拿原来那四对点验算，就算全对，也没有别的配对能替这个结果作证。所以 <a href="https://github.com/kornia/kornia/blob/cc30560c662fa6ff2ec8c095c8d0c072feb883c8/kornia/geometry/ransac.py#L800-L806" rel="noopener noreferrer">Kornia 要求支持模型的点数多于抽样用的点数</a>。</p>
+<p>这次找不到共识，RANSAC 回传一个全零矩阵，还有一份全部为 <code>False</code> 的遮罩。<a href="https://github.com/kornia/kornia/blob/cc30560c662fa6ff2ec8c095c8d0c072feb883c8/kornia/contrib/image_stitching.py#L104-L114" rel="noopener noreferrer">拼接器把遮罩丢了</a>，继续拿那个矩阵去变换右图。最后右图一个像素也没留下，整个调用却顺利结束。</p>
+<h2>把第五个点放错地方</h2>
+<p>如果把最低配对数改成五，下面这两种情形还是分不出来。</p>
+<table>
+<thead>
+<tr>
+<th>五组配对</th>
+<th>第五组点</th>
+<th>拼接结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>整张图平移 8 像素</td>
+<td>也平移 8 像素</td>
+<td>拼出 24 像素宽的全景</td>
+</tr>
+<tr>
+<td>四个角都在原位</td>
+<td>把 <code>(30, 45)</code> 配到 <code>(80, 16)</code></td>
+<td>找不到共识</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://github.com/kornia/kornia/pull/7273" rel="noopener noreferrer">Draft PR #7273</a> 保留了 RANSAC 的判断。拼接器现在会先看遮罩，找不到共识就停下来，告诉调用端是哪一笔失败。批量测试把失败的那一对图放在第二笔，错误消息得明确写出 <code>sample 1</code>。</p>
+<p>Codex 也用 SIFT 跑了两张从合成纹理裁下来的图。四组配对的位移都是 <code>(64, 0)</code>。修正前，默认拼接器把宽 192 像素的左图还了回来。换成 <code>vanilla</code>，原来的 256 像素都在。</p>
+<p>我亲自重跑了开头的例子，并送出 Issue 和 Draft PR。Codex 协助找出问题、撰写修正和测试。在 PyTorch 2.14.0 和 2.5.1 上，61 项拼接测试都在 CPU 上通过了。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提问，在这里回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提问 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-cn/2027-01-01-vllm-format-length/"><span class="type post">随笔</span><b>vLLM 说会忽略 format，为什么还挡下了 SecretStr？</b><small>SecretStr 可以用，要求字符串至少八个字符也可以。把两个条件写在同一个字段，vLLM 却说 xgrammar 不支持。我拿七个字符和八个字符直接试了一次。</small></a><a class="card" href="/blog/zh-cn/2027-01-01-vllm-image-retry/"><span class="type post">随笔</span><b>同一个 UUID，vLLM 怎么又要我传一次图片？</b><small>我把两张图放进同一笔被退回的请求。一张引擎早就收到了，另一张还没送出去。清完缓存，两张的纪录都没了。</small></a><a class="card" href="/blog/zh-cn/2027-01-01-astrbot-epub-code/"><span class="type post">随笔</span><b>AstrBot 把加法题的答案当成了页码</b><small>我做了一本只有一道加法题的 EPUB。导入 AstrBot 后，范例输入和输出的标题都在，123、234 和 357 却一起消失了。连这两个代码区块的结尾也不见了。</small></a><div class="btns"><a class="btn" href="/blog/zh-cn/">全部文章</a><a class="btn primary" href="/zh-cn/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 制作"><a class="an-face" href="/zh-cn/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 制作</b><small>阳明交大资工硕士生，研究 AI 安全、电脑视觉与视觉语言模型。</small></div><a class="btn primary an-go" href="/zh-cn/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有问题或想法？写信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-cn/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在线 · <b data-stat="total">–</b> 次造访</span></footer>
+</body>
+</html>

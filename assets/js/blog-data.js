@@ -3,6 +3,23 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2027-01-01-kornia-stitcher",
+    "type": "post",
+    "title": "I gave Kornia two images and got the left one back",
+    "description": "Two 16-pixel images overlap by eight pixels. With four matches I got the left image back. A fifth match gave me all 24 pixels. What did that extra point tell RANSAC?",
+    "date": "2027-01-01",
+    "minutes": 2,
+    "tags": [
+     "open source",
+     "Kornia",
+     "PyTorch",
+     "computer vision",
+     "RANSAC"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2027-01-01-kornia-stitcher/"
+   },
+   {
     "slug": "2027-01-01-vllm-format-length",
     "type": "post",
     "title": "Why does an eight-character minimum trip up vLLM?",
@@ -978,6 +995,23 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2027-01-01-kornia-stitcher",
+    "type": "post",
+    "title": "拼完兩張圖，Kornia 只還我左邊那張",
+    "description": "兩張圖各寬 16 像素，重疊 8 像素。同一個平移，給四組配對只拿回左圖，多給一組就拼出完整的 24 像素。第五組點到底多告訴了 RANSAC 什麼？",
+    "date": "2027-01-01",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "Kornia",
+     "PyTorch",
+     "電腦視覺",
+     "RANSAC"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2027-01-01-kornia-stitcher/"
+   },
+   {
     "slug": "2027-01-01-vllm-format-length",
     "type": "post",
     "title": "vLLM 說會忽略 format，為什麼還擋下了 SecretStr？",
@@ -1952,6 +1986,23 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2027-01-01-kornia-stitcher",
+    "type": "post",
+    "title": "拼完两张图，Kornia 只还我左边那张",
+    "description": "两张图各宽 16 像素，重叠 8 像素。同一个平移，给四组配对只拿回左图，多给一组就拼出完整的 24 像素。第五组点到底多告诉了 RANSAC 什么？",
+    "date": "2027-01-01",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "Kornia",
+     "PyTorch",
+     "电脑视觉",
+     "RANSAC"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2027-01-01-kornia-stitcher/"
+   },
    {
     "slug": "2027-01-01-vllm-format-length",
     "type": "post",
