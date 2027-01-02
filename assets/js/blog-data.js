@@ -3,6 +3,38 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2027-01-02-admittracetw-exam-room",
+    "type": "post",
+    "title": "The Exam Room is live! Try page 13.",
+    "description": "Two years of the same physics mock exam, but only one has a separate answer key. Here's why both show up when you ask for papers with answers.",
+    "date": "2027-01-02",
+    "minutes": 2,
+    "tags": [
+     "Exam Room",
+     "AdmitTraceTW",
+     "GSAT",
+     "Taiwan Exam"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2027-01-02-admittracetw-exam-room/"
+   },
+   {
+    "slug": "2027-01-02-admittracetw-tiebreaks",
+    "type": "post",
+    "title": "The cutoff was 52. Why wasn't 52 enough?",
+    "description": "Two 52s appear on the same NTU admissions page. One came from the fine print on a results notice. The other came from a student's own scores.",
+    "date": "2027-01-02",
+    "minutes": 2,
+    "tags": [
+     "AdmitTraceTW",
+     "GSAT",
+     "University admissions",
+     "Taiwan"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2027-01-02-admittracetw-tiebreaks/"
+   },
+   {
     "slug": "2027-01-02-astrbot-session-close",
     "type": "post",
     "title": "One session was still closing",
@@ -1029,6 +1061,39 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2027-01-02-admittracetw-exam-room",
+    "type": "post",
+    "title": "考卷室上線了！答案藏在第 13 頁",
+    "description": "打開 2026 年的翰林六模物理，題本、解答各有一份。換成 2025 年，怎麼只剩一個檔案？",
+    "date": "2027-01-02",
+    "minutes": 1,
+    "tags": [
+     "考卷室",
+     "AdmitTraceTW",
+     "學測",
+     "分科測驗",
+     "Taiwan Exam"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2027-01-02-admittracetw-exam-room/"
+   },
+   {
+    "slug": "2027-01-02-admittracetw-tiebreaks",
+    "type": "post",
+    "title": "超篩回報上線了！52 級分怎麼沒過？",
+    "description": "台大生工的超篩門檻寫著 52，往下看，沒通過的人最高也有 52。兩個數字放在同一頁，哪一個可以拿來試算？",
+    "date": "2027-01-02",
+    "minutes": 1,
+    "tags": [
+     "AdmitTraceTW",
+     "學測",
+     "申請入學",
+     "超額篩選"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2027-01-02-admittracetw-tiebreaks/"
+   },
+   {
     "slug": "2027-01-02-astrbot-session-close",
     "type": "post",
     "title": "第二個會話還沒關完，runtime 已經關了",
@@ -2054,6 +2119,39 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2027-01-02-admittracetw-exam-room",
+    "type": "post",
+    "title": "考卷室上线了！答案藏在第 13 页",
+    "description": "打开 2026 年的翰林六模物理，题本、解答各有一份。换成 2025 年，怎么只剩一个文件？",
+    "date": "2027-01-02",
+    "minutes": 1,
+    "tags": [
+     "考卷室",
+     "AdmitTraceTW",
+     "学测",
+     "分科测验",
+     "Taiwan Exam"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2027-01-02-admittracetw-exam-room/"
+   },
+   {
+    "slug": "2027-01-02-admittracetw-tiebreaks",
+    "type": "post",
+    "title": "超筛回报上线了！52 级分怎么没过？",
+    "description": "台大生工的超筛门槛写着 52，往下看，没通过的人最高也有 52。两个数字放在同一页，哪一个可以拿来试算？",
+    "date": "2027-01-02",
+    "minutes": 1,
+    "tags": [
+     "AdmitTraceTW",
+     "学测",
+     "申请入学",
+     "超额筛选"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2027-01-02-admittracetw-tiebreaks/"
+   },
    {
     "slug": "2027-01-02-astrbot-session-close",
     "type": "post",
