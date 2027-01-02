@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One session was still closing · Niansia</title>
+<meta name="description" content="I paused one AstrBot session inside close(). Whether its shared runtime was still open when it resumed depended on how the other session finished.">
+<link rel="canonical" href="https://niansia.com/blog/en/2027-01-02-astrbot-session-close/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2027-01-02-astrbot-session-close/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2027-01-02-astrbot-session-close/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2027-01-02-astrbot-session-close/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2027-01-02-astrbot-session-close/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="One session was still closing · Niansia"><meta property="og:description" content="I paused one AstrBot session inside close(). Whether its shared runtime was still open when it resumed depended on how the other session finished.">
+<meta property="og:url" content="https://niansia.com/blog/en/2027-01-02-astrbot-session-close/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2027-01-02-astrbot-session-close-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2027-01-02-astrbot-session-close-en.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/en/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "One session was still closing", "description": "I paused one AstrBot session inside close(). Whether its shared runtime was still open when it resumed depended on how the other session finished.", "datePublished": "2027-01-02", "dateModified": "2027-01-02", "inLanguage": "en", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/en/2027-01-02-astrbot-session-close/", "keywords": "open source, AstrBot, Code Review, Python, asyncio"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/" title="Back to Niansia&#x27;s website" aria-label="Back to Niansia&#x27;s website" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/en/">blog</a></span><span class="langs"><a href="/blog/en/2027-01-02-astrbot-session-close/" aria-current="page" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2027-01-02-astrbot-session-close/" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2027-01-02-astrbot-session-close/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">Post</p><h1>One session was still closing</h1><p class="lede">I paused one AstrBot session inside close(). Whether its shared runtime was still open when it resumed depended on how the other session finished.</p><div class="meta"><time datetime="2027-01-02">2027-01-02</time><span>1 min read</span><span class="tag">open source</span><span class="tag">AstrBot</span><span class="tag">Code Review</span><span class="tag">Python</span><span class="tag">asyncio</span></div><article><p>I paused the second session inside <code>close()</code>. Before I let it continue, I checked on the task that was supposed to shut everything down. <code>unregister_runtime()</code> had already finished.</p>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/pull/12329" rel="noopener noreferrer">AstrBot #12329</a> lets plugins unregister their runtimes on unload or reload. An <a href="https://github.com/AstrBotDevs/AstrBot/pull/12329#discussion_r5108872094" rel="noopener noreferrer">earlier review</a> pointed out that a session failing to close could cause AstrBot to skip <code>runtime.close()</code>. The author moved that call into a <a href="https://github.com/AstrBotDevs/AstrBot/blob/16b36e5abb24d1cd868faafb847b6e9c14a199e2/astrbot/core/agent_service.py#L387-L395" rel="noopener noreferrer"><code>finally</code> block</a>.</p>
+<p>That got me wondering what the other sessions were doing when that block ran.</p>
+<h2>Keeping the second session on hold</h2>
+<p>I registered a small test runtime with AstrBot's <code>AgentService</code> and opened two sessions. The first could only finish once the second was waiting on an <code>asyncio.Event</code>. I checked both runs at the same point, just before releasing the second session.</p>
+<table>
+<thead>
+<tr>
+<th>First session</th>
+<th><code>unregister_runtime()</code></th>
+<th>Shared runtime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Returned normally</td>
+<td>Still waiting</td>
+<td>Open</td>
+</tr>
+<tr>
+<td>Raised <code>RuntimeError</code></td>
+<td>Already reported the error</td>
+<td>Closed</td>
+</tr>
+</tbody>
+</table>
+<p>By default, <code>asyncio.gather()</code> propagates the first exception it encounters. The caller can reach <code>finally</code> while another session is still running. If that session needs a shared resource for one last write, it could be gone by then.</p>
+<h2>Reporting the error at the end</h2>
+<p>I kept the <code>finally</code> block and tried <code>return_exceptions=True</code> on the call that waits for the sessions to close. Once all the results came back, I raised the first exception. The second session now finished with the runtime open, and the caller still received the error.</p>
+<p>I attached the script and both sets of results to <a href="https://github.com/AstrBotDevs/AstrBot/pull/12329#pullrequestreview-6589073101" rel="noopener noreferrer">my review</a>. The <code>flush</code> in the log just checks whether the runtime is open. The test doesn't write to external storage.</p></article><div class="ask"><div><b>Questions &amp; answers</b><small>Questions sent anonymously, answered here.</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">Ask anonymously ↗</a></div><h2 style="margin-top:48px">More posts</h2><a class="card" href="/blog/en/2027-01-02-astrbot-qq-face-command/"><span class="type post">Post</span><b>The bot woke up but missed /help</b><small>A QQ face right after /help let AstrBot wake up but stopped it from matching the command. Move the same face to the front and the bot stays asleep.</small></a><a class="card" href="/blog/en/2027-01-01-kornia-stitcher/"><span class="type post">Post</span><b>I gave Kornia two images and got the left one back</b><small>Two 16-pixel images overlap by eight pixels. With four matches I got the left image back. A fifth match gave me all 24 pixels. What did that extra point tell RANSAC?</small></a><a class="card" href="/blog/en/2027-01-01-vllm-format-length/"><span class="type post">Post</span><b>Why does an eight-character minimum trip up vLLM?</b><small>A SecretStr field worked. So did an eight-character minimum on a plain string. Put them together and vLLM said xgrammar couldn&#x27;t handle the schema. I tried seven characters, then eight.</small></a><div class="btns"><a class="btn" href="/blog/en/">All posts</a><a class="btn primary" href="/#blog">Back to the portfolio</a></div></main>
+<aside class="author" aria-label="Made by Niansia"><a class="an-face" href="/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>Made by Niansia</b><small>M.S. student in computer science at NYCU, working on AI security, computer vision and vision-language models.</small></div><a class="btn primary an-go" href="/" data-nz-title="Niansia">Visit niansia.com →</a></aside>
+<footer>Questions or ideas? Email <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> online · <b data-stat="total">–</b> visits</span></footer>
+</body>
+</html>

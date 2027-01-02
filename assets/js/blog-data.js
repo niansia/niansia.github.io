@@ -3,6 +3,40 @@ window.NIANSIA_BLOG = {
  "posts": {
   "en": [
    {
+    "slug": "2027-01-02-astrbot-session-close",
+    "type": "post",
+    "title": "One session was still closing",
+    "description": "I paused one AstrBot session inside close(). Whether its shared runtime was still open when it resumed depended on how the other session finished.",
+    "date": "2027-01-02",
+    "minutes": 1,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "Code Review",
+     "Python",
+     "asyncio"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2027-01-02-astrbot-session-close/"
+   },
+   {
+    "slug": "2027-01-02-astrbot-qq-face-command",
+    "type": "post",
+    "title": "The bot woke up but missed /help",
+    "description": "A QQ face right after /help let AstrBot wake up but stopped it from matching the command. Move the same face to the front and the bot stays asleep.",
+    "date": "2027-01-02",
+    "minutes": 1,
+    "tags": [
+     "open source",
+     "AstrBot",
+     "Code Review",
+     "QQ",
+     "OneBot"
+    ],
+    "lang": "en",
+    "url": "/blog/en/2027-01-02-astrbot-qq-face-command/"
+   },
+   {
     "slug": "2027-01-01-kornia-stitcher",
     "type": "post",
     "title": "I gave Kornia two images and got the left one back",
@@ -995,6 +1029,40 @@ window.NIANSIA_BLOG = {
   ],
   "zh-TW": [
    {
+    "slug": "2027-01-02-astrbot-session-close",
+    "type": "post",
+    "title": "第二個會話還沒關完，runtime 已經關了",
+    "description": "我讓 AstrBot 的兩個會話一起收尾，刻意讓第二個停下來。只改第一個會話結束的方式，第二個醒來時，共用的 runtime 就已經關了。",
+    "date": "2027-01-02",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Code Review",
+     "Python",
+     "asyncio"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2027-01-02-astrbot-session-close/"
+   },
+   {
+    "slug": "2027-01-02-astrbot-qq-face-command",
+    "type": "post",
+    "title": "機器人醒了，卻沒認出 /help",
+    "description": "在 /help 後面緊接一個 QQ 表情，AstrBot 看得見開頭的斜線，卻找不到指令。把同一個表情移到最前面，連喚醒都沒了。",
+    "date": "2027-01-02",
+    "minutes": 1,
+    "tags": [
+     "開源貢獻",
+     "AstrBot",
+     "Code Review",
+     "QQ",
+     "OneBot"
+    ],
+    "lang": "zh-TW",
+    "url": "/blog/zh-tw/2027-01-02-astrbot-qq-face-command/"
+   },
+   {
     "slug": "2027-01-01-kornia-stitcher",
     "type": "post",
     "title": "拼完兩張圖，Kornia 只還我左邊那張",
@@ -1986,6 +2054,40 @@ window.NIANSIA_BLOG = {
    }
   ],
   "zh-CN": [
+   {
+    "slug": "2027-01-02-astrbot-session-close",
+    "type": "post",
+    "title": "第二个会话还没关完，runtime 已经关了",
+    "description": "我让 AstrBot 的两个会话一起收尾，刻意让第二个停下来。只改第一个会话结束的方式，第二个醒来时，共用的 runtime 就已经关了。",
+    "date": "2027-01-02",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Code Review",
+     "Python",
+     "asyncio"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2027-01-02-astrbot-session-close/"
+   },
+   {
+    "slug": "2027-01-02-astrbot-qq-face-command",
+    "type": "post",
+    "title": "机器人醒了，却没认出 /help",
+    "description": "在 /help 后面紧接一个 QQ 表情，AstrBot 看得见开头的斜线，却找不到指令。把同一个表情移到最前面，连唤醒都没了。",
+    "date": "2027-01-02",
+    "minutes": 1,
+    "tags": [
+     "开源贡献",
+     "AstrBot",
+     "Code Review",
+     "QQ",
+     "OneBot"
+    ],
+    "lang": "zh-CN",
+    "url": "/blog/zh-cn/2027-01-02-astrbot-qq-face-command/"
+   },
    {
     "slug": "2027-01-01-kornia-stitcher",
     "type": "post",

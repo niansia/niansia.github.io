@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二個會話還沒關完，runtime 已經關了 · Niansia</title>
+<meta name="description" content="我讓 AstrBot 的兩個會話一起收尾，刻意讓第二個停下來。只改第一個會話結束的方式，第二個醒來時，共用的 runtime 就已經關了。">
+<link rel="canonical" href="https://niansia.com/blog/zh-tw/2027-01-02-astrbot-session-close/">
+<link rel="alternate" hreflang="en" href="https://niansia.com/blog/en/2027-01-02-astrbot-session-close/"><link rel="alternate" hreflang="zh-Hant-TW" href="https://niansia.com/blog/zh-tw/2027-01-02-astrbot-session-close/"><link rel="alternate" hreflang="zh-Hans-CN" href="https://niansia.com/blog/zh-cn/2027-01-02-astrbot-session-close/"><link rel="alternate" hreflang="x-default" href="https://niansia.com/blog/en/2027-01-02-astrbot-session-close/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Niansia">
+<meta property="og:title" content="第二個會話還沒關完，runtime 已經關了 · Niansia"><meta property="og:description" content="我讓 AstrBot 的兩個會話一起收尾，刻意讓第二個停下來。只改第一個會話結束的方式，第二個醒來時，共用的 runtime 就已經關了。">
+<meta property="og:url" content="https://niansia.com/blog/zh-tw/2027-01-02-astrbot-session-close/"><meta property="og:image" content="https://niansia.com/assets/og/blog-2027-01-02-astrbot-session-close-zh-tw.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://niansia.com/assets/og/blog-2027-01-02-astrbot-session-close-zh-tw.jpg">
+
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15142a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/typefaces.css?v=1">
+<link rel="stylesheet" href="/assets/css/reading-type.css?v=1">
+<script src="/assets/js/type-preference.js?v=1"></script>
+<script src="/assets/js/page-transition.js?v=4"></script>
+<style>
+.paper-box{margin:0 0 26px;padding:18px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.paper-box .pv{font:600 12px var(--mono);color:var(--accent2);letter-spacing:.04em;margin:0 0 6px;}
+.paper-box b{display:block;font-size:17px;line-height:1.45;}
+.paper-box .pa{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.paper-box .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.paper-box .pl a{font:650 .88rem var(--ui);padding:8px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;}
+.paper-box .pl a:hover{border-color:var(--accent);}
+.type{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--paper);font:700 .805rem/1.45 var(--ui);}
+.type.paper{background:var(--accent2);}.type.qa{background:var(--qa);}.type.post{background:var(--muted);}
+.card .type{margin-bottom:8px;}.card .zh{margin-left:8px;font:500 .79rem var(--mono);color:var(--muted);}
+.now-card{border-left:4px solid var(--accent);}
+.qa{padding:20px 0;border-bottom:1px solid var(--line);}
+.qa .qq{display:flex;gap:12px;font-weight:700;font-size:17px;line-height:1.55;margin:0 0 8px;}
+.qa .qq span,.qa .qa-a>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--code);color:var(--accent);font-size:13px;}
+.qa .qa-a{display:flex;gap:12px;}.qa .qa-a>span{background:var(--accent);color:var(--paper);}.qa .qa-a article>:first-child{margin-top:0;}
+.qa time{display:block;margin:6px 0 0 40px;font:500 12px var(--mono);color:var(--muted);}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;padding:16px 18px;border-radius:16px;background:var(--code);}
+.ask b{display:block;font-size:15.5px;}.ask small{display:block;color:var(--muted);font-size:13px;}
+.ask .btn{flex:none;margin:0;}.ask .btn[aria-disabled]{opacity:.55;pointer-events:none;}
+</style>
+<link rel="alternate" type="application/rss+xml" title="Niansia · Blog" href="/blog/zh-tw/feed.xml"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "第二個會話還沒關完，runtime 已經關了", "description": "我讓 AstrBot 的兩個會話一起收尾，刻意讓第二個停下來。只改第一個會話結束的方式，第二個醒來時，共用的 runtime 就已經關了。", "datePublished": "2027-01-02", "dateModified": "2027-01-02", "inLanguage": "zh-Hant", "author": {"@type": "Person", "name": "Niansia", "url": "https://niansia.com/", "email": "mailto:niansia930202@gmail.com", "sameAs": ["https://github.com/niansia"]}, "mainEntityOfPage": "https://niansia.com/blog/zh-tw/2027-01-02-astrbot-session-close/", "keywords": "開源貢獻, AstrBot, Code Review, Python, asyncio"}</script>
+<script defer src="/assets/js/site-stats.js?v=3"></script>
+<script defer src="/assets/js/lightbox.js"></script>
+
+</head>
+<body>
+<header class="top"><a class="me" href="/zh-tw/" title="回到 Niansia 的個人網站" aria-label="回到 Niansia 的個人網站" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="24" height="24"><b>~/niansia</b></a><span class="crumbs"> / <a href="/blog/zh-tw/">blog</a></span><span class="langs"><a href="/blog/en/2027-01-02-astrbot-session-close/" hreflang="en" lang="en">EN</a><a href="/blog/zh-tw/2027-01-02-astrbot-session-close/" aria-current="page" hreflang="zh-Hant" lang="zh-Hant">繁</a><a href="/blog/zh-cn/2027-01-02-astrbot-session-close/" hreflang="zh-Hans" lang="zh-Hans">简</a></span></header>
+<main><p class="kicker">隨筆</p><h1>第二個會話還沒關完，runtime 已經關了</h1><p class="lede">我讓 AstrBot 的兩個會話一起收尾，刻意讓第二個停下來。只改第一個會話結束的方式，第二個醒來時，共用的 runtime 就已經關了。</p><div class="meta"><time datetime="2027-01-02">2027-01-02</time><span>1 分鐘閱讀</span><span class="tag">開源貢獻</span><span class="tag">AstrBot</span><span class="tag">Code Review</span><span class="tag">Python</span><span class="tag">asyncio</span></div><article><p>我讓第二個會話停在 <code>close()</code> 裡，沒放它繼續跑。照理說，這時候應該還有一件事沒做完。結果一看，負責關掉整個 runtime 的 <code>unregister_runtime()</code> 已經結束了。</p>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/pull/12329" rel="noopener noreferrer">AstrBot #12329</a> 讓外掛卸載或重新載入時可以移除自己註冊的 runtime。<a href="https://github.com/AstrBotDevs/AstrBot/pull/12329#discussion_r5108872094" rel="noopener noreferrer">前一輪審查</a> 提到，萬一有會話關閉失敗，後面的 <code>runtime.close()</code> 就會被跳過。作者把它移進了 <a href="https://github.com/AstrBotDevs/AstrBot/blob/16b36e5abb24d1cd868faafb847b6e9c14a199e2/astrbot/core/agent_service.py#L387-L395" rel="noopener noreferrer"><code>finally</code></a>。</p>
+<p>我想知道，這時候其他會話跑到哪了？</p>
+<h2>先別讓第二個會話繼續</h2>
+<p>我在本機用 AstrBot 的 <code>AgentService</code> 註冊一個簡單的測試 runtime，開了兩個會話。等第二個停在 <code>asyncio.Event</code>，我才讓第一個結束。兩次都在放行第二個之前看狀態。</p>
+<table>
+<thead>
+<tr>
+<th>第一個會話怎麼結束</th>
+<th><code>unregister_runtime()</code></th>
+<th>共用的 runtime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正常返回</td>
+<td>還在等</td>
+<td>開著</td>
+</tr>
+<tr>
+<td>拋出 <code>RuntimeError</code></td>
+<td>已回報錯誤</td>
+<td>已關閉</td>
+</tr>
+</tbody>
+</table>
+<p><code>asyncio.gather()</code> 預設會把先遇到的例外拋給呼叫端。外層已經進了 <code>finally</code>，第二個會話卻還能繼續跑。假如它最後還得用共用資源寫回資料，就會碰上這個時間差。</p>
+<h2>把錯誤留到最後再報</h2>
+<p>我保留原本的 <code>finally</code>，只在等待會話關閉的那處加上 <code>return_exceptions=True</code>，收齊結果後再拋出第一個例外。這回第二個會話收尾時，runtime 還開著，呼叫端最後也收到了錯誤。</p>
+<p><a href="https://github.com/AstrBotDevs/AstrBot/pull/12329#pullrequestreview-6589073101" rel="noopener noreferrer">審查留言裡附了腳本和兩次的輸出</a>。裡面的 <code>flush</code> 只檢查 runtime 是否還開著，整個測試沒有寫入外部儲存空間。</p></article><div class="ask"><div><b>Q&amp;A</b><small>匿名提問，在這裡回答。</small></div><a class="btn primary" href="https://forms.gle/yNUw4eLZeeqf3Arb6" target="_blank" rel="noopener noreferrer">匿名提問 ↗</a></div><h2 style="margin-top:48px">其他文章</h2><a class="card" href="/blog/zh-tw/2027-01-02-astrbot-qq-face-command/"><span class="type post">隨筆</span><b>機器人醒了，卻沒認出 /help</b><small>在 /help 後面緊接一個 QQ 表情，AstrBot 看得見開頭的斜線，卻找不到指令。把同一個表情移到最前面，連喚醒都沒了。</small></a><a class="card" href="/blog/zh-tw/2027-01-01-kornia-stitcher/"><span class="type post">隨筆</span><b>拼完兩張圖，Kornia 只還我左邊那張</b><small>兩張圖各寬 16 像素，重疊 8 像素。同一個平移，給四組配對只拿回左圖，多給一組就拼出完整的 24 像素。第五組點到底多告訴了 RANSAC 什麼？</small></a><a class="card" href="/blog/zh-tw/2027-01-01-vllm-format-length/"><span class="type post">隨筆</span><b>vLLM 說會忽略 format，為什麼還擋下了 SecretStr？</b><small>SecretStr 可以用，要求字串至少八個字元也可以。把兩個條件寫在同一個欄位，vLLM 卻說 xgrammar 不支援。我拿七個字元和八個字元直接試了一次。</small></a><div class="btns"><a class="btn" href="/blog/zh-tw/">全部文章</a><a class="btn primary" href="/zh-tw/#blog">回到作品集</a></div></main>
+<aside class="author" aria-label="由 Niansia 製作"><a class="an-face" href="/zh-tw/" tabindex="-1" aria-hidden="true" data-nz-title="Niansia"><img src="/assets/icons/author.webp" alt="" width="56" height="56" loading="lazy"></a><div class="an-text"><b>由 Niansia 製作</b><small>陽明交大資工碩士生，研究 AI 安全、電腦視覺與視覺語言模型。</small></div><a class="btn primary an-go" href="/zh-tw/" data-nz-title="Niansia">前往 niansia.com →</a></aside>
+<footer>有問題或想法？寫信到 <a href="mailto:niansia930202@gmail.com">niansia930202@gmail.com</a> · <a href="/zh-tw/">niansia.com</a> · <a href="https://github.com/niansia">github.com/niansia</a><span class="stats" data-stats hidden> · <i class="live-dot"></i> <b data-stat="online">–</b> 人在線 · <b data-stat="total">–</b> 次造訪</span></footer>
+</body>
+</html>
